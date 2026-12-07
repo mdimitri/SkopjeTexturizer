@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+cache/
+saved_sessions/
+demo_data/
+points_skopje_height_10k/
+manifest.csv
+*.pt
+*.onnx
+.DS_Store
+Thumbs.db

@@ -1,0 +1,454 @@
+"""Non-blocking asynchronous pipeline manager with Proceed, Pause, Resume, Stop & live WebSocket progress."""
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Dict, List, Optional, Set
+
+from fastapi import WebSocket
+
+from .calibration import calibrate_camera_pose, estimate_building_height_multiview
+from .facade_reconstructor import reconstruct_building_facades
+from .geometry import compute_visibility_links
+from .models import JobStatus, PipelineRunRequest, PipelineStageProgress
+from .osm_client import fetch_osm_buildings
+from .segmentation import segmenter
+from .state_store import WorkspaceState
+
+logger = logging.getLogger(__name__)
+
+STAGE_LABELS = {
+    "osm": "Download OSM Buildings",
+    "segment": "YOLO26 Building Segmentation",
+    "calibrate": "Height Match & Camera Calibration",
+    "reconstruct": "3D Facade Reconstruction",
+}
+
+
+class PipelineJobManager:
+    """Runs heavy CV/geometry stages off the event loop with cooperative pause/stop and live progress."""
+
+    def __init__(self, state: WorkspaceState) -> None:
+        self.state = state
+        self.executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="skopje-worker")
+        self.status = JobStatus()
+        self._task: Optional[asyncio.Task] = None
+        self._pause_event = asyncio.Event()
+        self._pause_event.set()  # set = not paused
+        self._stop_requested = False
+        self._clients: Set[WebSocket] = set()
+        self._logs: List[Dict[str, Any]] = []
+
+    async def register_ws(self, ws: WebSocket) -> None:
+        await ws.accept()
+        self._clients.add(ws)
+        await ws.send_json({"type": "job_status", "data": self.status.model_dump()})
+        await ws.send_json({"type": "logs_init", "data": self._logs[-60:]})
+
+    def unregister_ws(self, ws: WebSocket) -> None:
+        self._clients.discard(ws)
+
+    async def broadcast(self, event_type: str, data: Any) -> None:
+        dead: List[WebSocket] = []
+        payload = {"type": event_type, "data": data}
+        for ws in list(self._clients):
+            try:
+                await ws.send_json(payload)
+            except Exception:
+                dead.append(ws)
+        for ws in dead:
+            self._clients.discard(ws)
+
+    async def emit_log(self, level: str, message: str) -> None:
+        entry = {"ts": time.time(), "level": level, "message": message}
+        self._logs.append(entry)
+        if len(self._logs) > 250:
+            self._logs = self._logs[-200:]
+        await self.broadcast("log", entry)
+
+    async def _broadcast_status(self) -> None:
+        if self.status.started_at is not None and self.status.state in ("running", "paused"):
+            self.status.elapsed_sec = round(time.time() - self.status.started_at, 1)
+            if self.status.overall_percent > 2.0:
+                total_est = self.status.elapsed_sec / (self.status.overall_percent / 100.0)
+                self.status.eta_sec = round(max(0.0, total_est - self.status.elapsed_sec), 1)
+        await self.broadcast("job_status", self.status.model_dump())
+
+    def _recalc_overall(self) -> None:
+        if not self.status.stages:
+            self.status.overall_percent = 0.0
+            return
+        self.status.overall_percent = round(
+            sum(s.percent for s in self.status.stages) / len(self.status.stages), 1
+        )
+
+    async def _check_pause_or_stop(self) -> bool:
+        """Yields cooperatively; blocks while paused; returns True if stop was requested."""
+        if self._stop_requested:
+            return True
+        if not self._pause_event.is_set():
+            self.status.state = "paused"
+            self.status.message = "Paused by user"
+            await self._broadcast_status()
+            await self._pause_event.wait()
+            if self._stop_requested:
+                return True
+            self.status.state = "running"
+            self.status.message = "Resumed"
+            await self._broadcast_status()
+        await asyncio.sleep(0)
+        return self._stop_requested
+
+    async def start_or_resume(self, req: Optional[PipelineRunRequest] = None) -> JobStatus:
+        # If currently paused, Proceed resumes cleanly!
+        if self._task is not None and not self._task.done():
+            if not self._pause_event.is_set():
+                self._pause_event.set()
+                await self.emit_log("info", "Resumed pipeline execution.")
+                return self.status
+            return self.status
+
+        run_req = req or PipelineRunRequest()
+        self._stop_requested = False
+        self._pause_event.set()
+
+        stages = [
+            PipelineStageProgress(name=s, label=STAGE_LABELS.get(s, s))
+            for s in run_req.stages
+        ]
+        self.status = JobStatus(
+            state="running",
+            active_stage=stages[0].name if stages else None,
+            overall_percent=0.0,
+            message="Starting pipeline...",
+            started_at=time.time(),
+            elapsed_sec=0.0,
+            eta_sec=None,
+            stages=stages,
+        )
+        await self._broadcast_status()
+        self._task = asyncio.create_task(self._run_pipeline(run_req))
+        return self.status
+
+    async def pause(self) -> JobStatus:
+        if self._task is not None and not self._task.done() and self._pause_event.is_set():
+            self._pause_event.clear()
+            self.status.state = "paused"
+            self.status.message = "Pausing after current item..."
+            await self.emit_log("warn", "Pipeline paused.")
+            await self._broadcast_status()
+        return self.status
+
+    async def stop(self) -> JobStatus:
+        if self._task is not None and not self._task.done():
+            self._stop_requested = True
+            self._pause_event.set()  # unblock if paused
+            self.status.state = "stopping"
+            self.status.message = "Stopping pipeline..."
+            await self.emit_log("warn", "Stop requested.")
+            await self._broadcast_status()
+        else:
+            self.status.state = "stopped"
+            self.status.message = "Stopped"
+            await self._broadcast_status()
+        return self.status
+
+    async def _run_pipeline(self, req: PipelineRunRequest) -> None:
+        loop = asyncio.get_running_loop()
+        try:
+            if not self.state.cameras:
+                raise RuntimeError("No street-view cameras loaded. Load manifest.csv or the Skopje Demo first.")
+
+            for stage in self.status.stages:
+                if await self._check_pause_or_stop():
+                    stage.status = "stopped"
+                    break
+
+                self.status.active_stage = stage.name
+                stage.status = "running"
+                stage.percent = 0.0
+                self.status.message = f"Running {stage.label}..."
+                await self._broadcast_status()
+
+                if stage.name == "osm":
+                    await self._stage_osm(stage, req)
+                elif stage.name == "segment":
+                    await self._stage_segment(stage, req, loop)
+                elif stage.name == "calibrate":
+                    await self._stage_calibrate(stage, req, loop)
+                elif stage.name == "reconstruct":
+                    await self._stage_reconstruct(stage, req, loop)
+
+                if self._stop_requested:
+                    stage.status = "stopped"
+                    break
+
+                stage.status = "completed"
+                stage.percent = 100.0
+                self._recalc_overall()
+                await self._broadcast_status()
+
+            if self._stop_requested:
+                self.status.state = "stopped"
+                self.status.message = "Pipeline stopped by user"
+                await self.emit_log("warn", "Pipeline stopped.")
+            else:
+                self.status.state = "completed"
+                self.status.overall_percent = 100.0
+                self.status.eta_sec = 0.0
+                self.status.message = "Pipeline completed"
+                await self.emit_log("success", "All pipeline stages completed.")
+            await self._broadcast_status()
+
+        except Exception as exc:
+            logger.exception("Pipeline error")
+            self.status.state = "error"
+            self.status.message = f"Error: {exc}"
+            for s in self.status.stages:
+                if s.status == "running":
+                    s.status = "error"
+                    s.message = str(exc)
+            await self.emit_log("error", f"Pipeline error: {exc}")
+            await self._broadcast_status()
+
+    def _target_buildings(self, req: PipelineRunRequest) -> List[str]:
+        if req.building_ids:
+            return [bid for bid in req.building_ids if bid in self.state.buildings]
+        return list(self.state.buildings.keys())
+
+    def _target_cameras(self, req: PipelineRunRequest) -> List[str]:
+        if req.building_ids:
+            cam_ids: List[str] = []
+            seen: Set[str] = set()
+            for bid in req.building_ids:
+                b = self.state.buildings.get(bid)
+                if not b:
+                    continue
+                for cid in b.observing_camera_ids:
+                    if cid not in seen and cid in self.state.cameras:
+                        seen.add(cid)
+                        cam_ids.append(cid)
+            if cam_ids:
+                return cam_ids
+        return list(self.state.cameras.keys())
+
+    async def _stage_osm(self, stage: PipelineStageProgress, req: PipelineRunRequest) -> None:
+        if self.state.is_demo and self.state.buildings:
+            stage.current = len(self.state.buildings)
+            stage.total = len(self.state.buildings)
+            stage.percent = 100.0
+            stage.message = f"Using {len(self.state.buildings)} Skopje demo buildings"
+            await self.emit_log("info", stage.message)
+            compute_visibility_links(
+                list(self.state.buildings.values()),
+                list(self.state.cameras.values()),
+            )
+            await self.broadcast("workspace_updated", {"reason": "osm"})
+            return
+
+        await self.emit_log("info", f"Downloading OSM buildings (padding={req.osm_padding_m}m)...")
+
+        def _prog(cur: int, tot: int, msg: str) -> None:
+            stage.current = cur
+            stage.total = tot
+            stage.percent = round(100.0 * cur / max(1, tot), 1)
+            stage.message = msg
+            self._recalc_overall()
+            asyncio.create_task(self._broadcast_status())
+
+        buildings = await fetch_osm_buildings(
+            list(self.state.cameras.values()),
+            self.state.projection,
+            padding_m=req.osm_padding_m,
+            progress_cb=_prog,
+        )
+        self.state.set_buildings(buildings)
+        stage.message = f"Loaded {len(buildings)} OSM buildings"
+        await self.emit_log("success", f"Downloaded {len(buildings)} OSM building footprints and computed camera sightlines.")
+        await self.broadcast("workspace_updated", {"reason": "osm"})
+
+    async def _stage_segment(
+        self,
+        stage: PipelineStageProgress,
+        req: PipelineRunRequest,
+        loop: asyncio.AbstractEventLoop,
+    ) -> None:
+        cam_ids = self._target_cameras(req)
+        stage.total = len(cam_ids)
+        stage.current = 0
+        await self.emit_log("info", f"Running {req.yolo_model} segmentation on {len(cam_ids)} street-view images...")
+
+        for idx, cid in enumerate(cam_ids):
+            if await self._check_pause_or_stop():
+                return
+            cam = self.state.cameras[cid]
+            stage.message = f"Segmenting {cam.filename} ({idx + 1}/{len(cam_ids)})"
+            await self._broadcast_status()
+
+            _, ratio, backend_used = await loop.run_in_executor(
+                self.executor,
+                segmenter.segment_camera,
+                cam,
+                req.yolo_model,
+                False,
+            )
+            stage.current = idx + 1
+            stage.percent = round(100.0 * stage.current / max(1, stage.total), 1)
+            self._recalc_overall()
+            self.state.bump()
+
+            # Mark observing buildings as at least segmented
+            for bid in cam.visible_building_ids:
+                b = self.state.buildings.get(bid)
+                if b and b.status == "pending":
+                    b.status = "segmented"
+
+            await self.broadcast("camera_updated", cam.model_dump())
+            await self._broadcast_status()
+
+        await self.emit_log(
+            "success",
+            f"Segmented {stage.current} images using {segmenter.backend_label}.",
+        )
+        await self.broadcast("workspace_updated", {"reason": "segment"})
+
+    async def _stage_calibrate(
+        self,
+        stage: PipelineStageProgress,
+        req: PipelineRunRequest,
+        loop: asyncio.AbstractEventLoop,
+    ) -> None:
+        b_ids = self._target_buildings(req)
+        c_ids = self._target_cameras(req)
+        total_steps = (len(b_ids) if req.match_height else 0) + (len(c_ids) if req.optimize_camera else 0)
+        if req.match_height and req.optimize_camera:
+            # Second height refinement pass after camera calibration
+            total_steps += len(b_ids)
+
+        stage.total = max(1, total_steps)
+        stage.current = 0
+        await self.emit_log(
+            "info",
+            f"Calibrating {len(c_ids)} cameras & matching heights for {len(b_ids)} buildings...",
+        )
+
+        # Pass 1: Initial multi-view height matching
+        if req.match_height:
+            for bid in b_ids:
+                if await self._check_pause_or_stop():
+                    return
+                b = self.state.buildings[bid]
+                stage.message = f"Height matching (pass 1): {b.name or b.id}"
+                est_h, conf = await loop.run_in_executor(
+                    self.executor,
+                    estimate_building_height_multiview,
+                    b,
+                    self.state.cameras,
+                )
+                if conf > 0.1:
+                    b.estimated_height = est_h
+                    b.height = est_h
+                    b.height_confidence = conf
+                stage.current += 1
+                stage.percent = round(100.0 * stage.current / stage.total, 1)
+                self._recalc_overall()
+                await self.broadcast("building_updated", b.model_dump())
+                await self._broadcast_status()
+
+        # Pass 2: Camera pose & FOV optimization against OSM prisms
+        if req.optimize_camera:
+            for cid in c_ids:
+                if await self._check_pause_or_stop():
+                    return
+                cam = self.state.cameras[cid]
+                stage.message = f"Optimizing camera pose/FOV: {cam.filename}"
+                adj, score = await loop.run_in_executor(
+                    self.executor,
+                    calibrate_camera_pose,
+                    cam,
+                    self.state.buildings,
+                )
+                cam.adjustments = adj
+                cam.calibrated = True
+                cam.alignment_score = score
+                stage.current += 1
+                stage.percent = round(100.0 * stage.current / stage.total, 1)
+                self._recalc_overall()
+                await self.broadcast("camera_updated", cam.model_dump())
+                await self._broadcast_status()
+
+        # Pass 3: Refined height matching with calibrated cameras
+        if req.match_height and req.optimize_camera:
+            for bid in b_ids:
+                if await self._check_pause_or_stop():
+                    return
+                b = self.state.buildings[bid]
+                stage.message = f"Refining height: {b.name or b.id}"
+                est_h, conf = await loop.run_in_executor(
+                    self.executor,
+                    estimate_building_height_multiview,
+                    b,
+                    self.state.cameras,
+                )
+                if conf > 0.1:
+                    b.estimated_height = est_h
+                    b.height = est_h
+                    b.height_confidence = conf
+                # Average alignment score of observing cameras
+                scores = [
+                    self.state.cameras[cid].alignment_score
+                    for cid in b.observing_camera_ids
+                    if cid in self.state.cameras and self.state.cameras[cid].calibrated
+                ]
+                b.alignment_score = round(sum(scores) / len(scores), 3) if scores else 0.0
+                if b.status in ("pending", "segmented"):
+                    b.status = "calibrated"
+                stage.current += 1
+                stage.percent = round(100.0 * stage.current / stage.total, 1)
+                self._recalc_overall()
+                await self.broadcast("building_updated", b.model_dump())
+                await self._broadcast_status()
+
+        self.state.bump()
+        await self.emit_log("success", "Completed multi-view height matching and camera calibration.")
+        await self.broadcast("workspace_updated", {"reason": "calibrate"})
+
+    async def _stage_reconstruct(
+        self,
+        stage: PipelineStageProgress,
+        req: PipelineRunRequest,
+        loop: asyncio.AbstractEventLoop,
+    ) -> None:
+        b_ids = self._target_buildings(req)
+        stage.total = max(1, len(b_ids))
+        stage.current = 0
+        await self.emit_log(
+            "info",
+            f"Reconstructing 3D building facades for {len(b_ids)} buildings (res={req.texture_resolution}px)...",
+        )
+
+        for idx, bid in enumerate(b_ids):
+            if await self._check_pause_or_stop():
+                return
+            b = self.state.buildings[bid]
+            stage.message = f"Baking facades: {b.name or b.id} ({idx + 1}/{len(b_ids)})"
+            await self._broadcast_status()
+
+            await loop.run_in_executor(
+                self.executor,
+                reconstruct_building_facades,
+                b,
+                self.state.cameras,
+                req.texture_resolution,
+            )
+            stage.current = idx + 1
+            stage.percent = round(100.0 * stage.current / stage.total, 1)
+            self._recalc_overall()
+            self.state.bump()
+            await self.broadcast("building_updated", b.model_dump())
+            await self._broadcast_status()
+
+        await self.emit_log("success", f"Reconstructed 3D facade textures for {len(b_ids)} buildings.")
+        await self.broadcast("workspace_updated", {"reason": "reconstruct"})

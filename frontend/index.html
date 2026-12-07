@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkopjeTexturizer — 3D Building Facade &amp; Street View Studio</title>
+  <meta name="description" content="Interactive 3D/2D studio for OSM building prism height matching, YOLO26 building segmentation, street-view camera calibration, and 3D facade texture reconstruction." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/static/vendor/three.module.js",
+        "three/addons/": "/static/vendor/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Command Bar -->
+    <header id="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 10h.01M15 10h.01M9 13h.01M15 13h.01" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>SkopjeTexturizer</h1>
+          <span class="brand-sub">OSM · Street View · YOLO26</span>
+        </div>
+      </div>
+
+      <div class="dataset-bar">
+        <input
+          id="input-data-dir"
+          type="text"
+          spellcheck="false"
+          placeholder="D:\SkopjeTexturizer\points_skopje_height_10k"
+          aria-label="Street View dataset directory"
+        />
+        <button id="btn-load-dataset" class="btn btn-secondary" title="Load manifest.csv from path">
+          Load Manifest
+        </button>
+        <button id="btn-load-demo" class="btn btn-ghost" title="Generate and load built-in Skopje sample dataset">
+          Skopje Demo
+        </button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <div class="pipeline-controls" role="group" aria-label="Pipeline execution controls">
+        <button id="btn-proceed" class="btn btn-primary" title="Proceed / Resume reconstruction pipeline">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+          <span>Proceed</span>
+        </button>
+        <button id="btn-pause" class="btn btn-amber" disabled title="Pause pipeline after current item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <span>Pause</span>
+        </button>
+        <button id="btn-stop" class="btn btn-danger" disabled title="Stop running pipeline">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          <span>Stop</span>
+        </button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <div class="session-controls" role="group" aria-label="History and session controls">
+        <button id="btn-undo" class="btn btn-icon" disabled title="Undo (Ctrl+Z)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+          <span>Undo</span>
+        </button>
+        <button id="btn-redo" class="btn btn-icon" disabled title="Redo (Ctrl+Y)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+          <span>Redo</span>
+        </button>
+        <button id="btn-save" class="btn btn-secondary" title="Save workspace state">Save</button>
+        <button id="btn-restore" class="btn btn-secondary" title="Restore saved workspace state">Restore</button>
+        <button id="btn-clear" class="btn btn-ghost-danger" title="Clear workspace">Clear</button>
+      </div>
+    </header>
+
+    <!-- Main Studio Split View -->
+    <main id="workspace">
+      <!-- 3D Interactive Viewport -->
+      <section id="pane-3d" class="viewport-pane" aria-label="3D OSM Building Prism Viewer">
+        <div class="pane-header">
+          <div class="pane-title">
+            <span class="pane-badge">3D</span>
+            <span>OSM Prisms &amp; Camera Frustums</span>
+          </div>
+          <div class="pane-tools">
+            <div class="segmented-group" role="group" aria-label="3D interaction tool">
+              <button id="tool-orbit" class="seg-btn active" title="Left-drag to Rotate/Orbit">Rotate</button>
+              <button id="tool-pan" class="seg-btn" title="Left-drag to Pan">Pan</button>
+              <button id="tool-select" class="seg-btn" title="Click or Shift+Click buildings to select">Select</button>
+            </div>
+            <div class="segmented-group" role="group" aria-label="Selection actions">
+              <button id="btn-select-all" class="seg-btn" title="Select all buildings">All</button>
+              <button id="btn-deselect-all" class="seg-btn" title="Deselect all buildings (Esc)">Deselect</button>
+            </div>
+            <div class="segmented-group" role="group" aria-label="3D camera presets">
+              <button id="cam-preset-iso" class="seg-btn" title="Isometric overview">Iso</button>
+              <button id="cam-preset-top" class="seg-btn" title="Top-down orthographic-like view">Top</button>
+              <button id="cam-preset-street" class="seg-btn" title="Jump 3D view into active street-view camera">Street</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="viewport-3d-host" class="viewport-canvas-host">
+          <canvas id="canvas-3d"></canvas>
+
+          <div class="hud-overlay hud-top-right">
+            <label class="hud-toggle"><input id="toggle-3d-textures" type="checkbox" checked /> Textures</label>
+            <label class="hud-toggle"><input id="toggle-3d-wireframe" type="checkbox" /> Wireframe</label>
+            <label class="hud-toggle"><input id="toggle-3d-cameras" type="checkbox" checked /> Cameras</label>
+            <label class="hud-toggle"><input id="toggle-3d-sightlines" type="checkbox" checked /> Sightlines</label>
+          </div>
+
+          <div class="hud-overlay hud-bottom-left">
+            <span id="hud-3d-stats" class="mono">0 buildings · 0 selected · 0 cameras</span>
+            <span class="hud-hint">Scroll: Zoom · Left: Rotate/Select · Right: Pan · Shift+Click: Multi-select</span>
+          </div>
+
+          <div id="empty-3d-overlay" class="empty-state">
+            <h2>No Street-View Dataset Loaded</h2>
+            <p>Enter your capture directory (<code>D:\SkopjeTexturizer\points_skopje_height_10k</code>) and click <strong>Load Manifest</strong>, or launch the built-in <strong>Skopje Demo</strong> to test YOLO26 segmentation, height matching, camera calibration, and 3D facade baking immediately.</p>
+            <button id="btn-empty-demo" class="btn btn-primary">Launch Skopje Demo Dataset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2D Street View & Facade Atlas Viewport -->
+      <section id="pane-2d" class="viewport-pane" aria-label="2D Street View and Facade Viewer">
+        <div class="pane-header">
+          <div class="pane-title">
+            <span class="pane-badge">2D</span>
+            <div class="segmented-group" role="group" aria-label="2D view mode">
+              <button id="tab-2d-street" class="seg-btn active">Street View</button>
+              <button id="tab-2d-atlas" class="seg-btn">Facade Atlas</button>
+            </div>
+          </div>
+          <div class="pane-tools">
+            <button id="btn-cam-prev" class="seg-btn" title="Previous camera">&larr;</button>
+            <select id="select-camera" aria-label="Active street-view camera"></select>
+            <button id="btn-cam-next" class="seg-btn" title="Next camera">&rarr;</button>
+            <button id="btn-2d-reset" class="seg-btn" title="Reset 2D pan and zoom">Fit</button>
+          </div>
+        </div>
+
+        <div id="viewport-2d-host" class="viewport-canvas-host">
+          <canvas id="canvas-2d"></canvas>
+
+          <div class="hud-overlay hud-top-left" id="hud-2d-layers">
+            <label class="hud-toggle"><input id="toggle-2d-mask" type="checkbox" checked /> YOLO26 Mask</label>
+            <input id="slider-mask-opacity" type="range" min="0" max="1" step="0.05" value="0.55" title="Segmentation mask opacity" />
+            <label class="hud-toggle"><input id="toggle-2d-wireframe" type="checkbox" checked /> OSM 3D Overlay</label>
+            <label class="hud-toggle"><input id="toggle-2d-labels" type="checkbox" checked /> Labels</label>
+          </div>
+
+          <div class="hud-overlay hud-bottom-left" id="hud-2d-legend">
+            <span class="legend-chip"><i style="background:#3894e0"></i>Building</span>
+            <span class="legend-chip"><i style="background:#3eb858"></i>Vegetation (masked)</span>
+            <span class="legend-chip"><i style="background:#91cdf0"></i>Sky</span>
+            <span class="legend-chip"><i style="background:#805688"></i>Road</span>
+            <span id="hud-2d-zoom" class="mono">100%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Inspector Sidebar -->
+      <aside id="inspector" aria-label="Building and Camera Inspector">
+        <!-- Pipeline Settings -->
+        <div class="inspector-section">
+          <div class="section-head">
+            <h3>Pipeline Configuration</h3>
+            <span id="badge-seg-backend" class="status-pill pill-muted">YOLO26 Ready</span>
+          </div>
+
+          <div class="stage-checks">
+            <label><input type="checkbox" id="chk-stage-osm" checked /> 1. Download OSM Footprints</label>
+            <label><input type="checkbox" id="chk-stage-segment" checked /> 2. YOLO26 Building Segmentation</label>
+            <label><input type="checkbox" id="chk-stage-calibrate" checked /> 3. Height Match &amp; Camera Pose Fit</label>
+            <label><input type="checkbox" id="chk-stage-reconstruct" checked /> 4. 3D Facade Texture Baking</label>
+          </div>
+
+          <div class="form-grid-2">
+            <label class="field">
+              <span>YOLO26 Model</span>
+              <select id="select-yolo-model">
+                <option value="yolo26s-sem.pt">yolo26s-sem (Cityscapes)</option>
+                <option value="yolo26n-sem.pt">yolo26n-sem (Fast)</option>
+                <option value="yolo26m-sem.pt">yolo26m-sem (High Acc)</option>
+                <option value="yolo26s-seg.pt">yolo26s-seg (COCO Inst)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Scope</span>
+              <select id="select-scope">
+                <option value="selected">Selected (or All)</option>
+                <option value="all">All Buildings</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Facade Res (px)</span>
+              <select id="select-tex-res">
+                <option value="256">256 px (Fast)</option>
+                <option value="512" selected>512 px (Balanced)</option>
+                <option value="768">768 px (Crisp)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>OSM Padding (m)</span>
+              <input id="input-osm-pad" type="number" min="20" max="500" step="10" value="80" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Selected Building Inspector -->
+        <div class="inspector-section" id="sec-building">
+          <div class="section-head">
+            <h3>Selected Building</h3>
+            <span id="bldg-status-pill" class="status-pill pill-muted">None</span>
+          </div>
+
+          <div id="bldg-empty-msg" class="muted-note">
+            Click a building prism in the 3D viewer to inspect height, facades, and observing cameras.
+          </div>
+
+          <div id="bldg-details" class="hidden">
+            <div class="kv-row"><span>Name</span><strong id="bldg-name">—</strong></div>
+            <div class="kv-row"><span>OSM ID</span><code id="bldg-osm-id" class="mono">—</code></div>
+            <div class="kv-row"><span>Observing Views</span><span id="bldg-cam-count" class="mono">0</span></div>
+            <div class="kv-row"><span>OSM vs Matched H</span><span id="bldg-heights-info" class="mono">—</span></div>
+            <div class="kv-row"><span>Height Confidence</span><span id="bldg-height-conf" class="mono">—</span></div>
+            <div class="kv-row"><span>Alignment IoU</span><span id="bldg-align-iou" class="mono">—</span></div>
+
+            <div class="slider-control">
+              <div class="slider-label">
+                <span>Prism Height (m)</span>
+                <input id="num-bldg-height" type="number" min="2" max="200" step="0.5" value="12" class="mono mini-num" />
+              </div>
+              <input id="slider-bldg-height" type="range" min="3" max="80" step="0.25" value="12" />
+            </div>
+
+            <div class="inline-actions">
+              <button id="btn-bldg-reconstruct" class="btn btn-secondary btn-sm">Reconstruct Selected</button>
+              <button id="btn-bldg-deselect" class="btn btn-ghost btn-sm">Deselect</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Camera Calibration Inspector -->
+        <div class="inspector-section" id="sec-camera">
+          <div class="section-head">
+            <h3>Camera Pose &amp; FOV Fit</h3>
+            <button id="btn-cam-reset-adj" class="link-btn" title="Reset camera adjustments to raw manifest metadata">Reset</button>
+          </div>
+
+          <div id="cam-empty-msg" class="muted-note">
+            Select a street-view camera in 3D or the 2D dropdown to fine-tune GPS position, angles, and FOV.
+          </div>
+
+          <div id="cam-details" class="hidden">
+            <div class="kv-row"><span>Capture</span><code id="cam-filename" class="mono">—</code></div>
+            <div class="kv-row"><span>GPS</span><span id="cam-gps" class="mono">—</span></div>
+            <div class="kv-row"><span>Building Pixels</span><span id="cam-bldg-ratio" class="mono">—</span></div>
+            <div class="kv-row"><span>Alignment IoU</span><span id="cam-iou" class="mono">—</span></div>
+
+            <div class="calib-sliders">
+              <div class="slider-control compact">
+                <div class="slider-label"><span>&Delta;X East (m)</span><span id="val-dx" class="mono">0.00</span></div>
+                <input id="sl-dx" type="range" min="-6" max="6" step="0.05" value="0" />
+              </div>
+              <div class="slider-control compact">
+                <div class="slider-label"><span>&Delta;Z North (m)</span><span id="val-dz" class="mono">0.00</span></div>
+                <input id="sl-dz" type="range" min="-6" max="6" step="0.05" value="0" />
+              </div>
+              <div class="slider-control compact">
+                <div class="slider-label"><span>&Delta;Y Height (m)</span><span id="val-dy" class="mono">0.00</span></div>
+                <input id="sl-dy" type="range" min="-3" max="3" step="0.05" value="0" />
+              </div>
+              <div class="slider-control compact">
+                <div class="slider-label"><span>&Delta;Yaw (&deg;)</span><span id="val-dyaw" class="mono">0.00</span></div>
+                <input id="sl-dyaw" type="range" min="-20" max="20" step="0.1" value="0" />
+              </div>
+              <div class="slider-control compact">
+                <div class="slider-label"><span>&Delta;Pitch (&deg;)</span><span id="val-dpitch" class="mono">0.00</span></div>
+                <input id="sl-dpitch" type="range" min="-15" max="15" step="0.1" value="0" />
+              </div>
+              <div class="slider-control compact">
+                <div class="slider-label"><span>&Delta;Roll (&deg;)</span><span id="val-droll" class="mono">0.00</span></div>
+                <input id="sl-droll" type="range" min="-10" max="10" step="0.1" value="0" />
+              </div>
+              <div class="slider-control compact">
+                <div class="slider-label"><span>&Delta;FOV (&deg;)</span><span id="val-dfov" class="mono">0.00</span></div>
+                <input id="sl-dfov" type="range" min="-20" max="20" step="0.1" value="0" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Non-Blocking Progress & Telemetry Dock -->
+    <footer id="progress-dock">
+      <div class="progress-summary">
+        <div class="progress-meta">
+          <span id="job-state-dot" class="state-dot state-idle"></span>
+          <strong id="job-message">Ready</strong>
+          <span id="job-timing" class="mono muted"></span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div id="global-progress-fill" class="progress-bar-fill" style="width: 0%"></div>
+        </div>
+        <span id="global-progress-pct" class="mono pct-label">0%</span>
+        <button id="btn-toggle-logs" class="btn btn-ghost btn-xs">Logs</button>
+      </div>
+
+      <div id="stage-progress-row" class="stage-progress-row"></div>
+
+      <div id="log-drawer" class="log-drawer hidden">
+        <div id="log-list" class="log-list mono"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Save / Restore Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h3 id="modal-title">Session</h3>
+        <button id="modal-close" class="btn btn-ghost btn-xs">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

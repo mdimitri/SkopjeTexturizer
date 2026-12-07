@@ -1,0 +1,297 @@
+"""FastAPI application for SkopjeTexturizer."""
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from .config import DEFAULT_YOLO_MODEL, FRONTEND_DIR, MASKS_DIR, TEXTURES_DIR
+from .geometry import compute_visibility_links, project_building_to_camera
+from .job_manager import PipelineJobManager
+from .manifest_loader import generate_skopje_demo_dataset, load_manifest
+from .models import (
+    BuildingUpdateRequest,
+    CameraUpdateRequest,
+    DatasetConfigRequest,
+    PipelineRunRequest,
+    SaveSessionRequest,
+)
+from .segmentation import CITYSCAPES_CLASSES, segmenter
+from .state_store import workspace
+
+app = FastAPI(title="SkopjeTexturizer", version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+job_manager = PipelineJobManager(workspace)
+
+
+@app.get("/api/state")
+async def get_state() -> Dict[str, Any]:
+    return {
+        "data_dir": workspace.data_dir,
+        "manifest_path": workspace.manifest_path,
+        "origin_lat": workspace.origin_lat,
+        "origin_lon": workspace.origin_lon,
+        "is_demo": workspace.is_demo,
+        "revision": workspace.revision,
+        "meta": workspace.meta,
+        "default_yolo_model": DEFAULT_YOLO_MODEL,
+        "segmentation_backend": segmenter.backend_label,
+        "cityscapes_classes": {
+            str(k): {"name": v[0], "rgb": list(v[1])}
+            for k, v in CITYSCAPES_CLASSES.items()
+        },
+        "cameras": [c.model_dump() for c in workspace.cameras.values()],
+        "buildings": [b.model_dump() for b in workspace.buildings.values()],
+        "job": job_manager.status.model_dump(),
+        "sessions": workspace.list_sessions(),
+    }
+
+
+@app.post("/api/dataset/load")
+async def api_load_dataset(req: DatasetConfigRequest) -> Dict[str, Any]:
+    loop = asyncio.get_running_loop()
+    try:
+        cameras, proj, meta = await loop.run_in_executor(
+            job_manager.executor,
+            load_manifest,
+            req.data_dir,
+            req.manifest_path,
+            req.max_images,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    workspace.buildings = {}
+    workspace.set_cameras(cameras, proj, meta, is_demo=False)
+    await job_manager.emit_log(
+        "success",
+        f"Loaded {len(cameras)} street-view captures from {meta['manifest_path']}",
+    )
+    await job_manager.broadcast("workspace_updated", {"reason": "dataset_loaded"})
+    return await get_state()
+
+
+@app.post("/api/dataset/demo")
+async def api_load_demo() -> Dict[str, Any]:
+    loop = asyncio.get_running_loop()
+    demo_dir, demo_buildings, proj = await loop.run_in_executor(
+        job_manager.executor,
+        generate_skopje_demo_dataset,
+    )
+    cameras, proj2, meta = await loop.run_in_executor(
+        job_manager.executor,
+        load_manifest,
+        str(demo_dir),
+        None,
+        None,
+    )
+    workspace.set_cameras(cameras, proj2, meta, is_demo=True)
+    workspace.set_buildings(demo_buildings)
+    await job_manager.emit_log(
+        "success",
+        f"Loaded Skopje Demo Dataset ({len(cameras)} street-view cameras, {len(demo_buildings)} buildings).",
+    )
+    await job_manager.broadcast("workspace_updated", {"reason": "demo_loaded"})
+    return await get_state()
+
+
+@app.post("/api/pipeline/proceed")
+async def api_pipeline_proceed(req: Optional[PipelineRunRequest] = None) -> Dict[str, Any]:
+    status = await job_manager.start_or_resume(req)
+    return status.model_dump()
+
+
+@app.post("/api/pipeline/pause")
+async def api_pipeline_pause() -> Dict[str, Any]:
+    status = await job_manager.pause()
+    return status.model_dump()
+
+
+@app.post("/api/pipeline/stop")
+async def api_pipeline_stop() -> Dict[str, Any]:
+    status = await job_manager.stop()
+    return status.model_dump()
+
+
+@app.get("/api/cameras/{cam_id}/image")
+async def api_camera_image(cam_id: str) -> FileResponse:
+    cam = workspace.cameras.get(cam_id)
+    if not cam:
+        raise HTTPException(status_code=404, detail="Camera not found")
+    p = Path(cam.image_path)
+    if not p.exists():
+        raise HTTPException(status_code=404, detail=f"Image file missing: {p}")
+    return FileResponse(str(p), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/api/cameras/{cam_id}/mask")
+async def api_camera_mask(cam_id: str) -> FileResponse:
+    p = MASKS_DIR / f"{cam_id}_mask.png"
+    if not p.exists():
+        raise HTTPException(status_code=404, detail="Mask not yet computed")
+    return FileResponse(str(p), media_type="image/png", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/api/cameras/{cam_id}/overlay")
+async def api_camera_overlay(cam_id: str) -> FileResponse:
+    p = MASKS_DIR / f"{cam_id}_overlay.png"
+    if not p.exists():
+        raise HTTPException(status_code=404, detail="Segmentation overlay not yet computed")
+    return FileResponse(str(p), media_type="image/png", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/api/cameras/{cam_id}/projection")
+async def api_camera_projection(
+    cam_id: str,
+    building_ids: Optional[str] = Query(default=None),
+) -> Dict[str, Any]:
+    """Return 2D projected polygons of visible OSM 3D building prisms for this camera."""
+    cam = workspace.cameras.get(cam_id)
+    if not cam:
+        raise HTTPException(status_code=404, detail="Camera not found")
+
+    if building_ids:
+        target_ids = [b for b in building_ids.split(",") if b in workspace.buildings]
+    else:
+        target_ids = cam.visible_building_ids or list(workspace.buildings.keys())
+
+    projections = []
+    for bid in target_ids:
+        b = workspace.buildings[bid]
+        proj = project_building_to_camera(b, cam)
+        if proj["visible"]:
+            proj["name"] = b.name or b.id
+            proj["status"] = b.status
+            projections.append(proj)
+
+    return {
+        "camera_id": cam.id,
+        "width": cam.width,
+        "height": cam.height,
+        "projections": projections,
+    }
+
+
+@app.patch("/api/cameras/{cam_id}")
+async def api_update_camera(cam_id: str, req: CameraUpdateRequest) -> Dict[str, Any]:
+    cam = workspace.cameras.get(cam_id)
+    if not cam:
+        raise HTTPException(status_code=404, detail="Camera not found")
+    cam.adjustments = req.adjustments
+    workspace.bump()
+    await job_manager.broadcast("camera_updated", cam.model_dump())
+    return cam.model_dump()
+
+
+@app.patch("/api/buildings/{building_id}")
+async def api_update_building(building_id: str, req: BuildingUpdateRequest) -> Dict[str, Any]:
+    b = workspace.buildings.get(building_id)
+    if not b:
+        raise HTTPException(status_code=404, detail="Building not found")
+    if req.height is not None:
+        b.height = max(2.0, min(250.0, float(req.height)))
+    if req.roof_shape is not None:
+        b.roof_shape = req.roof_shape
+    workspace.bump()
+    await job_manager.broadcast("building_updated", b.model_dump())
+    return b.model_dump()
+
+
+@app.get("/api/buildings/{building_id}/facade/{facade_idx}.jpg")
+async def api_building_facade(building_id: str, facade_idx: int) -> FileResponse:
+    p = TEXTURES_DIR / building_id / f"facade_{facade_idx}.jpg"
+    if not p.exists():
+        raise HTTPException(status_code=404, detail="Facade texture not reconstructed yet")
+    return FileResponse(str(p), media_type="image/jpeg", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/api/buildings/{building_id}/atlas.jpg")
+async def api_building_atlas(building_id: str) -> FileResponse:
+    p = TEXTURES_DIR / building_id / "atlas.jpg"
+    if not p.exists():
+        raise HTTPException(status_code=404, detail="Facade atlas not reconstructed yet")
+    return FileResponse(str(p), media_type="image/jpeg", headers={"Cache-Control": "no-cache"})
+
+
+@app.post("/api/session/save")
+async def api_save_session(req: SaveSessionRequest) -> Dict[str, Any]:
+    path = workspace.save_session(
+        name=req.name,
+        selected_building_ids=req.selected_building_ids,
+        active_camera_id=req.active_camera_id,
+        ui_state=req.ui_state,
+    )
+    await job_manager.emit_log("success", f"Saved session '{path.stem}' to {path.name}")
+    return {"saved": True, "name": path.stem, "sessions": workspace.list_sessions()}
+
+
+@app.post("/api/session/restore")
+async def api_restore_session(name: str = Query(default="default")) -> Dict[str, Any]:
+    try:
+        restored_ui = workspace.restore_session(name)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    await job_manager.emit_log("success", f"Restored saved session '{name}'.")
+    await job_manager.broadcast("workspace_updated", {"reason": "restored"})
+    state = await get_state()
+    state["restored_ui"] = restored_ui
+    return state
+
+
+@app.get("/api/session/list")
+async def api_list_sessions() -> Dict[str, Any]:
+    return {"sessions": workspace.list_sessions()}
+
+
+@app.post("/api/workspace/clear")
+async def api_clear_workspace() -> Dict[str, Any]:
+    await job_manager.stop()
+    workspace.clear()
+    await job_manager.emit_log("warn", "Workspace cleared.")
+    await job_manager.broadcast("workspace_updated", {"reason": "cleared"})
+    return await get_state()
+
+
+@app.post("/api/workspace/snapshot")
+async def api_apply_snapshot(snap: Dict[str, Any]) -> Dict[str, Any]:
+    """Restore an in-memory snapshot (used by Undo/Redo across workspace-level changes)."""
+    restored_ui = workspace.load_snapshot(snap)
+    await job_manager.broadcast("workspace_updated", {"reason": "undo_redo"})
+    state = await get_state()
+    state["restored_ui"] = restored_ui
+    return state
+
+
+@app.websocket("/ws/events")
+async def ws_events(websocket: WebSocket) -> None:
+    await job_manager.register_ws(websocket)
+    try:
+        while True:
+            # Keepalive / ignore client pings
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        job_manager.unregister_ws(websocket)
+    except Exception:
+        job_manager.unregister_ws(websocket)
+
+
+# Serve static frontend assets
+if FRONTEND_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
+
+
+@app.get("/")
+async def index_page() -> FileResponse:
+    return FileResponse(str(FRONTEND_DIR / "index.html"))

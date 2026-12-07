@@ -1,0 +1,131 @@
+/**
+ * Reactive client-side workspace store.
+ */
+export class AppState {
+  constructor() {
+    this.dataDir = "";
+    this.originLat = 41.9959;
+    this.originLon = 21.4314;
+    this.isDemo = false;
+    this.segmentationBackend = "YOLO26 Ready";
+    this.cameras = new Map();
+    this.buildings = new Map();
+    this.selectedBuildingIds = new Set();
+    this.activeCameraId = null;
+    this.sessions = [];
+    this.job = {
+      state: "idle",
+      overall_percent: 0,
+      message: "Ready",
+      stages: [],
+    };
+    this.textureVersion = 1;
+    this._listeners = new Map();
+  }
+
+  on(event, fn) {
+    if (!this._listeners.has(event)) this._listeners.set(event, new Set());
+    this._listeners.get(event).add(fn);
+    return () => this._listeners.get(event).delete(fn);
+  }
+
+  emit(event, payload) {
+    const fns = this._listeners.get(event);
+    if (fns) {
+      for (const fn of fns) fn(payload);
+    }
+  }
+
+  hydrateFromServer(payload) {
+    this.dataDir = payload.data_dir || this.dataDir;
+    this.originLat = payload.origin_lat ?? this.originLat;
+    this.originLon = payload.origin_lon ?? this.originLon;
+    this.isDemo = Boolean(payload.is_demo);
+    this.segmentationBackend = payload.segmentation_backend || this.segmentationBackend;
+    this.sessions = payload.sessions || [];
+    if (payload.job) this.job = payload.job;
+
+    this.cameras.clear();
+    for (const c of payload.cameras || []) {
+      this.cameras.set(c.id, c);
+    }
+
+    this.buildings.clear();
+    for (const b of payload.buildings || []) {
+      this.buildings.set(b.id, b);
+    }
+
+    // Prune stale selection IDs
+    for (const id of [...this.selectedBuildingIds]) {
+      if (!this.buildings.has(id)) this.selectedBuildingIds.delete(id);
+    }
+
+    if (payload.restored_ui) {
+      this.selectedBuildingIds = new Set(
+        (payload.restored_ui.selected_building_ids || []).filter((id) => this.buildings.has(id))
+      );
+      if (payload.restored_ui.active_camera_id && this.cameras.has(payload.restored_ui.active_camera_id)) {
+        this.activeCameraId = payload.restored_ui.active_camera_id;
+      }
+    }
+
+    if (!this.activeCameraId || !this.cameras.has(this.activeCameraId)) {
+      const firstCam = this.cameras.values().next().value;
+      this.activeCameraId = firstCam ? firstCam.id : null;
+    }
+
+    this.textureVersion += 1;
+    this.emit("hydrated", this);
+  }
+
+  upsertBuilding(b) {
+    this.buildings.set(b.id, b);
+    this.textureVersion += 1;
+    this.emit("building", b);
+  }
+
+  upsertCamera(c) {
+    this.cameras.set(c.id, c);
+    this.emit("camera", c);
+  }
+
+  setSelection(idsArray) {
+    this.selectedBuildingIds = new Set(idsArray.filter((id) => this.buildings.has(id)));
+    // Auto-focus first observing camera of primary selected building if current camera doesn't see it
+    const primary = this.getPrimarySelectedBuilding();
+    if (primary && primary.observing_camera_ids && primary.observing_camera_ids.length) {
+      if (!primary.observing_camera_ids.includes(this.activeCameraId)) {
+        this.activeCameraId = primary.observing_camera_ids[0];
+        this.emit("active_camera", this.activeCameraId);
+      }
+    }
+    this.emit("selection", [...this.selectedBuildingIds]);
+  }
+
+  setActiveCamera(camId) {
+    if (camId && !this.cameras.has(camId)) return;
+    this.activeCameraId = camId;
+    this.emit("active_camera", camId);
+  }
+
+  getPrimarySelectedBuilding() {
+    for (const id of this.selectedBuildingIds) {
+      return this.buildings.get(id) || null;
+    }
+    return null;
+  }
+
+  createLocalSnapshot() {
+    return {
+      version: 1,
+      data_dir: this.dataDir,
+      origin_lat: this.originLat,
+      origin_lon: this.originLon,
+      is_demo: this.isDemo,
+      cameras: [...this.cameras.values()].map((c) => structuredClone(c)),
+      buildings: [...this.buildings.values()].map((b) => structuredClone(b)),
+      selected_building_ids: [...this.selectedBuildingIds],
+      active_camera_id: this.activeCameraId,
+    };
+  }
+}
