@@ -25,14 +25,13 @@ echo Installing project requirements...
 if errorlevel 1 goto setup_failed
 
 echo Google Chrome must be installed for Street View capture.
-echo Starting SkopjeTexturizer Studio on http://localhost:8000 ...
+echo Starting SkopjeTexturizer backend in its own Command Prompt...
+start "SkopjeTexturizer Backend" cmd /k ""%~dp0.venv\Scripts\python.exe" "%~dp0run.py""
 start "" /b powershell.exe -NoProfile -WindowStyle Hidden -Command "$deadline = (Get-Date).AddSeconds(90); while ((Get-Date) -lt $deadline) { if (Test-NetConnection 127.0.0.1 -Port 8000 -InformationLevel Quiet) { Start-Process 'http://localhost:8000'; exit }; Start-Sleep -Milliseconds 500 }"
-".venv\Scripts\python.exe" run.py
-set "APP_EXIT_CODE=%ERRORLEVEL%"
 echo.
-echo SkopjeTexturizer stopped.
-pause
-exit /b %APP_EXIT_CODE%
+echo The backend stays in the "SkopjeTexturizer Backend" Command Prompt.
+echo Press Ctrl+C in that window to stop the backend. Closing the browser does not stop it.
+exit /b 0
 
 :setup_failed
 echo.
