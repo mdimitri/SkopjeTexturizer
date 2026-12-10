@@ -72,7 +72,17 @@ async def fetch_osm_buildings(
     if not cameras:
         return []
 
-    south, west, north, east = compute_cameras_bbox(cameras, padding_m=padding_m)
+    bounds = compute_cameras_bbox(cameras, padding_m=padding_m)
+    return await fetch_osm_buildings_in_bounds(bounds, proj, progress_cb=progress_cb)
+
+
+async def fetch_osm_buildings_in_bounds(
+    bounds: Tuple[float, float, float, float],
+    proj: LocalProjection,
+    progress_cb: Optional[Callable[[int, int, str], None]] = None,
+) -> List[BuildingPrism]:
+    """Download OSM building footprints within explicit (south, west, north, east) bounds."""
+    south, west, north, east = bounds
     bbox_key = f"{south:.5f},{west:.5f},{north:.5f},{east:.5f}"
     cache_hash = hashlib.sha256(bbox_key.encode("utf-8")).hexdigest()[:16]
     cache_file = OSM_CACHE_DIR / f"osm_buildings_{cache_hash}.json"

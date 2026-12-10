@@ -39,3 +39,12 @@ python run.py --data-dir "D:\SkopjeTexturizer\points_skopje_height_10k"
 ```
 
 Then open `http://localhost:8000` in your browser.
+
+## Small-Region Workflow
+
+1. Click **Choose Region**, draw a rectangle over a small part of Skopje, then load its OSM buildings. The region is limited to 2 km in each dimension.
+2. Click **Plan Views** to create a SkopjeImagery batch JSON. The planner requests up to three facade views per building, aimed from just outside each building's longest OSM edges.
+3. From the SkopjeImagery checkout, run the command shown by the app. It writes the requested images and `manifest.csv` into the capture folder.
+4. In SkopjeTexturizer, load that capture folder with **Load Manifest**, then run the segmentation, calibration, and facade reconstruction stages. The selected OSM region and its projection remain active when the manifest is loaded.
+
+The capture plan is written under `cache/capture_plans/`; captured files go under `captures/`. The batch JSON matches the `--batch` input format in [SkopjeImagery](https://github.com/mdimitri/SkopjeImagery).

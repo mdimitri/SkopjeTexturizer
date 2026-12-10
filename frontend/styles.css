@@ -670,6 +670,11 @@ html, body {
   overflow: hidden;
 }
 
+.modal-card.region-modal { width: min(940px, 94vw); }
+.region-map { width: 100%; height: min(62vh, 560px); border: 1px solid var(--border); border-radius: 6px; }
+.region-hint { color: var(--ink-secondary); line-height: 1.45; }
+.capture-command { white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px; border-radius: 6px; background: #f1f5f9; font-family: var(--font-mono); font-size: 11px; }
+
 .modal-head {
   display: flex;
   align-items: center;

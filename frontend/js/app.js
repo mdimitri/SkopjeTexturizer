@@ -63,7 +63,86 @@ function openModal(title, bodyHtml, footerButtons) {
 }
 
 function closeModal() {
+  const card = document.querySelector(".modal-card");
+  if (card) card.classList.remove("region-modal");
+  if (window.regionPickerMap) {
+    window.regionPickerMap.remove();
+    window.regionPickerMap = null;
+  }
   document.getElementById("modal-backdrop").classList.add("hidden");
+}
+
+let pickedRegionBounds = null;
+
+function openRegionPicker() {
+  pickedRegionBounds = null;
+  openModal("Choose a Skopje region", `
+    <p class="region-hint">Draw a small rectangle over the area to process. Buildings inside it will be loaded from OpenStreetMap.</p>
+    <div id="region-map" class="region-map"></div>
+    <div id="region-selection-note" class="muted">Draw a rectangle to continue. Keep it under 2 km wide and tall.</div>`, [
+      { label: "Load OSM Buildings", cls: "btn-primary", onClick: async (close) => {
+        if (!pickedRegionBounds) { toast("Draw a rectangle on the map first.", "error"); return; }
+        try {
+          const next = await api.loadRegion(pickedRegionBounds);
+          state.hydrateFromServer(next);
+          onFullHydrate(true);
+          document.getElementById("btn-capture-plan").disabled = state.buildings.size === 0;
+          close();
+          toast(`Loaded ${state.buildings.size} OSM buildings.`, "success");
+        } catch (err) { toast(err.message, "error"); }
+      }},
+      { label: "Cancel", onClick: (close) => close() },
+    ]);
+  document.querySelector(".modal-card").classList.add("region-modal");
+  requestAnimationFrame(() => {
+    const map = L.map("region-map").setView([41.998, 21.425], 13);
+    window.regionPickerMap = map;
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+    const drawn = new L.FeatureGroup();
+    map.addLayer(drawn);
+    map.addControl(new L.Control.Draw({
+      draw: { polygon: false, polyline: false, circle: false, circlemarker: false, marker: false, rectangle: true },
+      edit: { featureGroup: drawn, edit: false, remove: true },
+    }));
+    map.on(L.Draw.Event.CREATED, (ev) => {
+      drawn.clearLayers();
+      drawn.addLayer(ev.layer);
+      const b = ev.layer.getBounds();
+      pickedRegionBounds = { south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() };
+      document.getElementById("region-selection-note").textContent = `Selected ${b.getSouth().toFixed(5)}, ${b.getWest().toFixed(5)} to ${b.getNorth().toFixed(5)}, ${b.getEast().toFixed(5)}.`;
+    });
+    map.on(L.Draw.Event.DELETED, () => { pickedRegionBounds = null; });
+    setTimeout(() => map.invalidateSize(), 50);
+  });
+}
+
+async function prepareCapturePlan() {
+  try {
+    const result = await api.createCapturePlan(3);
+    const planJson = JSON.stringify(result.plan, null, 2);
+    const fileName = result.plan_path.split(/[\\/]/).pop();
+    const outDir = result.capture_dir;
+    document.getElementById("input-data-dir").value = outDir;
+    openModal("Street View capture plan", `
+      <p class="region-hint">Prepared <strong>${result.point_count}</strong> views across <strong>${result.building_count}</strong> buildings. The JSON follows SkopjeImagery's <code>--batch</code> format.</p>
+      <p class="region-hint">Run the capture command from the SkopjeImagery checkout. When it finishes, load the output folder's <code>manifest.csv</code> here.</p>
+      <pre class="capture-command">python "&lt;SkopjeImagery path&gt;/streetview_capture.py" --batch "${result.plan_path}" -o "${outDir}" --delay 8</pre>
+      <button id="btn-download-plan" class="btn btn-secondary">Download plan JSON</button>
+      <div class="muted">Each request aims at one of the building's longest OSM facades. Google may snap to a nearby panorama.</div>`, [
+      { label: "Done", onClick: (close) => close() },
+    ]);
+    document.getElementById("btn-download-plan").onclick = () => {
+      const blob = new Blob([planJson], { type: "application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = fileName;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    };
+  } catch (err) { toast(err.message, "error"); }
 }
 
 document.getElementById("modal-close").onclick = closeModal;
@@ -793,6 +872,7 @@ window.addEventListener("keydown", async (ev) => {
 // ---------------------------------------------------------------------------
 function onFullHydrate(fitCamera = false) {
   document.getElementById("input-data-dir").value = state.dataDir || "";
+  document.getElementById("btn-capture-plan").disabled = !state.meta?.region_bounds || state.buildings.size === 0;
   viewer3d.rebuildAll();
   if (fitCamera) viewer3d.fitScene("iso");
   syncBuildingInspector();
@@ -802,6 +882,9 @@ function onFullHydrate(fitCamera = false) {
   if (viewer2d.mode === "atlas") viewer2d.loadAtlasForSelected();
   else viewer2d.loadActiveCamera();
 }
+
+document.getElementById("btn-region").onclick = openRegionPicker;
+document.getElementById("btn-capture-plan").onclick = prepareCapturePlan;
 
 connectEvents(async (msg) => {
   if (msg.type === "job_status") {

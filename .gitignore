@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 cache/
+captures/
 saved_sessions/
 demo_data/
 points_skopje_height_10k/

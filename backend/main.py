@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import math
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -10,17 +11,21 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .config import DEFAULT_YOLO_MODEL, FRONTEND_DIR, MASKS_DIR, TEXTURES_DIR
-from .geometry import compute_visibility_links, project_building_to_camera
+from .config import BASE_DIR, DEFAULT_YOLO_MODEL, FRONTEND_DIR, MASKS_DIR, TEXTURES_DIR
+from .geometry import LocalProjection, compute_visibility_links, project_building_to_camera
+from .capture_planner import build_capture_plan, save_capture_plan
 from .job_manager import PipelineJobManager
 from .manifest_loader import generate_skopje_demo_dataset, load_manifest
 from .models import (
     BuildingUpdateRequest,
+    CapturePlanRequest,
     CameraUpdateRequest,
     DatasetConfigRequest,
     PipelineRunRequest,
+    RegionBoundsRequest,
     SaveSessionRequest,
 )
+from .osm_client import fetch_osm_buildings_in_bounds
 from .segmentation import CITYSCAPES_CLASSES, segmenter
 from .state_store import workspace
 
@@ -73,14 +78,72 @@ async def api_load_dataset(req: DatasetConfigRequest) -> Dict[str, Any]:
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    workspace.buildings = {}
-    workspace.set_cameras(cameras, proj, meta, is_demo=False)
+    region_bounds = workspace.meta.get("region_bounds") if workspace.meta else None
+    if region_bounds and workspace.buildings:
+        for cam in cameras:
+            cam.x, cam.z = workspace.projection.to_local(cam.lat, cam.lon)
+        meta["region_bounds"] = region_bounds
+        workspace.set_cameras(cameras, workspace.projection, meta, is_demo=False)
+    else:
+        workspace.buildings = {}
+        workspace.set_cameras(cameras, proj, meta, is_demo=False)
     await job_manager.emit_log(
         "success",
         f"Loaded {len(cameras)} street-view captures from {meta['manifest_path']}",
     )
     await job_manager.broadcast("workspace_updated", {"reason": "dataset_loaded"})
     return await get_state()
+
+
+@app.post("/api/region/osm")
+async def api_select_region(req: RegionBoundsRequest) -> Dict[str, Any]:
+    """Load every OSM building in a small user-drawn map rectangle."""
+    if not (-90 <= req.south < req.north <= 90 and -180 <= req.west < req.east <= 180):
+        raise HTTPException(status_code=400, detail="Draw a valid rectangle on the map.")
+    center_lat = (req.south + req.north) * 0.5
+    width_m = (req.east - req.west) * 111320.0 * max(0.1, abs(math.cos(math.radians(center_lat))))
+    height_m = (req.north - req.south) * 111320.0
+    if width_m > 2000 or height_m > 2000 or width_m * height_m > 2_000_000:
+        raise HTTPException(status_code=400, detail="Select a smaller region (up to 2 km wide and tall).")
+    bounds = {"south": req.south, "west": req.west, "north": req.north, "east": req.east}
+    proj = LocalProjection(center_lat, (req.west + req.east) * 0.5)
+    try:
+        buildings = await fetch_osm_buildings_in_bounds((req.south, req.west, req.north, req.east), proj)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    await job_manager.stop()
+    workspace.cameras = {}
+    workspace.projection = proj
+    workspace.origin_lat = proj.origin_lat
+    workspace.origin_lon = proj.origin_lon
+    workspace.is_demo = False
+    workspace.meta = {"region_bounds": bounds, "region_width_m": round(width_m), "region_height_m": round(height_m)}
+    workspace.manifest_path = None
+    workspace.set_buildings(buildings)
+    await job_manager.emit_log("success", f"Loaded {len(buildings)} OSM buildings in selected region.")
+    await job_manager.broadcast("workspace_updated", {"reason": "region_loaded"})
+    return await get_state()
+
+
+@app.post("/api/region/capture-plan")
+async def api_region_capture_plan(req: CapturePlanRequest) -> Dict[str, Any]:
+    if not workspace.buildings or not workspace.meta.get("region_bounds"):
+        raise HTTPException(status_code=400, detail="Select a map region and load its OSM buildings first.")
+    try:
+        plan = build_capture_plan(list(workspace.buildings.values()), workspace.projection, req.views_per_building)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    plan_path = save_capture_plan(plan)
+    capture_dir = BASE_DIR / "captures" / plan_path.stem
+    await job_manager.emit_log("info", f"Prepared {len(plan['points'])} Street View requests for SkopjeImagery.")
+    return {
+        "point_count": len(plan["points"]),
+        "building_count": len(workspace.buildings),
+        "views_per_building": req.views_per_building,
+        "plan_path": str(plan_path),
+        "capture_dir": str(capture_dir),
+        "plan": plan,
+    }
 
 
 @app.post("/api/dataset/demo")

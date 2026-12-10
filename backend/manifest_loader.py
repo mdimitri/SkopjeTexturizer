@@ -29,6 +29,12 @@ _COL_ALIASES = {
     "width": ["width", "img_width", "w"],
     "height": ["height", "img_height", "h"],
     "pano_id": ["pano_id", "panoid", "panorama_id"],
+    "pano_lat": ["pano_lat", "panorama_lat"],
+    "pano_lon": ["pano_lng", "pano_lon", "panorama_lng", "panorama_lon"],
+    "pano_yaw": ["pano_heading", "panorama_heading"],
+    "pano_pitch": ["pano_pitch", "panorama_pitch"],
+    "pano_fov": ["pano_fov", "panorama_fov"],
+    "is_street_view": ["is_street_view"],
 }
 
 
@@ -96,6 +102,12 @@ def load_manifest(
         c_w = _find_col(headers, "width")
         c_h = _find_col(headers, "height")
         c_pano = _find_col(headers, "pano_id")
+        c_pano_lat = _find_col(headers, "pano_lat")
+        c_pano_lon = _find_col(headers, "pano_lon")
+        c_pano_yaw = _find_col(headers, "pano_yaw")
+        c_pano_pitch = _find_col(headers, "pano_pitch")
+        c_pano_fov = _find_col(headers, "pano_fov")
+        c_is_street_view = _find_col(headers, "is_street_view")
 
         if not c_lat or not c_lon:
             raise ValueError(
@@ -105,6 +117,8 @@ def load_manifest(
         for idx, row in enumerate(reader):
             if max_images and len(captures) >= max_images:
                 break
+            if c_is_street_view and (row.get(c_is_street_view) or "").strip().lower() in ("0", "false", "no"):
+                continue
             lat = _parse_float(row, c_lat, float("nan"))
             lon = _parse_float(row, c_lon, float("nan"))
             if math.isnan(lat) or math.isnan(lon):
@@ -138,6 +152,11 @@ def load_manifest(
             if w <= 0 or h <= 0:
                 w, h = 1024, 768
 
+            # SkopjeImagery records both the requested point and Google's snapped panorama.
+            # Use the actual panorama pose when it is available for accurate projection.
+            lat = _parse_float(row, c_pano_lat, lat)
+            lon = _parse_float(row, c_pano_lon, lon)
+
             captures.append(
                 CameraCapture(
                     id=cap_id,
@@ -146,10 +165,10 @@ def load_manifest(
                     lat=lat,
                     lon=lon,
                     y=_parse_float(row, c_cam_h, 2.5),
-                    yaw=_parse_float(row, c_yaw, 0.0) % 360.0,
-                    pitch=_parse_float(row, c_pitch, 5.0),
+                    yaw=_parse_float(row, c_pano_yaw, _parse_float(row, c_yaw, 0.0)) % 360.0,
+                    pitch=_parse_float(row, c_pano_pitch, _parse_float(row, c_pitch, 5.0)),
                     roll=_parse_float(row, c_roll, 0.0),
-                    fov=_parse_float(row, c_fov, 85.0),
+                    fov=_parse_float(row, c_pano_fov, _parse_float(row, c_fov, 85.0)),
                     width=w,
                     height=h,
                     pano_id=(row.get(c_pano) or None) if c_pano else None,

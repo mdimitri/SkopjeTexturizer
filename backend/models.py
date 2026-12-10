@@ -105,6 +105,17 @@ class DatasetConfigRequest(BaseModel):
     max_images: Optional[int] = None
 
 
+class RegionBoundsRequest(BaseModel):
+    south: float
+    west: float
+    north: float
+    east: float
+
+
+class CapturePlanRequest(BaseModel):
+    views_per_building: int = Field(default=3, ge=1, le=4)
+
+
 class PipelineRunRequest(BaseModel):
     building_ids: Optional[List[str]] = None
     stages: List[str] = Field(

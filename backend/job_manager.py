@@ -13,7 +13,7 @@ from .calibration import calibrate_camera_pose, estimate_building_height_multivi
 from .facade_reconstructor import reconstruct_building_facades
 from .geometry import compute_visibility_links
 from .models import JobStatus, PipelineRunRequest, PipelineStageProgress
-from .osm_client import fetch_osm_buildings
+from .osm_client import fetch_osm_buildings, fetch_osm_buildings_in_bounds
 from .segmentation import segmenter
 from .state_store import WorkspaceState
 
@@ -258,12 +258,22 @@ class PipelineJobManager:
             self._recalc_overall()
             asyncio.create_task(self._broadcast_status())
 
-        buildings = await fetch_osm_buildings(
-            list(self.state.cameras.values()),
-            self.state.projection,
-            padding_m=req.osm_padding_m,
-            progress_cb=_prog,
-        )
+        region_bounds = self.state.meta.get("region_bounds") if self.state.meta else None
+        if region_bounds:
+            bounds = (
+                region_bounds["south"], region_bounds["west"],
+                region_bounds["north"], region_bounds["east"],
+            )
+            buildings = await fetch_osm_buildings_in_bounds(
+                bounds, self.state.projection, progress_cb=_prog
+            )
+        else:
+            buildings = await fetch_osm_buildings(
+                list(self.state.cameras.values()),
+                self.state.projection,
+                padding_m=req.osm_padding_m,
+                progress_cb=_prog,
+            )
         self.state.set_buildings(buildings)
         stage.message = f"Loaded {len(buildings)} OSM buildings"
         await self.emit_log("success", f"Downloaded {len(buildings)} OSM building footprints and computed camera sightlines.")

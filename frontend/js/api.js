@@ -29,6 +29,16 @@ export const api = {
 
   loadDemo: () => request("/api/dataset/demo", { method: "POST" }),
 
+  loadRegion: (bounds) => request("/api/region/osm", {
+    method: "POST",
+    body: JSON.stringify(bounds),
+  }),
+
+  createCapturePlan: (viewsPerBuilding = 3) => request("/api/region/capture-plan", {
+    method: "POST",
+    body: JSON.stringify({ views_per_building: viewsPerBuilding }),
+  }),
+
   proceedPipeline: (payload) =>
     request("/api/pipeline/proceed", {
       method: "POST",

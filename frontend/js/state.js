@@ -7,6 +7,7 @@ export class AppState {
     this.originLat = 41.9959;
     this.originLon = 21.4314;
     this.isDemo = false;
+    this.meta = {};
     this.segmentationBackend = "YOLO26 Ready";
     this.cameras = new Map();
     this.buildings = new Map();
@@ -41,6 +42,7 @@ export class AppState {
     this.originLat = payload.origin_lat ?? this.originLat;
     this.originLon = payload.origin_lon ?? this.originLon;
     this.isDemo = Boolean(payload.is_demo);
+    this.meta = payload.meta || {};
     this.segmentationBackend = payload.segmentation_backend || this.segmentationBackend;
     this.sessions = payload.sessions || [];
     if (payload.job) this.job = payload.job;
