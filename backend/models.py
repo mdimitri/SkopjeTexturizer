@@ -54,6 +54,26 @@ class FacadeInfo(BaseModel):
     texture_url: Optional[str] = None
     coverage: float = 0.0    # 0..1 fraction of facade covered by unoccluded building pixels
     source_camera_ids: List[str] = Field(default_factory=list)
+    main_color_rgb: Optional[List[int]] = None
+    color_vote_confidence: float = 0.0
+
+
+class FacadeElementPlacement(BaseModel):
+    id: str
+    model_id: str
+    category: str
+    facade_index: int = 0
+    mount: Literal["facade", "roof"] = "facade"
+    u: float = 0.5             # Normalized facade position from p0 to p1
+    v: float = 0.5             # Normalized facade height from ground to roof
+    width: float = 1.0
+    height: float = 1.0
+    depth: float = 0.2
+    color_rgb: List[int] = Field(default_factory=lambda: [190, 185, 176])
+    fit_confidence: float = 0.0
+    vote_count: int = 0
+    source_camera_ids: List[str] = Field(default_factory=list)
+    source: Literal["fitted", "manual"] = "fitted"
 
 
 class BuildingPrism(BaseModel):
@@ -72,6 +92,8 @@ class BuildingPrism(BaseModel):
     status: Literal["pending", "segmented", "calibrated", "reconstructed"] = "pending"
     observing_camera_ids: List[str] = Field(default_factory=list)
     facades: List[FacadeInfo] = Field(default_factory=list)
+    facade_elements: List[FacadeElementPlacement] = Field(default_factory=list)
+    element_fit_score: float = 0.0
     atlas_url: Optional[str] = None
     height_confidence: float = 0.0
     alignment_score: float = 0.0
@@ -116,8 +138,13 @@ class CapturePlanRequest(BaseModel):
     views_per_building: int = Field(default=3, ge=1, le=4)
 
 
+class ClearWorkspaceRequest(BaseModel):
+    delete_captures: bool = False
+
+
 class PipelineRunRequest(BaseModel):
     building_ids: Optional[List[str]] = None
+    capture_plan_path: Optional[str] = None
     stages: List[str] = Field(
         default_factory=lambda: ["osm", "segment", "calibrate", "reconstruct"]
     )
@@ -131,6 +158,14 @@ class PipelineRunRequest(BaseModel):
 class BuildingUpdateRequest(BaseModel):
     height: Optional[float] = None
     roof_shape: Optional[str] = None
+
+
+class AddFacadeElementRequest(BaseModel):
+    model_id: str
+    facade_index: int = 0
+    u: float = Field(default=0.5, ge=0.0, le=1.0)
+    v: float = Field(default=0.5, ge=0.0, le=1.0)
+    color_rgb: Optional[List[int]] = None
 
 
 class CameraUpdateRequest(BaseModel):

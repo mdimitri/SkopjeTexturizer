@@ -81,7 +81,10 @@ export const api = {
 
   listSessions: () => request("/api/session/list"),
 
-  clearWorkspace: () => request("/api/workspace/clear", { method: "POST" }),
+  clearWorkspace: (deleteCaptures = false) => request("/api/workspace/clear", {
+    method: "POST",
+    body: JSON.stringify({ delete_captures: deleteCaptures }),
+  }),
 
   applySnapshot: (snap) =>
     request("/api/workspace/snapshot", {

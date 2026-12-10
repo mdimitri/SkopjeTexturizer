@@ -1,0 +1,369 @@
+"""
+Street View capture for Skopje.
+
+Opens Google Street View in real Google Chrome (with a persistent profile, so
+your Google login is remembered), points the camera at a location you give it,
+and saves a PNG screenshot.
+
+Usage examples (run from a terminal):
+    python streetview_capture.py "41.9961,21.4317" --heading 90 --pitch 0
+    python streetview_capture.py "Stone Bridge" --heading 180 --fov 75
+    python streetview_capture.py "Kale Fortress" -H 45 -p 10 --clean -o kale.png
+    python streetview_capture.py            # interactive mode, asks for input
+
+Arguments:
+    place       "lat,lng" or a place name (searched inside Skopje)
+    --heading   compass direction 0-360 (0 = north, 90 = east)
+    --pitch     up/down angle, -90 (down) to 90 (up)
+    --fov       zoom / field of view, 10-100 degrees (smaller = more zoom)
+    --clean     hide Google's buttons and overlays, keep only the picture
+    --out       output file (default: captures/<place>_<timestamp>.png)
+    --size      window size, e.g. 1920x1080
+"""
+
+import argparse
+import csv
+import json
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+from typing import Callable, Optional
+
+from playwright.sync_api import sync_playwright
+
+# Chrome refuses automation on your *everyday* profile folder, so the app keeps
+# its own Chrome profile here. Log in to Google in it once; it stays logged in.
+PROFILE_DIR = Path.home() / ".streetview_chrome_profile"
+CAPTURE_DIR = Path(__file__).resolve().parent / "captures"
+
+# Skopje bounding box (lon_min, lat_max, lon_max, lat_min) for place search.
+SKOPJE_VIEWBOX = "21.25,42.08,21.62,41.92"
+
+
+def geocode(name: str) -> tuple[float, float, str]:
+    """Look up a place name in Skopje using OpenStreetMap's free Nominatim service."""
+    params = urllib.parse.urlencode({
+        "q": name,
+        "format": "json",
+        "limit": 1,
+        "viewbox": SKOPJE_VIEWBOX,
+        "bounded": 1,
+    })
+    req = urllib.request.Request(
+        f"https://nominatim.openstreetmap.org/search?{params}",
+        headers={"User-Agent": "streetview-capture/1.0"},
+    )
+    with urllib.request.urlopen(req, timeout=20) as r:
+        results = json.load(r)
+    if not results:
+        raise SystemExit(f"Could not find '{name}' in Skopje. Try other words or use lat,lng.")
+    hit = results[0]
+    return float(hit["lat"]), float(hit["lon"]), hit.get("display_name", name)
+
+
+def parse_place(place: str) -> tuple[float, float, str]:
+    m = re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*", place)
+    if m:
+        return float(m.group(1)), float(m.group(2)), place
+    return geocode(place)
+
+
+def street_view_url(lat, lng, heading, pitch, fov) -> str:
+    # Official Google Maps URL format for opening Street View.
+    q = urllib.parse.urlencode({
+        "api": 1,
+        "map_action": "pano",
+        "viewpoint": f"{lat},{lng}",
+        "heading": heading,
+        "pitch": pitch,
+        "fov": fov,
+    })
+    return f"https://www.google.com/maps/@?{q}"
+
+
+# Hides everything on the page except the Street View picture (the largest canvas).
+HIDE_UI_JS = """
+() => {
+  const canvases = [...document.querySelectorAll('canvas')];
+  if (!canvases.length) return false;
+  const big = canvases.reduce((a, b) =>
+      (a.clientWidth * a.clientHeight >= b.clientWidth * b.clientHeight) ? a : b);
+  const keep = new Set();
+  for (let el = big; el; el = el.parentElement) keep.add(el);
+  for (const el of document.body.querySelectorAll('*')) {
+    if (!keep.has(el) && !big.contains(el)) el.style.setProperty('visibility', 'hidden', 'important');
+  }
+  return true;
+}
+"""
+
+
+def output_path(place, heading, pitch, out):
+    if out is None:
+        slug = re.sub(r"[^A-Za-z0-9]+", "_", place).strip("_")[:40] or "place"
+        out = CAPTURE_DIR / f"{slug}_h{heading:g}_p{pitch:g}_{datetime.now():%Y%m%d_%H%M%S}.png"
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    return out
+
+
+def open_browser(p, size):
+    w, h = (int(x) for x in size.lower().split("x"))
+    PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+    ctx = p.chromium.launch_persistent_context(
+        user_data_dir=str(PROFILE_DIR),
+        channel="chrome",            # use your installed Google Chrome
+        headless=False,
+        viewport={"width": w, "height": h},
+        args=["--lang=en-US"],
+    )
+    page = ctx.pages[0] if ctx.pages else ctx.new_page()
+    return ctx, page
+
+
+# Google's final URL looks like .../@41.98,21.47,3a,90y,32h,115t/...
+# (pano position, fov "y", heading "h", tilt "t" = pitch + 90)
+PANO_RE = re.compile(r"@(-?\d+\.\d+),(-?\d+\.\d+),3a(?:,([\d.]+)y)?(?:,([\d.]+)h)?(?:,([\d.]+)t)?")
+
+
+def parse_final_url(url):
+    m = PANO_RE.search(url)
+    if not m:
+        return None  # not in Street View (e.g. no imagery nearby, map shown instead)
+    lat, lng, fov, h, t = m.groups()
+    return {
+        "pano_lat": float(lat), "pano_lng": float(lng),
+        "pano_fov": float(fov) if fov else None,
+        "pano_heading": float(h) if h else None,
+        "pano_pitch": round(float(t) - 90, 2) if t else None,
+    }
+
+
+def shoot(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb=None):
+    """Open one view in an already-open browser page and save a screenshot."""
+    url = street_view_url(lat, lng, heading, pitch, fov)
+    page.goto(url, wait_until="domcontentloaded", timeout=60_000)
+
+    # Cookie consent / sign-in screens: let the user handle them in the window.
+    if "consent.google" in page.url or "accounts.google" in page.url:
+        print("Google is showing a consent or sign-in page. Finish it in the Chrome window...")
+        deadline = time.monotonic() + 300
+        while "consent.google" in page.url or "accounts.google" in page.url:
+            if control_cb and control_cb():
+                raise RuntimeError("Capture stopped by user")
+            if time.monotonic() >= deadline:
+                raise TimeoutError("Timed out waiting for Google consent or sign-in")
+            page.wait_for_timeout(250)
+        page.goto(url, wait_until="domcontentloaded", timeout=60_000)
+
+    deadline = time.monotonic() + 45
+    while True:
+        if control_cb and control_cb():
+            raise RuntimeError("Capture stopped by user")
+        try:
+            page.wait_for_selector("canvas", state="visible", timeout=250)
+            break
+        except Exception:
+            if time.monotonic() >= deadline:
+                print("  Warning: Street View picture did not appear.")
+                break
+    remaining = wait
+    while remaining > 0:
+        if control_cb and control_cb():
+            raise RuntimeError("Capture stopped by user")
+        interval = min(0.2, remaining)
+        page.wait_for_timeout(interval * 1000)
+        remaining -= interval
+
+    if clean:
+        page.evaluate(HIDE_UI_JS)
+        page.wait_for_timeout(500)
+
+    page.screenshot(path=str(out))
+    return url, page.url
+
+
+def capture(place, heading, pitch, fov, out, clean, size, wait):
+    lat, lng, label = parse_place(place)
+    print(f"Location: {label}  ({lat:.6f}, {lng:.6f})")
+    out = output_path(place, heading, pitch, out)
+    with sync_playwright() as p:
+        ctx, page = open_browser(p, size)
+        url, final = shoot(page, lat, lng, heading, pitch, fov, out, clean, wait)
+        print(f"Saved: {out}")
+        print(f"Final Google URL: {final}")
+        if parse_final_url(final) is None:
+            print("Note: this doesn't look like Street View. Maybe there's no imagery nearby.")
+        ctx.close()
+    return out
+
+
+def bearing(lat1, lon1, lat2, lon2):
+    """Compass bearing in degrees from point 1 to point 2."""
+    import math
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dl = math.radians(lon2 - lon1)
+    x = math.sin(dl) * math.cos(p2)
+    y = math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl)
+    return (math.degrees(math.atan2(x, y)) + 360) % 360
+
+
+def angle_diff(a, b):
+    return abs((a - b + 180) % 360 - 180)
+
+
+def batch(
+    json_path, clean, size, wait, delay, start, limit, out_dir,
+    aim=True, aim_tol=8.0,
+    progress_cb: Optional[Callable[[int, int, str, Optional[dict]], None]] = None,
+    control_cb: Optional[Callable[[], bool]] = None,
+):
+    """Capture every point in a JSON file (format: {"area":..., "points":[{idx,lat,lon,heading,pitch,fov,...}]})."""
+    data = json.loads(Path(json_path).read_text(encoding="utf-8"))
+    points = data["points"] if isinstance(data, dict) else data
+    points = points[start:start + limit] if limit else points[start:]
+    area = data.get("area", Path(json_path).stem) if isinstance(data, dict) else Path(json_path).stem
+    folder = Path(out_dir) if out_dir else CAPTURE_DIR / re.sub(r"[^A-Za-z0-9]+", "_", Path(json_path).stem).strip("_")
+    folder.mkdir(parents=True, exist_ok=True)
+    manifest = folder / "manifest.csv"
+    new_manifest = not manifest.exists()
+    completed_files = set()
+    if manifest.exists():
+        with open(manifest, newline="", encoding="utf-8") as old_mf:
+            for row in csv.DictReader(old_mf):
+                if (row.get("is_street_view") or "").strip().lower() in ("1", "true", "yes"):
+                    completed_files.add(row.get("file", ""))
+
+    print(f"{area}: {len(points)} points -> {folder}  (pause {delay:g}s between views)")
+    with sync_playwright() as p, open(manifest, "a", newline="", encoding="utf-8") as mf:
+        w = csv.writer(mf)
+        if new_manifest:
+            w.writerow(["idx", "file", "lat", "lon", "heading", "pitch", "fov", "osm_building_id",
+                        "pano_lat", "pano_lng", "pano_heading", "pano_pitch", "pano_fov",
+                        "is_street_view", "final_url", "captured_at"])
+        ctx, page = open_browser(p, size)
+        for n, pt in enumerate(points, 1):
+            if n > 1:
+                remaining = delay
+                while remaining > 0:
+                    if control_cb and control_cb():
+                        ctx.close()
+                        return
+                    interval = min(0.2, remaining)
+                    time.sleep(interval)
+                    remaining -= interval
+            if control_cb and control_cb():
+                break
+            idx = pt.get("idx", start + n - 1)
+            bid = pt.get("osm_building_id", "")
+            out = folder / f"{int(idx):04d}_{bid}.png" if bid else folder / f"{int(idx):04d}.png"
+            if out.exists() and out.name in completed_files:
+                print(f"[{n}/{len(points)}] idx {idx}: already saved, skipping")
+                if progress_cb:
+                    progress_cb(n, len(points), f"Already captured {out.name}", None)
+                continue
+            lat, lng = float(pt["lat"]), float(pt.get("lon", pt.get("lng")))
+            heading = float(pt.get("heading", 0))
+            pitch = float(pt.get("pitch", 0))
+            fov = float(pt.get("fov", 90))
+            print(f"[{n}/{len(points)}] idx {idx}: {lat:.6f},{lng:.6f} h={heading:g} p={pitch:g} fov={fov:g}")
+            try:
+                _, final = shoot(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb)
+            except Exception as e:
+                print(f"  Failed: {e}")
+                if progress_cb:
+                    progress_cb(n, len(points), f"Capture failed for {bid or idx}: {e}", None)
+                continue
+            pano = parse_final_url(final)
+            # Google snaps to the nearest panorama, which can be metres away from
+            # the requested point, so the camera may miss the facade. Re-aim at it.
+            fm = pt.get("facade_mid")
+            if aim and pano and fm:
+                want = bearing(pano["pano_lat"], pano["pano_lng"], float(fm["lat"]), float(fm["lon"]))
+                if angle_diff(want, heading) > aim_tol:
+                    print(f"  Panorama is off the requested point; re-aiming heading {heading:g} -> {want:.1f}")
+                    remaining = delay / 2
+                    while remaining > 0:
+                        if control_cb and control_cb():
+                            ctx.close()
+                            return
+                        interval = min(0.2, remaining)
+                        time.sleep(interval)
+                        remaining -= interval
+                    _, final = shoot(page, pano["pano_lat"], pano["pano_lng"], want, pitch, fov, out, clean, wait, control_cb)
+                    pano = parse_final_url(final) or pano
+            if pano is None:
+                print("  Note: not Street View here (no imagery nearby?)")
+            pv = pano or {}
+            w.writerow([idx, out.name, lat, lng, heading, pitch, fov, bid,
+                        pv.get("pano_lat"), pv.get("pano_lng"), pv.get("pano_heading"),
+                        pv.get("pano_pitch"), pv.get("pano_fov"), pano is not None,
+                        final, datetime.now().isoformat(timespec="seconds")])
+            mf.flush()
+            if progress_cb:
+                progress_cb(n, len(points), f"Captured view {n}/{len(points)}", {
+                    "idx": idx, "file": out.name, "image_path": str(out),
+                    "lat": lat, "lon": lng, "heading": heading, "pitch": pitch, "fov": fov,
+                    "osm_building_id": bid,
+                    "pano_lat": pv.get("pano_lat"), "pano_lng": pv.get("pano_lng"),
+                    "pano_heading": pv.get("pano_heading"), "pano_pitch": pv.get("pano_pitch"),
+                    "pano_fov": pv.get("pano_fov"), "is_street_view": pano is not None,
+                    "width": 1600, "height": 900,
+                })
+        ctx.close()
+    print(f"Done. Images and manifest.csv are in {folder}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Save a Google Street View image of a place in Skopje.")
+    ap.add_argument("place", nargs="?", help='"lat,lng" or a place name in Skopje')
+    ap.add_argument("-H", "--heading", type=float, default=0.0)
+    ap.add_argument("-p", "--pitch", type=float, default=0.0)
+    ap.add_argument("-f", "--fov", type=float, default=90.0)
+    ap.add_argument("-o", "--out", default=None)
+    ap.add_argument("--clean", action="store_true", help="hide Google's UI overlays")
+    ap.add_argument("--size", default="1600x900")
+    ap.add_argument("--wait", type=float, default=6.0, help="seconds to wait for imagery to load")
+    ap.add_argument("--login", action="store_true", help="just open Chrome so you can sign in to Google")
+    ap.add_argument("--batch", metavar="JSON", help="capture every point in a JSON file")
+    ap.add_argument("--delay", type=float, default=8.0, help="batch: seconds to pause between views")
+    ap.add_argument("--start", type=int, default=0, help="batch: skip the first N points")
+    ap.add_argument("--limit", type=int, default=0, help="batch: only do N points (0 = all)")
+    ap.add_argument("--no-aim", action="store_true",
+                    help="batch: don't re-aim the camera at facade_mid when Google snaps to a nearby panorama")
+    a = ap.parse_args()
+
+    if a.batch:
+        batch(a.batch, a.clean, a.size, a.wait, a.delay, a.start, a.limit, a.out, aim=not a.no_aim)
+        return
+
+    if a.login:
+        PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+        with sync_playwright() as p:
+            ctx = p.chromium.launch_persistent_context(str(PROFILE_DIR), channel="chrome", headless=False, no_viewport=True)
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            page.goto("https://accounts.google.com/")
+            input("Sign in to Google in the Chrome window, then press Enter here to close it... ")
+            ctx.close()
+        return
+
+    if a.place is None:  # interactive mode
+        while True:
+            place = input("\nPlace or lat,lng in Skopje (empty to quit): ").strip()
+            if not place:
+                return
+            heading = float(input("Heading 0-360 [0]: ") or 0)
+            pitch = float(input("Pitch -90..90 [0]: ") or 0)
+            fov = float(input("FOV 10-100 [90]: ") or 90)
+            clean = (input("Hide Google UI? y/N: ").strip().lower() == "y")
+            capture(place, heading, pitch, fov, None, clean, a.size, a.wait)
+
+    capture(a.place, a.heading, a.pitch, a.fov, a.out, a.clean, a.size, a.wait)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

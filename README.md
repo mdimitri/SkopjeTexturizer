@@ -42,9 +42,9 @@ Then open `http://localhost:8000` in your browser.
 
 ## Small-Region Workflow
 
-1. Click **Choose Region**, draw a rectangle over a small part of Skopje, then load its OSM buildings. The region is limited to 2 km in each dimension.
-2. Click **Plan Views** to create a SkopjeImagery batch JSON. The planner requests up to three facade views per building, aimed from just outside each building's longest OSM edges.
-3. From the SkopjeImagery checkout, run the command shown by the app. It writes the requested images and `manifest.csv` into the capture folder.
-4. In SkopjeTexturizer, load that capture folder with **Load Manifest**, then run the segmentation, calibration, and facade reconstruction stages. The selected OSM region and its projection remain active when the manifest is loaded.
+1. Click **Choose Region**, draw a rectangle over a small part of Skopje, then confirm the OSM download. The region is limited to 2 km in each dimension.
+2. Click **Capture & Load** and confirm the requested view count. The planner requests up to three facade views per building, aimed from just outside each building's longest OSM edges.
+3. SkopjeTexturizer opens the SkopjeImagery Chrome workflow, writes the images and `manifest.csv` locally, and adds each successful image to this workspace as soon as it is captured.
+4. Use the footer controls to pause/resume, stop, or clear active work. **Clear** can also delete SkopjeTexturizer's region capture files on disk. After capture, use **Proceed** to run segmentation, calibration, and facade reconstruction.
 
-The capture plan is written under `cache/capture_plans/`; captured files go under `captures/`. The batch JSON matches the `--batch` input format in [SkopjeImagery](https://github.com/mdimitri/SkopjeImagery).
+The capture planner and browser workflow are integrated into this codebase and follow the batch and camera-aiming logic from [SkopjeImagery](https://github.com/mdimitri/SkopjeImagery). Plans are written under `cache/capture_plans/`; captured files go under `captures/`. Install `requirements.txt` and have Google Chrome installed. The first run may show a Chrome consent or sign-in prompt.

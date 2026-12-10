@@ -40,7 +40,7 @@
 
       <div class="dataset-bar">
         <button id="btn-region" class="btn btn-primary" title="Choose a small OSM region">Choose Region</button>
-        <button id="btn-capture-plan" class="btn btn-secondary" title="Plan Street View requests using SkopjeImagery" disabled>Plan Views</button>
+        <button id="btn-capture-plan" class="btn btn-secondary" title="Capture and load Street View images using SkopjeImagery" disabled>Capture &amp; Load</button>
         <input
           id="input-data-dir"
           type="text"
@@ -189,9 +189,10 @@
 
           <div class="stage-checks">
             <label><input type="checkbox" id="chk-stage-osm" checked /> 1. Download OSM Footprints</label>
-            <label><input type="checkbox" id="chk-stage-segment" checked /> 2. YOLO26 Building Segmentation</label>
-            <label><input type="checkbox" id="chk-stage-calibrate" checked /> 3. Height Match &amp; Camera Pose Fit</label>
-            <label><input type="checkbox" id="chk-stage-reconstruct" checked /> 4. 3D Facade Texture Baking</label>
+            <label><input type="checkbox" id="chk-stage-capture" /> 2. Capture &amp; Load Street View</label>
+            <label><input type="checkbox" id="chk-stage-segment" checked /> 3. YOLO26 Building Segmentation</label>
+            <label><input type="checkbox" id="chk-stage-calibrate" checked /> 4. Height Match &amp; Camera Pose Fit</label>
+            <label><input type="checkbox" id="chk-stage-reconstruct" checked /> 5. 3D Facade Texture Baking</label>
           </div>
 
           <div class="form-grid-2">

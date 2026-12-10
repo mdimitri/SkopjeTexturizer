@@ -2,17 +2,22 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
 from fastapi import WebSocket
 
 from .calibration import calibrate_camera_pose, estimate_building_height_multiview
+from .capture_planner import build_capture_plan, save_capture_plan
 from .facade_reconstructor import reconstruct_building_facades
 from .geometry import compute_visibility_links
-from .models import JobStatus, PipelineRunRequest, PipelineStageProgress
+from .models import CameraCapture, JobStatus, PipelineRunRequest, PipelineStageProgress
 from .osm_client import fetch_osm_buildings, fetch_osm_buildings_in_bounds
 from .segmentation import segmenter
 from .state_store import WorkspaceState
@@ -20,6 +25,7 @@ from .state_store import WorkspaceState
 logger = logging.getLogger(__name__)
 
 STAGE_LABELS = {
+    "capture": "Capture & Load Street View",
     "osm": "Download OSM Buildings",
     "segment": "YOLO26 Building Segmentation",
     "calibrate": "Height Match & Camera Calibration",
@@ -37,6 +43,8 @@ class PipelineJobManager:
         self._task: Optional[asyncio.Task] = None
         self._pause_event = asyncio.Event()
         self._pause_event.set()  # set = not paused
+        self._pause_gate = threading.Event()
+        self._pause_gate.set()
         self._stop_requested = False
         self._clients: Set[WebSocket] = set()
         self._logs: List[Dict[str, Any]] = []
@@ -106,13 +114,18 @@ class PipelineJobManager:
         if self._task is not None and not self._task.done():
             if not self._pause_event.is_set():
                 self._pause_event.set()
+                self._pause_gate.set()
+                self.status.state = "running"
+                self.status.message = "Resuming pipeline..."
                 await self.emit_log("info", "Resumed pipeline execution.")
+                await self._broadcast_status()
                 return self.status
             return self.status
 
         run_req = req or PipelineRunRequest()
         self._stop_requested = False
         self._pause_event.set()
+        self._pause_gate.set()
 
         stages = [
             PipelineStageProgress(name=s, label=STAGE_LABELS.get(s, s))
@@ -135,6 +148,7 @@ class PipelineJobManager:
     async def pause(self) -> JobStatus:
         if self._task is not None and not self._task.done() and self._pause_event.is_set():
             self._pause_event.clear()
+            self._pause_gate.clear()
             self.status.state = "paused"
             self.status.message = "Pausing after current item..."
             await self.emit_log("warn", "Pipeline paused.")
@@ -145,6 +159,7 @@ class PipelineJobManager:
         if self._task is not None and not self._task.done():
             self._stop_requested = True
             self._pause_event.set()  # unblock if paused
+            self._pause_gate.set()
             self.status.state = "stopping"
             self.status.message = "Stopping pipeline..."
             await self.emit_log("warn", "Stop requested.")
@@ -155,11 +170,20 @@ class PipelineJobManager:
             await self._broadcast_status()
         return self.status
 
+    async def stop_and_wait(self) -> JobStatus:
+        await self.stop()
+        task = self._task
+        if task is not None and not task.done():
+            await task
+        return self.status
+
     async def _run_pipeline(self, req: PipelineRunRequest) -> None:
         loop = asyncio.get_running_loop()
         try:
-            if not self.state.cameras:
-                raise RuntimeError("No street-view cameras loaded. Load manifest.csv or the Skopje Demo first.")
+            has_capture = "capture" in req.stages and bool(self.state.meta.get("region_bounds"))
+            region_osm_only = bool(self.state.meta.get("region_bounds")) and set(req.stages) <= {"osm"}
+            if not self.state.cameras and not has_capture and not region_osm_only:
+                raise RuntimeError("No street-view cameras loaded. Capture views from a selected region or load a manifest first.")
 
             for stage in self.status.stages:
                 if await self._check_pause_or_stop():
@@ -172,7 +196,9 @@ class PipelineJobManager:
                 self.status.message = f"Running {stage.label}..."
                 await self._broadcast_status()
 
-                if stage.name == "osm":
+                if stage.name == "capture":
+                    await self._stage_capture(stage, loop, req)
+                elif stage.name == "osm":
                     await self._stage_osm(stage, req)
                 elif stage.name == "segment":
                     await self._stage_segment(stage, req, loop)
@@ -217,6 +243,122 @@ class PipelineJobManager:
         if req.building_ids:
             return [bid for bid in req.building_ids if bid in self.state.buildings]
         return list(self.state.buildings.keys())
+
+    async def _stage_capture(
+        self, stage: PipelineStageProgress, loop: asyncio.AbstractEventLoop, req: PipelineRunRequest
+    ) -> None:
+        try:
+            from .streetview_capture import batch as capture_batch
+        except ImportError as exc:
+            raise RuntimeError("Install the updated requirements.txt to enable Street View capture (Playwright is required).") from exc
+        if not self.state.meta.get("region_bounds") or not self.state.buildings:
+            raise RuntimeError("Load an OSM region before capturing Street View views.")
+        if req.capture_plan_path:
+            plan_root = (Path(__file__).resolve().parent.parent / "cache" / "capture_plans").resolve()
+            plan_path = Path(req.capture_plan_path).resolve()
+            if plan_root not in plan_path.parents or not plan_path.is_file():
+                raise RuntimeError("Capture plan path is outside the app's capture-plan folder.")
+            plan = json.loads(plan_path.read_text(encoding="utf-8"))
+        else:
+            plan = build_capture_plan(list(self.state.buildings.values()), self.state.projection, views_per_building=3)
+            plan_path = save_capture_plan(plan)
+        capture_dir = Path(__file__).resolve().parent.parent / "captures" / plan_path.stem
+        capture_dir.mkdir(parents=True, exist_ok=True)
+        self.state.meta["capture_dir"] = str(capture_dir)
+        self.state.meta["capture_plan_path"] = str(plan_path)
+        self.state.meta["capture_complete"] = False
+
+        manifest_path = capture_dir / "manifest.csv"
+        if manifest_path.exists():
+            try:
+                from .manifest_loader import load_manifest
+                cameras, _, _ = await loop.run_in_executor(
+                    self.executor, load_manifest, str(capture_dir), str(manifest_path), None
+                )
+                for cam in cameras:
+                    cam.x, cam.z = self.state.projection.to_local(cam.lat, cam.lon)
+                    self.state.cameras[cam.id] = cam
+                compute_visibility_links(list(self.state.buildings.values()), list(self.state.cameras.values()))
+                self.state.bump()
+                await self.broadcast("workspace_updated", {"reason": "capture_imported"})
+            except Exception as exc:
+                await self.emit_log("warn", f"Could not reload earlier captures: {exc}")
+
+        points = plan["points"]
+        stage.total = len(points)
+        stage.current = len(self.state.cameras)
+        await self.emit_log("info", f"Capturing {len(points)} planned views in Chrome...")
+
+        async def _record_progress(current: int, total: int, message: str, record: Optional[Dict[str, Any]]) -> None:
+            stage.current = current
+            stage.total = total
+            stage.percent = round(100.0 * current / max(1, total), 1)
+            stage.message = message
+            if record and record.get("is_street_view"):
+                image_path = Path(record["image_path"])
+                cam_id = image_path.stem
+                lat = float(record.get("pano_lat") or record["lat"])
+                lon = float(record.get("pano_lng") or record["lon"])
+                cam = CameraCapture(
+                    id=cam_id,
+                    filename=record["file"],
+                    image_path=str(image_path),
+                    lat=lat,
+                    lon=lon,
+                    x=0.0,
+                    y=2.5,
+                    z=0.0,
+                    yaw=float(record.get("pano_heading") or record["heading"]) % 360.0,
+                    pitch=float(record.get("pano_pitch") if record.get("pano_pitch") is not None else record["pitch"]),
+                    fov=float(record.get("pano_fov") or record["fov"]),
+                    width=int(record.get("width") or 1600),
+                    height=int(record.get("height") or 900),
+                    visible_building_ids=[record["osm_building_id"]] if record.get("osm_building_id") else [],
+                    image_url=f"/api/cameras/{cam_id}/image",
+                    extra={"osm_building_id": record.get("osm_building_id")},
+                )
+                cam.x, cam.z = self.state.projection.to_local(cam.lat, cam.lon)
+                self.state.cameras[cam.id] = cam
+                compute_visibility_links(list(self.state.buildings.values()), list(self.state.cameras.values()))
+                self.state.bump()
+                await self.broadcast("camera_updated", cam.model_dump())
+            self._recalc_overall()
+            await self._broadcast_status()
+
+        def _progress(current: int, total: int, message: str, record: Optional[Dict[str, Any]]) -> None:
+            future = asyncio.run_coroutine_threadsafe(_record_progress(current, total, message, record), loop)
+            future.result()
+
+        def _control() -> bool:
+            while not self._pause_gate.wait(timeout=0.2):
+                if self._stop_requested:
+                    return True
+            return self._stop_requested
+
+        await loop.run_in_executor(
+            self.executor,
+            partial(
+                capture_batch,
+                str(plan_path), True, "1600x900", 6.0, 8.0, 0, 0, str(capture_dir),
+                progress_cb=_progress,
+                control_cb=_control,
+            ),
+        )
+        if await self._check_pause_or_stop():
+            return
+        if manifest_path.exists():
+            from .manifest_loader import load_manifest
+            cameras, _, manifest_meta = await loop.run_in_executor(
+                self.executor, load_manifest, str(capture_dir), str(manifest_path), None
+            )
+            for cam in cameras:
+                cam.x, cam.z = self.state.projection.to_local(cam.lat, cam.lon)
+            self.state.set_cameras(cameras, self.state.projection, {**self.state.meta, **manifest_meta}, is_demo=False)
+        if not self.state.cameras:
+            raise RuntimeError("No Street View images were captured. Check the visible Chrome window and selected region.")
+        self.state.meta["capture_complete"] = True
+        await self.emit_log("success", f"Captured and loaded {len(self.state.cameras)} Street View images.")
+        await self.broadcast("workspace_updated", {"reason": "capture_imported"})
 
     def _target_cameras(self, req: PipelineRunRequest) -> List[str]:
         if req.building_ids:
@@ -274,6 +416,8 @@ class PipelineJobManager:
                 padding_m=req.osm_padding_m,
                 progress_cb=_prog,
             )
+        if await self._check_pause_or_stop():
+            return
         self.state.set_buildings(buildings)
         stage.message = f"Loaded {len(buildings)} OSM buildings"
         await self.emit_log("success", f"Downloaded {len(buildings)} OSM building footprints and computed camera sightlines.")

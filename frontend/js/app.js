@@ -78,6 +78,7 @@ function openRegionPicker() {
   pickedRegionBounds = null;
   openModal("Choose a Skopje region", `
     <p class="region-hint">Draw a small rectangle over the area to process. Buildings inside it will be loaded from OpenStreetMap.</p>
+    <p class="muted">Loading a region replaces the current cameras and buildings in this workspace.</p>
     <div id="region-map" class="region-map"></div>
     <div id="region-selection-note" class="muted">Draw a rectangle to continue. Keep it under 2 km wide and tall.</div>`, [
       { label: "Load OSM Buildings", cls: "btn-primary", onClick: async (close) => {
@@ -86,9 +87,8 @@ function openRegionPicker() {
           const next = await api.loadRegion(pickedRegionBounds);
           state.hydrateFromServer(next);
           onFullHydrate(true);
-          document.getElementById("btn-capture-plan").disabled = state.buildings.size === 0;
           close();
-          toast(`Loaded ${state.buildings.size} OSM buildings.`, "success");
+          toast("OSM download started. Progress and pause controls are in the footer.", "success");
         } catch (err) { toast(err.message, "error"); }
       }},
       { label: "Cancel", onClick: (close) => close() },
@@ -122,26 +122,19 @@ function openRegionPicker() {
 async function prepareCapturePlan() {
   try {
     const result = await api.createCapturePlan(3);
-    const planJson = JSON.stringify(result.plan, null, 2);
-    const fileName = result.plan_path.split(/[\\/]/).pop();
-    const outDir = result.capture_dir;
-    document.getElementById("input-data-dir").value = outDir;
-    openModal("Street View capture plan", `
-      <p class="region-hint">Prepared <strong>${result.point_count}</strong> views across <strong>${result.building_count}</strong> buildings. The JSON follows SkopjeImagery's <code>--batch</code> format.</p>
-      <p class="region-hint">Run the capture command from the SkopjeImagery checkout. When it finishes, load the output folder's <code>manifest.csv</code> here.</p>
-      <pre class="capture-command">python "&lt;SkopjeImagery path&gt;/streetview_capture.py" --batch "${result.plan_path}" -o "${outDir}" --delay 8</pre>
-      <button id="btn-download-plan" class="btn btn-secondary">Download plan JSON</button>
-      <div class="muted">Each request aims at one of the building's longest OSM facades. Google may snap to a nearby panorama.</div>`, [
-      { label: "Done", onClick: (close) => close() },
+    openModal("Confirm Street View capture", `
+      <p class="region-hint">Capture <strong>${result.remaining_count ?? result.point_count} remaining views</strong> (${result.completed_count || 0} already captured) for <strong>${result.building_count} buildings</strong> using the SkopjeImagery Chrome workflow?</p>
+      <p class="region-hint">A Chrome window will open. Captured Street View images will be saved locally and added to this workspace as they arrive. You can pause, resume, stop, or clear the job from the toolbar.</p>
+      <div class="muted">Views are requested from the outside of each building's longest OSM façades. Allow Chrome consent or sign-in prompts if they appear.</div>`, [
+      { label: "Start Capture & Load", cls: "btn-primary", onClick: async (close) => {
+        const cfg = getPipelineConfig(null, ["capture"]);
+        cfg.capture_plan_path = result.plan_path;
+        document.getElementById("input-data-dir").value = result.capture_dir;
+        close();
+        await startPipeline(cfg);
+      }},
+      { label: "Cancel", onClick: (close) => close() },
     ]);
-    document.getElementById("btn-download-plan").onclick = () => {
-      const blob = new Blob([planJson], { type: "application/json" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = fileName;
-      link.click();
-      URL.revokeObjectURL(link.href);
-    };
   } catch (err) { toast(err.message, "error"); }
 }
 
@@ -322,6 +315,9 @@ function renderJobStatus(job) {
   proceedBtn.querySelector("span").textContent = isPaused ? "Resume" : "Proceed";
   pauseBtn.disabled = !isRunning;
   stopBtn.disabled = !(isRunning || isPaused);
+  const canCapture = Boolean(state.meta?.region_bounds) && state.buildings.size > 0 && !["running", "paused", "stopping"].includes(job.state);
+  document.getElementById("btn-capture-plan").disabled = !canCapture;
+  document.getElementById("chk-stage-capture").disabled = !canCapture;
 
   const dot = document.getElementById("job-state-dot");
   dot.className = `state-dot state-${job.state}`;
@@ -375,33 +371,40 @@ async function loadDatasetFromInput() {
     toast("Enter a street-view capture directory path.", "error");
     return;
   }
-  try {
-    toast("Loading manifest.csv...");
-    const data = await api.loadDataset(dir);
-    state.hydrateFromServer(data);
-    onFullHydrate(true);
-    toast(`Loaded ${state.cameras.size} street-view captures.`, "success");
-  } catch (err) {
-    toast(err.message, "error");
-  }
+  openModal("Confirm manifest load", `<p>Load the manifest from <code>${dir.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</code> into the current workspace?</p>`, [
+    { label: "Load Manifest", cls: "btn-primary", onClick: async (close) => {
+      close();
+      try {
+        const data = await api.loadDataset(dir);
+        state.hydrateFromServer(data);
+        onFullHydrate(true);
+        toast(`Loaded ${state.cameras.size} street-view captures.`, "success");
+      } catch (err) { toast(err.message, "error"); }
+    }},
+    { label: "Cancel", onClick: (close) => close() },
+  ]);
 }
 
 async function loadDemoDataset() {
-  try {
-    toast("Preparing Skopje Demo dataset...");
-    const data = await api.loadDemo();
-    state.hydrateFromServer(data);
-    onFullHydrate(true);
-    toast("Skopje Demo loaded! Click Proceed to run segmentation, calibration & 3D baking.", "success");
-  } catch (err) {
-    toast(err.message, "error");
-  }
+  openModal("Load Skopje Demo?", "The demo will replace the active cameras and buildings in this workspace.", [
+    { label: "Load Demo", cls: "btn-primary", onClick: async (close) => {
+      close();
+      try {
+        const data = await api.loadDemo();
+        state.hydrateFromServer(data);
+        onFullHydrate(true);
+        toast("Skopje Demo loaded! Click Proceed to run segmentation, calibration & 3D baking.", "success");
+      } catch (err) { toast(err.message, "error"); }
+    }},
+    { label: "Cancel", onClick: (close) => close() },
+  ]);
 }
 
 function getPipelineConfig(overrideBuildingIds = null, overrideStages = null) {
   const stages = overrideStages || [];
   if (!overrideStages) {
     if (document.getElementById("chk-stage-osm").checked) stages.push("osm");
+    if (document.getElementById("chk-stage-capture").checked) stages.push("capture");
     if (document.getElementById("chk-stage-segment").checked) stages.push("segment");
     if (document.getElementById("chk-stage-calibrate").checked) stages.push("calibrate");
     if (document.getElementById("chk-stage-reconstruct").checked) stages.push("reconstruct");
@@ -423,12 +426,23 @@ function getPipelineConfig(overrideBuildingIds = null, overrideStages = null) {
 }
 
 async function proceedPipeline(overrideBuildingIds = null, overrideStages = null) {
+  const cfg = getPipelineConfig(overrideBuildingIds, overrideStages);
+  if (!cfg.stages.length) {
+    toast("Select at least one pipeline stage.", "error");
+    return;
+  }
+  const isPaused = state.job.state === "paused";
+  openModal(isPaused ? "Resume workflow?" : "Confirm workflow", `
+    <p>${isPaused ? "Resume the paused workflow" : "Run the selected workflow stages"}?</p>
+    <p class="region-hint"><strong>${cfg.stages.map((s) => ({ osm: "OSM download", capture: "Street View capture", segment: "Segmentation", calibrate: "Calibration", reconstruct: "Facade reconstruction" }[s] || s).join(" → ")}</strong></p>
+    <p class="muted">Current scope: ${cfg.building_ids?.length ? `${cfg.building_ids.length} selected buildings` : "all buildings"}.</p>`, [
+    { label: isPaused ? "Resume" : "Start", cls: "btn-primary", onClick: async (close) => { close(); await startPipeline(cfg); } },
+    { label: "Cancel", onClick: (close) => close() },
+  ]);
+}
+
+async function startPipeline(cfg) {
   try {
-    const cfg = getPipelineConfig(overrideBuildingIds, overrideStages);
-    if (!cfg.stages.length) {
-      toast("Select at least one pipeline stage.", "error");
-      return;
-    }
     const status = await api.proceedPipeline(cfg);
     renderJobStatus(status);
   } catch (err) {
@@ -701,13 +715,26 @@ async function openRestoreModal() {
 }
 
 async function clearWorkspaceWithHistory() {
-  if (state.cameras.size === 0 && state.buildings.size === 0) return;
+  if (state.cameras.size === 0 && state.buildings.size === 0 && !["running", "paused", "stopping"].includes(state.job.state)) return;
+  openModal("Clear workspace?", `
+    <p>Stop the active job and clear the selected region, OSM buildings, cameras, and reconstruction results from the workspace?</p>
+    <label class="field"><span><input id="chk-delete-captures" type="checkbox" /> Also delete all SkopjeTexturizer region capture files on disk</span></label>`, [
+    { label: "Clear Workspace", cls: "btn-ghost-danger", onClick: async (close) => {
+      const deleteCaptures = document.getElementById("chk-delete-captures").checked;
+      close();
+      await doClearWorkspace(deleteCaptures);
+    }},
+    { label: "Cancel", onClick: (close) => close() },
+  ]);
+}
+
+async function doClearWorkspace(deleteCaptures = false) {
   const prevSnap = state.createLocalSnapshot();
   try {
-    const data = await api.clearWorkspace();
+    const data = await api.clearWorkspace(deleteCaptures);
     state.hydrateFromServer(data);
     onFullHydrate(false);
-    history.push({
+    if (!deleteCaptures) history.push({
       label: "Clear workspace",
       undo: async () => {
         const d = await api.applySnapshot(prevSnap);
@@ -715,12 +742,12 @@ async function clearWorkspaceWithHistory() {
         onFullHydrate(true);
       },
       redo: async () => {
-        const d = await api.clearWorkspace();
+        const d = await api.clearWorkspace(false);
         state.hydrateFromServer(d);
         onFullHydrate(false);
       },
     });
-    toast("Workspace cleared (Undo to restore).", "info");
+    toast(deleteCaptures ? "Workspace and local capture files cleared." : "Workspace cleared (Undo to restore).", "info");
   } catch (err) {
     toast(err.message, "error");
   }
@@ -734,8 +761,22 @@ document.getElementById("btn-load-demo").onclick = loadDemoDataset;
 document.getElementById("btn-empty-demo").onclick = loadDemoDataset;
 
 document.getElementById("btn-proceed").onclick = () => proceedPipeline();
-document.getElementById("btn-pause").onclick = async () => renderJobStatus(await api.pausePipeline());
-document.getElementById("btn-stop").onclick = async () => renderJobStatus(await api.stopPipeline());
+document.getElementById("btn-pause").onclick = () => openModal(
+  "Pause workflow?",
+  "Pause after the current OSM request, capture, or processing item completes?",
+  [
+    { label: "Pause", cls: "btn-amber", onClick: async (close) => { close(); renderJobStatus(await api.pausePipeline()); } },
+    { label: "Keep Running", onClick: (close) => close() },
+  ]
+);
+document.getElementById("btn-stop").onclick = () => openModal(
+  "Stop workflow?",
+  "Stop after the current operation finishes? Completed images and workspace results will stay available.",
+  [
+    { label: "Stop", cls: "btn-ghost-danger", onClick: async (close) => { close(); renderJobStatus(await api.stopPipeline()); } },
+    { label: "Keep Running", onClick: (close) => close() },
+  ]
+);
 
 document.getElementById("btn-undo").onclick = async () => {
   const lbl = await history.undo();
@@ -872,7 +913,9 @@ window.addEventListener("keydown", async (ev) => {
 // ---------------------------------------------------------------------------
 function onFullHydrate(fitCamera = false) {
   document.getElementById("input-data-dir").value = state.dataDir || "";
-  document.getElementById("btn-capture-plan").disabled = !state.meta?.region_bounds || state.buildings.size === 0;
+  const canCapture = Boolean(state.meta?.region_bounds) && state.buildings.size > 0 && !["running", "paused", "stopping"].includes(state.job.state);
+  document.getElementById("btn-capture-plan").disabled = !canCapture;
+  document.getElementById("chk-stage-capture").disabled = !canCapture;
   viewer3d.rebuildAll();
   if (fitCamera) viewer3d.fitScene("iso");
   syncBuildingInspector();
@@ -895,6 +938,12 @@ connectEvents(async (msg) => {
     for (const e of msg.data || []) appendLog(e);
   } else if (msg.type === "camera_updated") {
     state.upsertCamera(msg.data);
+    syncCameraDropdown();
+    if (!state.activeCameraId) {
+      state.setActiveCamera(msg.data.id);
+      syncCameraUI();
+      viewer2d.loadActiveCamera();
+    }
     if (msg.data.segmentation_backend) {
       state.segmentationBackend = msg.data.segmentation_backend;
     }

@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import asyncio
+import csv
+import json
 import math
+import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -19,13 +22,13 @@ from .manifest_loader import generate_skopje_demo_dataset, load_manifest
 from .models import (
     BuildingUpdateRequest,
     CapturePlanRequest,
+    ClearWorkspaceRequest,
     CameraUpdateRequest,
     DatasetConfigRequest,
     PipelineRunRequest,
     RegionBoundsRequest,
     SaveSessionRequest,
 )
-from .osm_client import fetch_osm_buildings_in_bounds
 from .segmentation import CITYSCAPES_CLASSES, segmenter
 from .state_store import workspace
 
@@ -66,6 +69,7 @@ async def get_state() -> Dict[str, Any]:
 
 @app.post("/api/dataset/load")
 async def api_load_dataset(req: DatasetConfigRequest) -> Dict[str, Any]:
+    await job_manager.stop_and_wait()
     loop = asyncio.get_running_loop()
     try:
         cameras, proj, meta = await loop.run_in_executor(
@@ -107,21 +111,22 @@ async def api_select_region(req: RegionBoundsRequest) -> Dict[str, Any]:
         raise HTTPException(status_code=400, detail="Select a smaller region (up to 2 km wide and tall).")
     bounds = {"south": req.south, "west": req.west, "north": req.north, "east": req.east}
     proj = LocalProjection(center_lat, (req.west + req.east) * 0.5)
-    try:
-        buildings = await fetch_osm_buildings_in_bounds((req.south, req.west, req.north, req.east), proj)
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
-    await job_manager.stop()
+    await job_manager.stop_and_wait()
     workspace.cameras = {}
+    workspace.buildings = {}
     workspace.projection = proj
     workspace.origin_lat = proj.origin_lat
     workspace.origin_lon = proj.origin_lon
     workspace.is_demo = False
-    workspace.meta = {"region_bounds": bounds, "region_width_m": round(width_m), "region_height_m": round(height_m)}
+    workspace.meta = {
+        "region_bounds": bounds,
+        "region_width_m": round(width_m),
+        "region_height_m": round(height_m),
+    }
     workspace.manifest_path = None
-    workspace.set_buildings(buildings)
-    await job_manager.emit_log("success", f"Loaded {len(buildings)} OSM buildings in selected region.")
-    await job_manager.broadcast("workspace_updated", {"reason": "region_loaded"})
+    workspace.bump()
+    await job_manager.broadcast("workspace_updated", {"reason": "region_selected"})
+    await job_manager.start_or_resume(PipelineRunRequest(stages=["osm"]))
     return await get_state()
 
 
@@ -129,15 +134,46 @@ async def api_select_region(req: RegionBoundsRequest) -> Dict[str, Any]:
 async def api_region_capture_plan(req: CapturePlanRequest) -> Dict[str, Any]:
     if not workspace.buildings or not workspace.meta.get("region_bounds"):
         raise HTTPException(status_code=400, detail="Select a map region and load its OSM buildings first.")
-    try:
-        plan = build_capture_plan(list(workspace.buildings.values()), workspace.projection, req.views_per_building)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    plan_path = save_capture_plan(plan)
+    plan_root = (BASE_DIR / "cache" / "capture_plans").resolve()
+    current_plan = workspace.meta.get("capture_plan_path")
+    existing_path = Path(current_plan).resolve() if current_plan else None
+    resume_existing = (
+        not workspace.meta.get("capture_complete", False)
+        and existing_path is not None
+        and plan_root in existing_path.parents
+        and existing_path.is_file()
+    )
+    if resume_existing:
+        plan_path = existing_path
+        plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    else:
+        try:
+            plan = build_capture_plan(list(workspace.buildings.values()), workspace.projection, req.views_per_building)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        plan_path = save_capture_plan(plan)
     capture_dir = BASE_DIR / "captures" / plan_path.stem
+    completed_files = set()
+    manifest_path = capture_dir / "manifest.csv"
+    if manifest_path.exists():
+        with manifest_path.open(newline="", encoding="utf-8") as manifest:
+            for row in csv.DictReader(manifest):
+                filename = (row.get("file") or "").strip()
+                if (
+                    filename
+                    and (row.get("is_street_view") or "").strip().lower() in ("1", "true", "yes")
+                    and (capture_dir / filename).is_file()
+                ):
+                    completed_files.add(filename)
+    workspace.meta["capture_plan_path"] = str(plan_path)
+    workspace.meta["capture_dir"] = str(capture_dir)
+    workspace.meta["capture_complete"] = False
+    workspace.bump()
     await job_manager.emit_log("info", f"Prepared {len(plan['points'])} Street View requests for SkopjeImagery.")
     return {
         "point_count": len(plan["points"]),
+        "completed_count": len(completed_files),
+        "remaining_count": max(0, len(plan["points"]) - len(completed_files)),
         "building_count": len(workspace.buildings),
         "views_per_building": req.views_per_building,
         "plan_path": str(plan_path),
@@ -148,6 +184,7 @@ async def api_region_capture_plan(req: CapturePlanRequest) -> Dict[str, Any]:
 
 @app.post("/api/dataset/demo")
 async def api_load_demo() -> Dict[str, Any]:
+    await job_manager.stop_and_wait()
     loop = asyncio.get_running_loop()
     demo_dir, demo_buildings, proj = await loop.run_in_executor(
         job_manager.executor,
@@ -302,6 +339,7 @@ async def api_save_session(req: SaveSessionRequest) -> Dict[str, Any]:
 
 @app.post("/api/session/restore")
 async def api_restore_session(name: str = Query(default="default")) -> Dict[str, Any]:
+    await job_manager.stop_and_wait()
     try:
         restored_ui = workspace.restore_session(name)
     except FileNotFoundError as exc:
@@ -319,8 +357,19 @@ async def api_list_sessions() -> Dict[str, Any]:
 
 
 @app.post("/api/workspace/clear")
-async def api_clear_workspace() -> Dict[str, Any]:
-    await job_manager.stop()
+async def api_clear_workspace(req: ClearWorkspaceRequest) -> Dict[str, Any]:
+    await job_manager.stop_and_wait()
+    if req.delete_captures:
+        captures_root = (BASE_DIR / "captures").resolve()
+        plan_root = (BASE_DIR / "cache" / "capture_plans").resolve()
+        for target in captures_root.glob("skopje_region_*"):
+            resolved = target.resolve()
+            if resolved.parent == captures_root and resolved.is_dir():
+                shutil.rmtree(resolved)
+        for target in plan_root.glob("skopje_region_*.json"):
+            resolved = target.resolve()
+            if resolved.parent == plan_root and resolved.is_file():
+                resolved.unlink()
     workspace.clear()
     await job_manager.emit_log("warn", "Workspace cleared.")
     await job_manager.broadcast("workspace_updated", {"reason": "cleared"})
@@ -330,6 +379,7 @@ async def api_clear_workspace() -> Dict[str, Any]:
 @app.post("/api/workspace/snapshot")
 async def api_apply_snapshot(snap: Dict[str, Any]) -> Dict[str, Any]:
     """Restore an in-memory snapshot (used by Undo/Redo across workspace-level changes)."""
+    await job_manager.stop_and_wait()
     restored_ui = workspace.load_snapshot(snap)
     await job_manager.broadcast("workspace_updated", {"reason": "undo_redo"})
     state = await get_state()
