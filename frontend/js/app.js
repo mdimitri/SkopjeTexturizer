@@ -574,7 +574,7 @@ async function proceedPipeline(overrideBuildingIds = null, overrideStages = null
   const isPaused = state.job.state === "paused";
   openModal(isPaused ? "Resume workflow?" : "Confirm workflow", `
     <p>${isPaused ? "Resume the paused workflow" : "Run the selected workflow stages"}?</p>
-    <p class="region-hint"><strong>${cfg.stages.map((s) => ({ osm: "OSM download", capture: "Street View capture", segment: "Segmentation", calibrate: "Calibration", reconstruct: "Facade reconstruction" }[s] || s).join(" → ")}</strong></p>
+    <p class="region-hint"><strong>${cfg.stages.map((s) => ({ osm: "OSM download", capture: "Street View capture", segment: "Segmentation", calibrate: "Calibration", reconstruct: "Facade reconstruction" }[s] || s)).join(" → ")}</strong></p>
     <p class="muted">Current scope: ${cfg.building_ids?.length ? `${cfg.building_ids.length} selected buildings` : "all buildings"}.</p>`, [
     { label: isPaused ? "Resume" : "Start", cls: "btn-primary", onClick: async (close) => { close(); await startPipeline(cfg); } },
     { label: "Cancel", onClick: (close) => close() },
