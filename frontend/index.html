@@ -121,7 +121,7 @@
           <canvas id="canvas-3d"></canvas>
 
           <div class="hud-overlay hud-top-right">
-            <label class="hud-toggle"><input id="toggle-3d-textures" type="checkbox" checked /> Textures</label>
+            <label class="hud-toggle"><input id="toggle-3d-textures" type="checkbox" /> Photo textures</label>
             <label class="hud-toggle"><input id="toggle-3d-wireframe" type="checkbox" /> Wireframe</label>
             <label class="hud-toggle"><input id="toggle-3d-cameras" type="checkbox" checked /> Cameras</label>
             <label class="hud-toggle"><input id="toggle-3d-sightlines" type="checkbox" checked /> Sightlines</label>
@@ -192,7 +192,8 @@
             <label><input type="checkbox" id="chk-stage-capture" /> 2. Capture &amp; Load Street View</label>
             <label><input type="checkbox" id="chk-stage-segment" checked /> 3. YOLO26 Building Segmentation</label>
             <label><input type="checkbox" id="chk-stage-calibrate" checked /> 4. Height Match &amp; Camera Pose Fit</label>
-            <label><input type="checkbox" id="chk-stage-reconstruct" checked /> 5. 3D Facade Texture Baking</label>
+            <label><input type="checkbox" id="chk-stage-reconstruct" checked /> 5. Fit Facade Colors &amp; 3D Elements</label>
+            <label class="muted-note"><input type="checkbox" id="chk-bake-textures" /> Also bake optional photo textures</label>
           </div>
 
           <div class="form-grid-2">
@@ -260,6 +261,22 @@
             <div class="inline-actions">
               <button id="btn-bldg-reconstruct" class="btn btn-secondary btn-sm">Reconstruct Selected</button>
               <button id="btn-bldg-deselect" class="btn btn-ghost btn-sm">Deselect</button>
+            </div>
+
+            <div class="element-editor">
+              <div class="element-editor-head"><h4>Facade Element Library</h4><span id="bldg-element-count" class="mono">0</span></div>
+              <label class="field"><span>Category</span><select id="element-category"></select></label>
+              <label class="field"><span>Low-poly model</span><select id="element-model"></select></label>
+              <div class="form-grid-2">
+                <label class="field"><span>Facade</span><select id="element-facade"></select></label>
+                <label class="field"><span>Element color</span><input id="element-color" type="color" value="#beb9b0" /></label>
+              </div>
+              <div class="form-grid-2">
+                <label class="field"><span>Across (0–1)</span><input id="element-u" type="number" min="0" max="1" step="0.05" value="0.5" /></label>
+                <label class="field"><span>Height (0–1)</span><input id="element-v" type="number" min="0" max="1" step="0.05" value="0.5" /></label>
+              </div>
+              <button id="btn-add-element" class="btn btn-secondary btn-sm">Add Model to Building</button>
+              <div id="facade-element-list" class="facade-element-list"></div>
             </div>
           </div>
         </div>

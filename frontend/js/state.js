@@ -11,6 +11,8 @@ export class AppState {
     this.segmentationBackend = "YOLO26 Ready";
     this.cameras = new Map();
     this.buildings = new Map();
+    this.elementCatalog = [];
+    this.elementCatalogById = new Map();
     this.selectedBuildingIds = new Set();
     this.activeCameraId = null;
     this.sessions = [];
@@ -22,6 +24,12 @@ export class AppState {
     };
     this.textureVersion = 1;
     this._listeners = new Map();
+  }
+
+  setElementCatalog(items) {
+    this.elementCatalog = items || [];
+    this.elementCatalogById = new Map(this.elementCatalog.map((item) => [item.id, item]));
+    this.emit("element_catalog", this.elementCatalog);
   }
 
   on(event, fn) {

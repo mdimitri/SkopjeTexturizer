@@ -5,6 +5,7 @@ import asyncio
 import csv
 import json
 import math
+import secrets
 import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -17,10 +18,12 @@ from fastapi.staticfiles import StaticFiles
 from .config import BASE_DIR, DEFAULT_YOLO_MODEL, FRONTEND_DIR, MASKS_DIR, TEXTURES_DIR
 from .geometry import LocalProjection, compute_visibility_links, project_building_to_camera
 from .capture_planner import build_capture_plan, save_capture_plan
+from .element_catalog import ELEMENT_BY_ID, ELEMENT_CATALOG
 from .job_manager import PipelineJobManager
 from .manifest_loader import generate_skopje_demo_dataset, load_manifest
 from .models import (
     BuildingUpdateRequest,
+    AddFacadeElementRequest,
     CapturePlanRequest,
     ClearWorkspaceRequest,
     CameraUpdateRequest,
@@ -28,6 +31,7 @@ from .models import (
     PipelineRunRequest,
     RegionBoundsRequest,
     SaveSessionRequest,
+    FacadeElementPlacement,
 )
 from .segmentation import CITYSCAPES_CLASSES, segmenter
 from .state_store import workspace
@@ -65,6 +69,11 @@ async def get_state() -> Dict[str, Any]:
         "job": job_manager.status.model_dump(),
         "sessions": workspace.list_sessions(),
     }
+
+
+@app.get("/api/elements/catalog")
+async def api_element_catalog() -> Dict[str, Any]:
+    return {"count": len(ELEMENT_CATALOG), "elements": ELEMENT_CATALOG}
 
 
 @app.post("/api/dataset/load")
@@ -304,6 +313,59 @@ async def api_update_building(building_id: str, req: BuildingUpdateRequest) -> D
         b.height = max(2.0, min(250.0, float(req.height)))
     if req.roof_shape is not None:
         b.roof_shape = req.roof_shape
+    workspace.bump()
+    await job_manager.broadcast("building_updated", b.model_dump())
+    return b.model_dump()
+
+
+@app.post("/api/buildings/{building_id}/elements")
+async def api_add_building_element(building_id: str, req: AddFacadeElementRequest) -> Dict[str, Any]:
+    b = workspace.buildings.get(building_id)
+    if not b:
+        raise HTTPException(status_code=404, detail="Building not found")
+    asset = ELEMENT_BY_ID.get(req.model_id)
+    if asset is None:
+        raise HTTPException(status_code=404, detail="Element model not found in the low-poly inventory")
+    if asset["mount"] == "facade" and not (0 <= req.facade_index < len(b.facades)):
+        raise HTTPException(status_code=400, detail="Facade index is outside this building")
+    default_color = (
+        b.facades[req.facade_index].main_color_rgb
+        if asset["mount"] == "facade" and 0 <= req.facade_index < len(b.facades)
+        else None
+    )
+    color = req.color_rgb or default_color or [190, 185, 176]
+    color = [max(0, min(255, int(v))) for v in color[:3]]
+    if len(color) != 3:
+        raise HTTPException(status_code=400, detail="Element color must be an RGB triplet")
+    placement = FacadeElementPlacement(
+        id=f"{building_id}-manual-{secrets.token_hex(4)}",
+        model_id=asset["id"],
+        category=asset["category"],
+        facade_index=req.facade_index,
+        mount=asset["mount"],
+        u=float(req.u),
+        v=float(req.v),
+        width=float(asset["width"]),
+        height=float(asset["height"]),
+        depth=float(asset["depth"]),
+        color_rgb=color,
+        source="manual",
+    )
+    b.facade_elements.append(placement)
+    workspace.bump()
+    await job_manager.broadcast("building_updated", b.model_dump())
+    return b.model_dump()
+
+
+@app.delete("/api/buildings/{building_id}/elements/{element_id}")
+async def api_delete_building_element(building_id: str, element_id: str) -> Dict[str, Any]:
+    b = workspace.buildings.get(building_id)
+    if not b:
+        raise HTTPException(status_code=404, detail="Building not found")
+    before = len(b.facade_elements)
+    b.facade_elements = [e for e in b.facade_elements if e.id != element_id]
+    if len(b.facade_elements) == before:
+        raise HTTPException(status_code=404, detail="Facade element placement not found")
     workspace.bump()
     await job_manager.broadcast("building_updated", b.model_dump())
     return b.model_dump()

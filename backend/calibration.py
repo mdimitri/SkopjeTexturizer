@@ -16,7 +16,7 @@ from .geometry import (
     project_points,
 )
 from .models import BuildingPrism, CameraAdjustments, CameraCapture
-from .segmentation import load_cached_mask
+from .segmentation import has_yolo_building_mask, load_cached_mask
 
 
 def _render_projected_building_mask(
@@ -61,7 +61,7 @@ def estimate_building_height_multiview(
 
     for cid in building.observing_camera_ids:
         cam = cameras_by_id.get(cid)
-        if cam is None:
+        if cam is None or not has_yolo_building_mask(cam):
             continue
         mask = load_cached_mask(cam.id)
         if mask is None:
@@ -168,7 +168,7 @@ def calibrate_camera_pose(
     Returns (optimized_adjustments, alignment_iou_score).
     """
     mask = load_cached_mask(cam.id)
-    if mask is None:
+    if mask is None or not has_yolo_building_mask(cam):
         return cam.adjustments, 0.0
 
     vis_buildings = [

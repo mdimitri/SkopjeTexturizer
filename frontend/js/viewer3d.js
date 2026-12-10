@@ -4,6 +4,7 @@
  */
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
+import { createFacadeAssetMesh } from "./facade_assets.js";
 
 const STATUS_COLORS = {
   pending: 0x64748b,
@@ -18,7 +19,7 @@ export class Viewer3D {
     this.state = state;
     this.callbacks = callbacks || {};
     this.toolMode = "orbit"; // 'orbit' | 'pan' | 'select'
-    this.showTextures = true;
+    this.showTextures = false;
     this.showWireframe = false;
     this.showCameras = true;
     this.showSightlines = true;
@@ -278,8 +279,11 @@ export class Viewer3D {
       geo.computeVertexNormals();
 
       const hasTex = this.showTextures && fac.texture_url && b.status === "reconstructed";
+      const facadeColor = fac.main_color_rgb
+        ? ((fac.main_color_rgb[0] << 16) | (fac.main_color_rgb[1] << 8) | fac.main_color_rgb[2])
+        : baseColor;
       const mat = new THREE.MeshStandardMaterial({
-        color: hasTex ? 0xffffff : baseColor,
+        color: hasTex ? 0xffffff : facadeColor,
         roughness: hasTex ? 0.85 : 0.72,
         metalness: 0.05,
         wireframe: this.showWireframe,
@@ -348,6 +352,38 @@ export class Viewer3D {
         opacity: isSelected ? 1.0 : 0.55,
       });
       group.add(new THREE.LineSegments(lineGeo, lineMat));
+    }
+
+    const catalogById = this.state.elementCatalogById || new Map();
+    for (const placement of b.facade_elements || []) {
+      const asset = catalogById.get(placement.model_id);
+      if (!asset) continue;
+      const element = createFacadeAssetMesh(THREE, asset, placement, b.id);
+      if (placement.mount === "roof") {
+        const fp = b.footprint_local || [];
+        if (fp.length < 3) continue;
+        const xs = fp.map((p) => p[0]);
+        const zs = fp.map((p) => p[1]);
+        const cx = (Math.min(...xs) + Math.max(...xs)) * 0.5;
+        const cz = (Math.min(...zs) + Math.max(...zs)) * 0.5;
+        const roofScale = Math.max(0.05, Number(placement.height) || asset.height) / asset.height;
+        element.position.set(cx, h + asset.height * roofScale * 0.5, -cz);
+      } else {
+        const fac = (b.facades || []).find((item) => item.index === placement.facade_index);
+        if (!fac) continue;
+        const dx = fac.p1[0] - fac.p0[0];
+        const dz = fac.p1[1] - fac.p0[1];
+        const length = Math.max(0.01, Math.hypot(dx, dz));
+        const tangent = new THREE.Vector3(dx / length, 0, -dz / length);
+        const normal = new THREE.Vector3(fac.normal[0], 0, -fac.normal[1]);
+        const up = new THREE.Vector3(0, 1, 0);
+        const wx = fac.p0[0] + dx * placement.u;
+        const wz = fac.p0[1] + dz * placement.u;
+        const y = h * placement.v;
+        element.position.set(wx + normal.x * 0.035, y, -wz + normal.z * 0.035);
+        element.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(tangent, up, normal));
+      }
+      group.add(element);
     }
 
     return group;

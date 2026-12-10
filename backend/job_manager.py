@@ -15,6 +15,7 @@ from fastapi import WebSocket
 
 from .calibration import calibrate_camera_pose, estimate_building_height_multiview
 from .capture_planner import build_capture_plan, save_capture_plan
+from .facade_appearance import fit_building_appearance
 from .facade_reconstructor import reconstruct_building_facades
 from .geometry import compute_visibility_links
 from .models import CameraCapture, JobStatus, PipelineRunRequest, PipelineStageProgress
@@ -29,7 +30,7 @@ STAGE_LABELS = {
     "osm": "Download OSM Buildings",
     "segment": "YOLO26 Building Segmentation",
     "calibrate": "Height Match & Camera Calibration",
-    "reconstruct": "3D Facade Reconstruction",
+    "reconstruct": "Facade Color & Element Fitting",
 }
 
 
@@ -587,16 +588,22 @@ class PipelineJobManager:
             if await self._check_pause_or_stop():
                 return
             b = self.state.buildings[bid]
-            stage.message = f"Baking facades: {b.name or b.id} ({idx + 1}/{len(b_ids)})"
+            stage.message = f"Fitting facade colors & elements: {b.name or b.id} ({idx + 1}/{len(b_ids)})"
             await self._broadcast_status()
-
             await loop.run_in_executor(
                 self.executor,
-                reconstruct_building_facades,
+                fit_building_appearance,
                 b,
                 self.state.cameras,
-                req.texture_resolution,
             )
+            if req.bake_textures:
+                await loop.run_in_executor(
+                    self.executor,
+                    reconstruct_building_facades,
+                    b,
+                    self.state.cameras,
+                    req.texture_resolution,
+                )
             stage.current = idx + 1
             stage.percent = round(100.0 * stage.current / stage.total, 1)
             self._recalc_overall()
@@ -604,5 +611,6 @@ class PipelineJobManager:
             await self.broadcast("building_updated", b.model_dump())
             await self._broadcast_status()
 
-        await self.emit_log("success", f"Reconstructed 3D facade textures for {len(b_ids)} buildings.")
+        fitted_count = sum(len([e for e in self.state.buildings[bid].facade_elements if e.source == "fitted"]) for bid in b_ids)
+        await self.emit_log("success", f"Fitted YOLO building-mask colors and {fitted_count} facade elements across {len(b_ids)} buildings.")
         await self.broadcast("workspace_updated", {"reason": "reconstruct"})

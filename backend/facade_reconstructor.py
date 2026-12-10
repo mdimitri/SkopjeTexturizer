@@ -10,7 +10,7 @@ import numpy as np
 from .config import TEXTURES_DIR
 from .geometry import effective_camera_params, project_points
 from .models import BuildingPrism, CameraCapture, FacadeInfo
-from .segmentation import load_cached_mask
+from .segmentation import has_yolo_building_mask, load_cached_mask
 
 
 class FacadeTextureModel:
@@ -74,7 +74,7 @@ def reconstruct_building_facades(
     cam_cache: List[Tuple[CameraCapture, Dict[str, float], np.ndarray, Optional[np.ndarray]]] = []
     for cid in building.observing_camera_ids:
         cam = cameras_by_id.get(cid)
-        if cam is None:
+        if cam is None or not has_yolo_building_mask(cam):
             continue
         img_bgr = cv2.imread(cam.image_path, cv2.IMREAD_COLOR)
         if img_bgr is None:

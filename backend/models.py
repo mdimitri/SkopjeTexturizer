@@ -153,6 +153,7 @@ class PipelineRunRequest(BaseModel):
     optimize_camera: bool = True
     match_height: bool = True
     texture_resolution: int = 512
+    bake_textures: bool = False
 
 
 class BuildingUpdateRequest(BaseModel):

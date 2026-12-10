@@ -20,6 +20,7 @@ async function request(url, options = {}) {
 
 export const api = {
   getState: () => request("/api/state"),
+  getElementCatalog: () => request("/api/elements/catalog"),
 
   loadDataset: (dataDir, manifestPath = null, maxImages = null) =>
     request("/api/dataset/load", {
@@ -63,6 +64,17 @@ export const api = {
     request(`/api/buildings/${encodeURIComponent(buildingId)}`, {
       method: "PATCH",
       body: JSON.stringify(patch),
+    }),
+
+  addBuildingElement: (buildingId, placement) =>
+    request(`/api/buildings/${encodeURIComponent(buildingId)}/elements`, {
+      method: "POST",
+      body: JSON.stringify(placement),
+    }),
+
+  deleteBuildingElement: (buildingId, elementId) =>
+    request(`/api/buildings/${encodeURIComponent(buildingId)}/elements/${encodeURIComponent(elementId)}`, {
+      method: "DELETE",
     }),
 
   saveSession: (name, selectedBuildingIds, activeCameraId, uiState = {}) =>
