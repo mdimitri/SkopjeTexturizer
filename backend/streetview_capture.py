@@ -24,6 +24,7 @@ Arguments:
 import argparse
 import csv
 import json
+import math
 import re
 import sys
 import time
@@ -183,7 +184,10 @@ def shoot(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb=None
         page.evaluate(HIDE_UI_JS)
         page.wait_for_timeout(500)
 
-    page.screenshot(path=str(out))
+    if out.suffix.lower() in (".jpg", ".jpeg"):
+        page.screenshot(path=str(out), type="jpeg", quality=90)
+    else:
+        page.screenshot(path=str(out))
     return url, page.url
 
 
@@ -260,7 +264,11 @@ def batch(
                 break
             idx = pt.get("idx", start + n - 1)
             bid = pt.get("osm_building_id", "")
-            out = folder / f"{int(idx):04d}_{bid}.png" if bid else folder / f"{int(idx):04d}.png"
+            basename = f"{int(idx):04d}_{bid}" if bid else f"{int(idx):04d}"
+            out = folder / f"{basename}.jpg"
+            old_png = folder / f"{basename}.png"
+            if old_png.exists() and old_png.name in completed_files:
+                out = old_png
             if out.exists() and out.name in completed_files:
                 print(f"[{n}/{len(points)}] idx {idx}: already saved, skipping")
                 if progress_cb:
@@ -284,7 +292,16 @@ def batch(
             fm = pt.get("facade_mid")
             if aim and pano and fm:
                 want = bearing(pano["pano_lat"], pano["pano_lng"], float(fm["lat"]), float(fm["lon"]))
-                if angle_diff(want, heading) > aim_tol:
+                want_pitch, want_fov = pitch, fov
+                if pt.get("building_height_m") and pt.get("facade_width_m"):
+                    from .capture_planner import frame_facade
+                    dlat = math.radians(float(fm["lat"]) - pano["pano_lat"])
+                    dlon = math.radians(float(fm["lon"]) - pano["pano_lng"])
+                    mean_lat = math.radians((float(fm["lat"]) + pano["pano_lat"]) / 2.0)
+                    distance = 6371000.0 * math.hypot(dlat, dlon * math.cos(mean_lat))
+                    frame = frame_facade(distance, float(pt["facade_width_m"]), float(pt["building_height_m"]))
+                    want_pitch, want_fov = frame["pitch"], frame["fov"]
+                if angle_diff(want, heading) > aim_tol or abs(want_pitch - pitch) > 2 or abs(want_fov - fov) > 3:
                     print(f"  Panorama is off the requested point; re-aiming heading {heading:g} -> {want:.1f}")
                     remaining = delay / 2
                     while remaining > 0:
@@ -294,7 +311,7 @@ def batch(
                         interval = min(0.2, remaining)
                         time.sleep(interval)
                         remaining -= interval
-                    _, final = shoot(page, pano["pano_lat"], pano["pano_lng"], want, pitch, fov, out, clean, wait, control_cb)
+                    _, final = shoot(page, pano["pano_lat"], pano["pano_lng"], want, want_pitch, want_fov, out, clean, wait, control_cb)
                     pano = parse_final_url(final) or pano
             if pano is None:
                 print("  Note: not Street View here (no imagery nearby?)")

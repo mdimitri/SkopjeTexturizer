@@ -13,6 +13,22 @@ from .models import BuildingPrism
 
 
 MAX_CAPTURE_POINTS = 300
+CAMERA_HEIGHT_M = 2.5
+
+
+def frame_facade(distance_m: float, width_m: float, height_m: float) -> Dict[str, float]:
+    """Frame the facade with a 10% margin in a 16:9 Street View image."""
+    distance_m = max(1.0, distance_m)
+    bottom = math.atan2(-CAMERA_HEIGHT_M, distance_m)
+    top = math.atan2(max(2.0, height_m) - CAMERA_HEIGHT_M, distance_m)
+    pitch = math.degrees((top + bottom) / 2.0)
+    vertical_half = (top - bottom) / 2.0 * 1.10
+    vertical_hfov = 2.0 * math.atan(math.tan(min(vertical_half, 1.45)) * 16.0 / 9.0)
+    width_hfov = 2.0 * math.atan2(width_m * 0.55, distance_m)
+    required = math.degrees(max(vertical_hfov, width_hfov))
+    return {"pitch": round(max(-45.0, min(70.0, pitch)), 1),
+            "fov": round(max(35.0, min(100.0, required)), 1),
+            "required_fov": round(required, 1)}
 
 
 def build_capture_plan(
@@ -25,15 +41,16 @@ def build_capture_plan(
     for building in buildings:
         facades = sorted(building.facades, key=lambda facade: facade.length, reverse=True)
         facades = [facade for facade in facades if facade.length >= 2.5][:views_per_building]
-        cx, cz = building.centroid_local
         for facade in facades:
             mx = (facade.p0[0] + facade.p1[0]) * 0.5
             mz = (facade.p0[1] + facade.p1[1]) * 0.5
             nx, nz = facade.normal
-            # Start just outside the facade; Google will snap this request to a nearby panorama.
-            camera_x, camera_z = mx + nx * 9.0, mz + nz * 9.0
-            target_x, target_z = cx, cz
-            heading = (math.degrees(math.atan2(target_x - camera_x, target_z - camera_z)) + 360.0) % 360.0
+            height = max(2.0, building.height)
+            # Keep enough distance for both width and height, within a practical street search radius.
+            distance = max(10.0, min(60.0, max(height * 0.8, facade.length * 0.7)))
+            camera_x, camera_z = mx + nx * distance, mz + nz * distance
+            heading = (math.degrees(math.atan2(mx - camera_x, mz - camera_z)) + 360.0) % 360.0
+            framing = frame_facade(distance, facade.length, height)
             lat, lon = projection.to_latlon(camera_x, camera_z)
             target_lat, target_lon = projection.to_latlon(mx, mz)
             points.append({
@@ -41,11 +58,15 @@ def build_capture_plan(
                 "lat": round(lat, 7),
                 "lon": round(lon, 7),
                 "heading": round(heading, 1),
-                "pitch": 0,
-                "fov": 75,
+                "pitch": framing["pitch"],
+                "fov": framing["fov"],
                 "osm_building_id": building.id,
                 "facade_mid": {"lat": round(target_lat, 7), "lon": round(target_lon, 7)},
                 "facade_index": facade.index,
+                "facade_width_m": facade.length,
+                "building_height_m": height,
+                "requested_distance_m": round(distance, 1),
+                "framing_may_crop": framing["required_fov"] > 100.0,
             })
             if len(points) > MAX_CAPTURE_POINTS:
                 raise ValueError(
