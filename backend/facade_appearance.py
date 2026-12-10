@@ -28,8 +28,8 @@ def _color_consensus(colors: Sequence[np.ndarray]) -> Tuple[List[int], float, in
     return voted, round(confidence, 3), int(np.sum(winning))
 
 
-def _closest_model(category: str, width: float, height: float) -> Dict:
-    models = [a for a in ELEMENT_CATALOG if a["category"] == category]
+def _closest_model(family: str, width: float, height: float) -> Dict:
+    models = [a for a in ELEMENT_CATALOG if a["family"] == family]
     aspect = width / max(0.1, height)
     return min(
         models,
@@ -81,6 +81,7 @@ def _detect_openings(
         aspect = element_width / max(0.1, element_height)
         door_like = v_center < 0.28 and 0.28 <= aspect <= 0.78 and 1.25 <= element_height <= 3.1
         category = "door" if door_like else "window"
+        family = category
         if category == "window" and not (0.38 <= element_width <= 2.8 and 0.42 <= element_height <= 2.8 and 0.32 <= aspect <= 2.25):
             continue
         if category == "door" and not (0.5 <= element_width <= 1.65):
@@ -99,13 +100,15 @@ def _detect_openings(
         if not camera_colors:
             continue
         color, color_confidence, votes = _color_consensus(camera_colors)
-        asset = _closest_model(category, element_width, element_height)
+        asset = _closest_model(family, element_width, element_height)
         contrast = float(np.mean((local_tone[y : y + bh, x : x + bw].astype(np.int16) - gray[y : y + bh, x : x + bw].astype(np.int16)).clip(0, 255)))
         confidence = min(1.0, 0.45 * color_confidence + 0.35 * min(1.0, contrast / 64.0) + 0.20 * min(1.0, len(source_ids) / 3.0))
         results.append(FacadeElementPlacement(
             id=f"{building.id}-fac{facade_index}-fit{len(results)}",
             model_id=asset["id"],
-            category=category,
+            category=asset["category"],
+            family=asset["family"],
+            variant=asset["variant"],
             facade_index=facade_index,
             mount="facade",
             u=round(float(u_center), 4),

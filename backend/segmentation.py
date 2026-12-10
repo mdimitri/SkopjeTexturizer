@@ -293,8 +293,12 @@ def load_cached_mask(cam_id: str) -> Optional[np.ndarray]:
 
 
 def has_yolo_building_mask(cam: CameraCapture) -> bool:
-    """Only trust masks created by YOLO for fitting geometry, colors, or elements."""
-    return bool(cam.segmentation_backend and cam.segmentation_backend.startswith("YOLO26 ("))
+    """Only trust YOLO Cityscapes building-class masks for fitting geometry and appearance."""
+    return bool(
+        cam.segmentation_backend
+        and cam.segmentation_backend.startswith("YOLO26 (")
+        and "Cityscapes Semantic" in cam.segmentation_backend
+    )
 
 
 segmenter = YOLO26Segmenter()

@@ -39,21 +39,8 @@
       </div>
 
       <div class="dataset-bar">
-        <button id="btn-region" class="btn btn-primary" title="Choose a small OSM region">Choose Region</button>
+        <button id="btn-region" class="btn btn-primary" title="Draw or load a Skopje work area">Choose Work Area</button>
         <button id="btn-capture-plan" class="btn btn-secondary" title="Capture and load Street View images using SkopjeImagery" disabled>Capture &amp; Load</button>
-        <input
-          id="input-data-dir"
-          type="text"
-          spellcheck="false"
-          placeholder="D:\SkopjeTexturizer\points_skopje_height_10k"
-          aria-label="Street View dataset directory"
-        />
-        <button id="btn-load-dataset" class="btn btn-secondary" title="Load manifest.csv from path">
-          Load Manifest
-        </button>
-        <button id="btn-load-demo" class="btn btn-ghost" title="Generate and load built-in Skopje sample dataset">
-          Skopje Demo
-        </button>
       </div>
 
       <div class="toolbar-divider"></div>
@@ -133,9 +120,9 @@
           </div>
 
           <div id="empty-3d-overlay" class="empty-state">
-            <h2>No Street-View Dataset Loaded</h2>
-            <p>Enter your capture directory (<code>D:\SkopjeTexturizer\points_skopje_height_10k</code>) and click <strong>Load Manifest</strong>, or launch the built-in <strong>Skopje Demo</strong> to test YOLO26 segmentation, height matching, camera calibration, and 3D facade baking immediately.</p>
-            <button id="btn-empty-demo" class="btn btn-primary">Launch Skopje Demo Dataset</button>
+            <h2>No Work Area Selected</h2>
+            <p>Start by viewing the OpenStreetMap building map of Skopje. Zoom and pan to an area, draw a rectangle, or load a saved work area.</p>
+            <button id="btn-empty-region" class="btn btn-primary">Draw or Load a Work Area</button>
           </div>
         </div>
       </section>
@@ -165,6 +152,7 @@
             <label class="hud-toggle"><input id="toggle-2d-mask" type="checkbox" checked /> YOLO26 Mask</label>
             <input id="slider-mask-opacity" type="range" min="0" max="1" step="0.05" value="0.55" title="Segmentation mask opacity" />
             <label class="hud-toggle"><input id="toggle-2d-wireframe" type="checkbox" checked /> OSM 3D Overlay</label>
+            <label class="hud-toggle"><input id="toggle-2d-elements" type="checkbox" checked /> Element projections</label>
             <label class="hud-toggle"><input id="toggle-2d-labels" type="checkbox" checked /> Labels</label>
           </div>
 

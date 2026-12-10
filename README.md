@@ -4,10 +4,9 @@ Interactive, non-blocking 3D/2D web studio for reconstructing and painting 3D Op
 
 ## Key Capabilities
 
-1. **Street-View Manifest Ingestion (`manifest.csv`)**
-   - Defaults to `D:\SkopjeTexturizer\points_skopje_height_10k` on Windows (or pass `--data-dir` / enter path in the UI).
-   - Auto-detects common CSV column names (`filename`/`image_path`, `lat`/`latitude`, `lon`/`longitude`, `yaw`/`heading`, `pitch`, `roll`, `fov`, `camera_height`).
-   - Includes a built-in **Skopje Demo Dataset** generator so you can test the full pipeline end-to-end immediately.
+1. **Region-first Skopje workflow**
+   - Starts on a zoomable OpenStreetMap view centered on Skopje. Draw a rectangle or load a named rectangle from `work/regions/`.
+   - Downloads the selected area's OSM building footprints and integrates the SkopjeImagery Chrome capture workflow, with new images loaded as soon as they are saved.
 
 2. **Automatic OSM Building Download**
    - Downloads OSM building footprints in the padded bounding box of your captured street-view images via the Overpass API (with mirror fallback & local JSON cache).
@@ -15,36 +14,48 @@ Interactive, non-blocking 3D/2D web studio for reconstructing and painting 3D Op
 
 3. **Ultralytics YOLO26 Building Segmentation**
    - Integrates **YOLO26 Semantic Segmentation** (`yolo26s-sem.pt`, `yolo26n-sem.pt`, `yolo26m-sem.pt` pretrained on Cityscapes 19 classes) to strictly isolate `building` & `wall` pixels while masking out `vegetation`, `sky`, `road`, `sidewalk`, `car`, `person`, and `pole`.
-   - Also supports `yolo26s-seg.pt` (COCO instance segmentation) and an automatic OpenCV sky/vegetation heuristic fallback if weights are unavailable offline.
+   - COCO-instance and OpenCV fallback masks remain available for display, but height, facade color, and element fitting accept only YOLO26 Cityscapes semantic building/wall masks. No other class pixels enter those fits.
 
 4. **Multi-View Height Matching & Camera Pose/FOV Calibration**
-   - Estimates each building's true height from the segmented roofline across all observing street-view cameras.
+   - Refines each OSM height from the building-only roofline across all observing street-view cameras.
    - Optimizes per-camera corrections (`dx, dz, d_yaw, d_pitch, d_fov`) using Powell optimization to maximize IoU & edge alignment between projected 3D OSM prisms and the YOLO26 building mask.
-   - Provides interactive fine-tuning sliders in the Inspector with live 2D wireframe projection updates.
+   - Provides interactive fine-tuning sliders in the Inspector with live 2D wireframe and element projection updates.
 
-5. **3D Facade Reconstruction & Pluggable Texture Modeling**
-   - Projects unoccluded, YOLO26-masked street-view pixels onto each OSM building facade wall using viewing-angle & proximity-weighted multi-view blending, producing per-facade textures and a combined UV atlas.
-   - Exposes a clean [`FacadeTextureModel`](backend/facade_reconstructor.py) hook for plugging in future procedural/neural facade texture modeling algorithms.
+5. **Facade Color & 3D Element Fitting**
+   - Uses one building-mask color vote per observing camera, then assigns the majority color to each facade and detected opening.
+   - Fits rectangular window and door shapes to the rectified facade and exposes a 200-category catalog with 20 low-poly variants per category (4,000 meshes). Other elements can be placed from the inspector catalog.
+   - Projects placed elements back into Street View for visual review. Photo texture baking is optional and disabled by default.
 
 6. **Non-Blocking Studio UI**
-   - **3D Viewer (Three.js)**: Scroll (zoom), Pan, Rotate/Orbit, Click & Shift+Click Select/Deselect, Iso/Top/Street camera presets, textured OSM prisms, camera frustums, sightlines.
-   - **2D Viewer (HTML5 Canvas)**: Scroll-zoom & pan, YOLO26 mask overlay with opacity slider, live 3D OSM wireframe overlay, and Facade Texture Atlas tab.
+   - **3D Viewer (Three.js)**: Scroll (zoom), Pan, Rotate/Orbit, Click & Shift+Click Select/Deselect, Iso/Top/Street camera presets, color-matched prisms, low-poly facade elements, camera frustums, sightlines.
+   - **2D Viewer (HTML5 Canvas)**: Scroll-zoom & pan, YOLO26 mask overlay with opacity slider, live prism and element projections, and an optional Facade Texture Atlas tab.
    - **Controls**: Proceed (Start/Resume), Pause, Stop, Save, Restore, Clear, Undo (`Ctrl+Z`), Redo (`Ctrl+Y`), and live WebSocket progress bars per stage.
 
 ## Quick Start
 
 ```bash
 pip install -r requirements.txt
-python run.py --data-dir "D:\SkopjeTexturizer\points_skopje_height_10k"
+python run.py
 ```
 
 Then open `http://localhost:8000` in your browser.
 
+## Element Mesh Atlas
+
+The curated inventory contains 200 distinct exterior facade element categories with 20 generated low-poly variants each. The category list and full 4,000-model inventory are in `assets/facade_element_categories.csv` and `assets/facade_element_inventory.csv`.
+
+Regenerate the JPEG mosaic (with a progressive preview updated as categories render) using:
+
+```powershell
+.\tools\render_element_atlas.ps1
+```
+
 ## Small-Region Workflow
 
-1. Click **Choose Region**, draw a rectangle over a small part of Skopje, then confirm the OSM download. The region is limited to 2 km in each dimension.
-2. Click **Capture & Load** and confirm the requested view count. The planner requests up to three facade views per building, aimed from just outside each building's longest OSM edges.
-3. SkopjeTexturizer opens the SkopjeImagery Chrome workflow, writes the images and `manifest.csv` locally, and adds each successful image to this workspace as soon as it is captured.
-4. Use the footer controls to pause/resume, stop, or clear active work. **Clear** can also delete SkopjeTexturizer's region capture files on disk. After capture, use **Proceed** to run segmentation, calibration, and facade reconstruction.
+1. On a fresh launch, the app opens a zoomable OpenStreetMap view centered on Skopje. Building outlines become clearer as you zoom in; drag to pan and draw a rectangle around your work area.
+2. Name and save useful rectangles. They are stored as JSON boxes under `work/regions/` and can be loaded on the next launch. Each downloaded work area is limited to 2 km in each dimension.
+3. Confirm **Load OSM Buildings** to fetch the footprints inside the selected rectangle. Then click **Capture & Load** and confirm the requested view count. The planner requests up to three facade views per building, aimed from just outside each building's longest OSM edges.
+4. SkopjeTexturizer opens the SkopjeImagery Chrome workflow, writes the images and `manifest.csv` locally, and adds each successful image to this workspace as soon as it is captured.
+5. Use the footer controls to pause/resume, stop, or clear active work. **Clear** can also delete SkopjeTexturizer's region capture files on disk. After capture, use **Proceed** to run segmentation, calibration, and facade reconstruction.
 
 The capture planner and browser workflow are integrated into this codebase and follow the batch and camera-aiming logic from [SkopjeImagery](https://github.com/mdimitri/SkopjeImagery). Plans are written under `cache/capture_plans/`; captured files go under `captures/`. Install `requirements.txt` and have Google Chrome installed. The first run may show a Chrome consent or sign-in prompt.

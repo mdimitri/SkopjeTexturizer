@@ -16,9 +16,9 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import BASE_DIR, DEFAULT_YOLO_MODEL, FRONTEND_DIR, MASKS_DIR, TEXTURES_DIR
-from .geometry import LocalProjection, compute_visibility_links, project_building_to_camera
+from .geometry import LocalProjection, compute_visibility_links, project_building_to_camera, project_facade_elements
 from .capture_planner import build_capture_plan, save_capture_plan
-from .element_catalog import ELEMENT_BY_ID, ELEMENT_CATALOG
+from .element_catalog import ELEMENT_BY_ID, ELEMENT_CATALOG, ELEMENT_CATEGORIES, get_element_variants
 from .job_manager import PipelineJobManager
 from .manifest_loader import generate_skopje_demo_dataset, load_manifest
 from .models import (
@@ -33,6 +33,7 @@ from .models import (
     SaveSessionRequest,
     FacadeElementPlacement,
 )
+from .region_boxes import router as region_boxes_router
 from .segmentation import CITYSCAPES_CLASSES, segmenter
 from .state_store import workspace
 
@@ -46,6 +47,7 @@ app.add_middleware(
 )
 
 job_manager = PipelineJobManager(workspace)
+app.include_router(region_boxes_router)
 
 
 @app.get("/api/state")
@@ -73,7 +75,20 @@ async def get_state() -> Dict[str, Any]:
 
 @app.get("/api/elements/catalog")
 async def api_element_catalog() -> Dict[str, Any]:
-    return {"count": len(ELEMENT_CATALOG), "elements": ELEMENT_CATALOG}
+    return {
+        "category_count": len(ELEMENT_CATEGORIES),
+        "model_count": len(ELEMENT_CATALOG),
+        "variants_per_category": 20,
+        "categories": ELEMENT_CATEGORIES,
+    }
+
+
+@app.get("/api/elements/catalog/{category_id}")
+async def api_element_variants(category_id: str) -> Dict[str, Any]:
+    variants = get_element_variants(category_id)
+    if not variants:
+        raise HTTPException(status_code=404, detail="Element category not found")
+    return {"category_id": category_id, "variants": variants}
 
 
 @app.post("/api/dataset/load")
@@ -283,6 +298,7 @@ async def api_camera_projection(
         if proj["visible"]:
             proj["name"] = b.name or b.id
             proj["status"] = b.status
+            proj["elements"] = project_facade_elements(b, cam)
             projections.append(proj)
 
     return {
@@ -341,6 +357,8 @@ async def api_add_building_element(building_id: str, req: AddFacadeElementReques
         id=f"{building_id}-manual-{secrets.token_hex(4)}",
         model_id=asset["id"],
         category=asset["category"],
+        family=asset["family"],
+        variant=asset["variant"],
         facade_index=req.facade_index,
         mount=asset["mount"],
         u=float(req.u),

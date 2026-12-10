@@ -16,6 +16,7 @@ export class Viewer2D {
     this.showMask = true;
     this.maskOpacity = 0.55;
     this.showWireframe = true;
+    this.showElements = true;
     this.showLabels = true;
 
     this.zoom = 1.0;
@@ -259,14 +260,14 @@ export class Viewer2D {
     }
 
     // 3D OSM Prism Wireframe Projections
-    if (this.showWireframe && this.projections.length) {
+    if ((this.showWireframe || this.showElements) && this.projections.length) {
       ctx.save();
       for (const proj of this.projections) {
         const isSel = this.state.selectedBuildingIds.has(proj.building_id);
         const stroke = isSel ? "#fbbf24" : "#38bdf8";
         const fill = isSel ? "rgba(251, 191, 36, 0.14)" : "rgba(56, 189, 248, 0.08)";
 
-        for (const fac of proj.facades || []) {
+        if (this.showWireframe) for (const fac of proj.facades || []) {
           if (!fac.polygon || fac.polygon.length < 3) continue;
           ctx.beginPath();
           fac.polygon.forEach((pt, idx) => {
@@ -283,8 +284,29 @@ export class Viewer2D {
           ctx.stroke();
         }
 
+        if (this.showElements) {
+          for (const element of proj.elements || []) {
+            if (!element.polygon || element.polygon.length < 3) continue;
+            ctx.beginPath();
+            element.polygon.forEach((pt, idx) => {
+              const x = ox + pt[0] * scale;
+              const y = oy + pt[1] * scale;
+              if (idx === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            });
+            ctx.closePath();
+            ctx.fillStyle = "rgba(244, 114, 182, 0.24)";
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = "#f472b6";
+            ctx.setLineDash([3, 2]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+
         // Highlight roofline outline
-        if (proj.roof_polygon && proj.roof_polygon.length >= 2) {
+        if (this.showWireframe && proj.roof_polygon && proj.roof_polygon.length >= 2) {
           ctx.beginPath();
           proj.roof_polygon.forEach((pt, idx) => {
             const x = ox + pt[0] * scale;
@@ -301,7 +323,7 @@ export class Viewer2D {
         }
 
         // Building label & height tag
-        if (this.showLabels && proj.facades && proj.facades.length) {
+        if (this.showWireframe && this.showLabels && proj.facades && proj.facades.length) {
           const firstPoly = proj.facades[0].polygon;
           const topPt = firstPoly.reduce((a, b) => (b[1] < a[1] ? b : a), firstPoly[0]);
           const lx = ox + topPt[0] * scale;

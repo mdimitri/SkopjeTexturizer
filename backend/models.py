@@ -62,6 +62,8 @@ class FacadeElementPlacement(BaseModel):
     id: str
     model_id: str
     category: str
+    family: str = "fixture"
+    variant: int = 1
     facade_index: int = 0
     mount: Literal["facade", "roof"] = "facade"
     u: float = 0.5             # Normalized facade position from p0 to p1

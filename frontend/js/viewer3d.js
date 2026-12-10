@@ -4,7 +4,7 @@
  */
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
-import { createFacadeAssetMesh } from "./facade_assets.js";
+import { createFacadeAssetMesh } from "./facade_assets.mjs";
 
 const STATUS_COLORS = {
   pending: 0x64748b,
@@ -354,11 +354,8 @@ export class Viewer3D {
       group.add(new THREE.LineSegments(lineGeo, lineMat));
     }
 
-    const catalogById = this.state.elementCatalogById || new Map();
     for (const placement of b.facade_elements || []) {
-      const asset = catalogById.get(placement.model_id);
-      if (!asset) continue;
-      const element = createFacadeAssetMesh(THREE, asset, placement, b.id);
+      const element = createFacadeAssetMesh(THREE, placement, b.id);
       if (placement.mount === "roof") {
         const fp = b.footprint_local || [];
         if (fp.length < 3) continue;
@@ -366,8 +363,7 @@ export class Viewer3D {
         const zs = fp.map((p) => p[1]);
         const cx = (Math.min(...xs) + Math.max(...xs)) * 0.5;
         const cz = (Math.min(...zs) + Math.max(...zs)) * 0.5;
-        const roofScale = Math.max(0.05, Number(placement.height) || asset.height) / asset.height;
-        element.position.set(cx, h + asset.height * roofScale * 0.5, -cz);
+        element.position.set(cx, h + Math.max(0.05, Number(placement.height) || 0.5) * 0.5, -cz);
       } else {
         const fac = (b.facades || []).find((item) => item.index === placement.facade_index);
         if (!fac) continue;

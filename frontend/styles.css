@@ -539,6 +539,23 @@ html, body {
 }
 .inline-actions .btn { flex: 1; }
 
+.element-editor {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.element-editor-head { display: flex; justify-content: space-between; align-items: center; }
+.element-editor-head h4 { font-size: 11.5px; }
+#element-color { padding: 2px !important; cursor: pointer; }
+.facade-element-list { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+.facade-element-row { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 6px; font-size: 10.5px; }
+.element-color-swatch { width: 10px; height: 10px; border: 1px solid rgba(15, 23, 42, .25); border-radius: 2px; }
+.facade-element-row span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.element-remove { font-size: 10px; }
+
 /* Bottom Progress & Telemetry Dock */
 #progress-dock {
   background: var(--bg-panel);
@@ -670,8 +687,14 @@ html, body {
   overflow: hidden;
 }
 
-.modal-card.region-modal { width: min(940px, 94vw); }
-.region-map { width: 100%; height: min(62vh, 560px); border: 1px solid var(--border); border-radius: 6px; }
+.modal-card.region-modal { width: min(1120px, 96vw); max-height: 94vh; display: flex; flex-direction: column; }
+.modal-card.region-modal .modal-body { gap: 12px; overflow-y: auto; min-height: 0; }
+.region-map { width: 100%; height: min(52vh, 520px); min-height: 320px; border: 1px solid var(--border); border-radius: 6px; }
+.region-saved-row, .region-save-row { display: flex; align-items: end; gap: 8px; }
+.region-saved-row .field { flex: 1; margin: 0; }
+.region-save-row input { flex: 1; min-width: 180px; }
+.region-map-note { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.region-map-note span:last-child { color: var(--ink-muted); font-size: 11px; }
 .region-hint { color: var(--ink-secondary); line-height: 1.45; }
 .capture-command { white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px; border-radius: 6px; background: #f1f5f9; font-family: var(--font-mono); font-size: 11px; }
 

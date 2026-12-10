@@ -21,6 +21,15 @@ async function request(url, options = {}) {
 export const api = {
   getState: () => request("/api/state"),
   getElementCatalog: () => request("/api/elements/catalog"),
+  getElementVariants: (categoryId) => request(`/api/elements/catalog/${encodeURIComponent(categoryId)}`),
+  getSavedRegionBoxes: () => request("/api/regions/saved"),
+  saveRegionBox: (name, bounds, overwrite = false) =>
+    request("/api/regions/saved", {
+      method: "POST",
+      body: JSON.stringify({ name, bounds, overwrite }),
+    }),
+  deleteRegionBox: (regionId) =>
+    request(`/api/regions/saved/${encodeURIComponent(regionId)}`, { method: "DELETE" }),
 
   loadDataset: (dataDir, manifestPath = null, maxImages = null) =>
     request("/api/dataset/load", {

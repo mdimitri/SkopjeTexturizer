@@ -581,7 +581,7 @@ class PipelineJobManager:
         stage.current = 0
         await self.emit_log(
             "info",
-            f"Reconstructing 3D building facades for {len(b_ids)} buildings (res={req.texture_resolution}px)...",
+            f"Fitting semantic-mask facade colors and elements for {len(b_ids)} buildings...",
         )
 
         for idx, bid in enumerate(b_ids):
@@ -596,6 +596,8 @@ class PipelineJobManager:
                 b,
                 self.state.cameras,
             )
+            if any(f.main_color_rgb is not None for f in b.facades):
+                b.status = "reconstructed"
             if req.bake_textures:
                 await loop.run_in_executor(
                     self.executor,

@@ -253,6 +253,59 @@ def project_building_to_camera(
     }
 
 
+def project_facade_elements(building: BuildingPrism, cam: CameraCapture) -> List[Dict]:
+    """Project placed facade element bounds into a camera for visual match review."""
+    if not building.facade_elements:
+        return []
+    params = effective_camera_params(cam)
+    out: List[Dict] = []
+    for element in building.facade_elements:
+        half_w = max(0.03, float(element.width) * 0.5)
+        half_h = max(0.03, float(element.height) * 0.5)
+        if element.mount == "roof":
+            if not building.footprint_local:
+                continue
+            cx, cz = building.centroid_local
+            center = np.array([cx, building.height + half_h, cz], dtype=np.float64)
+            axes = (np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, 1.0]))
+        else:
+            if not (0 <= element.facade_index < len(building.facades)):
+                continue
+            facade = building.facades[element.facade_index]
+            dx = facade.p1[0] - facade.p0[0]
+            dz = facade.p1[1] - facade.p0[1]
+            length = max(0.01, math.hypot(dx, dz))
+            tangent = np.array([dx / length, 0.0, dz / length], dtype=np.float64)
+            normal = np.array([facade.normal[0], 0.0, facade.normal[1]], dtype=np.float64)
+            cx = facade.p0[0] + dx * element.u + facade.normal[0] * (element.depth * 0.5 + 0.04)
+            cz = facade.p0[1] + dz * element.u + facade.normal[1] * (element.depth * 0.5 + 0.04)
+            center = np.array([cx, building.height * element.v, cz], dtype=np.float64)
+            axes = (tangent, normal)
+
+        a, b = axes
+        points = np.stack([
+            center - a * half_w - np.array([0.0, half_h, 0.0]),
+            center + a * half_w - np.array([0.0, half_h, 0.0]),
+            center + a * half_w + np.array([0.0, half_h, 0.0]),
+            center - a * half_w + np.array([0.0, half_h, 0.0]),
+        ])
+        uv, depth = project_points(points, params)
+        if np.any(depth <= 0.3):
+            continue
+        if (uv[:, 0].max() < 0 or uv[:, 0].min() > params["width"]
+                or uv[:, 1].max() < 0 or uv[:, 1].min() > params["height"]):
+            continue
+        out.append({
+            "id": element.id,
+            "category": element.category,
+            "variant": element.variant,
+            "polygon": [[round(float(p[0]), 2), round(float(p[1]), 2)] for p in uv],
+            "color_rgb": element.color_rgb,
+            "fit_confidence": element.fit_confidence,
+        })
+    return out
+
+
 def _ray_segment_intersect_2d(
     ox: float, oz: float, dx: float, dz: float,
     ax: float, az: float, bx: float, bz: float,
