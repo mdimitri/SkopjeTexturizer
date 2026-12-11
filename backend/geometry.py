@@ -119,6 +119,11 @@ def camera_basis(yaw_deg: float, pitch_deg: float, roll_deg: float) -> Tuple[np.
     return forward, right, up
 
 
+def vfov_to_hfov(vfov_deg: float, width: float = 1600.0, height: float = 900.0) -> float:
+    """Google Maps Street View URLs express fov (the `y` value) as the VERTICAL field of view."""
+    return math.degrees(2.0 * math.atan(math.tan(math.radians(vfov_deg) * 0.5) * width / height))
+
+
 def focal_length_px(width: float, fov_deg: float) -> float:
     return (width * 0.5) / math.tan(math.radians(fov_deg) * 0.5)
 
