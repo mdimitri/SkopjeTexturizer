@@ -5,7 +5,7 @@ import json
 import math
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from .config import BASE_DIR
 from .geometry import LocalProjection
@@ -23,24 +23,60 @@ def frame_facade(distance_m: float, width_m: float, height_m: float) -> Dict[str
     top = math.atan2(max(2.0, height_m) - CAMERA_HEIGHT_M, distance_m)
     pitch = math.degrees((top + bottom) / 2.0)
     vertical_half = (top - bottom) / 2.0 * 1.10
-    vertical_hfov = 2.0 * math.atan(math.tan(min(vertical_half, 1.45)) * 16.0 / 9.0)
-    width_hfov = 2.0 * math.atan2(width_m * 0.55, distance_m)
-    required = math.degrees(max(vertical_hfov, width_hfov))
+    width_half = math.atan2(width_m * 0.55, distance_m)
+    # Google's `fov` URL parameter is the VERTICAL field of view of the 16:9 frame.
+    vertical_fov = 2.0 * vertical_half
+    width_vfov = 2.0 * math.atan(math.tan(width_half) * 9.0 / 16.0)
+    required = math.degrees(max(vertical_fov, width_vfov))
     return {"pitch": round(max(-45.0, min(70.0, pitch)), 1),
-            "fov": round(max(35.0, min(100.0, required)), 1),
+            "fov": round(max(30.0, min(100.0, required)), 1),
             "required_fov": round(required, 1)}
+
+
+def _is_party_wall(facade, building: BuildingPrism, neighbours: List[BuildingPrism], tol: float = 0.6) -> bool:
+    """True when most of the facade lies along another building's footprint edge."""
+    samples = [(facade.p0[0] + (facade.p1[0] - facade.p0[0]) * t, facade.p0[1] + (facade.p1[1] - facade.p0[1]) * t)
+               for t in (0.2, 0.35, 0.5, 0.65, 0.8)]
+    shared = 0
+    for sx, sz in samples:
+        for other in neighbours:
+            if other.id == building.id:
+                continue
+            fp = other.footprint_local
+            hit = False
+            for i in range(len(fp)):
+                ax, az = fp[i]; bx, bz = fp[(i + 1) % len(fp)]
+                dx, dz = bx - ax, bz - az
+                L2 = dx * dx + dz * dz
+                t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((sx - ax) * dx + (sz - az) * dz) / L2))
+                if math.hypot(sx - (ax + t * dx), sz - (az + t * dz)) <= tol:
+                    hit = True
+                    break
+            if hit:
+                shared += 1
+                break
+    return shared >= 3
 
 
 def build_capture_plan(
     buildings: List[BuildingPrism],
     projection: LocalProjection,
     views_per_building: int = 3,
+    all_buildings: Optional[List[BuildingPrism]] = None,
 ) -> Dict:
-    """Aim requested viewpoints at the longest outward-facing edges of each building."""
+    """Aim requested viewpoints at the longest outward-facing edges of each building.
+
+    Facades shared with a neighbouring footprint (party walls) are skipped because
+    they cannot be seen from the street.
+    """
     points = []
+    neighbours = all_buildings if all_buildings is not None else buildings
     for building in buildings:
         facades = sorted(building.facades, key=lambda facade: facade.length, reverse=True)
-        facades = [facade for facade in facades if facade.length >= 2.5][:views_per_building]
+        facades = [
+            facade for facade in facades
+            if facade.length >= 2.5 and not _is_party_wall(facade, building, neighbours)
+        ][:views_per_building]
         for facade in facades:
             mx = (facade.p0[0] + facade.p1[0]) * 0.5
             mz = (facade.p0[1] + facade.p1[1]) * 0.5

@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 
 from .config import DEMO_DATA_DIR
-from .geometry import LocalProjection, build_facades, ensure_ccw, project_points
+from .geometry import LocalProjection, build_facades, ensure_ccw, project_points, vfov_to_hfov
 from .models import BuildingPrism, CameraCapture
 
 # Flexible column aliases for manifest.csv
@@ -168,7 +168,11 @@ def load_manifest(
                     yaw=_parse_float(row, c_pano_yaw, _parse_float(row, c_yaw, 0.0)) % 360.0,
                     pitch=_parse_float(row, c_pano_pitch, _parse_float(row, c_pitch, 5.0)),
                     roll=_parse_float(row, c_roll, 0.0),
-                    fov=_parse_float(row, c_pano_fov, _parse_float(row, c_fov, 85.0)),
+                    fov=(
+                        vfov_to_hfov(_parse_float(row, c_pano_fov, _parse_float(row, c_fov, 85.0)), w, h)
+                        if "final_url" in headers else  # our own capture: Google's fov is vertical
+                        _parse_float(row, c_pano_fov, _parse_float(row, c_fov, 85.0))
+                    ),
                     width=w,
                     height=h,
                     pano_id=(row.get(c_pano) or None) if c_pano else None,

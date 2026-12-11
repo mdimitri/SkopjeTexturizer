@@ -255,7 +255,7 @@ def calibrate_camera_pose(
         options={"maxiter": 28, "maxfev": 140, "xtol": 0.08, "ftol": 0.002},
     )
 
-    best = res.x if res.success or res.fun < _loss(x0) else x0
+    best = res.x if res.fun < _loss(x0) else x0
     adj = CameraAdjustments(
         dx=round(float(best[0]), 3),
         dy=cam.adjustments.dy,

@@ -110,7 +110,16 @@ class YOLO26Segmenter:
         mask_path = MASKS_DIR / f"{cam.id}_mask.png"
         overlay_path = MASKS_DIR / f"{cam.id}_overlay.png"
 
-        if not force and mask_path.exists() and overlay_path.exists():
+        backend_path = MASKS_DIR / f"{cam.id}_backend.txt"
+        # Camera ids (e.g. 0000_osm_123) repeat across capture runs, so a cached mask is
+        # only valid if it is newer than the image and was produced by the same model.
+        cache_ok = (
+            mask_path.exists() and overlay_path.exists() and backend_path.exists()
+            and Path(cam.image_path).exists()
+            and mask_path.stat().st_mtime >= Path(cam.image_path).stat().st_mtime
+            and f"({model_name} " in backend_path.read_text(encoding="utf-8")
+        )
+        if not force and cache_ok:
             mask = cv2.imread(str(mask_path), cv2.IMREAD_GRAYSCALE)
             if mask is not None and mask.size > 0:
                 ratio = float(np.mean(mask > 127))
@@ -118,8 +127,7 @@ class YOLO26Segmenter:
                 cam.building_pixel_ratio = round(ratio, 4)
                 cam.mask_url = f"/api/cameras/{cam.id}/mask"
                 cam.overlay_url = f"/api/cameras/{cam.id}/overlay"
-                if not cam.segmentation_backend:
-                    cam.segmentation_backend = self._backend_label or "Cached"
+                cam.segmentation_backend = backend_path.read_text(encoding="utf-8").strip()
                 return mask, ratio, cam.segmentation_backend
 
         img_bgr = cv2.imread(cam.image_path, cv2.IMREAD_COLOR)
@@ -154,6 +162,7 @@ class YOLO26Segmenter:
         building_mask = cv2.morphologyEx(building_mask, cv2.MORPH_CLOSE, kernel)
 
         cv2.imwrite(str(mask_path), building_mask)
+        backend_path.write_text(backend_used, encoding="utf-8")
         # OpenCV writes BGRA; convert RGBA -> BGRA for PNG output
         overlay_bgra = cv2.cvtColor(overlay_rgba, cv2.COLOR_RGBA2BGRA)
         cv2.imwrite(str(overlay_path), overlay_bgra)
@@ -178,7 +187,13 @@ class YOLO26Segmenter:
 
         class_map: Optional[np.ndarray] = None
         # Ultralytics semantic segmentation result exposes dense class map via .sem or .masks
-        if hasattr(res, "sem") and res.sem is not None:
+        if getattr(res, "semantic_mask", None) is not None:
+            sem_data = res.semantic_mask.data
+            arr = sem_data.cpu().numpy() if hasattr(sem_data, "cpu") else np.asarray(sem_data)
+            if arr.ndim == 3:
+                arr = arr[0]
+            class_map = cv2.resize(arr.astype(np.int32), (w, h), interpolation=cv2.INTER_NEAREST)
+        elif hasattr(res, "sem") and res.sem is not None:
             sem_data = res.sem.data if hasattr(res.sem, "data") else res.sem
             arr = sem_data.cpu().numpy() if hasattr(sem_data, "cpu") else np.asarray(sem_data)
             if arr.ndim == 3:

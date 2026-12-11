@@ -30,7 +30,9 @@ def default_data_dir() -> str:
 
 DEFAULT_YOLO_MODEL = os.environ.get("SKOPJE_YOLO_MODEL", "yolo26s-sem.pt")
 OVERPASS_ENDPOINTS = [
+    "https://overpass.openstreetmap.fr/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
-    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
 ]

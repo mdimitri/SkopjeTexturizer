@@ -17,10 +17,10 @@ from .calibration import calibrate_camera_pose, estimate_building_height_multivi
 from .capture_planner import build_capture_plan, save_capture_plan
 from .facade_appearance import fit_building_appearance
 from .facade_reconstructor import reconstruct_building_facades
-from .geometry import compute_visibility_links
+from .geometry import compute_visibility_links, vfov_to_hfov
 from .models import CameraCapture, JobStatus, PipelineRunRequest, PipelineStageProgress
 from .osm_client import fetch_osm_buildings, fetch_osm_buildings_in_bounds
-from .segmentation import segmenter
+from .segmentation import has_yolo_building_mask, segmenter
 from .state_store import WorkspaceState
 
 logger = logging.getLogger(__name__)
@@ -261,7 +261,11 @@ class PipelineJobManager:
                 raise RuntimeError("Capture plan path is outside the app's capture-plan folder.")
             plan = json.loads(plan_path.read_text(encoding="utf-8"))
         else:
-            plan = build_capture_plan(list(self.state.buildings.values()), self.state.projection, views_per_building=3)
+            selected = [b for bid, b in self.state.buildings.items() if not req.building_ids or bid in req.building_ids]
+            plan = build_capture_plan(
+                selected, self.state.projection, views_per_building=3,
+                all_buildings=list(self.state.buildings.values()),
+            )
             plan_path = save_capture_plan(plan)
         capture_dir = Path(__file__).resolve().parent.parent / "captures" / plan_path.stem
         capture_dir.mkdir(parents=True, exist_ok=True)
@@ -311,7 +315,7 @@ class PipelineJobManager:
                     z=0.0,
                     yaw=float(record.get("pano_heading") or record["heading"]) % 360.0,
                     pitch=float(record.get("pano_pitch") if record.get("pano_pitch") is not None else record["pitch"]),
-                    fov=float(record.get("pano_fov") or record["fov"]),
+                    fov=vfov_to_hfov(float(record.get("pano_fov") or record["fov"]), 1600.0, 900.0),
                     width=int(record.get("width") or 1600),
                     height=int(record.get("height") or 900),
                     visible_building_ids=[record["osm_building_id"]] if record.get("osm_building_id") else [],
@@ -419,6 +423,8 @@ class PipelineJobManager:
             )
         if await self._check_pause_or_stop():
             return
+        # Re-running the OSM stage must not throw away heights, colors and fitted elements.
+        buildings = [self.state.buildings.get(b.id, b) for b in buildings]
         self.state.set_buildings(buildings)
         stage.message = f"Loaded {len(buildings)} OSM buildings"
         await self.emit_log("success", f"Downloaded {len(buildings)} OSM building footprints and computed camera sightlines.")
@@ -463,6 +469,12 @@ class PipelineJobManager:
             await self.broadcast("camera_updated", cam.model_dump())
             await self._broadcast_status()
 
+        yolo_ok = sum(1 for cid in cam_ids if has_yolo_building_mask(self.state.cameras[cid]))
+        if yolo_ok == 0 and cam_ids:
+            raise RuntimeError(
+                f"No image received a YOLO26 Cityscapes building mask ({segmenter.backend_label}). "
+                "Height matching, calibration and facade fitting require it; check that the model weights can be loaded."
+            )
         await self.emit_log(
             "success",
             f"Segmented {stage.current} images using {segmenter.backend_label}.",

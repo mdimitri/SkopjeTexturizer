@@ -12,3 +12,8 @@ manifest.csv
 *.onnx
 .DS_Store
 Thumbs.db
+.venv/
+captures/
+cache/
+__pycache__/
+*.pt

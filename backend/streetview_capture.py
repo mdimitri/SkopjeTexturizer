@@ -131,17 +131,37 @@ def open_browser(p, size):
 PANO_RE = re.compile(r"@(-?\d+\.\d+),(-?\d+\.\d+),3a(?:,([\d.]+)y)?(?:,([\d.]+)h)?(?:,([\d.]+)t)?")
 
 
+# Newer Google Maps builds redirect to a "map-style" URL that still shows the panorama:
+#   .../@41.98,21.47,240a,90y,301.2h,112.6t/data=!3m7!1e1!3m5!1s<panoid>!2e0!6s...streetviewpixels...
+PANO_RE_NEW = re.compile(
+    r"@(-?\d+\.\d+),(-?\d+\.\d+),[\d.]+a,([\d.]+)y,([\d.]+)h,([\d.]+)t"
+)
+PANOID_RE = re.compile(r"!1s([A-Za-z0-9_-]{22})!2e0")
+
+
 def parse_final_url(url):
     m = PANO_RE.search(url)
-    if not m:
-        return None  # not in Street View (e.g. no imagery nearby, map shown instead)
-    lat, lng, fov, h, t = m.groups()
-    return {
-        "pano_lat": float(lat), "pano_lng": float(lng),
-        "pano_fov": float(fov) if fov else None,
-        "pano_heading": float(h) if h else None,
-        "pano_pitch": round(float(t) - 90, 2) if t else None,
-    }
+    if m:
+        lat, lng, fov, h, t = m.groups()
+        pano_id = PANOID_RE.search(url)
+        return {
+            "pano_lat": float(lat), "pano_lng": float(lng),
+            "pano_fov": float(fov) if fov else None,
+            "pano_heading": float(h) if h else None,
+            "pano_pitch": round(float(t) - 90, 2) if t else None,
+            "pano_id": pano_id.group(1) if pano_id else None,
+        }
+    m = PANO_RE_NEW.search(url)
+    pano_id = PANOID_RE.search(url)
+    if m and (pano_id or "streetviewpixels" in url):
+        lat, lng, fov, h, t = m.groups()
+        return {
+            "pano_lat": float(lat), "pano_lng": float(lng),
+            "pano_fov": float(fov), "pano_heading": float(h),
+            "pano_pitch": round(float(t) - 90, 2),
+            "pano_id": pano_id.group(1) if pano_id else None,
+        }
+    return None  # not in Street View (e.g. no imagery nearby, map shown instead)
 
 
 def shoot(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb=None):

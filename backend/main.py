@@ -172,7 +172,11 @@ async def api_region_capture_plan(req: CapturePlanRequest) -> Dict[str, Any]:
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
     else:
         try:
-            plan = build_capture_plan(list(workspace.buildings.values()), workspace.projection, req.views_per_building)
+            selected = [b for bid, b in workspace.buildings.items() if not req.building_ids or bid in req.building_ids]
+            plan = build_capture_plan(
+                selected, workspace.projection, req.views_per_building,
+                all_buildings=list(workspace.buildings.values()),
+            )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         plan_path = save_capture_plan(plan)

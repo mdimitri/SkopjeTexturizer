@@ -138,6 +138,7 @@ class RegionBoundsRequest(BaseModel):
 
 class CapturePlanRequest(BaseModel):
     views_per_building: int = Field(default=3, ge=1, le=4)
+    building_ids: Optional[List[str]] = None
 
 
 class ClearWorkspaceRequest(BaseModel):
