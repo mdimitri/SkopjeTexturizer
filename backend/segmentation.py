@@ -1,6 +1,7 @@
 """YOLO26 (Semantic & Instance) street-view segmentation engine with OpenCV fallback."""
 from __future__ import annotations
 
+import json
 import logging
 import threading
 from pathlib import Path
@@ -109,20 +110,36 @@ class YOLO26Segmenter:
         """
         mask_path = MASKS_DIR / f"{cam.id}_mask.png"
         overlay_path = MASKS_DIR / f"{cam.id}_overlay.png"
+        metadata_path = MASKS_DIR / f"{cam.id}_mask.json"
+        image_path = Path(cam.image_path).resolve()
+        image_stat = image_path.stat()
+        cache_key = {
+            "image": str(image_path),
+            "size": image_stat.st_size,
+            "mtime_ns": image_stat.st_mtime_ns,
+            "model": model_name,
+        }
 
         if not force and mask_path.exists() and overlay_path.exists():
-            mask = cv2.imread(str(mask_path), cv2.IMREAD_GRAYSCALE)
+            try:
+                cached = json.loads(metadata_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                cached = {}
+            backend = cached.get("backend", "")
+            # Old masks lack provenance. A fallback result should be retried if YOLO is available.
+            mask = None
+            if cached.get("key") == cache_key and backend.startswith("YOLO26 ("):
+                mask = cv2.imread(str(mask_path), cv2.IMREAD_GRAYSCALE)
             if mask is not None and mask.size > 0:
                 ratio = float(np.mean(mask > 127))
                 cam.segmented = True
                 cam.building_pixel_ratio = round(ratio, 4)
                 cam.mask_url = f"/api/cameras/{cam.id}/mask"
                 cam.overlay_url = f"/api/cameras/{cam.id}/overlay"
-                if not cam.segmentation_backend:
-                    cam.segmentation_backend = self._backend_label or "Cached"
+                cam.segmentation_backend = backend
                 return mask, ratio, cam.segmentation_backend
 
-        img_bgr = cv2.imread(cam.image_path, cv2.IMREAD_COLOR)
+        img_bgr = cv2.imread(str(image_path), cv2.IMREAD_COLOR)
         if img_bgr is None:
             raise FileNotFoundError(f"Could not read image: {cam.image_path}")
 
@@ -153,10 +170,12 @@ class YOLO26Segmenter:
         building_mask = cv2.morphologyEx(building_mask, cv2.MORPH_OPEN, kernel)
         building_mask = cv2.morphologyEx(building_mask, cv2.MORPH_CLOSE, kernel)
 
-        cv2.imwrite(str(mask_path), building_mask)
+        metadata_path.unlink(missing_ok=True)
         # OpenCV writes BGRA; convert RGBA -> BGRA for PNG output
         overlay_bgra = cv2.cvtColor(overlay_rgba, cv2.COLOR_RGBA2BGRA)
-        cv2.imwrite(str(overlay_path), overlay_bgra)
+        if not cv2.imwrite(str(mask_path), building_mask) or not cv2.imwrite(str(overlay_path), overlay_bgra):
+            raise OSError(f"Could not save segmentation for {cam.filename}")
+        metadata_path.write_text(json.dumps({"key": cache_key, "backend": backend_used}), encoding="utf-8")
 
         ratio = float(np.mean(building_mask > 127))
         cam.segmented = True
@@ -177,13 +196,15 @@ class YOLO26Segmenter:
         res = results[0]
 
         class_map: Optional[np.ndarray] = None
-        # Ultralytics semantic segmentation result exposes dense class map via .sem or .masks
-        if hasattr(res, "sem") and res.sem is not None:
-            sem_data = res.sem.data if hasattr(res.sem, "data") else res.sem
+        semantic_mask = getattr(res, "semantic_mask", None)
+        if semantic_mask is None:
+            semantic_mask = getattr(res, "sem", None)
+        if semantic_mask is not None:
+            sem_data = semantic_mask.data if hasattr(semantic_mask, "data") else semantic_mask
             arr = sem_data.cpu().numpy() if hasattr(sem_data, "cpu") else np.asarray(sem_data)
             if arr.ndim == 3:
                 arr = arr[0]
-            class_map = cv2.resize(arr.astype(np.int32), (w, h), interpolation=cv2.INTER_NEAREST)
+            class_map = cv2.resize(arr.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST)
         elif hasattr(res, "masks") and res.masks is not None and res.boxes is not None:
             class_map = np.full((h, w), 10, dtype=np.int32)
             masks_np = res.masks.data.cpu().numpy()
@@ -292,10 +313,29 @@ def load_cached_mask(cam_id: str) -> Optional[np.ndarray]:
     return cv2.imread(str(p), cv2.IMREAD_GRAYSCALE)
 
 
+def load_verified_mask(cam: CameraCapture) -> Optional[np.ndarray]:
+    """Reject masks from another capture that reused the same camera ID."""
+    if not has_yolo_building_mask(cam):
+        return None
+    try:
+        image = Path(cam.image_path).resolve()
+        stat = image.stat()
+        metadata = json.loads((MASKS_DIR / f"{cam.id}_mask.json").read_text(encoding="utf-8"))
+        key = metadata["key"]
+        if (key["image"], key["size"], key["mtime_ns"], metadata["backend"]) != (
+            str(image), stat.st_size, stat.st_mtime_ns, cam.segmentation_backend,
+        ):
+            return None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return load_cached_mask(cam.id)
+
+
 def has_yolo_building_mask(cam: CameraCapture) -> bool:
     """Only trust YOLO Cityscapes building-class masks for fitting geometry and appearance."""
     return bool(
-        cam.segmentation_backend
+        cam.enabled
+        and cam.segmentation_backend
         and cam.segmentation_backend.startswith("YOLO26 (")
         and "Cityscapes Semantic" in cam.segmentation_backend
     )

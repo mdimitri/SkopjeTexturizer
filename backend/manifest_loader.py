@@ -3,14 +3,12 @@ from __future__ import annotations
 
 import csv
 import math
-import os
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
-from PIL import Image
-
+from .capture_metadata import inspect_capture_image, parse_final_url, screenshot_horizontal_fov
 from .config import DEMO_DATA_DIR
 from .geometry import LocalProjection, build_facades, ensure_ccw, project_points
 from .models import BuildingPrism, CameraCapture
@@ -77,6 +75,9 @@ def load_manifest(
     data_dir_str: str,
     manifest_path_str: Optional[str] = None,
     max_images: Optional[int] = None,
+    *,
+    only_filename: Optional[str] = None,
+    allow_empty: bool = False,
 ) -> Tuple[List[CameraCapture], LocalProjection, Dict]:
     """Load camera captures from manifest.csv and project to local ENU coordinates."""
     data_dir = Path(data_dir_str)
@@ -114,17 +115,22 @@ def load_manifest(
                 f"manifest.csv must contain latitude/longitude columns. Found: {headers}"
             )
 
-        for idx, row in enumerate(reader):
+        rows = list(reader)
+        if "idx" in headers and "final_url" in headers:
+            # A retried batch view replaces its image and appends the latest pose.
+            rows = list({row.get(c_file): row for row in rows}.values())
+        for idx, row in enumerate(rows):
             if max_images and len(captures) >= max_images:
                 break
-            if c_is_street_view and (row.get(c_is_street_view) or "").strip().lower() in ("0", "false", "no"):
-                continue
+            is_street_view = (row.get(c_is_street_view) or "").strip().lower()
             lat = _parse_float(row, c_lat, float("nan"))
             lon = _parse_float(row, c_lon, float("nan"))
             if math.isnan(lat) or math.isnan(lon):
                 continue
 
             raw_file = (row.get(c_file) or "").strip() if c_file else ""
+            if only_filename is not None and raw_file != only_filename:
+                continue
             if raw_file:
                 img_p = Path(raw_file)
                 if not img_p.is_absolute():
@@ -141,21 +147,30 @@ def load_manifest(
             if any(c.id == cap_id for c in captures):
                 cap_id = f"{cap_id}_{idx}"
 
-            w = int(_parse_float(row, c_w, 0))
-            h = int(_parse_float(row, c_h, 0))
-            if (w <= 0 or h <= 0) and img_p.exists():
-                try:
-                    with Image.open(img_p) as im:
-                        w, h = im.size
-                except Exception:
-                    w, h = 1024, 768
-            if w <= 0 or h <= 0:
-                w, h = 1024, 768
+            image = inspect_capture_image(img_p)
+            w, h, black = image or (
+                int(_parse_float(row, c_w, 1024)) or 1024,
+                int(_parse_float(row, c_h, 768)) or 768,
+                False,
+            )
+            if not black and is_street_view in ("0", "false", "no"):
+                continue
 
             # SkopjeImagery records both the requested point and Google's snapped panorama.
             # Use the actual panorama pose when it is available for accurate projection.
-            lat = _parse_float(row, c_pano_lat, lat)
-            lon = _parse_float(row, c_pano_lon, lon)
+            final_url = row.get("final_url") if c_is_street_view else None
+            pano = parse_final_url(final_url or "") or {}
+            lat = pano.get("pano_lat", _parse_float(row, c_pano_lat, lat))
+            lon = pano.get("pano_lng", _parse_float(row, c_pano_lon, lon))
+            yaw = _parse_float(row, c_pano_yaw, _parse_float(row, c_yaw, 0.0))
+            pitch = _parse_float(row, c_pano_pitch, _parse_float(row, c_pitch, 5.0))
+            fov = _parse_float(row, c_pano_fov, _parse_float(row, c_fov, 85.0))
+            if pano.get("pano_heading") is not None:
+                yaw = pano["pano_heading"]
+            if pano.get("pano_pitch") is not None:
+                pitch = pano["pano_pitch"]
+            if pano.get("pano_fov") is not None:
+                fov = screenshot_horizontal_fov(pano["pano_fov"], w, h)
 
             captures.append(
                 CameraCapture(
@@ -165,22 +180,25 @@ def load_manifest(
                     lat=lat,
                     lon=lon,
                     y=_parse_float(row, c_cam_h, 2.5),
-                    yaw=_parse_float(row, c_pano_yaw, _parse_float(row, c_yaw, 0.0)) % 360.0,
-                    pitch=_parse_float(row, c_pano_pitch, _parse_float(row, c_pitch, 5.0)),
+                    yaw=yaw % 360.0,
+                    pitch=pitch,
                     roll=_parse_float(row, c_roll, 0.0),
-                    fov=_parse_float(row, c_pano_fov, _parse_float(row, c_fov, 85.0)),
+                    fov=fov,
                     width=w,
                     height=h,
                     pano_id=(row.get(c_pano) or None) if c_pano else None,
-                    image_url=f"/api/cameras/{cap_id}/image",
+                    enabled=image is not None and not black,
+                    image_url=f"/api/cameras/{cap_id}/image" if image else None,
+                    capture_status=("black" if black else "loaded") if image else None,
+                    extra={"osm_building_id": row["osm_building_id"]} if row.get("osm_building_id") else {},
                 )
             )
 
-    if not captures:
+    if not captures and not allow_empty:
         raise ValueError("No valid camera rows found in manifest.csv.")
 
-    origin_lat = float(np.mean([c.lat for c in captures]))
-    origin_lon = float(np.mean([c.lon for c in captures]))
+    origin_lat = float(np.mean([c.lat for c in captures])) if captures else 41.9959
+    origin_lon = float(np.mean([c.lon for c in captures])) if captures else 21.4314
     proj = LocalProjection(origin_lat, origin_lon)
 
     for c in captures:

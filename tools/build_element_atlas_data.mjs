@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildAssetParts } from "../frontend/js/facade_assets.mjs";
@@ -10,20 +10,22 @@ const csvEscape = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
 const python = "import json; from backend.element_catalog import ELEMENT_CATEGORIES, ELEMENT_CATALOG; print(json.dumps({'categories': ELEMENT_CATEGORIES, 'models': ELEMENT_CATALOG}, separators=(',', ':')))";
 const raw = execFileSync("python", ["-c", python], { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 const catalog = JSON.parse(raw);
+const auditPath = resolve(root, "assets/facade_element_audit.json");
+const audit = existsSync(auditPath) ? JSON.parse(readFileSync(auditPath, "utf8")) : {};
 mkdirSync(dirname(outputPath), { recursive: true });
 mkdirSync(resolve(root, "assets"), { recursive: true });
 
-const categoryCsv = ["category_id,label,group,family,variants", ...catalog.categories.map((c) => [c.id, c.label, c.group, c.family, c.variant_count].map(csvEscape).join(","))].join("\n");
+const categoryCsv = ["category_id,label,group,family,variants,audit_status", ...catalog.categories.map((c) => [c.id, c.label, c.group, c.family, c.variant_count, audit[c.id]?.status || "pending"].map(csvEscape).join(","))].join("\n");
 writeFileSync(resolve(root, "assets/facade_element_categories.csv"), `\ufeff${categoryCsv}\n`, "utf8");
 const categoryMarkdown = [
   "# Facade Element Categories",
   "",
-  "200 distinct architectural exterior element categories, with 20 low-poly mesh variants per category (4,000 models total).",
+  `${catalog.categories.length} proposed exterior element categories, with ${catalog.categories[0]?.variant_count || 0} procedural variants per category (${catalog.models.length.toLocaleString()} models total). Pending entries have not been verified against their labels.`,
   "",
   ...catalog.categories.reduce((lines, category, index) => {
     const previous = catalog.categories[index - 1];
     if (!previous || previous.group !== category.group) lines.push(`## ${category.group}`, "");
-    lines.push(`${String(index + 1).padStart(3, "0")}. ${category.label} — 20 variants`);
+    lines.push(`${String(index + 1).padStart(3, "0")}. ${category.label} — ${category.variant_count} variants — ${audit[category.id]?.status || "pending"}`);
     return lines;
   }, []),
   "",
@@ -38,7 +40,16 @@ writeFileSync(resolve(root, "assets/facade_element_inventory.csv"), `\ufeff${inv
 const models = [];
 for (let index = 0; index < catalog.models.length; index += 1) {
   const model = catalog.models[index];
-  models.push({ ...model, parts: buildAssetParts(model) });
+  const parts = buildAssetParts(model);
+  for (const [partIndex, part] of parts.entries()) {
+    const values = part.kind === "cylinder"
+      ? [...part.position, part.radius, part.height]
+      : [...part.position, ...(part.size || [])];
+    if (!values.every(Number.isFinite)) {
+      throw new Error(`Non-numeric mesh geometry in ${model.id}, part ${partIndex}: ${JSON.stringify(part)}`);
+    }
+  }
+  models.push({ ...model, audit_status: audit[model.category_id]?.status || "pending", parts });
   if ((index + 1) % 100 === 0 || index + 1 === catalog.models.length) {
     process.stdout.write(`MESH_BUILT ${index + 1}/${catalog.models.length}\n`);
   }

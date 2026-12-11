@@ -1,0 +1,18 @@
+{
+  "rectangular_fixed_light_window": {
+    "status": "reviewed",
+    "note": "Ten rectangular fixed glazing variants inspected in the atlas; muntin patterns differ."
+  },
+  "single_hung_sash_window": {
+    "status": "reviewed",
+    "note": "Ten framed sash variants inspected; lower sash lift and distinct muntin arrangements."
+  },
+  "double_hung_sash_window": {
+    "status": "reviewed",
+    "note": "Ten framed sash variants inspected; both sash lifts and distinct muntin arrangements."
+  },
+  "casement_window": {
+    "status": "reviewed",
+    "note": "Ten paired side-hinged leaf variants inspected with handles, hinges and distinct muntin layouts."
+  }
+}

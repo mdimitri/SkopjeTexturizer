@@ -25,8 +25,15 @@ echo Installing project requirements...
 if errorlevel 1 goto setup_failed
 
 echo Google Chrome must be installed for Street View capture.
+powershell.exe -NoProfile -Command "if (Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue) { exit 1 }"
+if errorlevel 1 (
+    echo Port 8000 is already in use. Close the existing SkopjeTexturizer backend window, then start this file again.
+    echo Your current browser may be connected to an older backend.
+    pause
+    exit /b 1
+)
 echo Starting SkopjeTexturizer backend in its own Command Prompt...
-start "SkopjeTexturizer Backend" cmd /k ""%~dp0.venv\Scripts\python.exe" "%~dp0run.py""
+start "SkopjeTexturizer Backend" cmd /c "set SKOPJE_EXIT_WHEN_UNUSED=1&& "%~dp0.venv\Scripts\python.exe" "%~dp0run.py""
 start "" /b powershell.exe -NoProfile -WindowStyle Hidden -Command "$deadline = (Get-Date).AddSeconds(90); while ((Get-Date) -lt $deadline) { if (Test-NetConnection 127.0.0.1 -Port 8000 -InformationLevel Quiet) { Start-Process 'http://localhost:8000'; exit }; Start-Sleep -Milliseconds 500 }"
 echo.
 echo The backend stays in the "SkopjeTexturizer Backend" Command Prompt.

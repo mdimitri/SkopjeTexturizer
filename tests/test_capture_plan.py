@@ -1,0 +1,133 @@
+import csv
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+from PIL import Image
+
+from backend import region_captures, streetview_capture
+from backend.capture_planner import build_capture_plan
+from backend.geometry import LocalProjection, build_facades
+from backend.models import BuildingPrism
+from backend.state_store import WorkspaceState
+
+
+class CapturePlanTest(unittest.TestCase):
+    def test_multi_faceted_building_covers_every_face_over_15_metres(self):
+        footprint = [[0, 0], [26, 0], [26, 15], [18, 15], [18, 32], [0, 32]]
+        building = BuildingPrism(id="osm_notched", footprint_latlon=[], footprint_local=footprint,
+                                 centroid_local=[13, 16], facades=build_facades(footprint))
+        plan = build_capture_plan([building], LocalProjection(41.98, 21.48), 1)
+        planned = [(p["facade_index"], p["facade_span_index"]) for p in plan["points"]]
+        self.assertCountEqual(planned, [(0, 0), (3, 0), (4, 0), (5, 0), (5, 1)])
+
+    def test_straight_wall_vertices_do_not_trigger_multi_faceted_rule(self):
+        footprint = [[0, 0], [10, 0], [26, 0], [26, 20], [0, 20], [0, 10]]
+        building = BuildingPrism(id="osm_straight", footprint_latlon=[], footprint_local=footprint,
+                                 centroid_local=[13, 10], facades=build_facades(footprint))
+        plan = build_capture_plan([building], LocalProjection(41.98, 21.48), 1)
+        self.assertEqual(len(plan["points"]), 1)
+
+    def test_long_edges_receive_one_target_per_30_metre_span(self):
+        projection = LocalProjection(41.98, 21.48)
+        for length, expected in ((30.0, 1), (31.0, 2), (60.0, 2), (61.0, 3)):
+            footprint = [[0, 0], [length, 0], [length, 8], [0, 8]]
+            building = BuildingPrism(id="osm_wide", footprint_latlon=[], footprint_local=footprint,
+                                     centroid_local=[length / 2, 4], facades=build_facades(footprint))
+            plan = build_capture_plan([building], projection, 1)
+            front = [p for p in plan["points"] if p["facade_index"] == 0]
+            self.assertEqual(len(front), expected)
+            self.assertTrue(all(p["facade_width_m"] <= 30 for p in front))
+            self.assertEqual([p["facade_span_index"] for p in front], list(range(expected)))
+            self.assertEqual(len({(p["lat"], p["lon"]) for p in front}), expected)
+            if expected > 1:
+                self.assertEqual(len(plan["points"]), 2 * expected)
+
+    def test_migration_keeps_legacy_full_wall_shot_but_targets_spans(self):
+        state = WorkspaceState()
+        state.projection = LocalProjection(41.98, 21.48)
+        state.meta["region_bounds"] = {"south": 41.97, "west": 21.47, "north": 41.99, "east": 21.49}
+        footprint = [[0, 0], [61, 0], [61, 8], [0, 8]]
+        building = BuildingPrism(id="osm_wide", footprint_latlon=[], footprint_local=footprint,
+                                 centroid_local=[30.5, 4], facades=build_facades(footprint))
+        state.buildings[building.id] = building
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "skopje_region_legacy.json"
+            legacy = {"idx": 3, "osm_building_id": building.id, "facade_index": 0, "heading": 0}
+            path.write_text(json.dumps({"views_per_building": 1, "points": [legacy]}), encoding="utf-8")
+            state.meta["capture_plan_path"] = str(path)
+            with patch.object(region_captures, "PLAN_ROOT", path.parent):
+                _, plan = region_captures.configure_capture_plan(state, 1)
+                self.assertEqual(plan["points"][0], dict(legacy, in_capture_limit=False))
+                self.assertEqual(sum(p["in_capture_limit"] for p in plan["points"]), 6)
+                self.assertEqual(len({p["idx"] for p in plan["points"]}), 7)
+                _, reopened = region_captures.configure_capture_plan(state, 1)
+                self.assertEqual(plan, reopened)
+
+    def test_resize_keeps_point_ids_and_fills_additional_views_of_a_small_building(self):
+        state = WorkspaceState()
+        state.projection = LocalProjection(41.98, 21.48)
+        state.meta["region_bounds"] = {"south": 41.97, "west": 21.47, "north": 41.99, "east": 21.49}
+        footprint = [[-6, -6], [6, -6], [6, 6], [-6, 6]]
+        building = BuildingPrism(
+            id="osm_fixed", footprint_latlon=[], footprint_local=footprint,
+            centroid_local=[0, 0], facades=build_facades(footprint),
+        )
+        state.buildings[building.id] = building
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "skopje_region_existing.json"
+            original = build_capture_plan([building], state.projection, 3)
+            path.write_text(json.dumps(original), encoding="utf-8")
+            state.meta["capture_plan_path"] = str(path)
+            with patch.object(region_captures, "PLAN_ROOT", path.parent):
+                _, expanded = region_captures.configure_capture_plan(state, 9)
+                self.assertEqual(len(expanded["points"]), 9)
+                self.assertEqual(len({(p["lat"], p["lon"]) for p in expanded["points"]}), 9)
+                _, reduced = region_captures.configure_capture_plan(state, 2)
+                self.assertEqual(sum(p["in_capture_limit"] for p in reduced["points"]), 2)
+                _, restored = region_captures.configure_capture_plan(state, 9)
+                self.assertEqual([p["idx"] for p in restored["points"]], list(range(9)))
+                self.assertEqual(sum(p["in_capture_limit"] for p in restored["points"]), 9)
+                self.assertEqual(restored["points"][0]["lat"], original["points"][0]["lat"])
+
+    def test_failed_recapture_preserves_image_and_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            out = folder / "0000.jpg"
+            plan = folder / "plan.json"
+            plan.write_text(json.dumps({"points": [{"idx": 0, "lat": 41.98, "lon": 21.48}]}))
+            final_url = "https://www.google.com/maps/@41.98,21.48,3a,80y,294h,97t/data=!3m7!1e1!"
+
+            def shoot_good(page, lat, lng, heading, pitch, fov, image, *args):
+                Image.new("RGB", (24, 24), (160, 170, 190)).save(image)
+                return "", final_url
+
+            def shoot_black(page, lat, lng, heading, pitch, fov, image, *args):
+                Image.new("RGB", (24, 24)).save(image)
+                raise streetview_capture.BlackCaptureError(final_url)
+
+            def shoot_replacement(page, lat, lng, heading, pitch, fov, image, *args):
+                Image.new("RGB", (24, 24), (120, 110, 125)).save(image)
+                return "", final_url
+
+            args = (str(plan), True, "24x24", 0, 0, 0, 0, tmp)
+            with (
+                patch.object(streetview_capture, "sync_playwright", MagicMock()),
+                patch.object(streetview_capture, "open_browser", return_value=(MagicMock(), MagicMock())),
+            ):
+                with patch.object(streetview_capture, "shoot", side_effect=shoot_good):
+                    streetview_capture.batch(*args)
+                good = out.read_bytes()
+                manifest = folder / "manifest.csv"
+                saved_rows = manifest.read_bytes()
+                with patch.object(streetview_capture, "shoot", side_effect=shoot_black):
+                    streetview_capture.batch(*args, recapture_indices={0})
+                self.assertEqual(out.read_bytes(), good)
+                self.assertEqual(manifest.read_bytes(), saved_rows)
+                with patch.object(streetview_capture, "shoot", side_effect=shoot_replacement):
+                    streetview_capture.batch(*args, recapture_indices={0})
+                self.assertNotEqual(out.read_bytes(), good)
+                with manifest.open(newline="") as stream:
+                    self.assertEqual(len(list(csv.DictReader(stream))), 2)

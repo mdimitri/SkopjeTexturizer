@@ -30,6 +30,8 @@ export class Viewer2D {
     this.atlasImg = null;
     this.projections = [];
     this._projSeq = 0;
+    this._imageSeq = 0;
+    this._imageCameraId = null;
 
     this._bindEvents();
     this._resizeObserver = new ResizeObserver(() => this.resize());
@@ -159,22 +161,27 @@ export class Viewer2D {
 
   async loadActiveCamera() {
     const cam = this.state.cameras.get(this.state.activeCameraId);
-    if (!cam) {
+    const seq = ++this._imageSeq;
+    if (this._imageCameraId !== cam?.id || !cam?.image_url) {
+      this._imageCameraId = cam?.id;
+      this._projSeq++;
       this.mainImg = null;
       this.overlayImg = null;
       this.projections = [];
       this.render();
-      return;
     }
+    if (!cam?.image_url) return;
 
     const v = this.state.textureVersion;
     this._loadImg(`${cam.image_url}?v=${v}`, (img) => {
+      if (seq !== this._imageSeq) return;
       this.mainImg = img;
       this.render();
     });
 
     if (cam.segmented && cam.overlay_url) {
       this._loadImg(`${cam.overlay_url}?v=${v}`, (img) => {
+        if (seq !== this._imageSeq) return;
         this.overlayImg = img;
         this.render();
       });
@@ -187,15 +194,16 @@ export class Viewer2D {
 
   async refreshProjection() {
     const camId = this.state.activeCameraId;
-    if (!camId || !this.state.cameras.has(camId)) {
+    const seq = ++this._projSeq;
+    const cam = this.state.cameras.get(camId);
+    if (!cam?.image_url || cam.capture_status === "black") {
       this.projections = [];
       this.render();
       return;
     }
-    const seq = ++this._projSeq;
     try {
       const data = await api.getCameraProjection(camId);
-      if (seq !== this._projSeq) return;
+      if (seq !== this._projSeq || camId !== this.state.activeCameraId) return;
       this.projections = data.projections || [];
       this.render();
     } catch (_) {
@@ -210,7 +218,8 @@ export class Viewer2D {
       this.render();
       return;
     }
-    this._loadImg(`${b.atlas_url}?v=${this.state.textureVersion}`, (img) => {
+    const joint = b.atlas_url.includes("?") ? "&" : "?";
+    this._loadImg(`${b.atlas_url}${joint}v=${this.state.textureVersion}`, (img) => {
       this.atlasImg = img;
       this.render();
     });

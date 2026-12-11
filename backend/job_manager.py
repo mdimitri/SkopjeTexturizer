@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import threading
 import time
@@ -13,14 +12,19 @@ from typing import Any, Dict, List, Optional, Set
 
 from fastapi import WebSocket
 
-from .calibration import calibrate_camera_pose, estimate_building_height_multiview
-from .capture_planner import build_capture_plan, save_capture_plan
-from .facade_appearance import fit_building_appearance
+from .calibration import calibrate_camera_pose, estimate_building_height_multiview, valid_storey_height
+from .capture_planner import camera_clearance_area
 from .facade_reconstructor import reconstruct_building_facades
+from .facade_pose import refine_facade_poses
 from .geometry import compute_visibility_links
-from .models import CameraCapture, JobStatus, PipelineRunRequest, PipelineStageProgress
+from .models import JobStatus, PipelineRunRequest, PipelineStageProgress
 from .osm_client import fetch_osm_buildings, fetch_osm_buildings_in_bounds
-from .segmentation import segmenter
+from .manifest_loader import load_manifest
+from .region_captures import (
+    bind_capture_plan, configure_capture_plan, find_region_captures, has_pending_capture,
+    load_plan_cameras, plan_camera_id, position_plan_camera,
+)
+from .segmentation import has_yolo_building_mask, segmenter
 from .state_store import WorkspaceState
 
 logger = logging.getLogger(__name__)
@@ -48,16 +52,21 @@ class PipelineJobManager:
         self._pause_gate.set()
         self._stop_requested = False
         self._clients: Set[WebSocket] = set()
+        self._ever_connected = False
+        self._last_client_disconnect: Optional[float] = None
         self._logs: List[Dict[str, Any]] = []
 
     async def register_ws(self, ws: WebSocket) -> None:
         await ws.accept()
         self._clients.add(ws)
+        self._ever_connected = True
         await ws.send_json({"type": "job_status", "data": self.status.model_dump()})
         await ws.send_json({"type": "logs_init", "data": self._logs[-60:]})
 
     def unregister_ws(self, ws: WebSocket) -> None:
         self._clients.discard(ws)
+        if not self._clients:
+            self._last_client_disconnect = time.monotonic()
 
     async def broadcast(self, event_type: str, data: Any) -> None:
         dead: List[WebSocket] = []
@@ -254,75 +263,53 @@ class PipelineJobManager:
             raise RuntimeError("Install the updated requirements.txt to enable Street View capture (Playwright is required).") from exc
         if not self.state.meta.get("region_bounds") or not self.state.buildings:
             raise RuntimeError("Load an OSM region before capturing Street View views.")
-        if req.capture_plan_path:
-            plan_root = (Path(__file__).resolve().parent.parent / "cache" / "capture_plans").resolve()
-            plan_path = Path(req.capture_plan_path).resolve()
-            if plan_root not in plan_path.parents or not plan_path.is_file():
-                raise RuntimeError("Capture plan path is outside the app's capture-plan folder.")
-            plan = json.loads(plan_path.read_text(encoding="utf-8"))
-        else:
-            plan = build_capture_plan(list(self.state.buildings.values()), self.state.projection, views_per_building=3)
-            plan_path = save_capture_plan(plan)
-        capture_dir = Path(__file__).resolve().parent.parent / "captures" / plan_path.stem
-        capture_dir.mkdir(parents=True, exist_ok=True)
-        self.state.meta["capture_dir"] = str(capture_dir)
-        self.state.meta["capture_plan_path"] = str(plan_path)
-        self.state.meta["capture_complete"] = False
+        buildings = list(self.state.buildings.values())
+        plan_path, plan = configure_capture_plan(self.state, req.views_per_building, req.capture_plan_path)
+        cameras = await loop.run_in_executor(
+            self.executor, load_plan_cameras, plan_path, plan, self.state.projection,
+            buildings, self.state.cameras,
+        )
+        bind_capture_plan(self.state, plan_path, cameras)
+        await self.broadcast("workspace_updated", {"reason": "capture_imported"})
+        planned = {plan_camera_id(point): point for point in plan["points"]}
+        pending_ids = {cam.id for cam in cameras if has_pending_capture(cam)}
+        recapture_ids = {
+            cam.id for cam in cameras
+            if req.recapture_saved and cam.capture_status == "loaded"
+            and planned[cam.id].get("in_capture_limit", True) and planned[cam.id].get("enabled", True)
+        }
+        pending = {planned[cid]["idx"]: planned[cid] for cid in pending_ids | recapture_ids}
+        completed = sum(cam.capture_status == "loaded" for cam in cameras)
+        stage.total = len(pending)
+        if not pending:
+            await self.emit_log("info", f"All included views are already captured ({completed} images loaded).")
+            return
 
+        capture_dir = Path(self.state.meta["capture_dir"])
         manifest_path = capture_dir / "manifest.csv"
-        if manifest_path.exists():
-            try:
-                from .manifest_loader import load_manifest
-                cameras, _, _ = await loop.run_in_executor(
-                    self.executor, load_manifest, str(capture_dir), str(manifest_path), None
-                )
-                for cam in cameras:
-                    cam.x, cam.z = self.state.projection.to_local(cam.lat, cam.lon)
-                    self.state.cameras[cam.id] = cam
-                compute_visibility_links(list(self.state.buildings.values()), list(self.state.cameras.values()))
-                self.state.bump()
-                await self.broadcast("workspace_updated", {"reason": "capture_imported"})
-            except Exception as exc:
-                await self.emit_log("warn", f"Could not reload earlier captures: {exc}")
-
-        points = plan["points"]
-        stage.total = len(points)
-        stage.current = len(self.state.cameras)
-        await self.emit_log("info", f"Capturing {len(points)} planned views in Chrome...")
+        restricted_area = camera_clearance_area(buildings)
+        await self.emit_log(
+            "info", f"Requesting {len(pending)} views in Chrome, including {len(recapture_ids)} recaptures.",
+        )
 
         async def _record_progress(current: int, total: int, message: str, record: Optional[Dict[str, Any]]) -> None:
             stage.current = current
             stage.total = total
             stage.percent = round(100.0 * current / max(1, total), 1)
             stage.message = message
-            if record and record.get("is_street_view"):
-                image_path = Path(record["image_path"])
-                cam_id = image_path.stem
-                lat = float(record.get("pano_lat") or record["lat"])
-                lon = float(record.get("pano_lng") or record["lon"])
-                cam = CameraCapture(
-                    id=cam_id,
-                    filename=record["file"],
-                    image_path=str(image_path),
-                    lat=lat,
-                    lon=lon,
-                    x=0.0,
-                    y=2.5,
-                    z=0.0,
-                    yaw=float(record.get("pano_heading") or record["heading"]) % 360.0,
-                    pitch=float(record.get("pano_pitch") if record.get("pano_pitch") is not None else record["pitch"]),
-                    fov=float(record.get("pano_fov") or record["fov"]),
-                    width=int(record.get("width") or 1600),
-                    height=int(record.get("height") or 900),
-                    visible_building_ids=[record["osm_building_id"]] if record.get("osm_building_id") else [],
-                    image_url=f"/api/cameras/{cam_id}/image",
-                    extra={"osm_building_id": record.get("osm_building_id")},
+            if record and record.get("replacement_failed"):
+                await self.emit_log("warn", message)
+            elif record:
+                captures, _, _ = await loop.run_in_executor(
+                    self.executor,
+                    partial(load_manifest, str(capture_dir), str(manifest_path),
+                            only_filename=record["file"], allow_empty=True),
                 )
-                cam.x, cam.z = self.state.projection.to_local(cam.lat, cam.lon)
-                self.state.cameras[cam.id] = cam
-                compute_visibility_links(list(self.state.buildings.values()), list(self.state.cameras.values()))
-                self.state.bump()
-                await self.broadcast("camera_updated", cam.model_dump())
+                for cam in captures:
+                    position_plan_camera(cam, pending[record["idx"]], self.state.projection, restricted_area)
+                    self.state.cameras[cam.id] = cam
+                    bind_capture_plan(self.state, plan_path, list(self.state.cameras.values()))
+                    await self.broadcast("workspace_updated", {"reason": "camera_visibility"})
             self._recalc_overall()
             await self._broadcast_status()
 
@@ -340,25 +327,20 @@ class PipelineJobManager:
             self.executor,
             partial(
                 capture_batch,
-                str(plan_path), True, "1600x900", 6.0, 8.0, 0, 0, str(capture_dir),
+                str(plan_path), True, "1600x900", 6.0, (3.0, 5.0), 0, 0, str(capture_dir),
                 progress_cb=_progress,
                 control_cb=_control,
+                include_indices=pending.keys(),
+                recapture_indices={planned[cid]["idx"] for cid in recapture_ids},
             ),
         )
         if await self._check_pause_or_stop():
             return
-        if manifest_path.exists():
-            from .manifest_loader import load_manifest
-            cameras, _, manifest_meta = await loop.run_in_executor(
-                self.executor, load_manifest, str(capture_dir), str(manifest_path), None
-            )
-            for cam in cameras:
-                cam.x, cam.z = self.state.projection.to_local(cam.lat, cam.lon)
-            self.state.set_cameras(cameras, self.state.projection, {**self.state.meta, **manifest_meta}, is_demo=False)
-        if not self.state.cameras:
-            raise RuntimeError("No Street View images were captured. Check the visible Chrome window and selected region.")
-        self.state.meta["capture_complete"] = True
-        await self.emit_log("success", f"Captured and loaded {len(self.state.cameras)} Street View images.")
+        completed = sum(cam.capture_status == "loaded" for cam in self.state.cameras.values())
+        if not completed:
+            raise RuntimeError("No usable Street View images were captured. Check the visible Chrome window and selected region.")
+        remaining = sum(bool(has_pending_capture(cam)) for cam in self.state.cameras.values())
+        await self.emit_log("success", f"Loaded {completed} Street View images. {remaining} views can still be captured.")
         await self.broadcast("workspace_updated", {"reason": "capture_imported"})
 
     def _target_cameras(self, req: PipelineRunRequest) -> List[str]:
@@ -370,12 +352,12 @@ class PipelineJobManager:
                 if not b:
                     continue
                 for cid in b.observing_camera_ids:
-                    if cid not in seen and cid in self.state.cameras:
+                    if cid not in seen and cid in self.state.cameras and self.state.cameras[cid].enabled and not self.state.cameras[cid].extra.get("planned"):
                         seen.add(cid)
                         cam_ids.append(cid)
             if cam_ids:
                 return cam_ids
-        return list(self.state.cameras.keys())
+        return [c.id for c in self.state.cameras.values() if c.enabled and not c.extra.get("planned")]
 
     async def _stage_osm(self, stage: PipelineStageProgress, req: PipelineRunRequest) -> None:
         if self.state.is_demo and self.state.buildings:
@@ -420,6 +402,15 @@ class PipelineJobManager:
         if await self._check_pause_or_stop():
             return
         self.state.set_buildings(buildings)
+        if region_bounds and buildings and not self.state.cameras:
+            restored = await asyncio.get_running_loop().run_in_executor(
+                self.executor, find_region_captures, region_bounds, self.state.projection, buildings,
+            )
+            if restored and not await self._check_pause_or_stop():
+                plan_path, cameras = restored
+                bind_capture_plan(self.state, plan_path, cameras)
+                completed = sum(cam.capture_status == "loaded" for cam in cameras)
+                await self.emit_log("info", f"Reopened capture plan with {completed} saved Street View images.")
         stage.message = f"Loaded {len(buildings)} OSM buildings"
         await self.emit_log("success", f"Downloaded {len(buildings)} OSM building footprints and computed camera sightlines.")
         await self.broadcast("workspace_updated", {"reason": "osm"})
@@ -465,7 +456,8 @@ class PipelineJobManager:
 
         await self.emit_log(
             "success",
-            f"Segmented {stage.current} images using {segmenter.backend_label}.",
+            f"Segmented {stage.current} images. "
+            f"{sum(has_yolo_building_mask(self.state.cameras[cid]) for cid in cam_ids)} have YOLO building masks.",
         )
         await self.broadcast("workspace_updated", {"reason": "segment"})
 
@@ -477,7 +469,7 @@ class PipelineJobManager:
     ) -> None:
         b_ids = self._target_buildings(req)
         c_ids = self._target_cameras(req)
-        total_steps = (len(b_ids) if req.match_height else 0) + (len(c_ids) if req.optimize_camera else 0)
+        total_steps = (len(b_ids) if req.match_height else 0) + (len(c_ids) + 1 if req.optimize_camera else 0)
         if req.match_height and req.optimize_camera:
             # Second height refinement pass after camera calibration
             total_steps += len(b_ids)
@@ -498,11 +490,11 @@ class PipelineJobManager:
                 stage.message = f"Height matching (pass 1): {b.name or b.id}"
                 est_h, conf = await loop.run_in_executor(
                     self.executor,
-                    estimate_building_height_multiview,
+                    partial(estimate_building_height_multiview, max_distance=req.facade_max_distance_m),
                     b,
                     self.state.cameras,
                 )
-                if conf > 0.1:
+                if conf > 0.1 and valid_storey_height(b, est_h):
                     b.estimated_height = est_h
                     b.height = est_h
                     b.height_confidence = conf
@@ -524,6 +516,7 @@ class PipelineJobManager:
                     calibrate_camera_pose,
                     cam,
                     self.state.buildings,
+                    req.facade_max_distance_m,
                 )
                 cam.adjustments = adj
                 cam.calibrated = True
@@ -534,7 +527,15 @@ class PipelineJobManager:
                 await self.broadcast("camera_updated", cam.model_dump())
                 await self._broadcast_status()
 
-        # Pass 3: Refined height matching with calibrated cameras
+            if await self._check_pause_or_stop():
+                return
+            await self._refine_facade_poses(stage, req, loop)
+            stage.current += 1
+            stage.percent = round(100.0 * stage.current / stage.total, 1)
+            self._recalc_overall()
+            await self._broadcast_status()
+
+        # Refine height after the silhouette and feature passes.
         if req.match_height and req.optimize_camera:
             for bid in b_ids:
                 if await self._check_pause_or_stop():
@@ -543,11 +544,11 @@ class PipelineJobManager:
                 stage.message = f"Refining height: {b.name or b.id}"
                 est_h, conf = await loop.run_in_executor(
                     self.executor,
-                    estimate_building_height_multiview,
+                    partial(estimate_building_height_multiview, max_distance=req.facade_max_distance_m),
                     b,
                     self.state.cameras,
                 )
-                if conf > 0.1:
+                if conf > 0.1 and valid_storey_height(b, est_h):
                     b.estimated_height = est_h
                     b.height = est_h
                     b.height_confidence = conf
@@ -570,6 +571,37 @@ class PipelineJobManager:
         await self.emit_log("success", "Completed multi-view height matching and camera calibration.")
         await self.broadcast("workspace_updated", {"reason": "calibrate"})
 
+    async def _refine_facade_poses(self, stage, req, loop):
+        stage.message = "Matching shared features on segmented facade surfaces"
+        await self._broadcast_status()
+        cameras = [self.state.cameras[cid] for cid in self._target_cameras(req)]
+        buildings = [self.state.buildings[bid] for bid in self._target_buildings(req)]
+        scene = list(self.state.buildings.values())
+        updates, stats = await loop.run_in_executor(
+            self.executor, refine_facade_poses, cameras, buildings, scene, req.facade_max_distance_m,
+        )
+        if await self._check_pause_or_stop():
+            return
+        self.state.meta["facade_feature_alignment"] = stats
+        if updates:
+            for cid, adjustments in updates.items():
+                cam = self.state.cameras[cid]
+                cam.adjustments = adjustments
+                cam.calibrated = True
+                await self.broadcast("camera_updated", cam.model_dump())
+            await loop.run_in_executor(
+                self.executor, compute_visibility_links, scene, list(self.state.cameras.values()),
+            )
+            await self.emit_log(
+                "success",
+                f"Refined {len(updates)} camera poses. Held-out feature error "
+                f"{stats['before_px']:.1f} to {stats['after_px']:.1f} px "
+                f"across {stats['held_pairs']} feature pairs.",
+            )
+        else:
+            await self.emit_log("info", f"Kept existing poses after checking {stats['pairs']} shared feature pairs.")
+        self.state.meta["facade_max_distance_m"] = req.facade_max_distance_m
+
     async def _stage_reconstruct(
         self,
         stage: PipelineStageProgress,
@@ -577,35 +609,68 @@ class PipelineJobManager:
         loop: asyncio.AbstractEventLoop,
     ) -> None:
         b_ids = self._target_buildings(req)
+        corrected = 0
+        for bid in b_ids:
+            building = self.state.buildings[bid]
+            if not valid_storey_height(building, building.height):
+                building.height = (building.osm_height if valid_storey_height(building, building.osm_height)
+                                   else 3.2 * building.levels)
+                building.estimated_height = None
+                building.height_confidence = 0.0
+                corrected += 1
+        if corrected:
+            await loop.run_in_executor(
+                self.executor, compute_visibility_links, list(self.state.buildings.values()), list(self.state.cameras.values()),
+            )
+            await self.emit_log("info", f"Restored plausible storey heights for {corrected} buildings from OSM.")
+        observing_ids = {
+            cid for bid in b_ids for cid in self.state.buildings[bid].observing_camera_ids
+        }
+        if not any(
+            has_yolo_building_mask(self.state.cameras[cid])
+            for cid in observing_ids if cid in self.state.cameras
+        ):
+            raise RuntimeError(
+                "Facade fitting needs an enabled observing camera with a semantic building mask. "
+                "Run YOLO26 Building Segmentation with a semantic model first."
+            )
         stage.total = max(1, len(b_ids))
         stage.current = 0
         await self.emit_log(
             "info",
-            f"Fitting semantic-mask facade colors and elements for {len(b_ids)} buildings...",
+            f"Fitting floor colors and rectangular facade details for {len(b_ids)} buildings...",
         )
+        if req.optimize_camera and "calibrate" not in req.stages:
+            await self._refine_facade_poses(stage, req, loop)
+        self.state.meta["facade_max_distance_m"] = req.facade_max_distance_m
 
+        colored_walls = 0
+        fitted_elements = 0
+        fitted_buildings = 0
+        scene = list(self.state.buildings.values())
+        depth_cache = {}
         for idx, bid in enumerate(b_ids):
             if await self._check_pause_or_stop():
                 return
             b = self.state.buildings[bid]
             stage.message = f"Fitting facade colors & elements: {b.name or b.id} ({idx + 1}/{len(b_ids)})"
             await self._broadcast_status()
-            await loop.run_in_executor(
+            b = await loop.run_in_executor(
                 self.executor,
-                fit_building_appearance,
+                reconstruct_building_facades,
                 b,
                 self.state.cameras,
+                scene,
+                depth_cache,
+                req.facade_max_distance_m,
             )
-            if any(f.main_color_rgb is not None for f in b.facades):
+            self.state.buildings[bid] = b
+            building_colors = sum(f.main_color_rgb is not None for f in b.facades)
+            colored_walls += building_colors
+            fitted_elements += sum(e.source == "fitted" for e in b.facade_elements)
+            if building_colors:
+                fitted_buildings += 1
                 b.status = "reconstructed"
-            if req.bake_textures:
-                await loop.run_in_executor(
-                    self.executor,
-                    reconstruct_building_facades,
-                    b,
-                    self.state.cameras,
-                    req.texture_resolution,
-                )
             stage.current = idx + 1
             stage.percent = round(100.0 * stage.current / stage.total, 1)
             self._recalc_overall()
@@ -613,6 +678,12 @@ class PipelineJobManager:
             await self.broadcast("building_updated", b.model_dump())
             await self._broadcast_status()
 
-        fitted_count = sum(len([e for e in self.state.buildings[bid].facade_elements if e.source == "fitted"]) for bid in b_ids)
-        await self.emit_log("success", f"Fitted YOLO building-mask colors and {fitted_count} facade elements across {len(b_ids)} buildings.")
+        if colored_walls:
+            await self.emit_log(
+                "success",
+                f"Fitted {colored_walls} wall colors and {fitted_elements} facade elements on "
+                f"{fitted_buildings} of {len(b_ids)} buildings.",
+            )
+        else:
+            await self.emit_log("warn", "No facade fits. The building masks did not overlap the projected walls enough.")
         await self.broadcast("workspace_updated", {"reason": "reconstruct"})

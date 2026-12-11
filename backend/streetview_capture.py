@@ -25,8 +25,10 @@ import argparse
 import csv
 import json
 import math
+import random
 import re
 import sys
+import tempfile
 import time
 import urllib.parse
 import urllib.request
@@ -34,7 +36,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, Error as PlaywrightError
+if __package__:
+    from .capture_metadata import inspect_capture_image, parse_final_url
+else:
+    from capture_metadata import inspect_capture_image, parse_final_url
 
 # Chrome refuses automation on your *everyday* profile folder, so the app keeps
 # its own Chrome profile here. Log in to Google in it once; it stays logged in.
@@ -126,22 +132,10 @@ def open_browser(p, size):
     return ctx, page
 
 
-# Google's final URL looks like .../@41.98,21.47,3a,90y,32h,115t/...
-# (pano position, fov "y", heading "h", tilt "t" = pitch + 90)
-PANO_RE = re.compile(r"@(-?\d+\.\d+),(-?\d+\.\d+),3a(?:,([\d.]+)y)?(?:,([\d.]+)h)?(?:,([\d.]+)t)?")
-
-
-def parse_final_url(url):
-    m = PANO_RE.search(url)
-    if not m:
-        return None  # not in Street View (e.g. no imagery nearby, map shown instead)
-    lat, lng, fov, h, t = m.groups()
-    return {
-        "pano_lat": float(lat), "pano_lng": float(lng),
-        "pano_fov": float(fov) if fov else None,
-        "pano_heading": float(h) if h else None,
-        "pano_pitch": round(float(t) - 90, 2) if t else None,
-    }
+class BlackCaptureError(RuntimeError):
+    def __init__(self, final_url):
+        super().__init__("Street View remained nearly black after three attempts; this view can be retried.")
+        self.final_url = final_url
 
 
 def shoot(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb=None):
@@ -168,7 +162,9 @@ def shoot(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb=None
         try:
             page.wait_for_selector("canvas", state="visible", timeout=250)
             break
-        except Exception:
+        except PlaywrightError:
+            if page.is_closed():
+                raise RuntimeError("The Street View Chrome window was closed. Completed images are saved; start capture again to resume.")
             if time.monotonic() >= deadline:
                 print("  Warning: Street View picture did not appear.")
                 break
@@ -184,10 +180,23 @@ def shoot(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb=None
         page.evaluate(HIDE_UI_JS)
         page.wait_for_timeout(500)
 
-    if out.suffix.lower() in (".jpg", ".jpeg"):
-        page.screenshot(path=str(out), type="jpeg", quality=90)
-    else:
-        page.screenshot(path=str(out))
+    for attempt in range(3):
+        if control_cb and control_cb():
+            raise RuntimeError("Capture stopped by user")
+        if out.suffix.lower() in (".jpg", ".jpeg"):
+            page.screenshot(path=str(out), type="jpeg", quality=90)
+        else:
+            page.screenshot(path=str(out))
+        image = inspect_capture_image(out)
+        if image and not image[2]:
+            break
+        if attempt == 2:
+            raise BlackCaptureError(page.url)
+        print("  Screenshot is nearly black; waiting for imagery and retrying...")
+        for _ in range(15):
+            if control_cb and control_cb():
+                raise RuntimeError("Capture stopped by user")
+            page.wait_for_timeout(200)
     return url, page.url
 
 
@@ -220,15 +229,29 @@ def angle_diff(a, b):
     return abs((a - b + 180) % 360 - 180)
 
 
+def capture_delay_seconds(delay):
+    """Choose a whole number of milliseconds when a delay range is given."""
+    if isinstance(delay, tuple):
+        return random.randint(round(delay[0] * 1000), round(delay[1] * 1000)) / 1000.0
+    return delay
+
+
 def batch(
     json_path, clean, size, wait, delay, start, limit, out_dir,
     aim=True, aim_tol=8.0,
     progress_cb: Optional[Callable[[int, int, str, Optional[dict]], None]] = None,
     control_cb: Optional[Callable[[], bool]] = None,
+    include_indices=None,
+    recapture_indices=(),
 ):
     """Capture every point in a JSON file (format: {"area":..., "points":[{idx,lat,lon,heading,pitch,fov,...}]})."""
     data = json.loads(Path(json_path).read_text(encoding="utf-8"))
     points = data["points"] if isinstance(data, dict) else data
+    points = [
+        point for point in points
+        if point.get("enabled", True) and point.get("in_capture_limit", True)
+        and (include_indices is None or point.get("idx") in include_indices)
+    ]
     points = points[start:start + limit] if limit else points[start:]
     area = data.get("area", Path(json_path).stem) if isinstance(data, dict) else Path(json_path).stem
     folder = Path(out_dir) if out_dir else CAPTURE_DIR / re.sub(r"[^A-Za-z0-9]+", "_", Path(json_path).stem).strip("_")
@@ -237,13 +260,18 @@ def batch(
     new_manifest = not manifest.exists()
     completed_files = set()
     if manifest.exists():
-        with open(manifest, newline="", encoding="utf-8") as old_mf:
-            for row in csv.DictReader(old_mf):
-                if (row.get("is_street_view") or "").strip().lower() in ("1", "true", "yes"):
-                    completed_files.add(row.get("file", ""))
+        with manifest.open(newline="", encoding="utf-8-sig") as old_mf:
+            rows = {row["file"]: row for row in csv.DictReader(old_mf)}
+        for filename, row in rows.items():
+            if (row.get("is_street_view") or "").strip().lower() in ("1", "true", "yes"):
+                image = inspect_capture_image(folder / filename)
+                if image and not image[2]:
+                    completed_files.add(filename)
 
-    print(f"{area}: {len(points)} points -> {folder}  (pause {delay:g}s between views)")
-    with sync_playwright() as p, open(manifest, "a", newline="", encoding="utf-8") as mf:
+    delay_label = f"{delay[0]:g}–{delay[1]:g}" if isinstance(delay, tuple) else f"{delay:g}"
+    print(f"{area}: {len(points)} points -> {folder}  (pause {delay_label}s between views)")
+    with tempfile.TemporaryDirectory(dir=folder) as temporary, sync_playwright() as p, \
+            manifest.open("a", newline="", encoding="utf-8") as mf:
         w = csv.writer(mf)
         if new_manifest:
             w.writerow(["idx", "file", "lat", "lon", "heading", "pitch", "fov", "osm_building_id",
@@ -252,7 +280,7 @@ def batch(
         ctx, page = open_browser(p, size)
         for n, pt in enumerate(points, 1):
             if n > 1:
-                remaining = delay
+                remaining = capture_delay_seconds(delay)
                 while remaining > 0:
                     if control_cb and control_cb():
                         ctx.close()
@@ -269,19 +297,28 @@ def batch(
             old_png = folder / f"{basename}.png"
             if old_png.exists() and old_png.name in completed_files:
                 out = old_png
-            if out.exists() and out.name in completed_files:
+            has_good_image = out.name in completed_files
+            if has_good_image and idx not in recapture_indices:
                 print(f"[{n}/{len(points)}] idx {idx}: already saved, skipping")
                 if progress_cb:
                     progress_cb(n, len(points), f"Already captured {out.name}", None)
                 continue
+            staged = Path(temporary) / out.name
             lat, lng = float(pt["lat"]), float(pt.get("lon", pt.get("lng")))
             heading = float(pt.get("heading", 0))
             pitch = float(pt.get("pitch", 0))
             fov = float(pt.get("fov", 90))
             print(f"[{n}/{len(points)}] idx {idx}: {lat:.6f},{lng:.6f} h={heading:g} p={pitch:g} fov={fov:g}")
+            black = False
             try:
-                _, final = shoot(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb)
+                _, final = shoot(page, lat, lng, heading, pitch, fov, staged, clean, wait, control_cb)
+            except BlackCaptureError as exc:
+                black, final = True, exc.final_url
             except Exception as e:
+                if page.is_closed() or "has been closed" in str(e):
+                    raise RuntimeError("The Street View Chrome window was closed. Completed images are saved; start capture again to resume.") from e
+                if control_cb and control_cb():
+                    return
                 print(f"  Failed: {e}")
                 if progress_cb:
                     progress_cb(n, len(points), f"Capture failed for {bid or idx}: {e}", None)
@@ -290,7 +327,7 @@ def batch(
             # Google snaps to the nearest panorama, which can be metres away from
             # the requested point, so the camera may miss the facade. Re-aim at it.
             fm = pt.get("facade_mid")
-            if aim and pano and fm:
+            if aim and pano and fm and not black and not pt.get("manual_orientation"):
                 want = bearing(pano["pano_lat"], pano["pano_lng"], float(fm["lat"]), float(fm["lon"]))
                 want_pitch, want_fov = pitch, fov
                 if pt.get("building_height_m") and pt.get("facade_width_m"):
@@ -303,7 +340,7 @@ def batch(
                     want_pitch, want_fov = frame["pitch"], frame["fov"]
                 if angle_diff(want, heading) > aim_tol or abs(want_pitch - pitch) > 2 or abs(want_fov - fov) > 3:
                     print(f"  Panorama is off the requested point; re-aiming heading {heading:g} -> {want:.1f}")
-                    remaining = delay / 2
+                    remaining = capture_delay_seconds(delay) if isinstance(delay, tuple) else delay / 2
                     while remaining > 0:
                         if control_cb and control_cb():
                             ctx.close()
@@ -311,10 +348,27 @@ def batch(
                         interval = min(0.2, remaining)
                         time.sleep(interval)
                         remaining -= interval
-                    _, final = shoot(page, pano["pano_lat"], pano["pano_lng"], want, want_pitch, want_fov, out, clean, wait, control_cb)
-                    pano = parse_final_url(final) or pano
+                    try:
+                        _, final = shoot(page, pano["pano_lat"], pano["pano_lng"], want, want_pitch, want_fov, staged, clean, wait, control_cb)
+                    except BlackCaptureError as exc:
+                        black, final = True, exc.final_url
+                    except Exception as e:
+                        if control_cb and control_cb():
+                            return
+                        if page.is_closed() or "has been closed" in str(e):
+                            raise RuntimeError("The Street View Chrome window was closed. Completed images are saved; start capture again to resume.") from e
+                        raise
+                    pano = parse_final_url(final)
             if pano is None:
                 print("  Note: not Street View here (no imagery nearby?)")
+            if has_good_image and (black or pano is None):
+                if progress_cb:
+                    progress_cb(n, len(points), f"Recapture failed for {out.name}. Kept the saved image.",
+                                {"replacement_failed": True})
+                continue
+            if not staged.is_file():
+                continue
+            staged.replace(out)
             pv = pano or {}
             w.writerow([idx, out.name, lat, lng, heading, pitch, fov, bid,
                         pv.get("pano_lat"), pv.get("pano_lng"), pv.get("pano_heading"),
@@ -322,7 +376,8 @@ def batch(
                         final, datetime.now().isoformat(timespec="seconds")])
             mf.flush()
             if progress_cb:
-                progress_cb(n, len(points), f"Captured view {n}/{len(points)}", {
+                message = f"Black capture {n}/{len(points)}" if black else f"Captured view {n}/{len(points)}"
+                progress_cb(n, len(points), message, {
                     "idx": idx, "file": out.name, "image_path": str(out),
                     "lat": lat, "lon": lng, "heading": heading, "pitch": pitch, "fov": fov,
                     "osm_building_id": bid,

@@ -20,6 +20,7 @@ class CameraCapture(BaseModel):
     id: str
     filename: str
     image_path: str
+    enabled: bool = True
     lat: float
     lon: float
     x: float = 0.0           # Local ENU East (meters)
@@ -39,10 +40,38 @@ class CameraCapture(BaseModel):
     mask_url: Optional[str] = None
     overlay_url: Optional[str] = None
     image_url: Optional[str] = None
+    capture_status: Optional[Literal["loaded", "black"]] = None
     calibrated: bool = False
     alignment_score: float = 0.0
     visible_building_ids: List[str] = Field(default_factory=list)
     extra: Dict[str, Any] = Field(default_factory=dict)
+
+
+class FacadePiece(BaseModel):
+    u0: float
+    u1: float
+    v0: float
+    v1: float
+    offset_m: float = 0.0
+    color_rgb: List[int]
+    coverage: float = 0.0
+
+
+class FacadeFitQuality(BaseModel):
+    baseline_psnr: float
+    psnr: float
+    samples: int
+    baseline: Literal["flat_texture", "flat_color"] = "flat_texture"
+    previous_psnr: Optional[float] = None
+    assisted_psnr: Optional[float] = None
+    source_disagreement_rmse: Optional[float] = None
+    atlas_ssim: Optional[float] = None
+    previous_completion_ssim: Optional[float] = None
+    completion_ssim: Optional[float] = None
+    ssim_windows: int = 0
+    previous_unseen_ssim: Optional[float] = None
+    unseen_ssim: Optional[float] = None
+    unseen_ssim_windows: int = 0
 
 
 class FacadeInfo(BaseModel):
@@ -52,10 +81,26 @@ class FacadeInfo(BaseModel):
     length: float
     normal: List[float]      # [nx, nz] outward unit normal
     texture_url: Optional[str] = None
+    completion_texture_url: Optional[str] = None
+    evidence_texture_url: Optional[str] = None
+    return_texture_url: Optional[str] = None
+    return_texture_grid: List[int] = Field(default_factory=list)
+    reference_fill: Dict[str, int] = Field(default_factory=dict)
+    relief_sections: List["FacadeReliefSection"] = Field(default_factory=list)
     coverage: float = 0.0    # 0..1 fraction of facade covered by unoccluded building pixels
     source_camera_ids: List[str] = Field(default_factory=list)
     main_color_rgb: Optional[List[int]] = None
     color_vote_confidence: float = 0.0
+    pieces: List[FacadePiece] = Field(default_factory=list)
+
+
+class FacadeReliefSection(BaseModel):
+    u0: float = Field(ge=0, le=1)
+    u1: float = Field(ge=0, le=1)
+    v0: float = Field(ge=0, le=1)
+    v1: float = Field(ge=0, le=1)
+    offset_m: float = Field(ge=-3, le=3)
+    source_camera_ids: List[str] = Field(default_factory=list)
 
 
 class FacadeElementPlacement(BaseModel):
@@ -64,6 +109,7 @@ class FacadeElementPlacement(BaseModel):
     category: str
     family: str = "fixture"
     variant: int = 1
+    shape_code: int = 0
     facade_index: int = 0
     mount: Literal["facade", "roof"] = "facade"
     u: float = 0.5             # Normalized facade position from p0 to p1
@@ -75,7 +121,20 @@ class FacadeElementPlacement(BaseModel):
     fit_confidence: float = 0.0
     vote_count: int = 0
     source_camera_ids: List[str] = Field(default_factory=list)
-    source: Literal["fitted", "manual"] = "fitted"
+    source: Literal["fitted", "manual", "inferred"] = "fitted"
+    rectangular: bool = False
+    outline_uv: List[List[float]] = Field(default_factory=list)
+    trim_color_rgb: Optional[List[int]] = None
+    surface_offset_m: Optional[float] = None
+    source_observation_id: Optional[str] = None
+
+
+class FacadeCompletion(BaseModel):
+    bays: int
+    observed_elements: int
+    observed_blank: int
+    inferred_elements: int
+    unresolved: int = 0
 
 
 class BuildingPrism(BaseModel):
@@ -85,6 +144,7 @@ class BuildingPrism(BaseModel):
     address: Optional[str] = None
     footprint_latlon: List[List[float]]       # [[lat, lon], ...]
     footprint_local: List[List[float]]        # [[x, z], ...] CCW in East-North plane
+    fitted_footprint_local: List[List[float]] = Field(default_factory=list)
     centroid_local: List[float]               # [x, z]
     osm_height: float = 12.0                  # Initial height from OSM tags or default
     estimated_height: Optional[float] = None  # Height matched from street view
@@ -97,6 +157,8 @@ class BuildingPrism(BaseModel):
     facade_elements: List[FacadeElementPlacement] = Field(default_factory=list)
     element_fit_score: float = 0.0
     atlas_url: Optional[str] = None
+    facade_fit_quality: Optional[FacadeFitQuality] = None
+    facade_completion: Optional[FacadeCompletion] = None
     height_confidence: float = 0.0
     alignment_score: float = 0.0
     tags: Dict[str, Any] = Field(default_factory=dict)
@@ -137,7 +199,7 @@ class RegionBoundsRequest(BaseModel):
 
 
 class CapturePlanRequest(BaseModel):
-    views_per_building: int = Field(default=3, ge=1, le=4)
+    views_per_building: int = Field(default=3, ge=1, le=12)
 
 
 class ClearWorkspaceRequest(BaseModel):
@@ -147,6 +209,9 @@ class ClearWorkspaceRequest(BaseModel):
 class PipelineRunRequest(BaseModel):
     building_ids: Optional[List[str]] = None
     capture_plan_path: Optional[str] = None
+    views_per_building: Optional[int] = Field(default=None, ge=1, le=12)
+    recapture_saved: bool = False
+    facade_max_distance_m: float = Field(default=100.0, ge=5.0, le=100.0)
     stages: List[str] = Field(
         default_factory=lambda: ["osm", "segment", "calibrate", "reconstruct"]
     )
@@ -154,8 +219,6 @@ class PipelineRunRequest(BaseModel):
     osm_padding_m: float = 80.0
     optimize_camera: bool = True
     match_height: bool = True
-    texture_resolution: int = 512
-    bake_textures: bool = False
 
 
 class BuildingUpdateRequest(BaseModel):
@@ -172,7 +235,8 @@ class AddFacadeElementRequest(BaseModel):
 
 
 class CameraUpdateRequest(BaseModel):
-    adjustments: CameraAdjustments
+    adjustments: Optional[CameraAdjustments] = None
+    enabled: Optional[bool] = None
 
 
 class SaveSessionRequest(BaseModel):

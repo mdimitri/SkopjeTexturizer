@@ -262,7 +262,18 @@ def project_facade_elements(building: BuildingPrism, cam: CameraCapture) -> List
     for element in building.facade_elements:
         half_w = max(0.03, float(element.width) * 0.5)
         half_h = max(0.03, float(element.height) * 0.5)
-        if element.mount == "roof":
+        has_outline = element.mount == "facade" and bool(element.outline_uv)
+        if has_outline:
+            facade = next((face for face in building.facades if face.index == element.facade_index), None)
+            if facade is None:
+                continue
+            uv_local = np.asarray(element.outline_uv, dtype=np.float64)
+            start = np.asarray(facade.p0)
+            step = np.asarray(facade.p1) - start
+            offset = (element.surface_offset_m or 0) + element.depth + .008
+            world = start + uv_local[:, 0, None] * step + offset * np.asarray(facade.normal)
+            points = np.column_stack((world[:, 0], uv_local[:, 1] * building.height, world[:, 1]))
+        elif element.mount == "roof":
             if not building.footprint_local:
                 continue
             cx, cz = building.centroid_local
@@ -277,18 +288,25 @@ def project_facade_elements(building: BuildingPrism, cam: CameraCapture) -> List
             length = max(0.01, math.hypot(dx, dz))
             tangent = np.array([dx / length, 0.0, dz / length], dtype=np.float64)
             normal = np.array([facade.normal[0], 0.0, facade.normal[1]], dtype=np.float64)
-            cx = facade.p0[0] + dx * element.u + facade.normal[0] * (element.depth * 0.5 + 0.04)
-            cz = facade.p0[1] + dz * element.u + facade.normal[1] * (element.depth * 0.5 + 0.04)
+            surface = next((
+                piece.offset_m for piece in facade.pieces
+                if piece.u0 <= element.u <= piece.u1 and piece.v0 <= element.v <= piece.v1
+            ), 0.0)
+            offset = surface + (element.depth if element.rectangular else element.depth * 0.5) + 0.035
+            cx = facade.p0[0] + dx * element.u + facade.normal[0] * offset
+            cz = facade.p0[1] + dz * element.u + facade.normal[1] * offset
             center = np.array([cx, building.height * element.v, cz], dtype=np.float64)
             axes = (tangent, normal)
 
-        a, b = axes
-        points = np.stack([
-            center - a * half_w - np.array([0.0, half_h, 0.0]),
-            center + a * half_w - np.array([0.0, half_h, 0.0]),
-            center + a * half_w + np.array([0.0, half_h, 0.0]),
-            center - a * half_w + np.array([0.0, half_h, 0.0]),
-        ])
+        if not has_outline:
+            a, b = axes
+            up = np.array([0.0, half_h, 0.0])
+            points = np.stack([
+                center - a * half_w - up,
+                center + a * half_w - up,
+                center + a * half_w + up,
+                center - a * half_w + up,
+            ])
         uv, depth = project_points(points, params)
         if np.any(depth <= 0.3):
             continue
@@ -328,92 +346,39 @@ def _ray_segment_intersect_2d(
 def compute_visibility_links(
     buildings: List[BuildingPrism],
     cameras: List[CameraCapture],
-    max_distance_m: float = 95.0,
+    max_distance_m: float = float("inf"),
 ) -> None:
+    """Link buildings spanning at least 10% of image width inside the view.
+
+    This is a geometric projection, not an occlusion or image recognition test.
     """
-    Populate building.observing_camera_ids and camera.visible_building_ids
-    using FOV checks + 2D line-of-sight occlusion against other buildings.
-    """
-    for b in buildings:
-        b.observing_camera_ids = []
-    for c in cameras:
-        c.visible_building_ids = []
+    from shapely.geometry import Polygon, box
+    from shapely.ops import unary_union
 
-    if not buildings or not cameras:
-        return
-
-    # Precompute building centroids & bounding radii for fast rejection
-    b_meta = []
-    for b in buildings:
-        cx, cz = b.centroid_local
-        rad = max(
-            (math.hypot(p[0] - cx, p[1] - cz) for p in b.footprint_local),
-            default=10.0,
-        )
-        b_meta.append((b, cx, cz, rad))
-
+    for building in buildings:
+        building.observing_camera_ids = []
     for cam in cameras:
+        cam.visible_building_ids = []
+        if not cam.enabled:
+            continue
         params = effective_camera_params(cam)
-        cam_x, cam_z = params["x"], params["z"]
-        fwd, _, _ = camera_basis(params["yaw"], 0.0, 0.0)
-        half_fov_cos = math.cos(math.radians(params["fov"] * 0.58))
-
-        candidates = []
-        for b, bx, bz, rad in b_meta:
-            dist = math.hypot(bx - cam_x, bz - cam_z)
-            if dist > max_distance_m + rad or dist < 1.5:
+        frame = box(0, 0, params["width"], params["height"])
+        for building in buildings:
+            if math.hypot(building.centroid_local[0] - params["x"], building.centroid_local[1] - params["z"]) > max_distance_m:
                 continue
-            # Rough angular check using centroid + angular radius
-            vx = (bx - cam_x) / dist
-            vz = (bz - cam_z) / dist
-            dot = vx * fwd[0] + vz * fwd[2]
-            ang_slack = min(0.6, rad / max(dist, 1.0))
-            if dot + ang_slack < half_fov_cos:
+            projection = project_building_to_camera(building, cam, override_params=params)
+            visible = []
+            for facade in projection["facades"]:
+                polygon = Polygon(facade["polygon"])
+                if not polygon.is_valid:
+                    polygon = polygon.buffer(0)
+                if not polygon.is_empty:
+                    part = polygon.intersection(frame)
+                    if not part.is_empty and part.area > 0:
+                        visible.append(part)
+            if not visible:
                 continue
-            candidates.append((dist, b))
-
-        candidates.sort(key=lambda item: item[0])
-
-        for dist, b in candidates:
-            proj = project_building_to_camera(b, cam, override_params=params)
-            if not proj["visible"]:
-                continue
-
-            # Check line-of-sight to at least one front-facing facade midpoint
-            has_los = False
-            for f_proj in proj["facades"]:
-                fac = b.facades[f_proj["facade_index"]]
-                mx = 0.5 * (fac.p0[0] + fac.p1[0])
-                mz = 0.5 * (fac.p0[1] + fac.p1[1])
-                rx, rz = mx - cam_x, mz - cam_z
-                target_d = math.hypot(rx, rz)
-                if target_d < 1.0 or target_d > max_distance_m:
-                    continue
-                dx, dz = rx / target_d, rz / target_d
-
-                occluded = False
-                for other_d, other_b in candidates:
-                    if other_b.id == b.id:
-                        continue
-                    if other_d > target_d + 25.0:
-                        continue
-                    pts = other_b.footprint_local
-                    n = len(pts)
-                    for i in range(n):
-                        t = _ray_segment_intersect_2d(
-                            cam_x, cam_z, dx, dz,
-                            pts[i][0], pts[i][1],
-                            pts[(i + 1) % n][0], pts[(i + 1) % n][1],
-                        )
-                        if t is not None and t < target_d - 0.5:
-                            occluded = True
-                            break
-                    if occluded:
-                        break
-                if not occluded:
-                    has_los = True
-                    break
-
-            if has_los:
-                cam.visible_building_ids.append(b.id)
-                b.observing_camera_ids.append(cam.id)
+            xmin, _, xmax, _ = unary_union(visible).bounds
+            if xmax - xmin >= params["width"] * 0.1:
+                cam.visible_building_ids.append(building.id)
+                building.observing_camera_ids.append(cam.id)

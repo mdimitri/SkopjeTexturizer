@@ -24,6 +24,7 @@ public sealed class AtlasModel
     public string category { get; set; }
     public string group { get; set; }
     public string family { get; set; }
+    public string audit_status { get; set; }
     public int variant { get; set; }
     public float width { get; set; }
     public float height { get; set; }
@@ -34,7 +35,17 @@ public sealed class AtlasModel
 
 public sealed class AtlasData
 {
+    public AtlasCategory[] categories { get; set; }
     public AtlasModel[] models { get; set; }
+}
+
+public sealed class AtlasCategory
+{
+    public string id { get; set; }
+    public string label { get; set; }
+    public string group { get; set; }
+    public string family { get; set; }
+    public int variant_count { get; set; }
 }
 
 public sealed class List<T>
@@ -73,9 +84,12 @@ public static class ElementAtlasRenderer
         public List<Face> Faces = new List<Face>();
     }
 
-    private const int Columns = 80, TileWidth = 120, HeaderHeight = 20, TileBodyHeight = 98;
+    private const int ExpectedCategories = 800, VariantsPerCategory = 10;
+    private const int Columns = 100, CategoriesPerRow = Columns / VariantsPerCategory;
+    private const int TileWidth = 120, HeaderHeight = 20, TileBodyHeight = 98;
     private const int RowHeight = HeaderHeight + TileBodyHeight, TitleHeight = 46;
-    private const int AtlasWidth = Columns * TileWidth, AtlasHeight = TitleHeight + 50 * RowHeight;
+    private const int AtlasWidth = Columns * TileWidth;
+    private const int AtlasHeight = TitleHeight + (ExpectedCategories / CategoriesPerRow) * RowHeight;
     private static readonly V Back = Normalize(new V(4.0, 3.2, 5.2));
     private static readonly V Right = Normalize(Cross(new V(0, 1, 0), Back));
     private static readonly V Up = Cross(Back, Right);
@@ -84,11 +98,11 @@ public static class ElementAtlasRenderer
     public static void Render(string jsonPath, string outputPath, string progressPath)
     {
         var data = JsonSerializer.Deserialize<AtlasData>(File.ReadAllText(jsonPath), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-        if (data == null || data.models == null || data.models.Length != 4000)
-            throw new InvalidDataException("Expected exactly 4,000 element meshes in the atlas data.");
+        if (data == null || data.categories == null || data.categories.Length != ExpectedCategories || data.models == null || data.models.Length != ExpectedCategories * VariantsPerCategory)
+            throw new InvalidDataException("Expected exactly 800 categories and 8,000 element meshes in the atlas data.");
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath)));
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(progressPath)));
-        int thumbWidth = 1600;
+        int thumbWidth = 1000;
         int thumbHeight = (int)Math.Round((double)AtlasHeight * thumbWidth / AtlasWidth);
         using (var atlas = new Bitmap(AtlasWidth, AtlasHeight, PixelFormat.Format24bppRgb))
         using (var thumb = new Bitmap(thumbWidth, thumbHeight, PixelFormat.Format24bppRgb))
@@ -104,9 +118,9 @@ public static class ElementAtlasRenderer
             using (var titleBrush = new SolidBrush(Color.FromArgb(28, 38, 51)))
             using (var subBrush = new SolidBrush(Color.FromArgb(82, 94, 108)))
             {
-                g.DrawString("FACADE ELEMENT MESH ATLAS · 4,000 LOW-POLY MODELS", titleFont, titleBrush, 18, 7);
-                g.DrawString("200 architectural categories × 20 variants · C### maps to the accompanying inventory CSV", subFont, subBrush, 20, 31);
-                tg.DrawString("FACADE ELEMENT MESH ATLAS · 4,000 MODELS", thumbTitleFont, titleBrush, 4, 3);
+                g.DrawString("FACADE GEOMETRY ATLAS · AUDIT IN PROGRESS", titleFont, titleBrush, 18, 7);
+                g.DrawString("Amber headers: pending review · Green headers: reviewed · C### maps to the accompanying inventory CSV", subFont, subBrush, 20, 31);
+                tg.DrawString("EX-YUGOSLAV FACADE ATLAS · 8,000 MODELS", thumbTitleFont, titleBrush, 4, 3);
             }
             using (var categoryFont = new Font("Segoe UI", 9.5f, FontStyle.Bold))
             using (var tinyFont = new Font("Segoe UI", 7.2f, FontStyle.Regular))
@@ -117,32 +131,37 @@ public static class ElementAtlasRenderer
             using (var groupPen = new Pen(Color.FromArgb(105, 118, 134), 1.1f))
             using (var headerBrushA = new SolidBrush(Color.FromArgb(221, 229, 238)))
             using (var headerBrushB = new SolidBrush(Color.FromArgb(231, 236, 242)))
+            using (var pendingBrush = new SolidBrush(Color.FromArgb(255, 224, 172)))
+            using (var reviewedBrush = new SolidBrush(Color.FromArgb(192, 230, 197)))
             using (var bodyBrushA = new SolidBrush(Color.FromArgb(250, 251, 252)))
             using (var bodyBrushB = new SolidBrush(Color.FromArgb(245, 247, 249)))
             {
                 for (int i = 0; i < data.models.Length; i++)
                 {
                     AtlasModel model = data.models[i];
-                    int categoryIndex = i / 20;
-                    int variantIndex = i % 20;
-                    int groupInRow = categoryIndex % 4;
-                    int row = categoryIndex / 4;
-                    int col = groupInRow * 20 + variantIndex;
+                    int categoryIndex = i / VariantsPerCategory;
+                    int variantIndex = i % VariantsPerCategory;
+                    int categoryInRow = categoryIndex % CategoriesPerRow;
+                    int row = categoryIndex / CategoriesPerRow;
+                    int col = categoryInRow * VariantsPerCategory + variantIndex;
                     float x = col * TileWidth;
                     float y = TitleHeight + row * RowHeight;
                     RectangleF head = new RectangleF(x, y, TileWidth, HeaderHeight);
                     RectangleF body = new RectangleF(x, y + HeaderHeight, TileWidth, TileBodyHeight);
                     bool alt = (categoryIndex % 2) != 0;
-                    g.FillRectangle(alt ? headerBrushB : headerBrushA, head);
+                    Brush auditBrush = model.audit_status == "reviewed" ? reviewedBrush : pendingBrush;
+                    g.FillRectangle(auditBrush, head);
                     g.FillRectangle(alt ? bodyBrushB : bodyBrushA, body);
-                    tg.FillRectangle(alt ? headerBrushB : headerBrushA, x * thumbWidth / AtlasWidth, y * thumbWidth / AtlasWidth, TileWidth * thumbWidth / AtlasWidth, HeaderHeight * thumbWidth / AtlasWidth);
+                    tg.FillRectangle(auditBrush, x * thumbWidth / AtlasWidth, y * thumbWidth / AtlasWidth, TileWidth * thumbWidth / AtlasWidth, HeaderHeight * thumbWidth / AtlasWidth);
                     tg.FillRectangle(alt ? bodyBrushB : bodyBrushA, x * thumbWidth / AtlasWidth, (y + HeaderHeight) * thumbWidth / AtlasWidth, TileWidth * thumbWidth / AtlasWidth, TileBodyHeight * thumbWidth / AtlasWidth);
 
-                    if (variantIndex == 0)
+                    if (variantIndex == VariantsPerCategory - 1)
                     {
                         string catText = "C" + (categoryIndex + 1).ToString("D3") + " · " + model.category;
-                        g.DrawString(catText, categoryFont, textBrush, x + 5, y + 3);
-                        tg.DrawString("C" + (categoryIndex + 1).ToString("D3") + " " + model.category, thumbCategoryFont, textBrush, x * thumbWidth / AtlasWidth + 1, y * thumbWidth / AtlasWidth + 1);
+                        float categoryX = (categoryIndex % CategoriesPerRow) * VariantsPerCategory * TileWidth;
+                        float thumbCategoryX = categoryX * thumbWidth / AtlasWidth;
+                        g.DrawString(catText, categoryFont, textBrush, categoryX + 5, y + 3);
+                        tg.DrawString("C" + (categoryIndex + 1).ToString("D3") + " " + model.category, thumbCategoryFont, textBrush, thumbCategoryX + 1, y * thumbWidth / AtlasWidth + 1);
                     }
 
                     ProjectedMesh mesh = BuildMesh(model);
@@ -152,18 +171,22 @@ public static class ElementAtlasRenderer
                     tg.DrawString("V" + model.variant.ToString("D2"), thumbTinyFont, textBrush, x * thumbWidth / AtlasWidth + 1, (y + HeaderHeight + TileBodyHeight - 8) * thumbWidth / AtlasWidth);
                     g.DrawRectangle(linePen, x, y, TileWidth, RowHeight);
                     tg.DrawRectangle(linePen, x * thumbWidth / AtlasWidth, y * thumbWidth / AtlasWidth, TileWidth * thumbWidth / AtlasWidth, RowHeight * thumbWidth / AtlasWidth);
+                    SaveJpeg(thumb, progressPath, 48L);
 
-                    if (variantIndex == 19)
+                    if ((i + 1) % 100 == 0 || i + 1 == data.models.Length)
                     {
-                        if ((categoryIndex + 1) % 4 == 0) g.DrawLine(groupPen, 0, y + RowHeight, AtlasWidth, y + RowHeight);
-                        SaveJpeg(thumb, progressPath, 58L);
-                        Console.WriteLine("MOSAIC_UPDATED " + ((categoryIndex + 1) * 20) + "/4000 · C" + (categoryIndex + 1).ToString("D3") + " " + model.category);
+                        Console.WriteLine("MOSAIC_UPDATED " + (i + 1) + "/8000 · C" + (categoryIndex + 1).ToString("D3") + " " + model.category + " V" + model.variant.ToString("D2"));
+                    }
+                    if (variantIndex == VariantsPerCategory - 1)
+                    {
+                        g.DrawLine(groupPen, x + TileWidth, y, x + TileWidth, y + RowHeight);
+                        tg.DrawLine(groupPen, (x + TileWidth) * thumbWidth / AtlasWidth, y * thumbWidth / AtlasWidth, (x + TileWidth) * thumbWidth / AtlasWidth, (y + RowHeight) * thumbWidth / AtlasWidth);
                     }
                 }
             }
             SaveJpeg(atlas, outputPath, 91L);
         }
-        Console.WriteLine("MOSAIC_READY " + outputPath + " · " + AtlasWidth + "×" + AtlasHeight);
+        Console.WriteLine("MOSAIC_READY " + outputPath + " · " + AtlasWidth + "×" + AtlasHeight + " · 800 categories × 10 variants");
     }
 
     private static void PrepareGraphics(Graphics g)
@@ -296,6 +319,7 @@ public static class ElementAtlasRenderer
         {
             case "glass": return Color.FromArgb(74, 111, 137);
             case "metal": return Color.FromArgb(76, 86, 96);
+            case "void": return Color.FromArgb(35, 42, 49);
             case "trim": return Color.FromArgb(225, 214, 190);
             case "roof": return Color.FromArgb(148, 88, 65);
             default: return Color.FromArgb(187, 169, 139);

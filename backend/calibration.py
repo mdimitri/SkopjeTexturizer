@@ -16,7 +16,19 @@ from .geometry import (
     project_points,
 )
 from .models import BuildingPrism, CameraAdjustments, CameraCapture
-from .segmentation import has_yolo_building_mask, load_cached_mask
+from .facade_visibility import wall_distance
+from .segmentation import load_verified_mask
+
+
+def valid_storey_height(building: BuildingPrism, height: float) -> bool:
+    """Keep roofline matches compatible with the tagged number of storeys."""
+    levels = building.levels
+    if not levels or not 1 <= levels <= 35:
+        return True
+    tag_height = building.tags.get("height")
+    if tag_height:
+        return 0.8 * building.osm_height <= height <= 1.25 * building.osm_height
+    return 2.45 * levels <= height <= 4.65 * levels + 2.0
 
 
 def _render_projected_building_mask(
@@ -50,6 +62,8 @@ def estimate_building_height_multiview(
     cameras_by_id: Dict[str, CameraCapture],
     min_height_m: float = 3.5,
     max_height_m: float = 85.0,
+    *,
+    max_distance: float = 100.0,
 ) -> Tuple[float, float]:
     """
     Estimate a building's true height (meters) by intersecting rays from the top roofline
@@ -61,9 +75,9 @@ def estimate_building_height_multiview(
 
     for cid in building.observing_camera_ids:
         cam = cameras_by_id.get(cid)
-        if cam is None or not has_yolo_building_mask(cam):
+        if cam is None:
             continue
-        mask = load_cached_mask(cam.id)
+        mask = load_verified_mask(cam)
         if mask is None:
             continue
 
@@ -81,6 +95,8 @@ def estimate_building_height_multiview(
         proj = project_building_to_camera(building, cam, override_params=params)
         for f_proj in proj["facades"]:
             fac = building.facades[f_proj["facade_index"]]
+            if wall_distance(fac, params["x"], params["z"]) > max_distance:
+                continue
             cos_inc = max(0.0, float(f_proj["cos_incidence"]))
             if cos_inc < 0.25:
                 continue
@@ -160,6 +176,7 @@ def estimate_building_height_multiview(
 def calibrate_camera_pose(
     cam: CameraCapture,
     buildings_by_id: Dict[str, BuildingPrism],
+    max_distance: float = 100.0,
 ) -> Tuple[CameraAdjustments, float]:
     """
     Optimize street-view camera corrections (dx, dz, d_yaw, d_pitch, d_fov)
@@ -167,14 +184,17 @@ def calibrate_camera_pose(
     and image vertical edges.
     Returns (optimized_adjustments, alignment_iou_score).
     """
-    mask = load_cached_mask(cam.id)
-    if mask is None or not has_yolo_building_mask(cam):
+    mask = load_verified_mask(cam)
+    if mask is None:
         return cam.adjustments, 0.0
 
+    params = effective_camera_params(cam)
     vis_buildings = [
         buildings_by_id[bid]
         for bid in cam.visible_building_ids
         if bid in buildings_by_id
+        and any(wall_distance(face, params["x"], params["z"]) <= max_distance
+                for face in buildings_by_id[bid].facades)
     ]
     if not vis_buildings:
         return cam.adjustments, 0.0
@@ -196,11 +216,11 @@ def calibrate_camera_pose(
 
     base_params = {
         "x": cam.x,
-        "y": cam.y,
+        "y": cam.y + cam.adjustments.dy,
         "z": cam.z,
         "yaw": cam.yaw,
         "pitch": cam.pitch,
-        "roll": cam.roll,
+        "roll": cam.roll + cam.adjustments.d_roll,
         "fov": cam.fov,
         "width": float(mw),
         "height": float(mh),
@@ -255,7 +275,7 @@ def calibrate_camera_pose(
         options={"maxiter": 28, "maxfev": 140, "xtol": 0.08, "ftol": 0.002},
     )
 
-    best = res.x if res.success or res.fun < _loss(x0) else x0
+    best = res.x if np.isfinite(res.fun) and res.fun < _loss(x0) else x0
     adj = CameraAdjustments(
         dx=round(float(best[0]), 3),
         dy=cam.adjustments.dy,

@@ -24,9 +24,11 @@ const viewer3d = new Viewer3D(document.getElementById("canvas-3d"), state, {
     }
   },
   onSelectCamera: (cid) => {
+    viewer3d.sightlineFocus = "camera";
     state.setActiveCamera(cid);
     syncCameraUI();
     viewer3d.rebuildAllCameras();
+    viewer3d.rebuildSightlines();
     viewer2d.loadActiveCamera();
   },
 });
@@ -212,16 +214,54 @@ async function openRegionPicker(initialBounds = null) {
   });
 }
 
+const captureCountInput = document.getElementById("input-captures-per-building");
+const facadeMaxDistance = document.getElementById("facade-max-distance");
+const facadeDistanceValue = document.getElementById("facade-max-distance-value");
+facadeMaxDistance.addEventListener("input", () => {
+  facadeDistanceValue.textContent = `${facadeMaxDistance.value} m`;
+});
+let captureRegion = "";
+
+function captureCount() {
+  if (!captureCountInput.reportValidity()) throw new Error("Enter 1 to 12 captures per building.");
+  return captureCountInput.valueAsNumber;
+}
+
 async function prepareCapturePlan() {
   try {
-    const result = await api.createCapturePlan(3);
-    openModal("Confirm Street View capture", `
-      <p class="region-hint">Capture <strong>${result.remaining_count ?? result.point_count} remaining views</strong> (${result.completed_count || 0} already captured) for <strong>${result.building_count} buildings</strong> using the SkopjeImagery Chrome workflow?</p>
-      <p class="region-hint">A Chrome window will open. Captured Street View images will be saved locally and added to this workspace as they arrive. You can pause, resume, stop, or clear the job from the toolbar.</p>
-      <div class="muted">Views are requested from the outside of each building's longest OSM façades. Allow Chrome consent or sign-in prompts if they appear.</div>`, [
+    const result = await api.createCapturePlan(captureCount());
+    state.hydrateFromServer(await api.getState());
+    document.getElementById("toggle-3d-cameras").checked = true;
+    viewer3d.setDisplayOptions({ showCameras: true });
+    onFullHydrate(true);
+    toast(`Planned ${result.point_count} cameras. Select one to adjust it.`, "success");
+  } catch (err) { toast(err.message, "error"); }
+}
+
+async function capturePlannedCameras() {
+  try {
+    const count = captureCount();
+    const result = await api.createCapturePlan(count);
+    state.hydrateFromServer(await api.getState());
+    onFullHydrate();
+    if (!result.remaining_count && !result.recapture_count) {
+      toast("There are no included views to capture.", "info");
+      return;
+    }
+    openModal("Capture Street View", `
+      <p class="region-hint">${count} target views per building, with extra views for long and multi-faceted buildings. ${result.remaining_count} missing or black views and ${result.recapture_count} saved views in this plan.</p>
+      <label class="field"><span><input id="chk-recapture-saved" type="checkbox" ${result.recapture_count ? "" : "disabled"} /> Recapture saved views too</span></label>
+      <p class="muted">Failed recaptures keep their saved images. Chrome opens when capture starts.</p>`, [
       { label: "Start Capture & Load", cls: "btn-primary", onClick: async (close) => {
+        const recapture = document.getElementById("chk-recapture-saved").checked;
+        if (!result.remaining_count && !recapture) {
+          toast("Select Recapture saved views to capture this completed plan again.", "info");
+          return;
+        }
         const cfg = getPipelineConfig(null, ["capture"]);
         cfg.capture_plan_path = result.plan_path;
+        cfg.views_per_building = count;
+        cfg.recapture_saved = recapture;
         close();
         await startPipeline(cfg);
       }},
@@ -263,6 +303,7 @@ function setSelectionWithHistory(nextIds, label = "Change selection") {
 }
 
 function pickBuilding(bid, additive) {
+  viewer3d.sightlineFocus = "building";
   const next = new Set(additive ? state.selectedBuildingIds : []);
   if (additive && next.has(bid)) {
     next.delete(bid);
@@ -281,6 +322,21 @@ function updateHudStats() {
   const cCount = state.cameras.size;
   document.getElementById("hud-3d-stats").textContent =
     `${bCount} buildings · ${sCount} selected · ${cCount} cameras`;
+
+  let colors = 0;
+  let sections = 0;
+  let elements = 0;
+  for (const building of state.buildings.values()) {
+    colors += (building.facades || []).filter((facade) => facade.main_color_rgb).length;
+    sections += (building.facades || []).reduce((count, facade) => count + (facade.pieces?.length || 0), 0);
+    elements += (building.facade_elements || []).filter((element) => element.source === "fitted").length;
+  }
+  const fitted = viewer3d.buildingView === "fitted";
+  const fitStats = document.getElementById("hud-facade-stats");
+  fitStats.classList.toggle("hidden", !bCount || !fitted);
+  fitStats.textContent = colors || elements
+    ? `${colors} colored walls · ${sections ? `${sections} floor bands · ` : ""}${elements} fitted elements`
+    : "No facade fits yet";
 
   const emptyEl = document.getElementById("empty-3d-overlay");
   if (bCount === 0 && cCount === 0) emptyEl.classList.remove("hidden");
@@ -307,7 +363,8 @@ function syncCameraDropdown() {
     const opt = document.createElement("option");
     opt.value = c.id;
     const tag = c.calibrated ? "✓" : (c.segmented ? "•" : "");
-    opt.textContent = `${tag} ${c.filename}`;
+    const status = c.capture_status === "black" ? " (black capture)" : "";
+    opt.textContent = `${tag} ${c.filename}${status}`;
     sel.appendChild(opt);
   }
   if (state.activeCameraId) sel.value = state.activeCameraId;
@@ -363,9 +420,39 @@ function syncElementEditor(building) {
   facSelect.disabled = !facSelect.options.length;
   const firstColor = (building.facades || []).find((f) => f.main_color_rgb)?.main_color_rgb;
   if (firstColor) document.getElementById("element-color").value = rgbToHex(firstColor);
+  const wallCount = (building.facades || []).filter((facade) => facade.main_color_rgb).length;
+  document.getElementById("bldg-fit-walls").textContent = `${wallCount} / ${building.facades?.length || 0}`;
+  const completion = building.facade_completion;
+  document.getElementById("bldg-facade-completion").textContent = completion
+    ? `${completion.inferred_elements} inferred · ${completion.unresolved || 0} unresolved of ${completion.bays}` : "—";
+  const sourceIds = new Set((building.facades || []).flatMap((facade) => facade.source_camera_ids || []));
+  const fitViews = document.getElementById("bldg-fit-view-count");
+  fitViews.textContent = String(sourceIds.size);
+  fitViews.title = [...sourceIds].map((id) => state.cameras.get(id)?.filename || id).join("\n");
+  const sections = (building.facades || []).reduce((count, facade) => count + (facade.pieces?.length || 0), 0);
+  document.getElementById("bldg-wall-sections").textContent = sections ? String(sections) : "—";
+  const quality = building.facade_fit_quality;
+  const psnr = document.getElementById("bldg-photo-psnr");
+  const ssim = quality?.completion_ssim != null;
+  document.getElementById("bldg-fit-metric-label").textContent = ssim ? "Held-out completion SSIM" : "Held-out PSNR";
+  if (ssim) {
+    psnr.title = `Fit before and after pattern completion on ${quality.ssim_windows} shared wall windows`;
+    if (quality.unseen_ssim_windows) {
+      psnr.title += `\nOn ${quality.unseen_ssim_windows} windows visible only in the held-out photo, SSIM went from ${quality.previous_unseen_ssim.toFixed(4)} to ${quality.unseen_ssim.toFixed(4)}`;
+    }
+    psnr.textContent = `${quality.previous_completion_ssim.toFixed(4)} → ${quality.completion_ssim.toFixed(4)}`;
+  } else {
+    psnr.title = "Original and registered fit on shared visible wall samples";
+    psnr.textContent = quality
+      ? `${(quality.previous_psnr ?? quality.baseline_psnr).toFixed(2)} → ${quality.psnr.toFixed(2)} dB` : "—";
+  }
+  document.getElementById("bldg-photo-disagreement").textContent = quality?.source_disagreement_rmse != null
+    ? `${quality.source_disagreement_rmse.toFixed(1)} / 255 RGB` : "—";
 
   const placements = building.facade_elements || [];
-  document.getElementById("bldg-element-count").textContent = `${placements.length} · ${placements.filter((e) => e.source === "fitted").length} fitted`;
+  const fittedCount = placements.filter((e) => e.source === "fitted").length;
+  const inferredCount = placements.filter((e) => e.source === "inferred").length;
+  document.getElementById("bldg-element-count").textContent = `${fittedCount} fitted · ${inferredCount} inferred`;
   const list = document.getElementById("facade-element-list");
   list.replaceChildren();
   for (const placement of placements) {
@@ -376,7 +463,9 @@ function syncElementEditor(building) {
     swatch.style.backgroundColor = rgbToHex(placement.color_rgb || [190, 185, 176]);
     const name = document.createElement("span");
     name.textContent = `${placement.category} · v${String(placement.variant || 1).padStart(2, "0")}`;
-    name.title = `${placement.source === "fitted" ? "Fitted" : "Manual"} · ${placement.vote_count || 0} view votes · ${Math.round((placement.fit_confidence || 0) * 100)}% fit`;
+    name.title = placement.source === "inferred"
+      ? placement.fit_confidence >= 0.25 ? "Inferred from observed details on this building" : "Inferred from building type"
+      : `${placement.source === "fitted" ? "Fitted" : "Manual"} · ${placement.vote_count || 0} view votes · ${Math.round((placement.fit_confidence || 0) * 100)}% fit`;
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "link-btn element-remove";
@@ -410,7 +499,6 @@ function syncBuildingInspector() {
 
   emptyMsg.classList.add("hidden");
   details.classList.remove("hidden");
-
   const pillMap = {
     pending: "pill-muted",
     segmented: "pill-blue",
@@ -450,6 +538,10 @@ function syncCameraUI() {
 
   emptyMsg.classList.add("hidden");
   details.classList.remove("hidden");
+  const include = document.getElementById("camera-enabled");
+  include.checked = cam.enabled !== false;
+  include.disabled = cam.capture_status === "black";
+  include.title = include.disabled ? "Retry the black capture before including it." : "";
   document.getElementById("cam-filename").textContent = cam.filename;
   document.getElementById("cam-gps").textContent = `${cam.lat.toFixed(5)}, ${cam.lon.toFixed(5)}`;
   document.getElementById("cam-bldg-ratio").textContent = cam.segmented
@@ -490,7 +582,9 @@ function renderJobStatus(job) {
   pauseBtn.disabled = !isRunning;
   stopBtn.disabled = !(isRunning || isPaused);
   const canCapture = Boolean(state.meta?.region_bounds) && state.buildings.size > 0 && !["running", "paused", "stopping"].includes(job.state);
+  document.getElementById("btn-plan-cameras").disabled = !canCapture;
   document.getElementById("btn-capture-plan").disabled = !canCapture;
+  captureCountInput.disabled = !canCapture;
   document.getElementById("chk-stage-capture").disabled = !canCapture;
 
   const dot = document.getElementById("job-state-dot");
@@ -558,10 +652,10 @@ function getPipelineConfig(overrideBuildingIds = null, overrideStages = null) {
     stages,
     yolo_model: document.getElementById("select-yolo-model").value,
     osm_padding_m: Number(document.getElementById("input-osm-pad").value) || 80,
+    facade_max_distance_m: facadeMaxDistance.valueAsNumber,
     optimize_camera: true,
     match_height: true,
-    texture_resolution: Number(document.getElementById("select-tex-res").value) || 512,
-    bake_textures: document.getElementById("chk-bake-textures").checked,
+    views_per_building: stages.includes("capture") ? captureCountInput.valueAsNumber : null,
   };
 }
 
@@ -572,6 +666,7 @@ async function proceedPipeline(overrideBuildingIds = null, overrideStages = null
     return;
   }
   const isPaused = state.job.state === "paused";
+  if (!isPaused && cfg.stages.includes("capture") && !captureCountInput.reportValidity()) return;
   openModal(isPaused ? "Resume workflow?" : "Confirm workflow", `
     <p>${isPaused ? "Resume the paused workflow" : "Run the selected workflow stages"}?</p>
     <p class="region-hint"><strong>${cfg.stages.map((s) => ({ osm: "OSM download", capture: "Street View capture", segment: "Segmentation", calibrate: "Calibration", reconstruct: "Facade reconstruction" }[s] || s)).join(" → ")}</strong></p>
@@ -600,7 +695,8 @@ function applyBuildingHeightLive(b, newH) {
   b.height = newH;
   document.getElementById("slider-bldg-height").value = newH.toFixed(2);
   document.getElementById("num-bldg-height").value = newH.toFixed(2);
-  viewer3d.updateSingleBuilding(b);
+  if (viewer3d.buildingView === "osm") setBuildingView("fitted");
+  else viewer3d.updateSingleBuilding(b);
   clearTimeout(heightCommitTimer);
   heightCommitTimer = setTimeout(async () => {
     try {
@@ -734,7 +830,12 @@ for (const [elKey] of calibKeys) {
       try {
         await api.updateCamera(cam.id, cam.adjustments);
         await viewer2d.refreshProjection();
-      } catch (_) {}
+      } catch (err) {
+        toast(err.message, "error");
+        const fresh = await api.getState();
+        state.hydrateFromServer(fresh);
+        onFullHydrate(false);
+      }
     }, 55);
   });
   sl.addEventListener("change", () => {
@@ -969,7 +1070,8 @@ document.getElementById("btn-add-element").onclick = async () => {
   try {
     const updated = await api.addBuildingElement(building.id, payload);
     state.upsertBuilding(updated);
-    viewer3d.updateSingleBuilding(updated);
+    if (viewer3d.buildingView === "osm") setBuildingView("fitted");
+    else viewer3d.updateSingleBuilding(updated);
     syncBuildingInspector();
   } catch (err) { toast(err.message, "error"); }
 };
@@ -978,8 +1080,20 @@ document.getElementById("cam-preset-iso").onclick = () => viewer3d.fitScene("iso
 document.getElementById("cam-preset-top").onclick = () => viewer3d.fitScene("top");
 document.getElementById("cam-preset-street").onclick = () => viewer3d.jumpToActiveStreetCamera();
 
-document.getElementById("toggle-3d-textures").onchange = (e) =>
-  viewer3d.setDisplayOptions({ showTextures: e.target.checked });
+function setBuildingView(mode) {
+  viewer3d.setDisplayOptions({ buildingView: mode });
+  for (const [view, id] of [["osm", "view-osm-prisms"], ["fitted", "view-fitted-facades"]]) {
+    const button = document.getElementById(id);
+    button.classList.toggle("active", mode === view);
+    button.setAttribute("aria-pressed", String(mode === view));
+  }
+  updateHudStats();
+}
+
+document.getElementById("view-osm-prisms").onclick = () => setBuildingView("osm");
+document.getElementById("view-fitted-facades").onclick = () => setBuildingView("fitted");
+document.getElementById("toggle-3d-inferred").onchange = (e) =>
+  viewer3d.setDisplayOptions({ showInferred: e.target.checked });
 document.getElementById("toggle-3d-wireframe").onchange = (e) =>
   viewer3d.setDisplayOptions({ showWireframe: e.target.checked });
 document.getElementById("toggle-3d-cameras").onchange = (e) =>
@@ -1005,13 +1119,16 @@ document.getElementById("tab-2d-atlas").onclick = () => {
 
 document.getElementById("btn-2d-reset").onclick = () => viewer2d.resetView();
 document.getElementById("select-camera").onchange = (e) => {
+  viewer3d.sightlineFocus = "camera";
   state.setActiveCamera(e.target.value);
   syncCameraUI();
   viewer3d.rebuildAllCameras();
+  viewer3d.rebuildSightlines();
   viewer2d.loadActiveCamera();
 };
 
 function stepCamera(delta) {
+  viewer3d.sightlineFocus = "camera";
   const ids = [...state.cameras.keys()];
   if (!ids.length) return;
   const idx = ids.indexOf(state.activeCameraId);
@@ -1019,6 +1136,7 @@ function stepCamera(delta) {
   state.setActiveCamera(next);
   syncCameraUI();
   viewer3d.rebuildAllCameras();
+  viewer3d.rebuildSightlines();
   viewer2d.loadActiveCamera();
 }
 document.getElementById("btn-cam-prev").onclick = () => stepCamera(-1);
@@ -1074,6 +1192,15 @@ window.addEventListener("keydown", async (ev) => {
 // Hydration & Live WebSocket Updates
 // ---------------------------------------------------------------------------
 function onFullHydrate(fitCamera = false) {
+  const region = JSON.stringify(state.meta?.region_bounds || null);
+  if (state.buildings.size && captureRegion !== region) {
+    captureRegion = region;
+    captureCountInput.value = state.meta?.views_per_building ?? 3;
+    facadeMaxDistance.value = state.meta?.facade_max_distance_m ?? 100;
+    facadeDistanceValue.textContent = `${facadeMaxDistance.value} m`;
+  } else if (!state.buildings.size) {
+    captureRegion = "";
+  }
   const canCapture = Boolean(state.meta?.region_bounds) && state.buildings.size > 0 && !["running", "paused", "stopping"].includes(state.job.state);
   document.getElementById("btn-capture-plan").disabled = !canCapture;
   document.getElementById("chk-stage-capture").disabled = !canCapture;
@@ -1089,7 +1216,19 @@ function onFullHydrate(fitCamera = false) {
 
 document.getElementById("btn-region").onclick = () => openRegionPicker();
 document.getElementById("btn-empty-region").onclick = () => openRegionPicker();
-document.getElementById("btn-capture-plan").onclick = prepareCapturePlan;
+document.getElementById("btn-plan-cameras").onclick = prepareCapturePlan;
+document.getElementById("btn-capture-plan").onclick = capturePlannedCameras;
+document.getElementById("camera-enabled").onchange = async (event) => {
+  const cam = state.cameras.get(state.activeCameraId);
+  if (!cam) return;
+  if (!window.confirm(event.target.checked ? "Include this camera?" : "Exclude this camera from processing?")) { event.target.checked = cam.enabled !== false; return; }
+  try {
+    const updated = await api.setCameraEnabled(cam.id, event.target.checked);
+    state.upsertCamera(updated);
+    viewer3d.updateSingleCamera(updated);
+    syncCameraUI();
+  } catch (err) { event.target.checked = cam.enabled !== false; toast(err.message, "error"); }
+};
 
 connectEvents(async (msg) => {
   if (msg.type === "job_status") {

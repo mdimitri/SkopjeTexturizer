@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import asyncio
-import csv
 import json
 import math
 import secrets
@@ -15,9 +14,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .config import BASE_DIR, DEFAULT_YOLO_MODEL, FRONTEND_DIR, MASKS_DIR, TEXTURES_DIR
+from .config import BASE_DIR, DEFAULT_YOLO_MODEL, FRONTEND_DIR, MASKS_DIR, TEXTURES_DIR, default_data_dir
 from .geometry import LocalProjection, compute_visibility_links, project_building_to_camera, project_facade_elements
-from .capture_planner import build_capture_plan, save_capture_plan
+from .capture_planner import camera_clearance_area
+from shapely.geometry import Point
 from .element_catalog import ELEMENT_BY_ID, ELEMENT_CATALOG, ELEMENT_CATEGORIES, get_element_variants
 from .job_manager import PipelineJobManager
 from .manifest_loader import generate_skopje_demo_dataset, load_manifest
@@ -34,6 +34,9 @@ from .models import (
     FacadeElementPlacement,
 )
 from .region_boxes import router as region_boxes_router
+from .region_captures import (
+    bind_capture_plan, configure_capture_plan, has_pending_capture, load_capture_dataset, load_plan_cameras, plan_camera_id,
+)
 from .segmentation import CITYSCAPES_CLASSES, segmenter
 from .state_store import workspace
 
@@ -78,7 +81,7 @@ async def api_element_catalog() -> Dict[str, Any]:
     return {
         "category_count": len(ELEMENT_CATEGORIES),
         "model_count": len(ELEMENT_CATALOG),
-        "variants_per_category": 20,
+        "variants_per_category": 10,
         "categories": ELEMENT_CATEGORIES,
     }
 
@@ -98,7 +101,7 @@ async def api_load_dataset(req: DatasetConfigRequest) -> Dict[str, Any]:
     try:
         cameras, proj, meta = await loop.run_in_executor(
             job_manager.executor,
-            load_manifest,
+            load_capture_dataset,
             req.data_dir,
             req.manifest_path,
             req.max_images,
@@ -148,6 +151,7 @@ async def api_select_region(req: RegionBoundsRequest) -> Dict[str, Any]:
         "region_height_m": round(height_m),
     }
     workspace.manifest_path = None
+    workspace.data_dir = default_data_dir()
     workspace.bump()
     await job_manager.broadcast("workspace_updated", {"reason": "region_selected"})
     await job_manager.start_or_resume(PipelineRunRequest(stages=["osm"]))
@@ -158,50 +162,30 @@ async def api_select_region(req: RegionBoundsRequest) -> Dict[str, Any]:
 async def api_region_capture_plan(req: CapturePlanRequest) -> Dict[str, Any]:
     if not workspace.buildings or not workspace.meta.get("region_bounds"):
         raise HTTPException(status_code=400, detail="Select a map region and load its OSM buildings first.")
-    plan_root = (BASE_DIR / "cache" / "capture_plans").resolve()
-    current_plan = workspace.meta.get("capture_plan_path")
-    existing_path = Path(current_plan).resolve() if current_plan else None
-    resume_existing = (
-        not workspace.meta.get("capture_complete", False)
-        and existing_path is not None
-        and plan_root in existing_path.parents
-        and existing_path.is_file()
+    if job_manager.status.state in ("running", "paused", "stopping"):
+        raise HTTPException(status_code=409, detail="Finish or stop the running job before changing the capture plan.")
+    try:
+        plan_path, plan = configure_capture_plan(workspace, req.views_per_building)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    cameras = await asyncio.get_running_loop().run_in_executor(
+        job_manager.executor, load_plan_cameras, plan_path, plan, workspace.projection,
+        list(workspace.buildings.values()), workspace.cameras,
     )
-    if resume_existing:
-        plan_path = existing_path
-        plan = json.loads(plan_path.read_text(encoding="utf-8"))
-    else:
-        try:
-            plan = build_capture_plan(list(workspace.buildings.values()), workspace.projection, req.views_per_building)
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-        plan_path = save_capture_plan(plan)
-    capture_dir = BASE_DIR / "captures" / plan_path.stem
-    completed_files = set()
-    manifest_path = capture_dir / "manifest.csv"
-    if manifest_path.exists():
-        with manifest_path.open(newline="", encoding="utf-8") as manifest:
-            for row in csv.DictReader(manifest):
-                filename = (row.get("file") or "").strip()
-                if (
-                    filename
-                    and (row.get("is_street_view") or "").strip().lower() in ("1", "true", "yes")
-                    and (capture_dir / filename).is_file()
-                ):
-                    completed_files.add(filename)
-    workspace.meta["capture_plan_path"] = str(plan_path)
-    workspace.meta["capture_dir"] = str(capture_dir)
-    workspace.meta["capture_complete"] = False
-    workspace.bump()
-    await job_manager.emit_log("info", f"Prepared {len(plan['points'])} Street View requests for SkopjeImagery.")
+    bind_capture_plan(workspace, plan_path, cameras)
+    active = [p for p in plan["points"] if p.get("in_capture_limit", True) and p.get("enabled", True)]
+    active_ids = {plan_camera_id(point) for point in active}
+    await job_manager.emit_log("info", f"Prepared {len(active)} Street View requests.")
+
     return {
-        "point_count": len(plan["points"]),
-        "completed_count": len(completed_files),
-        "remaining_count": max(0, len(plan["points"]) - len(completed_files)),
+        "point_count": len(active),
+        "recapture_count": sum(c.capture_status == "loaded" and c.id in active_ids for c in cameras),
+        "completed_count": sum(cam.capture_status == "loaded" for cam in cameras),
+        "remaining_count": sum(bool(has_pending_capture(cam)) for cam in cameras),
         "building_count": len(workspace.buildings),
-        "views_per_building": req.views_per_building,
+        "views_per_building": plan["views_per_building"],
         "plan_path": str(plan_path),
-        "capture_dir": str(capture_dir),
+        "capture_dir": workspace.meta["capture_dir"],
         "plan": plan,
     }
 
@@ -255,7 +239,7 @@ async def api_camera_image(cam_id: str) -> FileResponse:
     if not cam:
         raise HTTPException(status_code=404, detail="Camera not found")
     p = Path(cam.image_path)
-    if not p.exists():
+    if not p.is_file():
         raise HTTPException(status_code=404, detail=f"Image file missing: {p}")
     return FileResponse(str(p), headers={"Cache-Control": "no-cache"})
 
@@ -314,7 +298,34 @@ async def api_update_camera(cam_id: str, req: CameraUpdateRequest) -> Dict[str, 
     cam = workspace.cameras.get(cam_id)
     if not cam:
         raise HTTPException(status_code=404, detail="Camera not found")
-    cam.adjustments = req.adjustments
+    if req.enabled and cam.capture_status == "black":
+        raise HTTPException(status_code=400, detail="Retry the black capture before including it.")
+    if req.adjustments is not None:
+        if cam.extra.get("planned") and camera_clearance_area(list(workspace.buildings.values())).covers(Point(cam.x + req.adjustments.dx, cam.z + req.adjustments.dz)):
+            raise HTTPException(status_code=400, detail="Camera must be outside buildings and more than 1 metre from every building edge.")
+        cam.adjustments = req.adjustments
+    if req.enabled is not None:
+        cam.enabled = req.enabled
+    if workspace.meta.get("capture_plan_path") and (cam.extra.get("planned") or req.enabled is not None):
+        plan_path = Path(workspace.meta["capture_plan_path"]).resolve()
+        root = (BASE_DIR / "cache" / "capture_plans").resolve()
+        if root in plan_path.parents and plan_path.is_file():
+            plan = json.loads(plan_path.read_text(encoding="utf-8"))
+            for point in plan["points"]:
+                expected_id = plan_camera_id(point)
+                if expected_id == cam.id:
+                    a = cam.adjustments
+                    if cam.extra.get("planned") and req.adjustments is not None:
+                        point["lat"], point["lon"] = workspace.projection.to_latlon(cam.x + a.dx, cam.z + a.dz)
+                        point["heading"] = (cam.yaw + a.d_yaw) % 360
+                        point["pitch"] = max(-90, min(90, cam.pitch + a.d_pitch))
+                        point["fov"] = max(10, min(100, cam.fov + a.d_fov))
+                        point["manual_orientation"] = True
+                    point["enabled"] = cam.enabled
+                    break
+            plan_path.write_text(json.dumps(plan, indent=2), encoding="utf-8")
+    compute_visibility_links(list(workspace.buildings.values()), list(workspace.cameras.values()))
+    await job_manager.broadcast("workspace_updated", {"reason": "camera_visibility"})
     workspace.bump()
     await job_manager.broadcast("camera_updated", cam.model_dump())
     return cam.model_dump()
@@ -359,6 +370,7 @@ async def api_add_building_element(building_id: str, req: AddFacadeElementReques
         category=asset["category"],
         family=asset["family"],
         variant=asset["variant"],
+        shape_code=asset["shape_code"],
         facade_index=req.facade_index,
         mount=asset["mount"],
         u=float(req.u),
@@ -390,16 +402,24 @@ async def api_delete_building_element(building_id: str, element_id: str) -> Dict
 
 
 @app.get("/api/buildings/{building_id}/facade/{facade_idx}.jpg")
-async def api_building_facade(building_id: str, facade_idx: int) -> FileResponse:
-    p = TEXTURES_DIR / building_id / f"facade_{facade_idx}.jpg"
+async def api_building_facade(
+    building_id: str, facade_idx: int, fit: Optional[str] = Query(default=None, pattern=r"^[a-zA-Z0-9_-]{1,60}$"),
+    completed: bool = False, evidence: bool = False, returns: bool = False,
+) -> FileResponse:
+    directory = TEXTURES_DIR / building_id / fit if fit else TEXTURES_DIR / building_id
+    suffix = "_returns" if returns else "_evidence" if evidence else "_completed" if completed else ""
+    p = directory / f"facade_{facade_idx}{suffix}.jpg"
     if not p.exists():
         raise HTTPException(status_code=404, detail="Facade texture not reconstructed yet")
     return FileResponse(str(p), media_type="image/jpeg", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/api/buildings/{building_id}/atlas.jpg")
-async def api_building_atlas(building_id: str) -> FileResponse:
-    p = TEXTURES_DIR / building_id / "atlas.jpg"
+async def api_building_atlas(
+    building_id: str, fit: Optional[str] = Query(default=None, pattern=r"^[a-zA-Z0-9_-]{1,60}$"),
+) -> FileResponse:
+    directory = TEXTURES_DIR / building_id / fit if fit else TEXTURES_DIR / building_id
+    p = directory / "atlas.jpg"
     if not p.exists():
         raise HTTPException(status_code=404, detail="Facade atlas not reconstructed yet")
     return FileResponse(str(p), media_type="image/jpeg", headers={"Cache-Control": "no-cache"})

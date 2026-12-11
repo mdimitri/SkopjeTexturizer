@@ -40,6 +40,10 @@
 
       <div class="dataset-bar">
         <button id="btn-region" class="btn btn-primary" title="Draw or load a Skopje work area">Choose Work Area</button>
+        <label class="capture-count">Captures per building
+          <input id="input-captures-per-building" class="mini-num" type="number" min="1" max="12" step="1" value="3" required disabled />
+        </label>
+        <button id="btn-plan-cameras" class="btn btn-secondary" disabled>Plan Cameras</button>
         <button id="btn-capture-plan" class="btn btn-secondary" title="Capture and load Street View images using SkopjeImagery" disabled>Capture &amp; Load</button>
       </div>
 
@@ -80,11 +84,11 @@
     <!-- Main Studio Split View -->
     <main id="workspace">
       <!-- 3D Interactive Viewport -->
-      <section id="pane-3d" class="viewport-pane" aria-label="3D OSM Building Prism Viewer">
+      <section id="pane-3d" class="viewport-pane" aria-label="3D building viewer">
         <div class="pane-header">
           <div class="pane-title">
             <span class="pane-badge">3D</span>
-            <span>OSM Prisms &amp; Camera Frustums</span>
+            <span>Buildings &amp; Cameras</span>
           </div>
           <div class="pane-tools">
             <div class="segmented-group" role="group" aria-label="3D interaction tool">
@@ -107,15 +111,22 @@
         <div id="viewport-3d-host" class="viewport-canvas-host">
           <canvas id="canvas-3d"></canvas>
 
-          <div class="hud-overlay hud-top-right">
-            <label class="hud-toggle"><input id="toggle-3d-textures" type="checkbox" /> Photo textures</label>
-            <label class="hud-toggle"><input id="toggle-3d-wireframe" type="checkbox" /> Wireframe</label>
-            <label class="hud-toggle"><input id="toggle-3d-cameras" type="checkbox" checked /> Cameras</label>
-            <label class="hud-toggle"><input id="toggle-3d-sightlines" type="checkbox" checked /> Sightlines</label>
+          <div class="hud-overlay hud-top-left hud-3d-controls">
+            <div class="segmented-group" role="group" aria-label="Building display">
+              <button id="view-osm-prisms" type="button" class="seg-btn" aria-pressed="false" title="Original OSM heights and plain walls">OSM prisms</button>
+              <button id="view-fitted-facades" type="button" class="seg-btn active" aria-pressed="true" title="Matched heights, floor colors, and rectangular details">Fitted facades</button>
+            </div>
+            <div class="hud-3d-toggles">
+              <label class="hud-toggle"><input id="toggle-3d-inferred" type="checkbox" checked /> Inferred details</label>
+              <label class="hud-toggle"><input id="toggle-3d-wireframe" type="checkbox" /> Wireframe</label>
+              <label class="hud-toggle"><input id="toggle-3d-cameras" type="checkbox" checked /> Cameras</label>
+              <label class="hud-toggle"><input id="toggle-3d-sightlines" type="checkbox" checked /> Sightlines</label>
+            </div>
           </div>
 
           <div class="hud-overlay hud-bottom-left">
             <span id="hud-3d-stats" class="mono">0 buildings · 0 selected · 0 cameras</span>
+            <span id="hud-facade-stats" class="mono hidden"></span>
             <span class="hud-hint">Scroll: Zoom · Left: Rotate/Select · Right: Pan · Shift+Click: Multi-select</span>
           </div>
 
@@ -181,7 +192,6 @@
             <label><input type="checkbox" id="chk-stage-segment" checked /> 3. YOLO26 Building Segmentation</label>
             <label><input type="checkbox" id="chk-stage-calibrate" checked /> 4. Height Match &amp; Camera Pose Fit</label>
             <label><input type="checkbox" id="chk-stage-reconstruct" checked /> 5. Fit Facade Colors &amp; 3D Elements</label>
-            <label class="muted-note"><input type="checkbox" id="chk-bake-textures" /> Also bake optional photo textures</label>
           </div>
 
           <div class="form-grid-2">
@@ -205,18 +215,14 @@
 
           <div class="form-grid-2">
             <label class="field">
-              <span>Facade Res (px)</span>
-              <select id="select-tex-res">
-                <option value="256">256 px (Fast)</option>
-                <option value="512" selected>512 px (Balanced)</option>
-                <option value="768">768 px (Crisp)</option>
-              </select>
-            </label>
-            <label class="field">
               <span>OSM Padding (m)</span>
               <input id="input-osm-pad" type="number" min="20" max="500" step="10" value="80" />
             </label>
           </div>
+          <label class="field" title="Maximum horizontal distance from a camera to the visible facade">
+            <span>Facade view distance <output id="facade-max-distance-value" for="facade-max-distance">100 m</output></span>
+            <input id="facade-max-distance" type="range" min="5" max="100" step="1" value="100" />
+          </label>
         </div>
 
         <!-- Selected Building Inspector -->
@@ -234,9 +240,23 @@
             <div class="kv-row"><span>Name</span><strong id="bldg-name">—</strong></div>
             <div class="kv-row"><span>OSM ID</span><code id="bldg-osm-id" class="mono">—</code></div>
             <div class="kv-row"><span>Observing Views</span><span id="bldg-cam-count" class="mono">0</span></div>
+            <div class="kv-row" title="Distinct views whose segmented pixels were used to fit a facade on this building">
+              <span>Fit source views</span><span id="bldg-fit-view-count" class="mono">—</span>
+            </div>
             <div class="kv-row"><span>OSM vs Matched H</span><span id="bldg-heights-info" class="mono">—</span></div>
             <div class="kv-row"><span>Height Confidence</span><span id="bldg-height-conf" class="mono">—</span></div>
             <div class="kv-row"><span>Alignment IoU</span><span id="bldg-align-iou" class="mono">—</span></div>
+            <div class="kv-row"><span>Fitted wall colors</span><span id="bldg-fit-walls" class="mono">—</span></div>
+            <div class="kv-row" title="Window and balcony patterns used where the wall is hidden in the captures">
+              <span>Facade completion</span><span id="bldg-facade-completion" class="mono">—</span>
+            </div>
+            <div class="kv-row"><span>Floor bands</span><span id="bldg-wall-sections" class="mono">—</span></div>
+            <div class="kv-row">
+              <span id="bldg-fit-metric-label">Held-out PSNR</span><span id="bldg-photo-psnr" class="mono">—</span>
+            </div>
+            <div class="kv-row" title="RGB error between independent photos at the same projected OSM wall positions">
+              <span>Source photo disagreement</span><span id="bldg-photo-disagreement" class="mono">—</span>
+            </div>
 
             <div class="slider-control">
               <div class="slider-label">
@@ -247,7 +267,7 @@
             </div>
 
             <div class="inline-actions">
-              <button id="btn-bldg-reconstruct" class="btn btn-secondary btn-sm">Reconstruct Selected</button>
+              <button id="btn-bldg-reconstruct" class="btn btn-secondary btn-sm">Fit Selected Facades</button>
               <button id="btn-bldg-deselect" class="btn btn-ghost btn-sm">Deselect</button>
             </div>
 
@@ -281,6 +301,7 @@
           </div>
 
           <div id="cam-details" class="hidden">
+            <label class="field"><span><input id="camera-enabled" type="checkbox" checked /> Include this camera</span></label>
             <div class="kv-row"><span>Capture</span><code id="cam-filename" class="mono">—</code></div>
             <div class="kv-row"><span>GPS</span><span id="cam-gps" class="mono">—</span></div>
             <div class="kv-row"><span>Building Pixels</span><span id="cam-bldg-ratio" class="mono">—</span></div>
@@ -289,11 +310,11 @@
             <div class="calib-sliders">
               <div class="slider-control compact">
                 <div class="slider-label"><span>&Delta;X East (m)</span><span id="val-dx" class="mono">0.00</span></div>
-                <input id="sl-dx" type="range" min="-6" max="6" step="0.05" value="0" />
+                <input id="sl-dx" type="range" min="-100" max="100" step="0.1" value="0" />
               </div>
               <div class="slider-control compact">
                 <div class="slider-label"><span>&Delta;Z North (m)</span><span id="val-dz" class="mono">0.00</span></div>
-                <input id="sl-dz" type="range" min="-6" max="6" step="0.05" value="0" />
+                <input id="sl-dz" type="range" min="-100" max="100" step="0.1" value="0" />
               </div>
               <div class="slider-control compact">
                 <div class="slider-label"><span>&Delta;Y Height (m)</span><span id="val-dy" class="mono">0.00</span></div>
@@ -301,11 +322,11 @@
               </div>
               <div class="slider-control compact">
                 <div class="slider-label"><span>&Delta;Yaw (&deg;)</span><span id="val-dyaw" class="mono">0.00</span></div>
-                <input id="sl-dyaw" type="range" min="-20" max="20" step="0.1" value="0" />
+                <input id="sl-dyaw" type="range" min="-180" max="180" step="0.1" value="0" />
               </div>
               <div class="slider-control compact">
                 <div class="slider-label"><span>&Delta;Pitch (&deg;)</span><span id="val-dpitch" class="mono">0.00</span></div>
-                <input id="sl-dpitch" type="range" min="-15" max="15" step="0.1" value="0" />
+                <input id="sl-dpitch" type="range" min="-90" max="90" step="0.1" value="0" />
               </div>
               <div class="slider-control compact">
                 <div class="slider-label"><span>&Delta;Roll (&deg;)</span><span id="val-droll" class="mono">0.00</span></div>
@@ -313,7 +334,7 @@
               </div>
               <div class="slider-control compact">
                 <div class="slider-label"><span>&Delta;FOV (&deg;)</span><span id="val-dfov" class="mono">0.00</span></div>
-                <input id="sl-dfov" type="range" min="-20" max="20" step="0.1" value="0" />
+                <input id="sl-dfov" type="range" min="-90" max="90" step="0.1" value="0" />
               </div>
             </div>
           </div>

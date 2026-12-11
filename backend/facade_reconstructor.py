@@ -1,217 +1,729 @@
-"""Multi-view masked projective facade texture reconstruction & pluggable texture modeling."""
+"""Fit solid-color floors and rectangular architectural details from masked views."""
+
 from __future__ import annotations
 
+from dataclasses import dataclass
 import math
-from typing import Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
 
-from .config import TEXTURES_DIR
 from .geometry import effective_camera_params, project_points
-from .models import BuildingPrism, CameraCapture, FacadeInfo
-from .segmentation import has_yolo_building_mask, load_cached_mask
+from .facade_visibility import SceneVisibility, scene_depth, surface_at_pixels, visible_at_depth, wall_distance
+from .facade_registration import harmonize_samples, tune_camera_weights
+from .facade_reference import (
+    align_reference_sections, fit_reference_elements, fit_wall_panel_colors, load_reference,
+    repeat_reference_openings, sample_reference_wall,
+)
+from .facade_relief import OFFSETS, apply_relief_sections, choose_planes, fit_relief, fitted_outline, outline_from_profiles, render_from_camera
+from .models import FacadeElementPlacement, FacadeFitQuality, FacadePiece
+from .facade_appearance import _closest_model
+from .facade_completion import complete_facades, complete_wall, eligible_for_completion
+from .facade_metrics import masked_ssim
+from .segmentation import load_verified_mask
 
 
-class FacadeTextureModel:
-    """
-    Base hook for pluggable facade texture modeling algorithms.
-    Future algorithms (e.g., procedural window/floor symmetry synthesis, diffusion inpainting,
-    neural PBR material estimation) can subclass this and override `refine_facade`.
-    """
-
-    def refine_facade(
-        self,
-        raw_rgb: np.ndarray,
-        coverage_mask: np.ndarray,
-        facade: FacadeInfo,
-        building_height: float,
-    ) -> np.ndarray:
-        """
-        Fill unmapped/occluded holes (where vegetation/cars blocked the facade) using
-        architectural bilateral inpainting + median wall color fallback.
-        """
-        out = raw_rgb.copy()
-        valid = coverage_mask > 0.05
-        if not np.any(valid):
-            # Default clean architectural plaster when facade had zero visible views
-            out[:, :] = (205, 200, 192)
-            return out
-
-        holes = (~valid).astype(np.uint8) * 255
-        if np.any(holes > 0):
-            # Fill large unmapped regions with median facade tone, then Telea inpaint for smooth transitions
-            med_color = np.median(out[valid], axis=0).astype(np.uint8)
-            inpainted = cv2.inpaint(out, holes, inpaintRadius=7, flags=cv2.INPAINT_TELEA)
-            # Blend far-from-valid holes slightly toward median color to prevent smearing artifacts
-            dist_from_valid = cv2.distanceTransform(holes, cv2.DIST_L2, 3)
-            alpha = np.clip(dist_from_valid / 48.0, 0.0, 0.75)[:, :, None]
-            out_f = inpainted.astype(np.float32) * (1.0 - alpha) + med_color.astype(np.float32) * alpha
-            out = np.where(valid[:, :, None], out, np.clip(out_f, 0, 255).astype(np.uint8))
-
-        return out
+@dataclass
+class _View:
+    id: str
+    params: dict
+    rgb: np.ndarray
+    support: np.ndarray
+    depth: np.ndarray | SceneVisibility | None = None
+    location: tuple[float, float] | None = None
+    max_distance: float = 100.0
+    building_id: str | None = None
 
 
-default_texture_model = FacadeTextureModel()
+def _load_views(building, cameras, scene, depth_cache, max_distance):
+    views = []
+    for camera_id in building.observing_camera_ids:
+        cam = cameras.get(camera_id)
+        if cam is None:
+            continue
+        params = effective_camera_params(cam)
+        if not any(wall_distance(facade, params["x"], params["z"]) <= max_distance for facade in building.facades):
+            continue
+        mask = load_verified_mask(cam)
+        image = cv2.imread(cam.image_path, cv2.IMREAD_COLOR) if mask is not None else None
+        if image is None or mask.shape != image.shape[:2]:
+            continue
+        height, width = mask.shape
+        params.update(width=width, height=height)
+        support = cv2.distanceTransform((mask > 127).astype(np.uint8), cv2.DIST_L2, 3)
+        if scene is not None and camera_id not in depth_cache:
+            depth_cache[camera_id] = scene_depth(cam, params, scene, ownership=True)
+        views.append(_View(camera_id, params, cv2.cvtColor(image, cv2.COLOR_BGR2RGB), support,
+                           depth_cache.get(camera_id), (cam.x, cam.z), max_distance, building.id))
+    return views
+
+
+def _front_views(facade, views):
+    mx = (facade.p0[0] + facade.p1[0]) / 2
+    mz = (facade.p0[1] + facade.p1[1]) / 2
+    selected = []
+    for view in views:
+        dx, dz = view.params["x"] - mx, view.params["z"] - mz
+        distance = math.hypot(dx, dz)
+        incidence = (dx * facade.normal[0] + dz * facade.normal[1]) / max(distance, 0.5)
+        if incidence > 0.16 and wall_distance(facade, view.params["x"], view.params["z"]) <= view.max_distance:
+            selected.append((view, incidence))
+    return selected
+
+
+def _wall_points(facade, height, shape, offset=0.0):
+    rows, cols = shape
+    u, v = np.meshgrid((np.arange(cols) + 0.5) / cols, 1 - (np.arange(rows) + 0.5) / rows)
+    x = facade.p0[0] + u * (facade.p1[0] - facade.p0[0]) + offset * facade.normal[0]
+    z = facade.p0[1] + u * (facade.p1[1] - facade.p0[1]) + offset * facade.normal[1]
+    return np.stack((x, v * height, z), axis=-1)
+
+
+def _sample(points, view, incidence, tolerance=0.65, facade_index=None):
+    shape = points.shape[:2]
+    uv, depth = project_points(points.reshape(-1, 3), view.params)
+    x, y = uv.T.astype(np.float32).reshape(2, *shape)
+    depth = depth.reshape(shape)
+    inside = ((depth > 0.5) & (x >= 1) & (y >= 1)
+              & (x < view.params["width"] - 2) & (y < view.params["height"] - 2))
+    inside &= np.hypot(points[..., 0] - view.params["x"], points[..., 2] - view.params["z"]) <= view.max_distance
+    support = cv2.remap(view.support, x, y, cv2.INTER_LINEAR)
+    rgb = cv2.remap(view.rgb, x, y, cv2.INTER_LINEAR)
+    observed = inside & (support >= 1.5) & visible_at_depth(
+        depth, x, y, view.depth, view.params["width"], view.params["height"], tolerance,
+    )
+    face = (view.building_id, facade_index) if view.building_id is not None else None
+    observed &= surface_at_pixels(view.depth, face, x, y, view.params["width"], view.params["height"])
+    # The Jacobian counts actual source-image pixels covered by each projected texel.
+    x_row, x_col = np.gradient(x)
+    y_row, y_col = np.gradient(y)
+    pixel_area = np.abs(x_col * y_row - x_row * y_col)
+    pixel_area = np.clip(pixel_area, 0, 0.02 * view.params["width"] * view.params["height"])
+    pixel_area = np.where(inside & np.isfinite(pixel_area), pixel_area, 0)
+    projected_area = float(pixel_area.sum())
+    pixel_area = np.where(observed, pixel_area, 0)
+    visible_area = min(float(pixel_area.sum()), view.params["width"] * view.params["height"])
+    if visible_area < max(64, 0.025 * projected_area):
+        return rgb, np.zeros(shape, dtype=np.float32)
+    # Larger projected detail and more total visible pixels strengthen this camera's evidence.
+    weight = np.sqrt(pixel_area) * np.minimum(1, support / 10) * incidence**2 / np.maximum(2, depth)
+    weight *= math.sqrt(visible_area)
+    return rgb, np.nan_to_num(weight, nan=0.0, posinf=0.0, neginf=0.0).astype(np.float32)
+
+@dataclass
+class _Detail:
+    x: int
+    y: int
+    width: int
+    height: int
+    rgb: np.ndarray
+    support: float
+
+
+@dataclass
+class _Floor:
+    top: int
+    bottom: int
+    rgb: np.ndarray
+    coverage: float
+    details: list[_Detail]
+
+
+def _color(rgb, weight, fallback):
+    total = weight.sum()
+    if total < 1e-6:
+        return np.asarray(fallback, dtype=np.float32)
+    return (rgb * weight[..., None]).sum(axis=(0, 1)) / total
+
+
+def _consensus(colors, weights):
+    weights = weights / max(float(weights.max()), 1e-8)
+    total = weights.sum(axis=0)
+    mean = np.einsum("vhwi,vhw->hwi", colors, weights) / np.maximum(total[..., None], 1e-8)
+    active = weights > 0
+    multiple = active.sum(axis=0) >= 3
+    if multiple.any():
+        patch = colors[:, multiple]
+        reliability = weights[:, multiple]
+        order = np.argsort(patch, axis=0)
+        ordered = np.take_along_axis(patch, order, axis=0)
+        ordered_weights = np.take_along_axis(reliability[..., None], order, axis=0)
+        midpoint = reliability.sum(axis=0)[None, :, None] * 0.5
+        indices = (ordered_weights.cumsum(axis=0) >= midpoint).argmax(axis=0, keepdims=True)
+        median = np.take_along_axis(ordered, indices, axis=0)[0].astype(np.float32)
+        error = np.linalg.norm(patch - median, axis=-1)
+        robust = reliability * np.minimum(1, 45 / np.maximum(error, 1))
+        mean[multiple] = (patch * robust[..., None]).sum(axis=0) / robust.sum(axis=0)[:, None]
+    comparable = active & (weights >= 0.12 * weights.max(axis=0, keepdims=True))
+    return mean, np.minimum(total, 1.0), comparable.sum(axis=0)
+
+
+def _floor_bounds(rgb, weight, floors):
+    """Fit floor breaks near the expected levels using the observed RGB squared error."""
+    rows = len(rgb)
+    sums = np.vstack((np.zeros((1, 3)), np.cumsum((rgb * weight[..., None]).sum(axis=1), axis=0)))
+    counts = np.r_[0, np.cumsum(weight.sum(axis=1))]
+    nominal = rows / floors
+    tolerance = max(1, int(nominal * 0.28))
+    states = {0: (0.0, [0])}
+    for floor in range(1, floors + 1):
+        center = round(floor * nominal)
+        ends = [rows] if floor == floors else range(center - tolerance, center + tolerance + 1)
+        next_states = {}
+        for end in ends:
+            options = []
+            for start, (cost, path) in states.items():
+                pixels = counts[end] - counts[start]
+                rgb_sum = sums[end] - sums[start]
+                gain = np.dot(rgb_sum, rgb_sum) / max(pixels, 1e-6)
+                drift = 6 * rgb.shape[1] * (end - center)**2
+                options.append((cost - gain + drift, [*path, end]))
+            next_states[end] = min(options)
+        states = next_states
+    return states[rows][1]
+
+
+def _sums(integral, width, height):
+    return integral[height:, width:] - integral[:-height, width:] - integral[height:, :-width] + integral[:-height, :-width]
+
+
+def _details(rgb, weight, support, wall_color, wall_width, floor_height):
+    """Greedily fit non-overlapping rectangles by their reduction in RGB squared error."""
+    rows, cols = weight.shape
+    widths = sorted({round(cols * meters / max(wall_width, 0.25)) for meters in (0.55, 0.8, 1.15, 1.55, 2.1, 2.8, 3.8, 5)})
+    heights = sorted({round(rows * meters / floor_height) for meters in (0.55, 0.85, 1.15, 1.5, 1.9, 2.35)})
+    observed = cv2.integral((weight > 0.18).astype(np.float32))
+    evidence = cv2.integral(support.astype(np.float32))
+    weights = cv2.integral(weight)
+    delta = cv2.integral((rgb - wall_color) * weight[..., None])
+    occupied = np.zeros_like(weight, dtype=np.uint8)
+    candidates = []
+    for height in heights:
+        if not 3 <= height <= rows * 0.90:
+            continue
+        for width in widths:
+            if not 3 <= width <= cols * 0.86:
+                continue
+            area = width * height
+            w = _sums(weights, width, height)
+            count = _sums(observed, width, height)
+            views = _sums(evidence, width, height) / np.maximum(count, 1)
+            change = _sums(delta, width, height) / np.maximum(w[..., None], 1e-6)
+            strength = np.mean(change**2, axis=-1)
+            # Charge for extra parameters and demand higher contrast from single-view details.
+            gain = w * (strength - np.where(views >= 1.5, 17**2, 29**2)) - 1800
+            gain[(count < 0.60 * area) | (w < 0.37 * area)] = -np.inf
+            candidates.append((width, height, gain, change, count))
+
+    accepted = []
+    for _ in range(max(1, min(32, int(wall_width / 0.8)))):
+        filled = cv2.integral(occupied)
+        best = 0.0
+        choice = None
+        for width, height, gain, change, count in candidates:
+            available = np.where(_sums(filled, width, height) == 0, gain, -np.inf)
+            y, x = np.unravel_index(available.argmax(), available.shape)
+            if available[y, x] > best:
+                best = available[y, x]
+                choice = _Detail(x, y, width, height, np.clip(wall_color + change[y, x], 0, 255), count[y, x] / (width * height))
+        if choice is None:
+            break
+        accepted.append(choice)
+        occupied[max(0, choice.y - 1):choice.y + choice.height + 1,
+                 max(0, choice.x - 1):choice.x + choice.width + 1] = 1
+    return accepted
+
+
+def _fit_floors(rgb, weight, support, levels, width, height, fallback):
+    floors = []
+    bounds = _floor_bounds(rgb, weight, levels)
+    for top, bottom in zip(bounds, bounds[1:]):
+        area = slice(top, bottom)
+        local_weight = weight[area]
+        color = _color(rgb[area], local_weight, fallback)
+        coverage = float((local_weight > 0.18).mean())
+        detail = _details(rgb[area], local_weight, support[area], color, width, height * (bottom - top) / len(rgb))
+        floors.append(_Floor(top, bottom, color, coverage, detail))
+
+    # Refine the base color with the detail rectangles excluded. This prevents
+    # large dark openings from pulling the wall paint toward their color.
+    for floor in floors:
+        area = slice(floor.top, floor.bottom)
+        w = weight[area].copy()
+        for rect in floor.details:
+            w[rect.y:rect.y + rect.height, rect.x:rect.x + rect.width] = 0
+        if w.sum() >= 0.12 * weight[area].sum():
+            floor.rgb = _color(rgb[area], w, floor.rgb)
+    return floors
+
+
+def _paint(floors, source_shape, output_shape):
+    rows, cols = source_shape
+    height, width = output_shape
+    rendered = np.zeros((height, width, 3), dtype=np.uint8)
+    for floor in floors:
+        y0, y1 = round(floor.top * height / rows), round(floor.bottom * height / rows)
+        rendered[y0:y1] = floor.rgb.round()
+        for rect in floor.details:
+            left, right = round(rect.x * width / cols), round((rect.x + rect.width) * width / cols)
+            top = round((floor.top + rect.y) * height / rows)
+            bottom = round((floor.top + rect.y + rect.height) * height / rows)
+            rendered[top:bottom, left:right] = rect.rgb.round()
+    return rendered
+
+
+def _contrast_support(colors, weights, region, context, single_view):
+    """Keep contrast that can be predicted from another training camera."""
+    if len(colors) == 1:
+        return single_view
+    num, den, pixels = 0.0, 0.0, 0
+    minimum = max(15, int(region.sum() * 0.24))
+    for index, (first, first_weights) in enumerate(zip(colors, weights)):
+        for second, second_weights in zip(colors[index + 1:], weights[index + 1:]):
+            shared = np.minimum(first_weights, second_weights)
+            area = shared * region
+            backdrop = shared * context
+            common = int(np.count_nonzero(area))
+            if common < minimum or np.count_nonzero(backdrop) < 20:
+                continue
+            first_color, second_color = (_color(rgb, area, [0, 0, 0]) for rgb in (first, second))
+            first_base, second_base = (_color(rgb, backdrop, [0, 0, 0]) for rgb in (first, second))
+            first_change, second_change = first_color - first_base, second_color - second_base
+            first_gain = np.dot(first_change, second_color - first_base)
+            second_gain = np.dot(second_change, first_color - second_base)
+            reliability = float(area.sum())
+            num += reliability * float(min(first_gain, second_gain))
+            den += reliability * float((np.dot(first_change, first_change) + np.dot(second_change, second_change)) / 2)
+            pixels += reliability
+    if pixels == 0:
+        return 0.0
+    return float(np.clip(num / max(1, den + 110 * pixels), 0, 1))
+
+
+def _regularize(floors, baseline, colors, weights):
+    domain = np.ones(weights.shape[1:], dtype=bool)
+    if len(floors) == 1:
+        floor_strength = np.ones(1)
+    else:
+        floor_strength = []
+        for floor in floors:
+            region = np.zeros_like(domain)
+            region[floor.top:floor.bottom] = True
+            floor_strength.append(_contrast_support(colors, weights, region, ~region, 0.06))
+    for floor, strength in zip(floors, floor_strength):
+        unregularized = floor.rgb
+        floor.rgb = baseline + strength * (unregularized - baseline)
+        floor_colors = colors[:, floor.top:floor.bottom]
+        floor_weights = weights[:, floor.top:floor.bottom]
+        context = np.ones(floor_weights.shape[1:], dtype=bool)
+        for rect in floor.details:
+            context[rect.y:rect.y + rect.height, rect.x:rect.x + rect.width] = False
+        verified = []
+        for rect in floor.details:
+            region = np.zeros_like(context)
+            region[rect.y:rect.y + rect.height, rect.x:rect.x + rect.width] = True
+            detail_strength = _contrast_support(floor_colors, floor_weights, region, context, 0.16)
+            contrast = (rect.rgb - unregularized) * detail_strength
+            if np.linalg.norm(contrast) >= 18:
+                rect.rgb = np.clip(floor.rgb + contrast, 0, 255)
+                verified.append(rect)
+        floor.details = verified
+
+
+def _wall_samples(facade, views, height, shape):
+    points = _wall_points(facade, height, shape)
+    candidates = []
+    for view, angle in _front_views(facade, views):
+        rgb, weight = _sample(points, view, angle, facade_index=facade.index)
+        if np.count_nonzero(weight) >= 24:
+            candidates.append((float(weight.sum()), view, rgb, weight))
+    candidates.sort(key=lambda item: (-item[0], item[1].id))
+    selected = []
+    for candidate in candidates:
+        view = candidate[1]
+        location = view.location or (view.params["x"], view.params["z"])
+        if any(math.dist(location, other[1].location or (other[1].params["x"], other[1].params["z"])) < 1.0
+               for other in selected):
+            continue
+        selected.append(candidate)
+        if len(selected) == 8:
+            break
+    return selected
+
+
+def _fit_arrays(samples, levels, width, height, fallback):
+    rgb, weights = [np.stack([item[i] for item in samples]) for i in (2, 3)]
+    return _fit_pixels(rgb, weights, levels, width, height, fallback)[:3]
+
+
+def _fit_pixels(rgb, weights, levels, width, height, fallback):
+    color, weight, support = _consensus(rgb, weights)
+    baseline = _color(color, weight, fallback)
+    floors = _fit_floors(color, weight, support, levels, width, height, baseline)
+    _regularize(floors, baseline, rgb, weights)
+    return floors, baseline, weight, color
+
+
+def _evaluate(samples, levels, width, height, shape):
+    """Fit on independent camera locations and score both models on identical pixels."""
+    if len(samples) < 2:
+        return np.zeros(3)
+    total = np.zeros(3)
+    # Bound the cost while rotating across independent viewpoints.
+    for held in range(min(3, len(samples))):
+        training = samples[:held] + samples[held + 1:]
+        reference, held_weight = samples[held][2:]
+        coverage = np.any([item[3] > 0 for item in training], axis=0)
+        valid = coverage & (held_weight > 0)
+        if valid.sum() < 24:
+            continue
+        floors, baseline, _ = _fit_arrays(training, levels, width, height, [205, 200, 192])
+        fitted = _paint(floors, shape, shape)
+        target = reference[valid].astype(np.float32)
+        total += [np.sum((baseline - target)**2), np.sum((fitted[valid] - target)**2), valid.sum()]
+    return total
+
+
+def _sample_planes(facade, views, height, shape):
+    samples = _wall_samples(facade, views, height, shape)
+    if not samples:
+        return []
+    active = {view.id: incidence for view, incidence in _front_views(facade, views)}
+    colors = [np.stack([item[2] for item in samples])]
+    weights = [np.stack([item[3] for item in samples])]
+    if len(samples) >= 2:
+        for offset in OFFSETS[1:]:
+            points = _wall_points(facade, height, shape, offset)
+            sampled = [_sample(points, view, active[view.id], tolerance=1.35, facade_index=facade.index)
+                       for _, view, _, _ in samples]
+            rgb, weight = zip(*sampled)
+            colors.append(np.stack(rgb))
+            weights.append(np.stack(weight))
+    return [item[1] for item in samples], np.stack(colors), np.stack(weights)
+
+
+def _layout(facade, views, colors, weights, deform):
+    if deform and len(colors) == len(OFFSETS):
+        return fit_relief(facade, views, colors, weights)
+    return [0, colors.shape[3]], [0]
+
+
+def _paint_inferred(texture, placements, facade, height, photo_support=None):
+    """Approximate the front projection of inferred openings for image scoring."""
+    rendered = texture.copy()
+    rows, cols = texture.shape[:2]
+    for element in placements:
+        if element.outline_uv:
+            outline = np.asarray(element.outline_uv)
+            pixels = np.rint(np.column_stack((outline[:, 0] * cols, (1 - outline[:, 1]) * rows))).astype(np.int32)
+            x, y, w, h = cv2.boundingRect(pixels)
+            if 0 <= x and 0 <= y and x + w <= cols and y + h <= rows:
+                region = np.s_[y:y+h, x:x+w]
+                mask = np.zeros((h, w), dtype=np.uint8)
+                cv2.fillPoly(mask, [pixels - [x, y]], 1)
+                selected = mask.astype(bool)
+                if photo_support is not None:
+                    selected &= ~photo_support[region]
+                rendered[region][selected] = element.color_rgb
+                continue
+        x0 = max(0, round((element.u - element.width / facade.length / 2) * cols))
+        x1 = min(cols, round((element.u + element.width / facade.length / 2) * cols))
+        y0 = max(0, round((1 - element.v - element.height / height / 2) * rows))
+        y1 = min(rows, round((1 - element.v + element.height / height / 2) * rows))
+        if x1 > x0 and y1 > y0:
+            patch = rendered[y0:y1, x0:x1]
+            if photo_support is None:
+                patch[:] = element.color_rgb
+            else:
+                patch[~photo_support[y0:y1, x0:x1]] = element.color_rgb
+    return rendered
+
+
+def _completion_candidates(building, facade, floors, mask, consensus, fitted, shape):
+    placements = [
+        _placement(building, facade, floor, rect, shape)
+        for floor in floors if floor.coverage >= 0.08 for rect in floor.details
+    ]
+    examples = [item for item in placements if item.family in ("window", "projection")]
+    if not eligible_for_completion(building, examples):
+        return fitted
+    fold_face = facade.model_copy(update={"pieces": [
+        FacadePiece(u0=0, u1=1, v0=1 - floor.bottom / shape[0], v1=1 - floor.top / shape[0],
+                    color_rgb=floor.rgb.round().astype(int).tolist())
+        for floor in floors
+    ]})
+    repeated, _ = complete_wall(building, fold_face, mask, consensus, placements, examples, appearance=fitted)
+    return _paint_inferred(fitted, repeated, facade, building.height)
+
+
+def _evaluate_wall(building, facade, evidence, levels, height, shape, deform):
+    """Compare completions both on shared wall pixels and newly revealed wall areas."""
+    views, colors, weights = evidence
+    totals = np.zeros(4)
+    structures = np.zeros(3)
+    unseen = np.zeros(3)
+    for held in range(min(3, len(views))):
+        train = np.arange(len(views)) != held
+        if not train.any():
+            continue
+        held_visible = weights[0, held] > 0
+        valid = held_visible & np.any(weights[0, train] > 0, axis=0)
+        if held_visible.sum() < 24:
+            continue
+        source_rgb, source_weights = colors[:, train], weights[:, train]
+        _, baseline, _, _ = _fit_pixels(
+            source_rgb[0], source_weights[0], levels, facade.length, height, [205, 200, 192],
+        )
+        edges, choices = _layout(facade, [view for i, view in enumerate(views) if i != held],
+                                 source_rgb, source_weights, deform)
+        rgb, weight = choose_planes(source_rgb, source_weights, edges, choices)
+        rgb, weight = harmonize_samples(rgb, weight)
+        weight = tune_camera_weights(rgb, weight)
+        adapted, _, _, consensus = _fit_pixels(rgb, weight, levels, facade.length, height, baseline)
+        fitted = _paint(adapted, shape, shape)
+        train_visible = np.any(weight > 0, axis=0)
+        expanded = _completion_candidates(building, facade, adapted, train_visible, consensus, fitted, shape)
+        fitted = render_from_camera(fitted, facade, height, views[held], edges, choices)
+        expanded = render_from_camera(expanded, facade, height, views[held], edges, choices)
+        if valid.sum() >= 24:
+            reference = colors[0, held][valid].astype(np.float32)
+            scores = [np.sum((reference - baseline)**2)]
+            scores.extend(np.sum((reference - image[valid])**2) for image in (fitted, expanded))
+            totals += [*scores, valid.sum()]
+            ssim, count = masked_ssim(colors[0, held], [fitted, expanded], valid)
+            structures += [*ssim, count]
+        train_visible_from_holdout = render_from_camera(
+            train_visible.astype(np.float32), facade, height, views[held], edges, choices,
+        )
+        revealed = held_visible & ~valid & (train_visible_from_holdout < 0.01)
+        ssim, count = masked_ssim(colors[0, held], [fitted, expanded], revealed)
+        unseen += [*ssim, count]
+    return totals, structures, unseen
+
+
+def _source_disagreement(rgb, weights):
+    """Aggregate the RGB error between distinct source photos at common pixels."""
+    valid = weights > 0
+    count = valid.sum(axis=0)
+    masked = rgb.astype(np.float32) * valid[..., None]
+    rgb_sum = masked.sum(axis=0)
+    squared_sum = (masked**2).sum(axis=0)
+    errors = count[..., None] * squared_sum - rgb_sum**2
+    return float(np.maximum(errors, 0).sum()), int((count * (count - 1) // 2).sum())
+
+
+def _placement(building, facade, floor, rect, shape):
+    rows, cols = shape
+    width = rect.width * facade.length / cols
+    wall_height = max(2.0, building.height)
+    height = rect.height * wall_height / rows
+    ground = floor.bottom == rows and floor.top + rect.y + rect.height >= rows - 0.45 * rows / wall_height
+    if ground and height >= 1.55 and width <= 1.65:
+        kind, family, depth = "Door", "door", 0.045
+    elif floor.bottom != rows and width >= 2.0 and width / height >= 1.6:
+        kind, family, depth = "Balcony candidate", "projection", 0.22
+    elif width <= 2.8 and height <= 2.0:
+        kind, family, depth = "Window candidate", "window", 0.035
+    else:
+        kind, family, depth = "Facade detail", "fixture", 0.035
+    asset = _closest_model(family, width, height)
+    return FacadeElementPlacement(
+        id=f"{building.id}-fac{facade.index}-r{floor.top}-{rect.x}-{rect.y}",
+        model_id=asset["id"], category=kind, family=family, variant=asset["variant"], shape_code=asset["shape_code"],
+        facade_index=facade.index, u=(rect.x + rect.width / 2) / cols,
+        v=1 - (floor.top + rect.y + rect.height / 2) / rows, width=width, height=height,
+        depth=depth, color_rgb=rect.rgb.round().astype(int).tolist(),
+        fit_confidence=round(float(rect.support), 3), source="fitted", rectangular=True,
+    )
+
+
+def _colored_pieces(floors, edges, choices, shape, length, tones, visible):
+    rows, cols = shape
+    result = []
+    for floor in floors:
+        for left, right, choice in zip(edges, edges[1:], choices):
+            parts = max(1, round(length * (right - left) / (3.4 * cols))) if tones is not None else 1
+            cuts = np.rint(np.linspace(left, right, parts + 1)).astype(int)
+            for start, end in zip(cuts, cuts[1:]):
+                color = floor.rgb
+                area = np.s_[floor.top:floor.bottom, start:end]
+                support = visible[area]
+                if tones is not None and support.any() and support.mean() >= 0.32:
+                    sampled = np.median(tones[area][support], axis=0)
+                    color = 0.38 * floor.rgb + 0.62 * sampled
+                result.append(FacadePiece(
+                    u0=start / cols, u1=end / cols, v0=1 - floor.bottom / rows,
+                    v1=1 - floor.top / rows, offset_m=OFFSETS[choice],
+                    color_rgb=color.round().astype(int).tolist(),
+                    coverage=round(float(support.mean()), 4),
+                ))
+    return result
 
 
 def reconstruct_building_facades(
-    building: BuildingPrism,
-    cameras_by_id: Dict[str, CameraCapture],
-    tex_height: int = 512,
-    texture_model: FacadeTextureModel = default_texture_model,
-) -> BuildingPrism:
-    """
-    Reconstruct orthographic facade textures for every wall of a 3D OSM building prism
-    by back-projecting each facade texel into all observing street-view cameras,
-    strictly masked by the YOLO26 building mask (excluding vegetation, cars, sky, people).
-    Also composes a combined horizontal UV facade atlas PNG for the 2D & 3D viewers.
-    """
-    b_dir = TEXTURES_DIR / building.id
-    b_dir.mkdir(parents=True, exist_ok=True)
+    building, cameras_by_id, scene=None, depth_cache=None, max_distance=100.0,
+):
+    """Rebuild the fitted model from camera evidence, keeping manually placed elements."""
+    result = building.model_copy(deep=True)
+    views = _load_views(result, cameras_by_id, scene, depth_cache if depth_cache is not None else {}, max_distance)
+    reference = load_reference(result.id, cameras_by_id, views)
+    height = max(2.0, float(result.height))
+    levels = max(1, min(32, round(result.levels or height / 3.2)))
+    totals = np.zeros(4)
+    structures = np.zeros(3)
+    unseen = np.zeros(3)
+    photo_error = 0.0
+    photo_pairs = 0
+    result.facade_elements = [item for item in result.facade_elements if item.source == "manual"]
+    result.facade_fit_quality = None
+    result.facade_completion = None
+    result.atlas_url = None
+    observations = []
+    layouts = []
+    for facade in result.facades:
+        aspect = max(0.25, min(4.0, facade.length / height))
+        shape = max(96, levels * 8), max(48, min(240, round(140 * aspect)))
+        evidence = _sample_planes(facade, views, height, shape)
+        observations.append((facade, shape, aspect))
+        layouts.append(_layout(facade, *evidence, deform=True) if evidence else ([0, shape[1]], [0]))
+    result.fitted_footprint_local = fitted_outline(result.facades, layouts)
+    deform = bool(result.fitted_footprint_local)
+    if not deform:
+        layouts = [([0, item[1][1]], [0]) for item in observations]
 
-    # Preload observing images & masks
-    cam_cache: List[Tuple[CameraCapture, Dict[str, float], np.ndarray, Optional[np.ndarray]]] = []
-    for cid in building.observing_camera_ids:
-        cam = cameras_by_id.get(cid)
-        if cam is None or not has_yolo_building_mask(cam):
-            continue
-        img_bgr = cv2.imread(cam.image_path, cv2.IMREAD_COLOR)
-        if img_bgr is None:
-            continue
-        img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
-        mask = load_cached_mask(cam.id)
-        params = effective_camera_params(cam)
-        params["width"] = float(img_rgb.shape[1])
-        params["height"] = float(img_rgb.shape[0])
-        cam_cache.append((cam, params, img_rgb, mask))
+    wall_colors = []
+    fitted_floors = []
+    visibility = {}
+    facade_colors = {}
+    facade_appearance = {}
+    for (facade, shape, _), (edges, choices) in zip(observations, layouts):
+        evidence = _sample_planes(facade, views, height, shape)
+        contributors = []
+        if evidence:
+            cameras, colors, weights = evidence
+            rgb, weights = choose_planes(colors, weights, edges, choices)
+            rgb, weights = harmonize_samples(rgb, weights)
+            weights = tune_camera_weights(rgb, weights)
+            visibility[facade.index] = np.any(weights > 0, axis=0)
+            contributors = [cam.id for cam, support in zip(cameras, weights) if np.any(support > 0)]
+            floors, baseline, weight, consensus = _fit_pixels(rgb, weights, levels, facade.length, height, [205, 200, 192])
+            facade_colors[facade.index] = consensus
+            wall_colors.append(baseline)
+            errors, structure, revealed = _evaluate_wall(result, facade, evidence, levels, height, shape, deform)
+            totals += errors
+            structures += structure
+            unseen += revealed
+            error, pairs = _source_disagreement(colors[0], evidence[2][0])
+            photo_error += error
+            photo_pairs += pairs
+            facade_appearance[facade.index] = _paint(floors, shape, shape)
+        else:
+            floors, baseline, weight = [], None, np.zeros(shape)
+            visibility[facade.index] = np.zeros(shape, dtype=bool)
+        facade.main_color_rgb = baseline.round().astype(int).tolist() if baseline is not None else None
+        facade.coverage = round(float((weight > 0.18).mean()), 4)
+        facade.source_camera_ids = contributors
+        facade.color_vote_confidence = 0.0
+        facade.texture_url = None
+        facade.completion_texture_url = None
+        facade.evidence_texture_url = None
+        facade.return_texture_url = None
+        facade.return_texture_grid = []
+        facade.reference_fill = {}
+        facade.relief_sections = align_reference_sections(facade, height, reference) if reference else []
+        fitted_floors.append(floors)
 
-    bh = max(3.0, float(building.height))
-    atlas_strips: List[np.ndarray] = []
-
-    for fac in building.facades:
-        aspect = max(0.25, min(4.0, fac.length / bh))
-        tex_w = max(64, min(1024, int(round(tex_height * aspect))))
-        tex_h = max(64, int(tex_height))
-
-        # Generate 3D grid of points on this facade wall
-        # u_grid: 0..1 along p0 -> p1; v_grid: 0 (top y=bh) -> 1 (bottom y=0)
-        us = np.linspace(0.0, 1.0, tex_w, dtype=np.float64)
-        vs = np.linspace(1.0, 0.0, tex_h, dtype=np.float64)
-        uu, vv = np.meshgrid(us, vs)
-
-        wx = fac.p0[0] + uu * (fac.p1[0] - fac.p0[0])
-        wy = vv * bh
-        wz = fac.p0[1] + uu * (fac.p1[1] - fac.p0[1])
-        pts_3d = np.stack([wx, wy, wz], axis=-1).reshape(-1, 3)
-
-        accum_rgb = np.zeros((tex_h * tex_w, 3), dtype=np.float64)
-        accum_w = np.zeros((tex_h * tex_w,), dtype=np.float64)
-        contributing_cams: List[str] = []
-
-        mx = 0.5 * (fac.p0[0] + fac.p1[0])
-        mz = 0.5 * (fac.p0[1] + fac.p1[1])
-
-        for cam, params, img_rgb, mask in cam_cache:
-            # Check camera is in front of facade normal
-            to_cam_x = params["x"] - mx
-            to_cam_z = params["z"] - mz
-            dist_2d = math.hypot(to_cam_x, to_cam_z)
-            if dist_2d < 0.5:
-                continue
-            cos_inc = (to_cam_x * fac.normal[0] + to_cam_z * fac.normal[1]) / dist_2d
-            if cos_inc <= 0.12:
-                continue
-
-            uv, depth = project_points(pts_3d, params)
-            im_h, im_w = img_rgb.shape[:2]
-            u_px = uv[:, 0]
-            v_px = uv[:, 1]
-
-            in_bounds = (
-                (depth > 0.5)
-                & (u_px >= 1.0)
-                & (u_px < im_w - 2.0)
-                & (v_px >= 1.0)
-                & (v_px < im_h - 2.0)
-            )
-            if not np.any(in_bounds):
-                continue
-
-            map_x = u_px.astype(np.float32).reshape(tex_h, tex_w)
-            map_y = v_px.astype(np.float32).reshape(tex_h, tex_w)
-
-            sampled_rgb = cv2.remap(
-                img_rgb,
-                map_x,
-                map_y,
-                interpolation=cv2.INTER_LINEAR,
-                borderMode=cv2.BORDER_CONSTANT,
-            ).reshape(-1, 3)
-
-            if mask is not None:
-                sampled_m = cv2.remap(
-                    mask,
-                    map_x,
-                    map_y,
-                    interpolation=cv2.INTER_NEAREST,
-                    borderMode=cv2.BORDER_CONSTANT,
-                ).reshape(-1)
-                is_building = in_bounds & (sampled_m > 127)
-            else:
-                is_building = in_bounds
-
-            if not np.any(is_building):
-                continue
-
-            keep_idx = np.where(is_building)[0]
-            keep_rgb = sampled_rgb[keep_idx].astype(np.float64)
-            keep_depth = np.maximum(2.0, depth[keep_idx])
-
-            # Weight strongly by viewing angle (cos_inc^2) and proximity (1/depth)
-            # Also feather slightly near image borders
-            w_val = (cos_inc * cos_inc) / keep_depth
-            accum_rgb[keep_idx] += keep_rgb * w_val[:, None]
-            accum_w[keep_idx] += w_val
-            contributing_cams.append(cam.id)
-
-        coverage_2d = (accum_w > 1e-6).astype(np.float32).reshape(tex_h, tex_w)
-        safe_w = np.where(accum_w > 1e-6, accum_w, 1.0)[:, None]
-        raw_rgb = np.clip(accum_rgb / safe_w, 0, 255).astype(np.uint8).reshape(tex_h, tex_w, 3)
-
-        refined_rgb = texture_model.refine_facade(raw_rgb, coverage_2d, fac, bh)
-
-        fac_file = b_dir / f"facade_{fac.index}.jpg"
-        cv2.imwrite(
-            str(fac_file),
-            cv2.cvtColor(refined_rgb, cv2.COLOR_RGB2BGR),
-            [int(cv2.IMWRITE_JPEG_QUALITY), 92],
+    fallback = np.mean(wall_colors, axis=0) if wall_colors else np.array([205, 200, 192])
+    for (facade, shape, _), floors, (edges, choices) in zip(observations, fitted_floors, layouts):
+        if not floors:
+            bounds = [round(i * shape[0] / levels) for i in range(levels + 1)]
+            floors = [_Floor(top, bottom, fallback, 0.0, []) for top, bottom in zip(bounds, bounds[1:])]
+        for floor in floors:
+            if floor.coverage < 0.08:
+                nearby = [f for f in floors if f.coverage >= 0.08]
+                floor.rgb = min(nearby, key=lambda f: abs(f.top - floor.top)).rgb if nearby else fallback
+                floor.details = []
+            for rect in floor.details:
+                element = _placement(result, facade, floor, rect, shape)
+                cuts = [rect.x, *[x for i, x in enumerate(edges[1:-1], start=1)
+                                 if rect.x < x < rect.x + rect.width and choices[i - 1] != choices[i]],
+                        rect.x + rect.width]
+                for part, (left, right) in enumerate(zip(cuts, cuts[1:])):
+                    if len(cuts) == 2:
+                        result.facade_elements.append(element)
+                    else:
+                        result.facade_elements.append(element.model_copy(update={
+                            "id": f"{element.id}-{part}", "u": (left + right) / (2 * shape[1]),
+                            "width": (right - left) * facade.length / shape[1],
+                        }))
+        facade.pieces = _colored_pieces(
+            floors, edges, choices, shape, facade.length, facade_colors.get(facade.index),
+            visibility[facade.index],
         )
+        facade.pieces = apply_relief_sections(facade.pieces, facade.relief_sections)
 
-        fac.texture_url = f"/api/buildings/{building.id}/facade/{fac.index}.jpg"
-        fac.coverage = round(float(np.mean(coverage_2d)), 4)
-        fac.source_camera_ids = contributing_cams
-
-        # Add labeled strip for combined atlas preview
-        strip = cv2.resize(refined_rgb, (max(96, int(256 * aspect)), 256), interpolation=cv2.INTER_AREA)
-        atlas_strips.append(strip)
-
-    if atlas_strips:
-        # Compose horizontal atlas with 4px separators
-        sep = np.full((256, 4, 3), 30, dtype=np.uint8)
-        parts: List[np.ndarray] = []
-        for i, st in enumerate(atlas_strips):
-            if i > 0:
-                parts.append(sep)
-            parts.append(st)
-        atlas_rgb = np.concatenate(parts, axis=1)
-        atlas_file = b_dir / "atlas.jpg"
-        cv2.imwrite(
-            str(atlas_file),
-            cv2.cvtColor(atlas_rgb, cv2.COLOR_RGB2BGR),
-            [int(cv2.IMWRITE_JPEG_QUALITY), 90],
+    if reference:
+        profiles = [[(p.u0, p.u1, p.offset_m) for p in facade.pieces if p.v1 == 1] for facade in result.facades]
+        roof = outline_from_profiles(result.facades, profiles)
+        if roof:
+            result.fitted_footprint_local = roof
+        surveyed = fit_reference_elements(result, reference)
+        if surveyed:
+            surveyed_faces = {}
+            for detail in surveyed:
+                surveyed_faces.setdefault(detail.facade_index, []).append(detail)
+            lengths = {facade.index: facade.length for facade in result.facades}
+            result.facade_elements = [
+                item for item in result.facade_elements if item.source != "fitted" or not any(
+                    abs(item.u - detail.u) * lengths[item.facade_index] < detail.width / 2
+                    and abs(item.v - detail.v) * height < detail.height / 2
+                    for detail in surveyed_faces.get(item.facade_index, ())
+                )
+            ] + surveyed
+    complete_facades(result, visibility, facade_colors, facade_appearance)
+    if reference:
+        for facade, shape, _ in observations:
+            sampled = sample_reference_wall(facade, height, reference, _wall_points, (shape[0]*2, shape[1]*2))
+            if sampled is None:
+                continue
+            samples, evidence, wall_mask = sampled
+            pitch_m = reference.story_pitch.get(facade.index)
+            facade.reference_fill = fit_wall_panel_colors(facade, samples, wall_mask, result.facade_elements, height, pitch_m)
+            repeats = repeat_reference_openings(result.facade_elements, facade, height, evidence, pitch_m)
+            rows, cols = evidence.shape
+            directly_observed = {
+                item.id for item in result.facade_elements if item.source == "inferred"
+                and item.facade_index == facade.index
+                and evidence[min(rows-1, max(0, int((1-item.v)*rows))), min(cols-1, max(0, int(item.u*cols)))] > 0
+            }
+            displaced = {
+                item.id for item in result.facade_elements if item.source == "inferred"
+                and item.facade_index == facade.index and any(
+                    abs(item.u-repeat.u) * facade.length < repeat.width * .65
+                    and abs(item.v-repeat.v) * height < repeat.height * .65 for repeat in repeats
+                )
+            }
+            suppressed = displaced | directly_observed
+            result.facade_elements = [item for item in result.facade_elements if item.id not in suppressed] + repeats
+    baseline, fitted, completed, count = totals
+    if count > 0:
+        def score(error):
+            return round(10 * math.log10(255**2 / max(1e-5, error / (3 * count))), 2)
+        result.facade_fit_quality = FacadeFitQuality(
+            baseline_psnr=score(baseline), psnr=score(completed), samples=int(count), baseline="flat_color",
+            previous_psnr=score(fitted),
+            source_disagreement_rmse=round(math.sqrt(photo_error / (3 * photo_pairs)), 2) if photo_pairs else None,
+            previous_completion_ssim=round(float(structures[0] / structures[-1]), 6) if structures[-1] else None,
+            completion_ssim=round(float(structures[1] / structures[-1]), 6) if structures[-1] else None,
+            ssim_windows=int(structures[-1]),
+            previous_unseen_ssim=round(float(unseen[0] / unseen[-1]), 6) if unseen[-1] else None,
+            unseen_ssim=round(float(unseen[1] / unseen[-1]), 6) if unseen[-1] else None,
+            unseen_ssim_windows=int(unseen[-1]),
         )
-        building.atlas_url = f"/api/buildings/{building.id}/atlas.jpg"
-
-    building.status = "reconstructed"
-    return building
+    result.element_fit_score = 0.0
+    result.tags.pop("facade_color_confidence", None)
+    if wall_colors:
+        result.status = "reconstructed"
+    elif result.status == "reconstructed":
+        result.status = "calibrated" if result.estimated_height else "pending"
+    return result

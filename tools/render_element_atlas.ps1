@@ -36,4 +36,11 @@ $references = @(
     (Join-Path $drawingRuntime "System.Runtime.dll")
 )
 Add-Type -Path $rendererPath -ReferencedAssemblies $references
-[ElementAtlasRenderer]::Render($meshDataPath, $OutputPath, $progressPath)
+try {
+    [ElementAtlasRenderer]::Render($meshDataPath, $OutputPath, $progressPath)
+}
+finally {
+    if (Test-Path -LiteralPath $meshDataPath) {
+        Remove-Item -LiteralPath $meshDataPath
+    }
+}

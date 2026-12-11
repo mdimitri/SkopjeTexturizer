@@ -23,7 +23,7 @@ Interactive, non-blocking 3D/2D web studio for reconstructing and painting 3D Op
 
 5. **Facade Color & 3D Element Fitting**
    - Uses one building-mask color vote per observing camera, then assigns the majority color to each facade and detected opening.
-   - Fits rectangular window and door shapes to the rectified facade and exposes a 200-category catalog with 20 low-poly variants per category (4,000 meshes). Other elements can be placed from the inspector catalog.
+   - Fits rectangular window and door shapes to the rectified facade and exposes an 800-category, ex-Yugoslav-focused geometry catalog with 10 low-poly variants per category (8,000 meshes). Other elements can be placed from the inspector catalog.
    - Projects placed elements back into Street View for visual review. Photo texture baking is optional and disabled by default.
 
 6. **Non-Blocking Studio UI**
@@ -42,9 +42,9 @@ Then open `http://localhost:8000` in your browser.
 
 ## Element Mesh Atlas
 
-The curated inventory contains 200 distinct exterior facade element categories with 20 generated low-poly variants each. The category list and full 4,000-model inventory are in `assets/facade_element_categories.csv` and `assets/facade_element_inventory.csv`.
+The researched inventory contains 800 geometry-first exterior facade categories with 10 procedural low-poly variants each (8,000 models). It gives first-class coverage to negative geometry (recesses, pockets, divots, slots, cut-outs, chamfers and perforations), positive geometry (extrusions, ribs, folded forms, frames, shells and cantilevers), plus openings, balconies, facade systems, ornament, services and regional details. The category list and model inventory are in `assets/facade_element_categories.md`, `assets/facade_element_categories.csv`, and `assets/facade_element_inventory.csv`. Research notes and sources are in `assets/facade_element_taxonomy_sources.md`.
 
-Regenerate the JPEG mosaic (with a progressive preview updated as categories render) using:
+Regenerate the JPEG mosaic (with a progressive preview replaced after each mesh) using:
 
 ```powershell
 .\tools\render_element_atlas.ps1

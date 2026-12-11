@@ -53,15 +53,14 @@ def _detect_openings(
         return []
     stacked = np.stack(color_views).astype(np.float32)
     valids = np.stack(valid_views).astype(bool)
-    coverage = np.sum(valids, axis=0)
-    safe = np.where(valids[:, :, :, None], stacked, np.nan)
-    with np.errstate(invalid="ignore"):
-        facade_rgb = np.nanmedian(safe, axis=0)
-    facade_rgb = np.nan_to_num(facade_rgb, nan=0.0).clip(0, 255).astype(np.uint8)
+    observed = valids.any(axis=0)
+    samples = np.where(valids[:, observed, None], stacked[:, observed], np.nan)
+    facade_rgb = np.zeros((grid_height, grid_width, 3), dtype=np.uint8)
+    facade_rgb[observed] = np.nanmedian(samples, axis=0).astype(np.uint8)
     gray = cv2.cvtColor(facade_rgb, cv2.COLOR_RGB2GRAY)
     sigma = max(3.0, min(grid_width, grid_height) / 25.0)
     local_tone = cv2.GaussianBlur(gray, (0, 0), sigmaX=sigma, sigmaY=sigma)
-    candidate = ((local_tone.astype(np.int16) - gray.astype(np.int16) > 24) & (coverage > 0)).astype(np.uint8)
+    candidate = ((local_tone.astype(np.int16) - gray.astype(np.int16) > 24) & observed).astype(np.uint8)
     close_w = max(3, int(round(grid_width / 48)) | 1)
     close_h = max(3, int(round(grid_height / 48)) | 1)
     candidate = cv2.morphologyEx(candidate, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (close_w, close_h)))
@@ -109,6 +108,7 @@ def _detect_openings(
             category=asset["category"],
             family=asset["family"],
             variant=asset["variant"],
+            shape_code=asset["shape_code"],
             facade_index=facade_index,
             mount="facade",
             u=round(float(u_center), 4),
@@ -136,10 +136,27 @@ def fit_building_appearance(
     fitted_elements: List[FacadeElementPlacement] = [e for e in building.facade_elements if e.source == "manual"]
     confidences: List[float] = []
 
+    views = []
+    for cam_id in building.observing_camera_ids:
+        cam = cameras_by_id.get(cam_id)
+        if cam is None or not has_yolo_building_mask(cam):
+            continue
+        mask = load_cached_mask(cam.id)
+        if mask is None:
+            continue
+        image_bgr = cv2.imread(cam.image_path, cv2.IMREAD_COLOR)
+        if image_bgr is None or image_bgr.shape[:2] != mask.shape:
+            continue
+        image_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
+        ih, iw = image_rgb.shape[:2]
+        params = effective_camera_params(cam)
+        params.update(width=float(iw), height=float(ih))
+        views.append((cam.id, image_rgb, mask, params))
+
+    us = np.linspace(0.0, 1.0, grid_width, dtype=np.float64)
+    vs = np.linspace(1.0, 0.0, grid_height, dtype=np.float64)
+    uu, vv = np.meshgrid(us, vs)
     for facade in building.facades:
-        us = np.linspace(0.0, 1.0, grid_width, dtype=np.float64)
-        vs = np.linspace(1.0, 0.0, grid_height, dtype=np.float64)
-        uu, vv = np.meshgrid(us, vs)
         wx = facade.p0[0] + uu * (facade.p1[0] - facade.p0[0])
         wy = vv * bh
         wz = facade.p0[1] + uu * (facade.p1[1] - facade.p0[1])
@@ -151,20 +168,7 @@ def fit_building_appearance(
 
         midpoint_x = (facade.p0[0] + facade.p1[0]) * 0.5
         midpoint_z = (facade.p0[1] + facade.p1[1]) * 0.5
-        for cam_id in building.observing_camera_ids:
-            cam = cameras_by_id.get(cam_id)
-            if cam is None or not has_yolo_building_mask(cam):
-                continue
-            mask = load_cached_mask(cam.id)
-            if mask is None:
-                continue
-            image_bgr = cv2.imread(cam.image_path, cv2.IMREAD_COLOR)
-            if image_bgr is None:
-                continue
-            image_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
-            params = effective_camera_params(cam)
-            params["width"] = float(image_rgb.shape[1])
-            params["height"] = float(image_rgb.shape[0])
+        for cam_id, image_rgb, mask, params in views:
             to_cam_x = params["x"] - midpoint_x
             to_cam_z = params["z"] - midpoint_z
             distance = math.hypot(to_cam_x, to_cam_z)
@@ -189,7 +193,7 @@ def fit_building_appearance(
                 continue
             rgb_views.append(sample_rgb)
             valid_views.append(valid)
-            camera_ids.append(cam.id)
+            camera_ids.append(cam_id)
             facade_color_votes.append(np.median(sample_rgb[valid], axis=0))
 
         if not camera_ids:

@@ -68,6 +68,11 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify({ adjustments }),
     }),
+  setCameraEnabled: (camId, enabled) =>
+    request(`/api/cameras/${encodeURIComponent(camId)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ enabled }),
+    }),
 
   updateBuilding: (buildingId, patch) =>
     request(`/api/buildings/${encodeURIComponent(buildingId)}`, {

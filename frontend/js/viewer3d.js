@@ -1,17 +1,12 @@
 /**
- * Interactive Three.js 3D Viewer for OSM building prisms, reconstructed facade textures,
+ * Interactive Three.js 3D Viewer for OSM building prisms and fitted facade geometry,
  * street-view camera frustums, sightlines, and full Scroll/Pan/Rotate/Select controls.
  */
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 import { createFacadeAssetMesh } from "./facade_assets.mjs";
 
-const STATUS_COLORS = {
-  pending: 0x64748b,
-  segmented: 0x3b82f6,
-  calibrated: 0x0d9488,
-  reconstructed: 0xe2e8f0,
-};
+const PRISM_COLOR = 0x64748b;
 
 export class Viewer3D {
   constructor(canvas, state, callbacks) {
@@ -19,10 +14,12 @@ export class Viewer3D {
     this.state = state;
     this.callbacks = callbacks || {};
     this.toolMode = "orbit"; // 'orbit' | 'pan' | 'select'
-    this.showTextures = false;
+    this.buildingView = "fitted";
+    this.showInferred = true;
     this.showWireframe = false;
     this.showCameras = true;
     this.showSightlines = true;
+    this.sightlineFocus = null;
 
     this.buildingGroups = new Map();
     this.cameraGroups = new Map();
@@ -140,8 +137,9 @@ export class Viewer3D {
     }
   }
 
-  setDisplayOptions({ showTextures, showWireframe, showCameras, showSightlines }) {
-    if (showTextures !== undefined) this.showTextures = showTextures;
+  setDisplayOptions({ buildingView, showInferred, showWireframe, showCameras, showSightlines }) {
+    if (buildingView !== undefined) this.buildingView = buildingView;
+    if (showInferred !== undefined) this.showInferred = showInferred;
     if (showWireframe !== undefined) this.showWireframe = showWireframe;
     if (showCameras !== undefined) {
       this.showCameras = showCameras;
@@ -151,7 +149,9 @@ export class Viewer3D {
       this.showSightlines = showSightlines;
       this.sightlinesRoot.visible = showSightlines;
     }
-    this.rebuildAllBuildings();
+    if (buildingView !== undefined || showInferred !== undefined || showWireframe !== undefined) {
+      this.rebuildAllBuildings();
+    }
   }
 
   _bindEvents() {
@@ -250,67 +250,18 @@ export class Viewer3D {
     const group = new THREE.Group();
     group.userData.buildingId = b.id;
     const isSelected = this.state.selectedBuildingIds.has(b.id);
-    const h = Math.max(2.0, Number(b.height) || 12.0);
-    const baseColor = isSelected ? 0x38bdf8 : (STATUS_COLORS[b.status] || 0x64748b);
+    const showFit = this.buildingView === "fitted";
+    const footprint = showFit && b.fitted_footprint_local?.length ? b.fitted_footprint_local : b.footprint_local;
+    const h = Math.max(2.0, Number(showFit ? b.height : b.osm_height) || 12.0);
 
-    // 1. Build each facade wall as its own UV-mapped quad so street-view textures map 1:1
-    for (const fac of b.facades || []) {
-      const x0 = fac.p0[0], z0 = -fac.p0[1];
-      const x1 = fac.p1[0], z1 = -fac.p1[1];
-
-      const positions = new Float32Array([
-        x0, 0, z0,
-        x1, 0, z1,
-        x1, h, z1,
-        x0, h, z0,
-      ]);
-      const uvs = new Float32Array([
-        0, 0,
-        1, 0,
-        1, 1,
-        0, 1,
-      ]);
-      const indices = [0, 1, 2, 0, 2, 3];
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-      geo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-
-      const hasTex = this.showTextures && fac.texture_url && b.status === "reconstructed";
-      const facadeColor = fac.main_color_rgb
-        ? ((fac.main_color_rgb[0] << 16) | (fac.main_color_rgb[1] << 8) | fac.main_color_rgb[2])
-        : baseColor;
-      const mat = new THREE.MeshStandardMaterial({
-        color: hasTex ? 0xffffff : facadeColor,
-        roughness: hasTex ? 0.85 : 0.72,
-        metalness: 0.05,
-        wireframe: this.showWireframe,
-        emissive: isSelected ? new THREE.Color(0x0284c7) : new THREE.Color(0x000000),
-        emissiveIntensity: isSelected ? (hasTex ? 0.22 : 0.35) : 0.0,
-        side: THREE.DoubleSide,
-      });
-
-      if (hasTex) {
-        const url = `${fac.texture_url}?v=${this.state.textureVersion}`;
-        this.textureLoader.load(url, (tex) => {
-          tex.colorSpace = THREE.SRGBColorSpace;
-          tex.anisotropy = 4;
-          mat.map = tex;
-          mat.needsUpdate = true;
-        });
-      }
-
-      const wallMesh = new THREE.Mesh(geo, mat);
-      wallMesh.userData.buildingId = b.id;
-      group.add(wallMesh);
+    for (const facade of b.facades || []) {
+      group.add(this._createFacadeWall(b.id, facade, h, showFit));
     }
 
     // 2. Roof polygon cap
-    if (b.footprint_local && b.footprint_local.length >= 3) {
+    if (footprint?.length >= 3) {
       const shape = new THREE.Shape();
-      b.footprint_local.forEach((p, idx) => {
+      footprint.forEach((p, idx) => {
         // Shape is in XY; rotateX(-PI/2) maps (x, y) -> (x, 0, -y) which matches ENU (X, Z) -> Three (X, -Z)!
         if (idx === 0) shape.moveTo(p[0], p[1]);
         else shape.lineTo(p[0], p[1]);
@@ -320,12 +271,10 @@ export class Viewer3D {
       const roofGeo = new THREE.ShapeGeometry(shape);
       roofGeo.rotateX(-Math.PI / 2);
       const roofMat = new THREE.MeshStandardMaterial({
-        color: isSelected ? 0x38bdf8 : (b.status === "reconstructed" ? 0x475569 : baseColor),
+        color: showFit && b.status === "reconstructed" ? 0x475569 : PRISM_COLOR,
         roughness: 0.88,
         metalness: 0.05,
         wireframe: this.showWireframe,
-        emissive: isSelected ? new THREE.Color(0x0284c7) : new THREE.Color(0x000000),
-        emissiveIntensity: isSelected ? 0.3 : 0.0,
         side: THREE.DoubleSide,
       });
       const roofMesh = new THREE.Mesh(roofGeo, roofMat);
@@ -335,7 +284,7 @@ export class Viewer3D {
 
       // 3. Crisp architectural roofline + vertical corner edges
       const edgePts = [];
-      const fp = b.footprint_local;
+      const fp = footprint;
       for (let i = 0; i < fp.length; i++) {
         const a = fp[i];
         const c = fp[(i + 1) % fp.length];
@@ -354,8 +303,16 @@ export class Viewer3D {
       group.add(new THREE.LineSegments(lineGeo, lineMat));
     }
 
+    if (!showFit) return group;
+
     for (const placement of b.facade_elements || []) {
-      const element = createFacadeAssetMesh(THREE, placement, b.id);
+      if (placement.source === "inferred" && !this.showInferred) continue;
+      const facade = (b.facades || []).find((item) => item.index === placement.facade_index);
+      const element = placement.outline_uv?.length >= 3 && facade
+        ? this._createObservedElement(placement, facade, h, b.id)
+        : placement.rectangular
+          ? this._createRectangle(placement, b.id)
+          : createFacadeAssetMesh(THREE, placement, b.id);
       if (placement.mount === "roof") {
         const fp = b.footprint_local || [];
         if (fp.length < 3) continue;
@@ -376,13 +333,109 @@ export class Viewer3D {
         const wx = fac.p0[0] + dx * placement.u;
         const wz = fac.p0[1] + dz * placement.u;
         const y = h * placement.v;
-        element.position.set(wx + normal.x * 0.035, y, -wz + normal.z * 0.035);
+        const piece = fac.pieces?.find((part) =>
+          placement.u >= part.u0 && placement.u <= part.u1 &&
+          placement.v >= part.v0 && placement.v <= part.v1);
+        const offset = placement.surface_offset_m != null
+          ? placement.surface_offset_m + 0.008 : (piece?.offset_m || 0) + 0.035;
+        element.position.set(wx + normal.x * offset, y, -wz + normal.z * offset);
         element.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(tangent, up, normal));
       }
       group.add(element);
     }
 
     return group;
+  }
+
+  _createFacadeWall(buildingId, facade, height, showFit) {
+    const dx = facade.p1[0] - facade.p0[0];
+    const dz = facade.p1[1] - facade.p0[1];
+    const pieces = showFit && facade.pieces?.length ? facade.pieces : [{
+      u0: 0, u1: 1, v0: 0, v1: 1, offset_m: 0, color_rgb: showFit ? facade.main_color_rgb : null,
+    }];
+
+    const grid = new Map(pieces.map((piece) => [`${piece.u0},${piece.v0}`, piece]));
+    const vertices = [], colors = [];
+    const vertex = (u, v, offset) => [
+      facade.p0[0] + dx * u + facade.normal[0] * offset, v * height,
+      -(facade.p0[1] + dz * u + facade.normal[1] * offset),
+    ];
+    const vertexColor = new THREE.Color();
+    const addQuad = (corners, shade = 1) => {
+      for (const index of [0, 1, 2, 0, 2, 3]) {
+        const [u, v, depth] = corners[index];
+        vertices.push(...vertex(u, v, depth));
+        colors.push(vertexColor.r * shade, vertexColor.g * shade, vertexColor.b * shade);
+      }
+    };
+    for (const piece of pieces) {
+      const { u0, v0, u1, v1, offset_m: depth, color_rgb: rgb } = piece;
+      vertexColor.setHex(rgb ? (rgb[0] << 16) | (rgb[1] << 8) | rgb[2] : PRISM_COLOR);
+      addQuad([[u0, v0, depth], [u1, v0, depth], [u1, v1, depth], [u0, v1, depth]]);
+      // Close displacements at neighboring panels and the original facade outline.
+      const closeEdge = (u, v, endU, endV, neighborDepth) => {
+        if (depth !== neighborDepth) {
+          addQuad([[u, v, depth], [endU, endV, depth],
+            [endU, endV, neighborDepth], [u, v, neighborDepth]], u === endU ? 0.79 : 0.88);
+        }
+      };
+      closeEdge(u1, v0, u1, v1, grid.get(`${u1},${v0}`)?.offset_m || 0);
+      closeEdge(u0, v1, u1, v1, grid.get(`${u0},${v1}`)?.offset_m || 0);
+      if (u0 === 0) closeEdge(u0, v0, u0, v1, 0);
+      if (v0 === 0) closeEdge(u0, v0, u1, v0, 0);
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+    geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    geometry.computeVertexNormals();
+    const options = { vertexColors: true, side: THREE.DoubleSide, wireframe: this.showWireframe };
+    const material = showFit && facade.pieces?.length
+      ? new THREE.MeshBasicMaterial({ ...options, toneMapped: false })
+      : new THREE.MeshStandardMaterial({ ...options, roughness: 0.8 });
+    const wall = new THREE.Mesh(geometry, material);
+    wall.userData.buildingId = buildingId;
+    return wall;
+  }
+
+  _createRectangle(placement, buildingId) {
+    const [r, g, b] = placement.color_rgb;
+    const material = new THREE.MeshBasicMaterial({ color: (r << 16) | (g << 8) | b, toneMapped: false });
+    const geometry = new THREE.BoxGeometry(placement.width, placement.height, placement.depth);
+    geometry.translate(0, 0, placement.depth / 2);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.userData.buildingId = buildingId;
+    mesh.userData.elementId = placement.id;
+    return mesh;
+  }
+
+  _createObservedElement(placement, facade, height, buildingId) {
+    const points = placement.outline_uv.map(([u, v]) =>
+      new THREE.Vector2((u - placement.u) * facade.length, (v - placement.v) * height));
+    const outline = new THREE.Shape(points);
+    const geometry = new THREE.ExtrudeGeometry(outline, { depth: placement.depth, bevelEnabled: false });
+    const [r, g, b] = placement.color_rgb;
+    const color = (r << 16) | (g << 8) | b;
+    const front = new THREE.MeshBasicMaterial({ color, toneMapped: false });
+    const sides = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(0.7), toneMapped: false });
+    const mesh = new THREE.Mesh(geometry, [front, sides]);
+    mesh.userData.buildingId = buildingId;
+    mesh.userData.elementId = placement.id;
+    if (placement.trim_color_rgb && points.length === 4) {
+      const [red, green, blue] = placement.trim_color_rgb;
+      const center = points.reduce((sum, p) => sum.add(p), new THREE.Vector2()).multiplyScalar(0.25);
+      const insetX = Math.min(0.30, 0.10 / placement.width);
+      const insetY = Math.min(0.30, 0.10 / placement.height);
+      const hole = points.map((p) => new THREE.Vector2(
+        p.x + (center.x - p.x) * insetX, p.y + (center.y - p.y) * insetY));
+      const frame = new THREE.Shape(points);
+      frame.holes.push(new THREE.Path(hole.reverse()));
+      const trim = new THREE.Mesh(new THREE.ShapeGeometry(frame), new THREE.MeshBasicMaterial({
+        color: (red << 16) | (green << 8) | blue, toneMapped: false, side: THREE.DoubleSide,
+      }));
+      trim.position.z = placement.depth + 0.009;
+      mesh.add(trim);
+    }
+    return mesh;
   }
 
   rebuildAllCameras() {
@@ -417,7 +470,7 @@ export class Viewer3D {
       yaw: c.yaw + a.d_yaw,
       pitch: c.pitch + a.d_pitch,
       roll: c.roll + a.d_roll,
-      fov: Math.max(25, Math.min(145, c.fov + a.d_fov)),
+      fov: Math.max(20, Math.min(150, c.fov + a.d_fov)),
       aspect: (c.width || 1024) / Math.max(1, c.height || 768),
     };
   }
@@ -447,12 +500,15 @@ export class Viewer3D {
     const isActive = this.state.activeCameraId === c.id;
     const p = this._effectiveCam(c);
     const pos = new THREE.Vector3(p.x, p.y, -p.z);
+    const color = c.capture_status === "black" ? 0xf04444
+      : c.image_url ? 0x22c55e
+      : c.enabled ? 0x38bdf8 : 0x707070;
 
     // Camera body sphere
-    const bodyGeo = new THREE.SphereGeometry(isActive ? 0.72 : 0.48, 12, 10);
+    const bodyGeo = new THREE.SphereGeometry(isActive ? 1.2 : 0.85, 12, 10);
     const bodyMat = new THREE.MeshStandardMaterial({
-      color: isActive ? 0xf59e0b : (c.calibrated ? 0x14b8a6 : 0x38bdf8),
-      emissive: isActive ? 0xd97706 : 0x000000,
+      color,
+      emissive: isActive ? color : 0x000000,
       emissiveIntensity: isActive ? 0.55 : 0.0,
       roughness: 0.4,
     });
@@ -486,13 +542,27 @@ export class Viewer3D {
     ];
     const fGeo = new THREE.BufferGeometry().setFromPoints(frustumPts);
     const fMat = new THREE.LineBasicMaterial({
-      color: isActive ? 0xfbbf24 : (c.segmented ? 0x38bdf8 : 0x94a3b8),
+      color,
       transparent: true,
-      opacity: isActive ? 0.95 : 0.48,
+      opacity: isActive ? 1.0 : (c.enabled || c.capture_status === "black" ? 0.85 : 0.55),
     });
     const fLines = new THREE.LineSegments(fGeo, fMat);
     fLines.userData.cameraId = c.id;
     group.add(fLines);
+
+    if (c.image_url && c.capture_status !== "black") {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute([
+        ...cTL.toArray(), ...cBL.toArray(), ...cTR.toArray(),
+        ...cTR.toArray(), ...cBL.toArray(), ...cBR.toArray(),
+      ], 3));
+      geo.setAttribute("uv", new THREE.Float32BufferAttribute([0,1, 0,0, 1,1, 1,1, 0,0, 1,0], 2));
+      const texture = new THREE.TextureLoader().load(`${c.image_url}?v=${this.state.textureVersion}`);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const plane = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide, color: c.enabled ? 0xffffff : 0x777777, transparent: true, opacity: c.enabled ? 0.9 : 0.45 }));
+      plane.userData.cameraId = c.id;
+      group.add(plane);
+    }
 
     return group;
   }
@@ -502,18 +572,26 @@ export class Viewer3D {
     if (!this.showSightlines) return;
 
     const pts = [];
-    for (const bid of this.state.selectedBuildingIds) {
+    const pairs = new Set();
+    const buildingIds = this.sightlineFocus === "building" ? this.state.selectedBuildingIds : [];
+    if (this.sightlineFocus === "camera") {
+      const camera = this.state.cameras.get(this.state.activeCameraId);
+      if (camera && camera.enabled !== false) {
+        for (const bid of camera.visible_building_ids || []) pairs.add(`${camera.id}\t${bid}`);
+      }
+    }
+    for (const bid of buildingIds) {
       const b = this.state.buildings.get(bid);
       if (!b) continue;
-      const bx = b.centroid_local[0];
-      const by = (b.height || 12) * 0.45;
-      const bz = -b.centroid_local[1];
-      for (const cid of b.observing_camera_ids || []) {
-        const c = this.state.cameras.get(cid);
-        if (!c) continue;
-        const p = this._effectiveCam(c);
-        pts.push(p.x, p.y, -p.z, bx, by, bz);
-      }
+      for (const cid of b.observing_camera_ids || []) pairs.add(`${cid}\t${bid}`);
+    }
+    for (const pair of pairs) {
+      const [cid, bid] = pair.split("\t");
+      const c = this.state.cameras.get(cid);
+      const b = this.state.buildings.get(bid);
+      if (!c || !b || c.enabled === false) continue;
+      const p = this._effectiveCam(c);
+      pts.push(p.x, p.y, -p.z, b.centroid_local[0], (b.height || 12) * 0.45, -b.centroid_local[1]);
     }
     if (!pts.length) return;
     const geo = new THREE.BufferGeometry();
@@ -551,6 +629,8 @@ export class Viewer3D {
         center.z + radius * 0.95
       );
     }
+    this.controls.maxPolarAngle = Math.PI * 0.495;
+    this.camera.up.set(0, 1, 0);
     this.camera.fov = 48;
     this.camera.updateProjectionMatrix();
     this.controls.update();
@@ -561,17 +641,23 @@ export class Viewer3D {
     if (!cam) return;
     const p = this._effectiveCam(cam);
     const pos = new THREE.Vector3(p.x, p.y, -p.z);
-    const { forward } = this._cameraBasisThree(p.yaw, p.pitch, p.roll);
+    const { forward, up } = this._cameraBasisThree(p.yaw, p.pitch, p.roll);
 
-    // Match vertical FOV from horizontal FOV
+    // Fit the capture's full field of view inside the current viewport.
     const hfovRad = THREE.MathUtils.degToRad(p.fov);
-    const vfovRad = 2 * Math.atan(Math.tan(hfovRad / 2) / this.camera.aspect);
-    this.camera.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(vfovRad), 25, 110);
+    const vfovRad = 2 * Math.atan(Math.tan(hfovRad / 2) / Math.min(p.aspect, this.camera.aspect));
+    this.camera.fov = THREE.MathUtils.radToDeg(vfovRad);
     this.camera.updateProjectionMatrix();
 
+    // The orbit view's limit would move the camera above any upward-looking target.
+    this.controls.maxPolarAngle = Math.PI;
+    this.controls.enableDamping = false;
+    this.controls.update();
     this.camera.position.copy(pos);
+    this.camera.up.copy(up);
     this.controls.target.copy(pos).addScaledVector(forward, 18.0);
     this.controls.update();
+    this.controls.enableDamping = true;
   }
 
   _clearGroup(grp) {
@@ -585,8 +671,11 @@ export class Viewer3D {
     obj.traverse((node) => {
       if (node.geometry) node.geometry.dispose();
       if (node.material) {
-        if (Array.isArray(node.material)) node.material.forEach((m) => m.dispose());
-        else node.material.dispose();
+        const materials = Array.isArray(node.material) ? node.material : [node.material];
+        for (const material of materials) {
+          material.map?.dispose();
+          material.dispose();
+        }
       }
     });
   }
