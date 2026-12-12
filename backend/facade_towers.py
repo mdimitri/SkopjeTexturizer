@@ -77,20 +77,23 @@ def _register_profile(face, sections, details, view, height):
              for e in details])
 
 
-def _mirror(source, target, pattern):
+def _mirror(source, target, pattern, *, reverse=True):
+    def bounds(p):
+        return {"u0": 1-p.u1, "u1": 1-p.u0} if reverse else {"u0": p.u0, "u1": p.u1}
+
     details = []
     for item in pattern[0]:
         if item.family not in ("window", "projection", "trim", "door"):
             continue
         details.append(item.model_copy(deep=True, update={
             "id": f"{item.id}-mirror-{target.index}", "facade_index": target.index,
-            "u": 1-item.u, "width": item.width * target.length/source.length,
+            "u": 1-item.u if reverse else item.u, "width": item.width * target.length/source.length,
             "source": "inferred", "fit_confidence": .22, "source_observation_id": None,
         }))
     target.floor_edges_v = list(source.floor_edges_v)
-    target.relief_sections = [p.model_copy(update={"u0": 1-p.u1, "u1": 1-p.u0})
+    target.relief_sections = [p.model_copy(update=bounds(p))
                               for p in source.relief_sections]
-    target.pieces = [p.model_copy(update={"u0": 1-p.u1, "u1": 1-p.u0, "coverage": 0.})
+    target.pieces = [p.model_copy(update={**bounds(p), "coverage": 0.})
                      for p in source.pieces]
     target.main_color_rgb = source.main_color_rgb
     target.wing_offset_m = source.wing_offset_m

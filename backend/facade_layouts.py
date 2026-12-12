@@ -391,11 +391,26 @@ def fit_layout(building, face, levels, samples, stacks):
 def extend_layouts(building, layouts, stacks):
     for source, module in layouts:
         for target in building.facades:
-            if target.coverage >= 0.10 or target.index in stacks or target.relief_sections:
+            if target.index in stacks or target.relief_sections:
                 continue
             alignment = np.dot(source.face.normal, target.normal)
             ratio = target.length / source.face.length
-            if alignment < -0.96 and 0.9 < ratio < 1.1:
+            # Only the ribbed, two-step tower has a four-way symmetry prior.
+            # Below the stack fitting threshold, rotate onto one adjacent face
+            # and reflect onto the other so asymmetric bay widths correspond.
+            if (
+                len(source.face.relief_sections) == 3
+                and len(building.facades) == 4
+                and abs(alignment) < 0.1
+                and 0.85 < ratio < 1.18
+                and target.coverage < 0.18
+            ):
+                stacks[target.index] = _mirror(
+                    source.face, target, stacks[source.face.index], reverse=target.p1 == source.face.p0
+                )
+            elif target.coverage >= 0.10:
+                continue
+            elif alignment < -0.96 and 0.9 < ratio < 1.1:
                 stacks[target.index] = _mirror(source.face, target, stacks[source.face.index])
             elif module and abs(alignment) > 0.98 and ratio >= 1.1:
                 height = max(64, round(source.w * building.height / target.length))

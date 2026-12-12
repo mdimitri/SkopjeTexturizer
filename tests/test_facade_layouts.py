@@ -57,9 +57,25 @@ class ResidentialLayoutTests(unittest.TestCase):
         self.assertIsNone(self.fit(image, 9))
         self.assertIs(self.stacks[0][0], cols)
         image[:120, :110:3] = 40
-        self.assertTrue(self.fit(image, 9))
+        layout = self.fit(image, 9)
+        self.assertTrue(layout)
         left, center, right = self.face.relief_sections
         self.assertAlmostEqual(left.offset_m, 1.5)
         self.assertAlmostEqual(center.offset_m, 3.0)
         self.assertEqual(left.offset_m, right.offset_m)
         self.assertEqual(len([e for e in self.stacks[0][0] if e.category == "Balcony"]), 16)
+
+        side = FacadeInfo(index=2, p0=[24, 0], p1=[24, -26], normal=[1, 0], length=26, coverage=0.17)
+        opposite = FacadeInfo(index=3, p0=[0, -26], p1=[0, 0], normal=[-1, 0], length=26, coverage=0.25)
+        self.back.p0, self.back.p1 = [24, -26], [0, -26]
+        self.building.facades = [self.face, side, self.back, opposite]
+        extend_layouts(self.building, [layout], self.stacks)
+        self.assertNotIn(3, self.stacks)
+        self.assertEqual(side.depth_donor_face, 0)
+        self.assertEqual([s.offset_m for s in side.relief_sections], [1.5, 3, 1.5])
+        opposite.coverage = 0.01
+        extend_layouts(self.building, [layout], self.stacks)
+        for a, b in zip(self.stacks[2][0], self.stacks[3][0]):
+            self.assertAlmostEqual(a.u + b.u, 1)
+            self.assertEqual(a.source, "inferred")
+            self.assertEqual(a.surface_offset_m, b.surface_offset_m)
