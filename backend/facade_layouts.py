@@ -235,7 +235,10 @@ def stepped_front(w, pattern):
         return False
     wall = np.percentile(w.rgb[w.mask], 81, axis=0)
     metal = np.median(w.rgb[cool], axis=0)
-    step = np.clip(0.28 * min(dx, dy) * w.face.length / w.w, 0.45, 1.0)
+    # On a ribbed, stepped tower each setback is roughly half a balcony
+    # bay. Bound the estimate when the outer stacks include adjacent trim.
+    bay_width_m = min(dx, dy) * w.face.length / w.w
+    step = float(np.clip(0.5 * bay_width_m, 0.65, 1.55))
     w.surface(
         wall,
         np.arange(1, w.levels) * p,

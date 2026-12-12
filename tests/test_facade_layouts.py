@@ -59,6 +59,7 @@ class ResidentialLayoutTests(unittest.TestCase):
         image[:120, :110:3] = 40
         self.assertTrue(self.fit(image, 9))
         left, center, right = self.face.relief_sections
-        self.assertGreater(center.offset_m, left.offset_m)
+        self.assertAlmostEqual(left.offset_m, 1.5)
+        self.assertAlmostEqual(center.offset_m, 3.0)
         self.assertEqual(left.offset_m, right.offset_m)
         self.assertEqual(len([e for e in self.stacks[0][0] if e.category == "Balcony"]), 16)
