@@ -23,6 +23,7 @@ from .facade_metrics import masked_ssim
 from .facade_layout import align_details, align_observations, detect_levels
 from .facade_stacks import fit_stacks
 from .facade_towers import finish_tower_faces
+from .facade_layouts import fit_layout, extend_layouts
 from .facade_equipment import add_equipment
 from .segmentation import load_verified_mask
 
@@ -710,6 +711,7 @@ def reconstruct_building_facades(
                 )
             ] + surveyed
     stacks = {}
+    residential_layouts = []
     equipment_views = {}
     if levels >= 4 and result.tags.get("building") in {"apartments", "residential", "hotel", "dormitory"}:
         for face in result.facades:
@@ -724,12 +726,29 @@ def reconstruct_building_facades(
                 equipment_views[face.index] = max((item[1] for item in samples), key=lambda v: sources.count(v.id))
             elif samples:
                 equipment_views[face.index] = samples[0][1]
+            if not reference and (levels < 8 or pattern):
+                shape = (max(160, min(650, round(480*height/face.length))), 480)
+                layout = fit_layout(result, face, levels, _wall_samples(face, views, height, shape), stacks)
+                if layout:
+                    residential_layouts.append(layout)
+                    equipment_views[face.index] = layout[0].view
     if stacks:
         depth_samples = {
             f.index: _wall_samples(f, views, height, (min(720, max(96, round(360*height/f.length))), 360))
             for f in result.facades if f.index in stacks
         }
         finish_tower_faces(result, stacks, equipment_views, depth_samples)
+        if residential_layouts:
+            extend_layouts(result, residential_layouts, stacks)
+            replaced = {idx for idx, (items, _, _) in stacks.items()
+                        if items and items[0].model_id.startswith("grid-")}
+            result.facade_elements = [e for e in result.facade_elements if e.facade_index not in replaced
+                                      or e.source == "manual" or e.mount != "facade"]
+            profiles = [sorted((p.u0, p.u1, p.offset_m) for p in f.pieces if p.v1 == 1)
+                        for f in result.facades]
+            roof = outline_from_profiles(result.facades, profiles)
+            if roof:
+                result.fitted_footprint_local = roof
     complete_facades(result, visibility, facade_colors, facade_appearance, stacks=stacks)
     # Fixtures can overlap an opening. Detect them after structural replacement
     # and keep them out of the donor set for hidden and mirrored walls.
