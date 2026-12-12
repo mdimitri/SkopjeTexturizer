@@ -298,6 +298,8 @@ def project_facade_elements(building: BuildingPrism, cam: CameraCapture) -> List
                 if piece.u0 <= element.u <= piece.u1 and piece.v0 <= element.v <= piece.v1
             ), 0.0)
             offset = surface + (element.depth if element.rectangular else element.depth * 0.5) + 0.035
+            if element.surface_offset_m is not None:
+                offset = element.surface_offset_m + element.depth + .008
             cx = facade.p0[0] + dx * element.u + facade.normal[0] * offset
             cz = facade.p0[1] + dz * element.u + facade.normal[1] * offset
             center = np.array([cx, building.height * element.v, cz], dtype=np.float64)

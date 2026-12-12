@@ -20,6 +20,10 @@ from .models import FacadeElementPlacement, FacadeFitQuality, FacadePiece
 from .facade_appearance import _closest_model
 from .facade_completion import complete_facades, complete_wall, eligible_for_completion
 from .facade_metrics import masked_ssim
+from .facade_layout import align_details, align_observations, detect_levels
+from .facade_stacks import fit_stacks
+from .facade_towers import finish_tower_faces
+from .facade_equipment import add_equipment
 from .segmentation import load_verified_mask
 
 
@@ -112,8 +116,8 @@ def _sample(points, view, incidence, tolerance=0.65, facade_index=None):
 
 @dataclass
 class _Detail:
-    x: int
-    y: int
+    x: int | float  # integer raster samples until the final layout pass
+    y: int | float
     width: int
     height: int
     rgb: np.ndarray
@@ -173,12 +177,19 @@ def _floor_bounds(rgb, weight, floors):
         for end in ends:
             options = []
             for start, (cost, path) in states.items():
+                # Two nearby paint transitions can otherwise create a half
+                # storey. Allow a taller shop/lobby at the base of the wall.
+                span = end - start
+                if span < math.floor(.80 * nominal) or span > math.ceil(
+                        (1.35 if floor == floors else 1.22) * nominal):
+                    continue
                 pixels = counts[end] - counts[start]
                 rgb_sum = sums[end] - sums[start]
                 gain = np.dot(rgb_sum, rgb_sum) / max(pixels, 1e-6)
-                drift = 6 * rgb.shape[1] * (end - center)**2
+                drift = rgb.shape[1] * (6 * (end - center)**2 + 12 * (span - nominal)**2)
                 options.append((cost - gain + drift, [*path, end]))
-            next_states[end] = min(options)
+            if options:
+                next_states[end] = min(options)
         states = next_states
     return states[rows][1]
 
@@ -356,11 +367,14 @@ def _fit_arrays(samples, levels, width, height, fallback):
     return _fit_pixels(rgb, weights, levels, width, height, fallback)[:3]
 
 
-def _fit_pixels(rgb, weights, levels, width, height, fallback):
+def _fit_pixels(rgb, weights, levels, width, height, fallback, cuts=(), infer_levels=False):
     color, weight, support = _consensus(rgb, weights)
+    if infer_levels:
+        levels = detect_levels(color, weight, height, levels)
     baseline = _color(color, weight, fallback)
     floors = _fit_floors(color, weight, support, levels, width, height, baseline)
     _regularize(floors, baseline, rgb, weights)
+    align_details(floors, weight.shape, width, height, cuts)
     return floors, baseline, weight, color
 
 
@@ -447,7 +461,7 @@ def _completion_candidates(building, facade, floors, mask, consensus, fitted, sh
     examples = [item for item in placements if item.family in ("window", "projection")]
     if not eligible_for_completion(building, examples):
         return fitted
-    fold_face = facade.model_copy(update={"pieces": [
+    fold_face = facade.model_copy(update={"floor_edges_v": [], "pieces": [
         FacadePiece(u0=0, u1=1, v0=1 - floor.bottom / shape[0], v1=1 - floor.top / shape[0],
                     color_rgb=floor.rgb.round().astype(int).tolist())
         for floor in floors
@@ -479,7 +493,8 @@ def _evaluate_wall(building, facade, evidence, levels, height, shape, deform):
         rgb, weight = choose_planes(source_rgb, source_weights, edges, choices)
         rgb, weight = harmonize_samples(rgb, weight)
         weight = tune_camera_weights(rgb, weight)
-        adapted, _, _, consensus = _fit_pixels(rgb, weight, levels, facade.length, height, baseline)
+        adapted, _, _, consensus = _fit_pixels(rgb, weight, levels, facade.length, height, baseline,
+                                              edges[1:-1], not building.levels)
         fitted = _paint(adapted, shape, shape)
         train_visible = np.any(weight > 0, axis=0)
         expanded = _completion_candidates(building, facade, adapted, train_visible, consensus, fitted, shape)
@@ -606,7 +621,14 @@ def reconstruct_building_facades(
             weights = tune_camera_weights(rgb, weights)
             visibility[facade.index] = np.any(weights > 0, axis=0)
             contributors = [cam.id for cam, support in zip(cameras, weights) if np.any(support > 0)]
-            floors, baseline, weight, consensus = _fit_pixels(rgb, weights, levels, facade.length, height, [205, 200, 192])
+            pitch = reference.story_pitch.get(facade.index) if reference else None
+            wall_levels = levels
+            if not result.levels and pitch and 2.2 <= pitch <= 4.5:
+                wall_levels = max(1, min(32, round(height / pitch)))
+            cuts = [x for i, x in enumerate(edges[1:-1]) if choices[i] != choices[i+1]]
+            floors, baseline, weight, consensus = _fit_pixels(
+                rgb, weights, wall_levels, facade.length, height, [205, 200, 192],
+                cuts, not result.levels and not pitch)
             facade_colors[facade.index] = consensus
             wall_colors.append(baseline)
             errors, structure, revealed = _evaluate_wall(result, facade, evidence, levels, height, shape, deform)
@@ -630,6 +652,10 @@ def reconstruct_building_facades(
         facade.return_texture_url = None
         facade.return_texture_grid = []
         facade.reference_fill = {}
+        facade.wing_offset_m = 0.
+        facade.depth_inliers = 0
+        facade.depth_donor_face = None
+        facade.joined_corners = False
         facade.relief_sections = align_reference_sections(facade, height, reference) if reference else []
         fitted_floors.append(floors)
 
@@ -656,6 +682,7 @@ def reconstruct_building_facades(
                             "id": f"{element.id}-{part}", "u": (left + right) / (2 * shape[1]),
                             "width": (right - left) * facade.length / shape[1],
                         }))
+        facade.floor_edges_v = [1 - f.bottom / shape[0] for f in reversed(floors)] + [1.]
         facade.pieces = _colored_pieces(
             floors, edges, choices, shape, facade.length, facade_colors.get(facade.index),
             visibility[facade.index],
@@ -669,6 +696,8 @@ def reconstruct_building_facades(
             result.fitted_footprint_local = roof
         surveyed = fit_reference_elements(result, reference)
         if surveyed:
+            for face in result.facades:
+                align_observations(surveyed, face, height)
             surveyed_faces = {}
             for detail in surveyed:
                 surveyed_faces.setdefault(detail.facade_index, []).append(detail)
@@ -680,7 +709,41 @@ def reconstruct_building_facades(
                     for detail in surveyed_faces.get(item.facade_index, ())
                 )
             ] + surveyed
-    complete_facades(result, visibility, facade_colors, facade_appearance)
+    stacks = {}
+    equipment_views = {}
+    if levels >= 4 and result.tags.get("building") in {"apartments", "residential", "hotel", "dormitory"}:
+        for face in result.facades:
+            if (reference and face.index in reference.face_labels) or face.coverage < .18 or face.length < 6:
+                continue
+            shape = (min(640, max(96, round(240*height/face.length))), 240)
+            samples = _wall_samples(face, views, height, shape)
+            pattern = fit_stacks(result, face, samples, visibility[face.index])
+            if pattern:
+                stacks[face.index] = pattern
+                sources = [e.source_camera_ids[0] for e in pattern[0] if e.source == "fitted"]
+                equipment_views[face.index] = max((item[1] for item in samples), key=lambda v: sources.count(v.id))
+            elif samples:
+                equipment_views[face.index] = samples[0][1]
+    if stacks:
+        depth_samples = {
+            f.index: _wall_samples(f, views, height, (min(720, max(96, round(360*height/f.length))), 360))
+            for f in result.facades if f.index in stacks
+        }
+        finish_tower_faces(result, stacks, equipment_views, depth_samples)
+    complete_facades(result, visibility, facade_colors, facade_appearance, stacks=stacks)
+    # Fixtures can overlap an opening. Detect them after structural replacement
+    # and keep them out of the donor set for hidden and mirrored walls.
+    for face in result.facades:
+        view = equipment_views.get(face.index)
+        if view is None:
+            continue
+        shape = (min(1800, round(960*height/face.length)), 960)
+        if shape[0] < 2:
+            continue
+        samples = _wall_samples(face, [view], height, shape)
+        if samples:
+            _, _, image, weights = samples[0]
+            add_equipment(result, face, view, image, weights)
     if reference:
         for facade, shape, _ in observations:
             sampled = sample_reference_wall(facade, height, reference, _wall_points, (shape[0]*2, shape[1]*2))

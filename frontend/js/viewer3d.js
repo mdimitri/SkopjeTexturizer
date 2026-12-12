@@ -379,10 +379,16 @@ export class Viewer3D {
             [endU, endV, neighborDepth], [u, v, neighborDepth]], u === endU ? 0.79 : 0.88);
         }
       };
-      closeEdge(u1, v0, u1, v1, grid.get(`${u1},${v0}`)?.offset_m || 0);
-      closeEdge(u0, v1, u1, v1, grid.get(`${u0},${v1}`)?.offset_m || 0);
-      if (u0 === 0) closeEdge(u0, v0, u0, v1, 0);
-      if (v0 === 0) closeEdge(u0, v0, u1, v0, 0);
+      const next = grid.get(`${u1},${v0}`);
+      // Inset wings already meet the neighboring wall at their intersection.
+      if (next || !showFit || !facade.joined_corners) {
+        closeEdge(u1, v0, u1, v1, next?.offset_m || 0);
+      }
+      if (v1 !== 1 || !facade.joined_corners) {
+        closeEdge(u0, v1, u1, v1, grid.get(`${u0},${v1}`)?.offset_m || 0);
+      }
+      if (u0 === 0 && !facade.joined_corners) closeEdge(u0, v0, u0, v1, 0);
+      if (v0 === 0 && !facade.joined_corners) closeEdge(u0, v0, u1, v0, 0);
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));

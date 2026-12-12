@@ -347,6 +347,21 @@ def fit_wall_panel_colors(facade, colors, wall_mask, elements, height, pitch_m):
             "fallback_panels": len(panels)-len(measured)-inferred}
 
 
+def _column_pitch(seed, seeds, length, height, nominal):
+    """Prefer a measured cadence only with at least two agreeing storey gaps."""
+    column = [e.v for e in seeds if e.category == seed.category
+              and e.surface_offset_m == seed.surface_offset_m
+              and abs(e.u-seed.u)*length <= min(.22, seed.width*.25)
+              and .7 <= e.width/seed.width <= 1.4]
+    gaps = np.diff(sorted(column))
+    gaps = gaps[(gaps >= .78*nominal) & (gaps <= 1.22*nominal)]
+    if len(gaps) >= 2:
+        median = float(np.median(gaps))
+        if (abs(gaps-median)*height <= .16).sum() > len(gaps)/2:
+            return median
+    return nominal
+
+
 def repeat_reference_openings(elements, facade, height, evidence, pitch_m):
     """Continue confirmed columns with whole openings where every image is occluded."""
     if not pitch_m:
@@ -361,11 +376,13 @@ def repeat_reference_openings(elements, facade, height, evidence, pitch_m):
     rows, cols = evidence.shape
     additions = []
     for seed in sorted(seeds, key=lambda e: -e.v):
+        pitch = _column_pitch(seed, seeds, facade.length, height, pitch_m / height)
         half_u = seed.width / (2 * facade.length)
         half_v = seed.height / (2 * height)
         peers = [
             e for e in seeds
             if e.category == seed.category and e.source_observation_id != seed.source_observation_id
+            and e.surface_offset_m == seed.surface_offset_m
             and abs(e.u - seed.u) < max(.017, half_u * .65)
             and .55 <= e.width / seed.width <= 1.6
             and .65 * pitch <= abs(e.v - seed.v) <= 1.35 * pitch

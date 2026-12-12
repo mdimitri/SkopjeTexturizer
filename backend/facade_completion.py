@@ -42,6 +42,31 @@ def _bay_samples(coverage, u, v0, v1, pitch_u):
     return np.s_[top:bottom, left:right]
 
 
+def _floor_index(v, floors):
+    return next((i for i, (_, top) in enumerate(floors) if v < top), len(floors) - 1)
+
+
+def _hidden_center(local, face, floors, floor, family, u, width, height, wall_height):
+    """Anchor a missing bay only to tight same-family clusters on this wall."""
+    v0, v1 = floors[floor]
+    v = v0 + .53 * (v1-v0)
+    peers = [e for e in local if e.family == family and .65*width <= e.width <= 1.5*width
+             and .65*height <= e.height <= 1.5*height]
+    column = [e for e in peers if abs(e.u-u)*face.length < min(.55, width*.45)]
+    if len({_floor_index(e.v, floors) for e in column}) >= 2:
+        xs = [e.u for e in column]
+        x = float(np.median(xs))
+        if np.ptp(xs)*face.length < .28 and width/2 <= x*face.length <= face.length-width/2:
+            u = x
+    row = [e for e in peers if v0 <= e.v < v1]
+    if len(row) >= 2 and np.ptp([e.u for e in row])*face.length > width:
+        ys = [e.v for e in row]
+        y = float(np.median(ys))
+        if np.ptp(ys)*wall_height < .25 and v0 + height/(2*wall_height) <= y <= v1 - height/(2*wall_height):
+            v = y
+    return u, v
+
+
 def _extra_donors(building, face, u, pitch, floor, floors, local, examples):
     """Look along the row, then use an equivalent wall on the same building."""
     v0, v1 = floors[floor]
@@ -74,12 +99,12 @@ def _extra_donors(building, face, u, pitch, floor, floors, local, examples):
                 and abs(e.u - center) * face.length < 0.48 * pitch
                 and abs(e.v - (v0 + v1) / 2) <= 2.5 * (v1 - v0)]
         for family in ("window", "projection") if floor == 0 else ("projection", "window"):
-            donors = repeated(pool, family, lambda e: int(e.v * len(floors)))
+            donors = repeated(pool, family, lambda e: _floor_index(e.v, floors))
             if len(donors) >= 2:
                 return donors
 
     nearby = [e for e in local if abs(e.u - u) * face.length <= 2.1 * pitch and e.family == "window"]
-    if len(nearby) >= 3 and len({int(e.v * len(floors)) for e in nearby}) >= 2:
+    if len(nearby) >= 3 and len({_floor_index(e.v, floors) for e in nearby}) >= 2:
         donors = repeated(nearby, "window", lambda e: round(e.u * face.length / pitch))
         if len(donors) >= 3:
             return donors
@@ -140,7 +165,8 @@ def complete_wall(building, face, coverage, image, existing, examples, *, expand
     if face.length >= 2.7 and face.pieces:
         local = [e for e in examples if e.facade_index == face.index]
         columns, pitch = _column_grid(face.length, local)
-        floors = sorted({(p.v0, p.v1) for p in face.pieces})
+        edges = face.floor_edges_v
+        floors = list(zip(edges, edges[1:])) or sorted({(p.v0, p.v1) for p in face.pieces})
         for floor, (v0, v1) in enumerate(floors):
             floor_height = (v1 - v0) * building.height
             if floor_height < 1.8:
@@ -151,7 +177,7 @@ def complete_wall(building, face, coverage, image, existing, examples, *, expand
                     occupied += 1
                     continue
                 same_column = [e for e in local if abs(e.u - u) * face.length <= 0.42 * pitch]
-                repeated = len({int(e.v * len(floors)) for e in same_column}) >= 2
+                repeated = len({_floor_index(e.v, floors) for e in same_column}) >= 2
                 area = _bay_samples(coverage, u, v0, v1, pitch / face.length)
                 seen = coverage[area]
                 supplemental = []
@@ -189,7 +215,7 @@ def complete_wall(building, face, coverage, image, existing, examples, *, expand
                             unresolved += 1
                             continue
                 balconies = [e for e in same_column if e.family == "projection"]
-                distinct_balconies = len({int(e.v * len(floors)) for e in balconies})
+                distinct_balconies = len({_floor_index(e.v, floors) for e in balconies})
                 family = "projection" if floor >= 1 and distinct_balconies >= 2 else "window"
                 donors = balconies if family == "projection" else []
                 if family == "window":
@@ -208,7 +234,8 @@ def complete_wall(building, face, coverage, image, existing, examples, *, expand
                 height = float(np.clip(donor.height, 0.65, 0.66 * floor_height))
                 asset = _closest_model(family, width, height)
                 rgb = np.clip(donor.color_rgb, [24, 34, 43], [125, 139, 151]).tolist()
-                center_u, center_v = u, v0 + 0.53 * (v1 - v0)
+                center_u, center_v = _hidden_center(
+                    local, face, floors, floor, family, u, width, height, building.height)
                 if supplemental:
                     located = None if retry_only else _locate_visible_opening(
                         coverage, image, appearance, u, pitch / face.length, v0, v1,
@@ -248,14 +275,28 @@ def complete_wall(building, face, coverage, image, existing, examples, *, expand
     )
 
 
-def complete_facades(building, visibility, colors, appearance=None, retry_appearance=None):
+def complete_facades(building, visibility, colors, appearance=None, retry_appearance=None, *, stacks=None):
     """Keep observed blanks and fill bays from independently observed patterns."""
+    stacks = stacks or {}
     examples = [item for item in building.facade_elements if item.source != "inferred"
                 and item.mount == "facade" and item.family in ("window", "projection")]
     if not eligible_for_completion(building, examples):
         return
     totals = dict.fromkeys(FacadeCompletion.model_fields, 0)
     for face in building.facades:
+        if face.index in stacks:
+            details, observed, inferred = stacks[face.index]
+            building.facade_elements = [
+                e for e in building.facade_elements
+                if e.facade_index != face.index or e.source == "manual" or e.mount != "facade"
+                or not any(abs(e.u-p.u)*face.length < (e.width+p.width)/2
+                           and abs(e.v-p.v)*building.height < (e.height+p.height)/2 for p in details)
+            ]
+            building.facade_elements.extend(details)
+            totals["bays"] += observed + inferred
+            totals["observed_elements"] += observed
+            totals["inferred_elements"] += inferred
+            continue
         existing = [e for e in building.facade_elements if e.facade_index == face.index and e.mount == "facade"]
         added, counts = complete_wall(building, face, visibility[face.index], colors.get(face.index), existing, examples,
                                      appearance=appearance.get(face.index) if appearance is not None else None,

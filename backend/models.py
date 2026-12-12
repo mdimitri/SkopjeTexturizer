@@ -92,6 +92,11 @@ class FacadeInfo(BaseModel):
     main_color_rgb: Optional[List[int]] = None
     color_vote_confidence: float = 0.0
     pieces: List[FacadePiece] = Field(default_factory=list)
+    floor_edges_v: List[float] = Field(default_factory=list)  # ascending, before depth subdivisions
+    wing_offset_m: float = 0.
+    depth_inliers: int = 0
+    depth_donor_face: Optional[int] = None
+    joined_corners: bool = False
 
 
 class FacadeReliefSection(BaseModel):
@@ -99,7 +104,7 @@ class FacadeReliefSection(BaseModel):
     u1: float = Field(ge=0, le=1)
     v0: float = Field(ge=0, le=1)
     v1: float = Field(ge=0, le=1)
-    offset_m: float = Field(ge=-3, le=3)
+    offset_m: float = Field(ge=-6, le=6)
     source_camera_ids: List[str] = Field(default_factory=list)
 
 
