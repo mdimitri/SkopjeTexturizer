@@ -28,6 +28,7 @@ from .facade_periodic import fit_repetition
 from .facade_symmetric import fit_unclassified
 from .facade_mass import EXTRA, SCALE, fit_wings
 from .facade_end import fit_end
+from .facade_compact import fit_compact
 from .facade_finishes import match_edges
 from .facade_frontage import frontage
 from .facade_equipment import add_equipment
@@ -746,7 +747,18 @@ def reconstruct_building_facades(
         residential_layouts = fit_unclassified(result, levels, candidates, stacks)
         equipment_views.update({w.face.index: w.view for w, _ in residential_layouts})
     if levels >= 4 and result.tags.get("building") in {"apartments", "residential", "hotel", "dormitory"}:
+        if (not reference and levels >= 6 and len(result.facades) == 4
+                and all(12 <= f.length <= 1.35 * height for f in result.facades)
+                and max(f.length for f in result.facades) < 1.3 * min(f.length for f in result.facades)):
+            residential_layouts = fit_compact(
+                result, levels,
+                lambda f: _wall_samples(f, views, height, (min(800, round(480 * height / f.length)), 480)),
+                stacks,
+            )
+            equipment_views.update({w.face.index: w.view for w, _ in residential_layouts})
         for face in result.facades:
+            if face.index in stacks:
+                continue
             if (reference and face.index in reference.face_labels) or face.coverage < .18 or face.length < 6:
                 continue
             if (not reference and levels >= 6 and height >= 14 and face.coverage >= .25

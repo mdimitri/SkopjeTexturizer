@@ -83,7 +83,7 @@ class Wall:
             )
         )
 
-    def opening(self, x, y, width, height, kind="Window", *, inferred=False):
+    def opening(self, x, y, width, height, kind="Window", *, inferred=False, panes=None):
         roi = np.s_[
             max(0, round(y - height * 0.45)) : round(y + height * 0.45),
             max(0, round(x - width * 0.45)) : round(x + width * 0.45),
@@ -100,8 +100,9 @@ class Wall:
         balcony = kind == "Balcony"
         self.box(x, y, width, height, FRAME, 0.05, kind, observed)
         self.box(x, y, width * 0.91, height * 0.9, shade, 0.075)
-        if width > 0.37 * self.pitch:
-            self.box(x, y, width * 0.036, height * 0.92, FRAME, 0.095)
+        count = panes or (2 if width > 0.37 * self.pitch else 1)
+        for i in range(1, count):
+            self.box(x + width * (i / count - 0.5), y, width * 0.036, height * 0.92, FRAME, 0.095)
         if balcony:
             for side in (-1, 1):
                 self.box(x + side * width * 0.48, y, width * 0.055, height, FRAME, 0.33)
