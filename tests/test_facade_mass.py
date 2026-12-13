@@ -3,12 +3,39 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from backend.facade_layouts import extend_layouts
 from backend.facade_mass import fit_wings, roof_lines, skyline
-from backend.facade_wings import floating_panels, mass_profile
+from backend.facade_wings import floating_panels, mass_profile, terrace_returns
 from backend.models import FacadeInfo
 
 
 class WingTest(unittest.TestCase):
+    def test_return_balconies_follow_the_inward_walls_only(self):
+        w = SimpleNamespace(w=600, face=SimpleNamespace(length=44))
+        bays = [(0, 40, True, 40), (110, 160, True, 40), (440, 490, True, 40), (560, 600, True, 40)]
+        depths = np.full(600, 4.0)
+        depths[175:425] = -3.5
+        self.assertEqual(terrace_returns(w, bays, depths), {110: (175, 1, 4.0), 440: (425, -1, 4.0)})
+        self.assertEqual(terrace_returns(w, bays, depths * 0.4), {})
+
+    def test_opposite_eaves_and_protected_rear(self):
+        stacks = {}
+        layout = fit_wings(self.b, self.f, 8, [(10, SimpleNamespace(id="view"), self.rgb, self.mask)], stacks)
+        rear = FacadeInfo(index=0, p0=[36, -15], p1=[0, -15], normal=[0, -1], length=36, coverage=0.65)
+        self.b.facades = [rear, self.f]
+        self.b.facade_elements = []
+        extend_layouts(self.b, [layout], stacks)
+        self.assertFalse(rear.roof_spans)
+        rear.coverage = 0
+        extend_layouts(self.b, [layout], stacks)
+        self.assertEqual(rear.depth_donor_face, self.f.index)
+        self.assertTrue(all(e.source == "inferred" for e in stacks[0][0]))
+        for front, back in zip(self.f.roof_spans, reversed(rear.roof_spans), strict=True):
+            self.assertAlmostEqual(front.u0 + back.u1, 1)
+            self.assertEqual(front.left_m, back.right_m)
+            self.assertEqual(front.right_m, back.left_m)
+            self.assertEqual(front.offset_m, back.offset_m)
+
     def test_paired_wings_require_matching_stacks_and_roof(self):
         w = SimpleNamespace(w=600, height=28, pitch=42, face=SimpleNamespace(length=44))
         roof = [(0, 170, 31, 29), (170, 433, 26, 26), (433, 600, 29, 31)]

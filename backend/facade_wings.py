@@ -3,6 +3,62 @@
 import numpy as np
 
 
+def terrace_returns(w, stacks, depths):
+    """Find the inward balcony on a projecting wing flanking a deep step."""
+    returns = {}
+    scale = w.w / w.face.length
+    for edge in np.flatnonzero(abs(np.diff(depths)) > 5) + 1:
+        sign = 1 if depths[edge - 1] > depths[edge] else -1
+        front = depths[edge - 1 if sign == 1 else edge]
+        if front < 3:
+            continue
+        # A gap between the last visible rail and the break includes
+        # foreshortened side-wall pixels on an oblique camera.
+        candidates = []
+        for a, b, balcony, _ in stacks:
+            gap = (edge - b if sign == 1 else a - edge) / scale
+            if balcony and 0 <= gap <= 4 and abs(depths[(a + b) // 2] - front) < 0.7:
+                candidates.append((gap, a, b))
+        if not candidates:
+            continue
+        _, a, b = min(candidates)
+        if min(edge, w.w - edge) < 2 * scale:
+            continue
+        returns[a] = (int(edge), sign, front)
+    return returns
+
+
+def wrap_terrace(w, a, b, corner, cy, pitch, shade, base):
+    """Extend slab, parapet and handrail around a corner in wall-local axes."""
+    edge, sign, front = corner
+    scale = w.w / w.face.length
+    reach = 1.05 * scale
+    end = edge + sign * reach
+    start = b if sign == 1 else a
+    depth = next(s.offset_m for s in w.face.relief_sections if s.u0 <= (a + b) / 2 / w.w < s.u1)
+    run = min(4.5, max(2.4, (b - a) / scale))
+
+    def part(x, width, y, height, offset, length, tint):
+        w.box(x, cy + y * pitch, width, height * pitch, tint, length)
+        w.details[-1].surface_offset_m = float(offset)
+
+    for y, h, offset, thickness, tint in (
+        (0.36, 0.095, 0, 1.05, base * 0.86),
+        (0.22, 0.21, 0.92, 0.13, shade),
+        (0.08, 0.035, 0.95, 0.08, shade * 0.75),
+    ):
+        part((start + end) / 2, abs(end - start), y, h, depth + offset, thickness, tint)
+        # Take the slab back to the return wall; the rail follows its outside edge.
+        side = reach if offset == 0 else thickness * scale
+        part(end - sign * side / 2, side, y, h, front - run, run + depth + offset - front, tint)
+    if abs(start - edge) >= 1 and depth > front:
+        part((start + edge) / 2, abs(start - edge), 0.36, 0.095, front, depth - front, base * 0.86)
+    part(edge + sign * reach / 2, reach, 0.22, 0.21, front - run, 0.13, shade)
+    # Glazing behind the side parapet, with a central mullion.
+    part(edge + sign * 0.025 * scale, 0.05 * scale, -0.02, 0.72, front - run * 0.91, run * 0.82, base * 0.54)
+    part(edge + sign * 0.05 * scale, 0.1 * scale, -0.02, 0.72, front - run * 0.5, 0.1, base)
+
+
 def paired_wings(w, roof, stacks, labels):
     """Require opposing pitches, a lower link and repeated flanking openings."""
     width = w.w

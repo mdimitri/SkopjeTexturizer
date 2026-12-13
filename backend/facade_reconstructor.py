@@ -798,7 +798,7 @@ def reconstruct_building_facades(
     # and keep them out of the donor set for hidden and mirrored walls.
     for face in result.facades:
         view = equipment_views.get(face.index)
-        if view is None:
+        if view is None or (face.roof_spans and face.depth_donor_face is not None):
             continue
         shape = (min(1800, round(960*height/face.length)), 960)
         if shape[0] < 2:

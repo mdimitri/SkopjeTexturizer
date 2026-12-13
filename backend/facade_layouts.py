@@ -393,6 +393,31 @@ def fit_layout(building, face, levels, samples, stacks):
 def extend_layouts(building, layouts, stacks):
     for source, module in layouts:
         if source.face.roof_spans:
+            front = source.face
+            for rear in building.facades:
+                if (
+                    rear.roof_spans
+                    or rear.coverage >= 0.30
+                    or np.dot(front.normal, rear.normal) > -0.99
+                    or not 0.88 < rear.length / front.length < 1.14
+                ):
+                    continue
+                support = stacks[rear.index][0] if rear.index in stacks else building.facade_elements
+                if _supported_fraction(rear, support, building.height) >= 0.10:
+                    continue
+                stacks[rear.index] = _mirror(front, rear, stacks[front.index])
+                rear.roof_spans = [
+                    s.model_copy(
+                        update={
+                            "u0": 1 - s.u1,
+                            "u1": 1 - s.u0,
+                            "left_m": s.right_m,
+                            "right_m": s.left_m,
+                        }
+                    )
+                    for s in reversed(front.roof_spans)
+                ]
+                break
             continue
         for target in building.facades:
             if target.index in stacks or target.relief_sections:

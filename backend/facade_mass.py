@@ -8,7 +8,7 @@ from scipy.ndimage import median_filter
 from scipy.signal import find_peaks
 
 from .facade_layouts import Wall, color
-from .facade_wings import floating_panels, mass_profile
+from .facade_wings import floating_panels, mass_profile, terrace_returns, wrap_terrace
 from .models import RoofSpan
 
 
@@ -211,6 +211,7 @@ def paint(w, y, roof, spans):
     stacks = sorted(stacks + extras)
     cuts = {0, width}
     roof, stacks, depths = mass_profile(w, roof, stacks, labels)
+    returns = terrace_returns(w, stacks, depths)
     hanging = floating_panels(w, labels, stacks, roof)
     # The eave was originally back-projected onto the footprint plane.
     # Remove the residual apparent rise of large forward projections.
@@ -320,9 +321,13 @@ def paint(w, y, roof, spans):
             w.box(x, cy + 0.22 * p, b - a, 0.21 * p, shade, 0.13, "Balcony")
             w.details[-1].surface_offset_m += 0.92
             for sign in (-1, 1):
+                if a in returns and sign == returns[a][1]:
+                    continue
                 w.box(x + sign * 0.47 * (b - a), cy + 0.22 * p, 0.06 * (b - a), 0.22 * p, shade, 1.0)
             w.box(x, cy + 0.08 * p, b - a, 0.035 * p, shade * 0.75, 0.08)
             w.details[-1].surface_offset_m += 0.95
+            if a in returns:
+                wrap_terrace(w, a, b, returns[a], cy, p, shade, base)
     for e in w.details:
         e.v *= EXTRA
         if hanging[min(width - 1, int(e.u * width))]:

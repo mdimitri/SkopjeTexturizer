@@ -258,8 +258,9 @@ export class Viewer3D {
 
     for (const facade of b.facades || []) {
       group.add(this._createFacadeWall(b.id, facade, h, showFit));
-      if (showFit && facade.roof_spans?.length) {
-        group.add(this._createRoofWings(b.id, facade, h));
+      if (showFit && facade.roof_spans?.length && facade.depth_donor_face == null) {
+        const rear = b.facades.find(f => f.depth_donor_face === facade.index && f.roof_spans?.length);
+        group.add(this._createRoofWings(b.id, facade, h, rear));
       }
     }
 
@@ -352,15 +353,18 @@ export class Viewer3D {
     return group;
   }
 
-  _createRoofWings(buildingId, facade, deck) {
-    // Loft each measured eave onto the common deck. The unseen return
-    // behind the eave is approximate and ends on the flat inner roof.
-    const { p0, p1, normal } = facade;
+  _createRoofWings(buildingId, facade, deck, rear) {
+    // Mirrored eaves share one continuous slab even on a tapered footprint.
+    // An unpaired eave still terminates on the flat inner roof.
     const vertices = [], colors = [];
-    const point = (u, y, d) => [
-      p0[0] + (p1[0] - p0[0]) * u + normal[0] * d, y,
-      -(p0[1] + (p1[1] - p0[1]) * u + normal[1] * d),
-    ];
+    const point = (u, y, d, opposite = false) => {
+      const { p0, p1, normal } = opposite ? rear : facade;
+      const t = opposite ? 1 - u : u;
+      return [
+        p0[0] + (p1[0] - p0[0]) * t + normal[0] * d, y,
+        -(p0[1] + (p1[1] - p0[1]) * t + normal[1] * d),
+      ];
+    };
     const tint = new THREE.Color();
     const quad = (a, b, c, d, shade) => {
       for (const v of [a, b, c, a, c, d]) {
@@ -370,24 +374,27 @@ export class Viewer3D {
     };
     for (const s of facade.roof_spans) {
       const { u0, u1, left_m: l, right_m: r, offset_m: depth, color_rgb: rgb } = s;
-      const block = (front, back, y0, y1, top0, top1) => {
-        const a = point(u0, y0, front), b = point(u1, y1, front);
-        const c = point(u1, top1, front), d = point(u0, top0, front);
-        const e = point(u0, y0, back), f = point(u1, y1, back);
-        const g = point(u1, top1, back), j = point(u0, top0, back);
-        quad(a,b,c,d,1); quad(e,f,g,j,.8);
+      const block = (front, back, y0, y1, top0, top1, far = false) => {
+        const join = rear && back == null;
+        const depthAtBack = back ?? (join ? front : -4.5);
+        const a = point(u0, y0, front, far), b = point(u1, y1, front, far);
+        const c = point(u1, top1, front, far), d = point(u0, top0, front, far);
+        const e = point(u0, y0, depthAtBack, far || join), f = point(u1, y1, depthAtBack, far || join);
+        const g = point(u1, top1, depthAtBack, far || join), j = point(u0, top0, depthAtBack, far || join);
+        quad(a,b,c,d,1); quad(e,f,g,j,join ? 1 : .8);
         quad(a,e,j,d,.72); quad(b,f,g,c,.72);
         quad(d,c,g,j,1.12); quad(a,b,f,e,.56);
       };
       tint.setHex((rgb[0] << 16) | (rgb[1] << 8) | rgb[2]);
       if (s.overhang_m) {
         block(depth+s.overhang_m, depth, s.soffit_m, s.soffit_m, l-.32, r-.32);
+        if (rear) block(depth+s.overhang_m, depth, s.soffit_m, s.soffit_m, l-.32, r-.32, true);
         const base = facade.main_color_rgb;
         tint.setHex((base[0] << 16) | (base[1] << 8) | base[2]);
       }
-      block(depth, -4.5, deck, deck, l-.32, r-.32);
+      block(depth, null, deck, deck, l-.32, r-.32);
       tint.setHex(0x59606a);
-      block(s.canopy_m, -4.5, l-.32, r-.32, l, r);
+      block(s.canopy_m, null, l-.32, r-.32, l, r);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
