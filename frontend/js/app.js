@@ -216,6 +216,12 @@ async function openRegionPicker(initialBounds = null) {
 }
 
 const captureCountInput = document.getElementById("input-captures-per-building");
+const captureWorkers = document.getElementById("input-capture-workers");
+captureWorkers.value = localStorage.getItem("skopje.captureWorkers") || "1";
+if (!captureWorkers.validity.valid) captureWorkers.value = "1";
+captureWorkers.addEventListener("change", () => {
+  if (captureWorkers.validity.valid) localStorage.setItem("skopje.captureWorkers", captureWorkers.value);
+});
 const captureWaitInput = document.getElementById("input-capture-wait");
 const capturePauseMinInput = document.getElementById("input-capture-pause-min");
 const capturePauseMaxInput = document.getElementById("input-capture-pause-max");
@@ -232,6 +238,7 @@ function captureCount() {
 }
 
 function captureTimingConfig() {
+  if (!captureWorkers.reportValidity()) throw new Error("Enter 1 to 12 Chrome processes.");
   for (const input of [captureWaitInput, capturePauseMinInput, capturePauseMaxInput]) {
     if (!input.reportValidity()) throw new Error("Enter valid capture timing values.");
   }
@@ -242,6 +249,7 @@ function captureTimingConfig() {
     throw new Error("Pause max must be at least Pause min.");
   }
   return {
+    capture_workers: captureWorkers.valueAsNumber,
     capture_wait_seconds: captureWaitInput.valueAsNumber,
     capture_pause_min_seconds: capturePauseMinInput.valueAsNumber,
     capture_pause_max_seconds: capturePauseMaxInput.valueAsNumber,
@@ -362,6 +370,7 @@ function getExtraViews() {
 async function capturePlannedCameras() {
   try {
     const count = captureCount();
+    captureTimingConfig();
     const result = await api.createCapturePlan(count);
     state.hydrateFromServer(await api.getState());
     onFullHydrate();
@@ -372,7 +381,7 @@ async function capturePlannedCameras() {
     openModal("Capture Street View", `
       <p class="region-hint">${count} target views per building, with extra views for long and multi-faceted buildings. ${result.remaining_count} missing or black views and ${result.recapture_count} saved views in this plan.</p>
       <label class="field"><span><input id="chk-recapture-saved" type="checkbox" ${result.recapture_count ? "" : "disabled"} /> Recapture saved views too</span></label>
-      <p class="muted">Failed recaptures keep their saved images. Chrome opens when capture starts.</p>`, [
+      <p class="muted">Up to ${captureWorkers.valueAsNumber} Chrome processes will open. Failed recaptures keep their saved images.</p>`, [
       { label: "Start Capture & Load", cls: "btn-primary", onClick: async (close) => {
         const recapture = document.getElementById("chk-recapture-saved").checked;
         if (!result.remaining_count && !recapture) {
@@ -380,7 +389,6 @@ async function capturePlannedCameras() {
           return;
         }
         const cfg = getPipelineConfig(null, ["capture"]);
-        Object.assign(cfg, captureTimingConfig());
         cfg.capture_plan_path = result.plan_path;
         cfg.views_per_building = count;
         cfg.recapture_saved = recapture;
@@ -707,6 +715,7 @@ function renderJobStatus(job) {
   document.getElementById("btn-plan-cameras").disabled = !canCapture;
   document.getElementById("btn-capture-plan").disabled = !canCapture;
   captureCountInput.disabled = !canCapture;
+  captureWorkers.disabled = !canCapture;
   updateExtraViewsButton(canCapture);
   document.getElementById("chk-stage-capture").disabled = !canCapture;
 

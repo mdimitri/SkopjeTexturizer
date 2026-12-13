@@ -303,7 +303,7 @@ class PipelineJobManager:
         manifest_path = capture_dir / "manifest.csv"
         restricted_area = camera_clearance_area(buildings)
         await self.emit_log(
-            "info", f"Requesting {len(pending)} views in Chrome, including {len(recapture_ids)} recaptures.",
+            "info", f"Requesting {len(pending)} views across up to {min(req.capture_workers, len(pending))} Chrome processes, including {len(recapture_ids)} recaptures.",
         )
 
         async def _record_progress(current: int, total: int, message: str, record: Optional[Dict[str, Any]]) -> None:
@@ -345,6 +345,7 @@ class PipelineJobManager:
                 (req.capture_pause_min_seconds, req.capture_pause_max_seconds), 0, 0, str(capture_dir),
                 progress_cb=_progress,
                 control_cb=_control,
+                workers=req.capture_workers,
                 include_indices=pending.keys(),
                 recapture_indices={planned[cid]["idx"] for cid in recapture_ids},
             ),

@@ -29,6 +29,9 @@ import random
 import re
 import sys
 import tempfile
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from queue import Empty, Queue
 import time
 import urllib.parse
 import urllib.request
@@ -118,11 +121,12 @@ def output_path(place, heading, pitch, out):
     return out
 
 
-def open_browser(p, size):
+def open_browser(p, size, worker=0):
     w, h = (int(x) for x in size.lower().split("x"))
-    PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+    profile = PROFILE_DIR if not worker else PROFILE_DIR.with_name(f"{PROFILE_DIR.name}_{worker+1}")
+    profile.mkdir(parents=True, exist_ok=True)
     ctx = p.chromium.launch_persistent_context(
-        user_data_dir=str(PROFILE_DIR),
+        user_data_dir=str(profile),
         channel="chrome",            # use your installed Google Chrome
         headless=False,
         viewport={"width": w, "height": h},
@@ -243,6 +247,7 @@ def batch(
     control_cb: Optional[Callable[[], bool]] = None,
     include_indices=None,
     recapture_indices=(),
+    workers=1,
 ):
     """Capture every point in a JSON file (format: {"area":..., "points":[{idx,lat,lon,heading,pitch,fov,...}]})."""
     data = json.loads(Path(json_path).read_text(encoding="utf-8"))
@@ -257,7 +262,7 @@ def batch(
     folder = Path(out_dir) if out_dir else CAPTURE_DIR / re.sub(r"[^A-Za-z0-9]+", "_", Path(json_path).stem).strip("_")
     folder.mkdir(parents=True, exist_ok=True)
     manifest = folder / "manifest.csv"
-    new_manifest = not manifest.exists()
+    new_manifest = not manifest.exists() or manifest.stat().st_size == 0
     completed_files = set()
     if manifest.exists():
         with manifest.open(newline="", encoding="utf-8-sig") as old_mf:
@@ -270,59 +275,70 @@ def batch(
 
     delay_label = f"{delay[0]:g}–{delay[1]:g}" if isinstance(delay, tuple) else f"{delay:g}"
     print(f"{area}: {len(points)} points -> {folder}  (pause {delay_label}s between views)")
-    with tempfile.TemporaryDirectory(dir=folder) as temporary, sync_playwright() as p, \
-            manifest.open("a", newline="", encoding="utf-8") as mf:
+    if not 1 <= workers <= 12:
+        raise ValueError("Chrome processes must be between 1 and 12.")
+    jobs = Queue()
+    abort = threading.Event()
+    publish = threading.RLock()
+    finished = 0
+
+    def stopped():
+        return abort.is_set() or (control_cb is not None and control_cb())
+
+    def report(message, record=None):
+        nonlocal finished
+        with publish:
+            finished += 1
+            if progress_cb:
+                progress_cb(finished, len(points), message, record)
+
+    seen = set()
+    for pos, pt in enumerate(points, start):
+        idx = int(pt.get("idx", pos))
+        if idx in seen:
+            raise ValueError(f"Duplicate capture index {idx}")
+        seen.add(idx)
+        bid = pt.get("osm_building_id", "")
+        basename = f"{idx:04d}_{bid}" if bid else f"{idx:04d}"
+        png = folder / f"{basename}.png"
+        out = png if png.name in completed_files else folder / f"{basename}.jpg"
+        saved = out.name in completed_files
+        if saved and idx not in recapture_indices:
+            report(f"Already captured {out.name}")
+        else:
+            jobs.put((pt, idx, bid, out, saved))
+
+    count = min(workers, jobs.qsize())
+    if not count or stopped():
+        return
+    with tempfile.TemporaryDirectory(dir=folder) as temporary, manifest.open("a", newline="", encoding="utf-8") as mf:
         w = csv.writer(mf)
         if new_manifest:
             w.writerow(["idx", "file", "lat", "lon", "heading", "pitch", "fov", "osm_building_id",
                         "pano_lat", "pano_lng", "pano_heading", "pano_pitch", "pano_fov",
                         "is_street_view", "final_url", "captured_at"])
-        ctx, page = open_browser(p, size)
-        for n, pt in enumerate(points, 1):
-            if n > 1:
-                remaining = capture_delay_seconds(delay)
-                while remaining > 0:
-                    if control_cb and control_cb():
-                        ctx.close()
-                        return
-                    interval = min(0.2, remaining)
-                    time.sleep(interval)
-                    remaining -= interval
-            if control_cb and control_cb():
-                break
-            idx = pt.get("idx", start + n - 1)
-            bid = pt.get("osm_building_id", "")
-            basename = f"{int(idx):04d}_{bid}" if bid else f"{int(idx):04d}"
-            out = folder / f"{basename}.jpg"
-            old_png = folder / f"{basename}.png"
-            if old_png.exists() and old_png.name in completed_files:
-                out = old_png
-            has_good_image = out.name in completed_files
-            if has_good_image and idx not in recapture_indices:
-                print(f"[{n}/{len(points)}] idx {idx}: already saved, skipping")
-                if progress_cb:
-                    progress_cb(n, len(points), f"Already captured {out.name}", None)
-                continue
+            mf.flush()
+
+        def capture_one(page, pt, idx, bid, out, has_good_image):
             staged = Path(temporary) / out.name
             lat, lng = float(pt["lat"]), float(pt.get("lon", pt.get("lng")))
             heading = float(pt.get("heading", 0))
             pitch = float(pt.get("pitch", 0))
             fov = float(pt.get("fov", 90))
-            print(f"[{n}/{len(points)}] idx {idx}: {lat:.6f},{lng:.6f} h={heading:g} p={pitch:g} fov={fov:g}")
+            print(f"idx {idx}: {lat:.6f},{lng:.6f} h={heading:g} p={pitch:g} fov={fov:g}")
             black = False
             try:
-                _, final = shoot(page, lat, lng, heading, pitch, fov, staged, clean, wait, control_cb)
+                _, final = shoot(page, lat, lng, heading, pitch, fov, staged, clean, wait, stopped)
             except BlackCaptureError as exc:
                 black, final = True, exc.final_url
             except Exception as e:
                 if page.is_closed() or "has been closed" in str(e):
                     raise RuntimeError("The Street View Chrome window was closed. Completed images are saved; start capture again to resume.") from e
-                if control_cb and control_cb():
+                if stopped():
                     return
                 print(f"  Failed: {e}")
-                if progress_cb:
-                    progress_cb(n, len(points), f"Capture failed for {bid or idx}: {e}", None)
-                continue
+                report(f"Capture failed for {bid or idx}: {e}")
+                return
             pano = parse_final_url(final)
             # Google snaps to the nearest panorama, which can be metres away from
             # the requested point, so the camera may miss the facade. Re-aim at it.
@@ -342,18 +358,17 @@ def batch(
                     print(f"  Panorama is off the requested point; re-aiming heading {heading:g} -> {want:.1f}")
                     remaining = capture_delay_seconds(delay) if isinstance(delay, tuple) else delay / 2
                     while remaining > 0:
-                        if control_cb and control_cb():
-                            ctx.close()
+                        if stopped():
                             return
                         interval = min(0.2, remaining)
                         time.sleep(interval)
                         remaining -= interval
                     try:
-                        _, final = shoot(page, pano["pano_lat"], pano["pano_lng"], want, want_pitch, want_fov, staged, clean, wait, control_cb)
+                        _, final = shoot(page, pano["pano_lat"], pano["pano_lng"], want, want_pitch, want_fov, staged, clean, wait, stopped)
                     except BlackCaptureError as exc:
                         black, final = True, exc.final_url
                     except Exception as e:
-                        if control_cb and control_cb():
+                        if stopped():
                             return
                         if page.is_closed() or "has been closed" in str(e):
                             raise RuntimeError("The Street View Chrome window was closed. Completed images are saved; start capture again to resume.") from e
@@ -362,31 +377,63 @@ def batch(
             if pano is None:
                 print("  Note: not Street View here (no imagery nearby?)")
             if has_good_image and (black or pano is None):
-                if progress_cb:
-                    progress_cb(n, len(points), f"Recapture failed for {out.name}. Kept the saved image.",
-                                {"replacement_failed": True})
-                continue
+                report(f"Recapture failed for {out.name}. Kept the saved image.", {"replacement_failed": True})
+                return
             if not staged.is_file():
-                continue
-            staged.replace(out)
-            pv = pano or {}
-            w.writerow([idx, out.name, lat, lng, heading, pitch, fov, bid,
-                        pv.get("pano_lat"), pv.get("pano_lng"), pv.get("pano_heading"),
-                        pv.get("pano_pitch"), pv.get("pano_fov"), pano is not None,
-                        final, datetime.now().isoformat(timespec="seconds")])
-            mf.flush()
-            if progress_cb:
-                message = f"Black capture {n}/{len(points)}" if black else f"Captured view {n}/{len(points)}"
-                progress_cb(n, len(points), message, {
-                    "idx": idx, "file": out.name, "image_path": str(out),
-                    "lat": lat, "lon": lng, "heading": heading, "pitch": pitch, "fov": fov,
-                    "osm_building_id": bid,
-                    "pano_lat": pv.get("pano_lat"), "pano_lng": pv.get("pano_lng"),
-                    "pano_heading": pv.get("pano_heading"), "pano_pitch": pv.get("pano_pitch"),
-                    "pano_fov": pv.get("pano_fov"), "is_street_view": pano is not None,
-                    "width": 1600, "height": 900,
-                })
-        ctx.close()
+                report(f"No image for {out.name}")
+                return
+            # Publish each replacement and its metadata together. The callback
+            # reloads the CSV, so another worker must not append during that read.
+            with publish:
+                staged.replace(out)
+                pv = pano or {}
+                w.writerow([idx, out.name, lat, lng, heading, pitch, fov, bid,
+                            pv.get("pano_lat"), pv.get("pano_lng"), pv.get("pano_heading"),
+                            pv.get("pano_pitch"), pv.get("pano_fov"), pano is not None,
+                            final, datetime.now().isoformat(timespec="seconds")])
+                mf.flush()
+                report(("Black capture " if black else "Captured ") + out.name, {
+                        "idx": idx, "file": out.name, "image_path": str(out),
+                        "lat": lat, "lon": lng, "heading": heading, "pitch": pitch, "fov": fov,
+                        "osm_building_id": bid,
+                        "pano_lat": pv.get("pano_lat"), "pano_lng": pv.get("pano_lng"),
+                        "pano_heading": pv.get("pano_heading"), "pano_pitch": pv.get("pano_pitch"),
+                        "pano_fov": pv.get("pano_fov"), "is_street_view": pano is not None,
+                        "width": 1600, "height": 900,
+                    })
+
+        def worker(number):
+            # Playwright's sync API and its browser belong to this thread.
+            try:
+                with sync_playwright() as p:
+                    ctx, page = open_browser(p, size, number)
+                    try:
+                        first = True
+                        while not stopped():
+                            try:
+                                job = jobs.get_nowait()
+                            except Empty:
+                                break
+                            remaining = 0 if first else capture_delay_seconds(delay)
+                            first = False
+                            while remaining > 0:
+                                if stopped():
+                                    return
+                                interval = min(.2, remaining)
+                                time.sleep(interval)
+                                remaining -= interval
+                            if not stopped():
+                                capture_one(page, *job)
+                    finally:
+                        ctx.close()
+            except Exception:
+                abort.set()
+                raise
+
+        with ThreadPoolExecutor(max_workers=count, thread_name_prefix="capture") as pool:
+            futures = [pool.submit(worker, i) for i in range(count)]
+            for future in futures:
+                future.result()
     print(f"Done. Images and manifest.csv are in {folder}")
 
 

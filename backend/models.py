@@ -235,6 +235,7 @@ class PipelineRunRequest(BaseModel):
     building_ids: Optional[List[str]] = None
     capture_plan_path: Optional[str] = None
     views_per_building: Optional[int] = Field(default=None, ge=1, le=12)
+    capture_workers: int = Field(default=1, ge=1, le=12, strict=True)
     capture_wait_seconds: float = Field(default=6.0, ge=0.0, le=60.0)
     capture_pause_min_seconds: float = Field(default=3.0, ge=0.0, le=300.0)
     capture_pause_max_seconds: float = Field(default=5.0, ge=0.0, le=300.0)

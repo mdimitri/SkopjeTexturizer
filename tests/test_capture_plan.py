@@ -1,6 +1,7 @@
 import csv
 import json
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -91,6 +92,40 @@ class CapturePlanTest(unittest.TestCase):
                 self.assertEqual([p["idx"] for p in restored["points"]], list(range(9)))
                 self.assertEqual(sum(p["in_capture_limit"] for p in restored["points"]), 9)
                 self.assertEqual(restored["points"][0]["lat"], original["points"][0]["lat"])
+
+    def test_parallel_capture_splits_work_and_resumes(self):
+        barrier = threading.Barrier(2, timeout=5)
+        progress = []
+
+        def shoot(page, lat, lng, heading, pitch, fov, image, *args):
+            barrier.wait()  # Both independent workers must be active.
+            Image.new("RGB", (24, 24), (160, 170, 190)).save(image)
+            return "", "https://www.google.com/maps/@41.98,21.48,3a,80y,294h,97t/data=!3m7!1e1!"
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(streetview_capture, "sync_playwright", MagicMock()),
+            patch.object(streetview_capture, "open_browser", side_effect=lambda *a: (MagicMock(), MagicMock())) as launch,
+            patch.object(streetview_capture, "shoot", side_effect=shoot),
+        ):
+            plan = Path(tmp) / "plan.json"
+            plan.write_text(json.dumps({"points": [{"idx": i, "lat": 42, "lon": 21} for i in range(6)]}))
+            args = (str(plan), True, "24x24", 0, 0, 0, 0, tmp)
+            indices = {0, 2, 4, 5}
+
+            def check_progress(current, total, message, record):
+                with (Path(tmp) / "manifest.csv").open(newline="") as stream:
+                    rows = list(csv.DictReader(stream))
+                self.assertEqual(len(rows), current)
+                self.assertEqual(rows[-1]["file"], record["file"])
+                progress.append((current, total))
+
+            streetview_capture.batch(*args, workers=2, include_indices=indices, progress_cb=check_progress)
+            self.assertEqual(progress, [(1,4), (2,4), (3,4), (4,4)])
+            streetview_capture.batch(*args, workers=2, include_indices=indices)
+            self.assertEqual(sorted(call.args[2] for call in launch.call_args_list), [0, 1])
+            with (Path(tmp) / "manifest.csv").open(newline="") as stream:
+                self.assertEqual(sorted(int(row["idx"]) for row in csv.DictReader(stream)), sorted(indices))
 
     def test_failed_recapture_preserves_image_and_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
