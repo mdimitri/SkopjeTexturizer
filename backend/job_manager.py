@@ -341,7 +341,8 @@ class PipelineJobManager:
             self.executor,
             partial(
                 capture_batch,
-                str(plan_path), True, "1600x900", 6.0, (3.0, 5.0), 0, 0, str(capture_dir),
+                str(plan_path), True, "1600x900", req.capture_wait_seconds,
+                (req.capture_pause_min_seconds, req.capture_pause_max_seconds), 0, 0, str(capture_dir),
                 progress_cb=_progress,
                 control_cb=_control,
                 include_indices=pending.keys(),

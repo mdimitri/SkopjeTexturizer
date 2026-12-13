@@ -216,6 +216,9 @@ async function openRegionPicker(initialBounds = null) {
 }
 
 const captureCountInput = document.getElementById("input-captures-per-building");
+const captureWaitInput = document.getElementById("input-capture-wait");
+const capturePauseMinInput = document.getElementById("input-capture-pause-min");
+const capturePauseMaxInput = document.getElementById("input-capture-pause-max");
 const facadeMaxDistance = document.getElementById("facade-max-distance");
 const facadeDistanceValue = document.getElementById("facade-max-distance-value");
 facadeMaxDistance.addEventListener("input", () => {
@@ -226,6 +229,23 @@ let captureRegion = "";
 function captureCount() {
   if (!captureCountInput.reportValidity()) throw new Error("Enter 1 to 12 captures per building.");
   return captureCountInput.valueAsNumber;
+}
+
+function captureTimingConfig() {
+  for (const input of [captureWaitInput, capturePauseMinInput, capturePauseMaxInput]) {
+    if (!input.reportValidity()) throw new Error("Enter valid capture timing values.");
+  }
+  if (capturePauseMaxInput.valueAsNumber < capturePauseMinInput.valueAsNumber) {
+    capturePauseMaxInput.setCustomValidity("Pause max must be at least Pause min.");
+    capturePauseMaxInput.reportValidity();
+    capturePauseMaxInput.setCustomValidity("");
+    throw new Error("Pause max must be at least Pause min.");
+  }
+  return {
+    capture_wait_seconds: captureWaitInput.valueAsNumber,
+    capture_pause_min_seconds: capturePauseMinInput.valueAsNumber,
+    capture_pause_max_seconds: capturePauseMaxInput.valueAsNumber,
+  };
 }
 
 async function prepareCapturePlan() {
@@ -360,6 +380,7 @@ async function capturePlannedCameras() {
           return;
         }
         const cfg = getPipelineConfig(null, ["capture"]);
+        Object.assign(cfg, captureTimingConfig());
         cfg.capture_plan_path = result.plan_path;
         cfg.views_per_building = count;
         cfg.recapture_saved = recapture;
@@ -758,6 +779,7 @@ function getPipelineConfig(overrideBuildingIds = null, overrideStages = null) {
     optimize_camera: true,
     match_height: true,
     views_per_building: stages.includes("capture") ? captureCountInput.valueAsNumber : null,
+    ...(stages.includes("capture") ? captureTimingConfig() : {}),
   };
 }
 

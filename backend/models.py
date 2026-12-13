@@ -235,6 +235,9 @@ class PipelineRunRequest(BaseModel):
     building_ids: Optional[List[str]] = None
     capture_plan_path: Optional[str] = None
     views_per_building: Optional[int] = Field(default=None, ge=1, le=12)
+    capture_wait_seconds: float = Field(default=6.0, ge=0.0, le=60.0)
+    capture_pause_min_seconds: float = Field(default=3.0, ge=0.0, le=300.0)
+    capture_pause_max_seconds: float = Field(default=5.0, ge=0.0, le=300.0)
     recapture_saved: bool = False
     facade_max_distance_m: float = Field(default=100.0, ge=5.0, le=100.0)
     stages: List[str] = Field(
