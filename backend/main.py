@@ -34,7 +34,7 @@ from .models import (
     SaveSessionRequest,
     FacadeElementPlacement,
 )
-from .region_boxes import router as region_boxes_router
+from .region_boxes import _validate_bounds, router as region_boxes_router
 from .region_captures import (
     bind_capture_plan, configure_capture_plan, has_pending_capture, load_capture_dataset, load_plan_cameras, plan_camera_id,
 )
@@ -129,15 +129,10 @@ async def api_load_dataset(req: DatasetConfigRequest) -> Dict[str, Any]:
 
 @app.post("/api/region/osm")
 async def api_select_region(req: RegionBoundsRequest) -> Dict[str, Any]:
-    """Load every OSM building in a small user-drawn map rectangle."""
-    if not (-90 <= req.south < req.north <= 90 and -180 <= req.west < req.east <= 180):
-        raise HTTPException(status_code=400, detail="Draw a valid rectangle on the map.")
+    bounds = _validate_bounds(req)
     center_lat = (req.south + req.north) * 0.5
     width_m = (req.east - req.west) * 111320.0 * max(0.1, abs(math.cos(math.radians(center_lat))))
     height_m = (req.north - req.south) * 111320.0
-    if width_m > 2000 or height_m > 2000 or width_m * height_m > 2_000_000:
-        raise HTTPException(status_code=400, detail="Select a smaller region (up to 2 km wide and tall).")
-    bounds = {"south": req.south, "west": req.west, "north": req.north, "east": req.east}
     proj = LocalProjection(center_lat, (req.west + req.east) * 0.5)
     await job_manager.stop_and_wait()
     workspace.cameras = {}

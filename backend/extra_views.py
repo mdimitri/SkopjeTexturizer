@@ -142,10 +142,8 @@ def extra_plan(state, req, save=False):
     plan = json.loads(path.read_text(encoding="utf-8"))
     points = plan["points"]
     saved = plan.get("region_bounds")
-    if saved and any(
-        round(saved[k], 5) != round(state.meta["region_bounds"][k], 5)
-        for k in ("south", "west", "north", "east")
-    ):
+    from .region_boxes import same_region
+    if saved and not same_region(saved, state.meta["region_bounds"]):
         raise ValueError("The saved plan belongs to a different work area.")
     weak = weak_facades(state, req.building_ids, req.facade_max_distance_m)
     buildings = list(state.buildings.values())

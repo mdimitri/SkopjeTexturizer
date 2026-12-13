@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
 
+from shapely.geometry import Polygon
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
@@ -25,24 +26,51 @@ class SaveRegionBoxRequest(BaseModel):
     overwrite: bool = False
 
 
-def _validate_bounds(bounds: RegionBoundsRequest) -> Dict[str, float]:
+def _validate_bounds(bounds: RegionBoundsRequest) -> Dict[str, Any]:
     values = (bounds.south, bounds.west, bounds.north, bounds.east)
     if not all(math.isfinite(value) for value in values):
         raise HTTPException(status_code=400, detail="Region bounds must be finite coordinates.")
     if not (-90 <= bounds.south < bounds.north <= 90 and -180 <= bounds.west < bounds.east <= 180):
-        raise HTTPException(status_code=400, detail="Draw a valid rectangle on the map.")
+        raise HTTPException(status_code=400, detail="Draw a valid area on the map.")
 
     center_lat = (bounds.south + bounds.north) * 0.5
     width_m = (bounds.east - bounds.west) * 111320.0 * max(0.1, abs(math.cos(math.radians(center_lat))))
     height_m = (bounds.north - bounds.south) * 111320.0
     if width_m > 2000 or height_m > 2000 or width_m * height_m > 2_000_000:
         raise HTTPException(status_code=400, detail="Select a smaller region (up to 2 km wide and tall).")
-    return {
-        "south": bounds.south,
-        "west": bounds.west,
-        "north": bounds.north,
-        "east": bounds.east,
-    }
+    result = dict(zip(("south", "west", "north", "east"), values))
+    if bounds.polygon:
+        points = bounds.polygon
+        if not all(math.isfinite(x) for pt in points for x in pt):
+            raise HTTPException(400, "Invalid map coordinates.")
+        poly = Polygon(points)
+        if not poly.is_valid or poly.area <= 0 or len(set(points)) != len(points):
+            raise HTTPException(400, "Use distinct corners and avoid crossing edges.")
+        if any(abs(a-b) > 1e-8 for a,b in zip(poly.bounds, values)):
+            raise HTTPException(400, "Selection corners do not match the map bounds.")
+        if bounds.shape == "rectangle" and len(points) != 4:
+            raise HTTPException(400, "A rectangle needs four corners.")
+        result.update(polygon=[list(pt) for pt in points], shape=bounds.shape or "polygon")
+    elif bounds.shape == "polygon":
+        raise HTTPException(400, "Draw at least three corners.")
+    return result
+
+
+def same_region(a, b):
+    if any(round(a[k], 5) != round(b[k], 5) for k in ("south", "west", "north", "east")):
+        return False
+    if not a.get("polygon") or not b.get("polygon"):
+        return not a.get("polygon") and not b.get("polygon")
+    return Polygon(a["polygon"]).equals(Polygon(b["polygon"]))
+
+
+def select_buildings(buildings, bounds):
+    """Reuse the OSM tile cache, retaining whole footprints with positive overlap."""
+    if not bounds.get("polygon"):
+        return buildings
+    area = Polygon(bounds["polygon"])
+    return [b for b in buildings if len(b.footprint_latlon) >= 3 and
+            area.intersection(Polygon(b.footprint_latlon).buffer(0)).area > 0]
 
 
 def _region_id(name: str) -> str:

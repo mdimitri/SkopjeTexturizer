@@ -224,6 +224,8 @@ class DatasetConfigRequest(BaseModel):
 
 
 class RegionBoundsRequest(BaseModel):
+    polygon: Optional[List[tuple[float, float]]] = Field(default=None, min_length=3, max_length=1000)
+    shape: Optional[Literal["rectangle", "polygon"]] = None
     south: float
     west: float
     north: float

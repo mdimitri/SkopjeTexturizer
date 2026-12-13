@@ -1,3 +1,4 @@
+import { areaEditor } from "./area_editor.mjs";
 /**
  * SkopjeTexturizer Studio Controller
  * Wires 3D/2D viewers, non-blocking pipeline controls, Undo/Redo, Save/Restore/Clear,
@@ -88,23 +89,23 @@ async function openRegionPicker(initialBounds = null) {
   }
   pickedRegionBounds = initialBounds || state.meta?.region_bounds || null;
   openModal("Choose a Skopje region", `
-    <p class="region-hint">This is the OpenStreetMap building map of Skopje. Zoom in to see building outlines, pan to your area, and draw a small rectangle. Saved boxes live in <code>work/regions/</code>.</p>
+    <p class="region-hint">Draw a rectangle or polygon with the map tools. Click the first polygon point to finish. Drag corners to resize, the center to move, or the orange handle to rotate a rectangle. Click a polygon edge to add a point. Right-click a point to remove it.</p>
     <div class="region-saved-row">
       <label class="field"><span>Saved work areas</span><select id="select-saved-region-box" aria-label="Saved work areas"></select></label>
-      <button id="btn-load-saved-region-box" class="btn btn-secondary" type="button">Load Box</button>
-      <button id="btn-delete-saved-region-box" class="btn btn-ghost-danger" type="button">Delete Saved Box</button>
+      <button id="btn-load-saved-region-box" class="btn btn-secondary" type="button">Load Area</button>
+      <button id="btn-delete-saved-region-box" class="btn btn-ghost-danger" type="button">Delete Saved Area</button>
     </div>
     <div id="region-map" class="region-map"></div>
-    <div class="region-map-note"><span id="region-selection-note" class="muted">Draw a rectangle to continue. Keep it under 2 km wide and tall.</span><span>Scroll to zoom · Drag to pan · Draw Rectangle</span></div>
+    <div class="region-map-note"><span id="region-selection-note" class="muted">Draw a rectangle or polygon to continue.</span><button type="button" class="btn btn-secondary" id="clear-region-shape">Clear shape</button></div>
     <div class="region-save-row">
       <input id="input-region-box-name" type="text" maxlength="80" placeholder="Name this work area" aria-label="Name this work area" />
-      <button id="btn-save-region-box" class="btn btn-secondary" type="button">Save Current Box</button>
+      <button id="btn-save-region-box" class="btn btn-secondary" type="button">Save Area</button>
     </div>
     <p class="muted">Loading OSM buildings replaces the current workspace.</p>`, [
       { label: "Load OSM Buildings", cls: "btn-primary", onClick: async (close) => {
-        if (!pickedRegionBounds) { toast("Draw a rectangle or load a saved box first.", "error"); return; }
+        if (!pickedRegionBounds) { toast("Draw or load a work area first.", "error"); return; }
         const bounds = { ...pickedRegionBounds };
-        if (!window.confirm("Download OSM buildings for this rectangle and replace the current workspace?")) return;
+        if (!window.confirm("Download OSM buildings for this area and replace the current workspace?")) return;
         try {
           const next = await api.loadRegion(bounds);
           state.hydrateFromServer(next);
@@ -128,8 +129,8 @@ async function openRegionPicker(initialBounds = null) {
     map.addLayer(drawn);
     L.control.scale({ metric: true, imperial: false }).addTo(map);
     map.addControl(new L.Control.Draw({
-      draw: { polygon: false, polyline: false, circle: false, circlemarker: false, marker: false, rectangle: true },
-      edit: { featureGroup: drawn, edit: false, remove: true },
+      draw: { polygon: { allowIntersection: false }, polyline: false, circle: false, circlemarker: false, marker: false, rectangle: true },
+      edit: false,
     }));
     const note = document.getElementById("region-selection-note");
     const nameInput = document.getElementById("input-region-box-name");
@@ -137,28 +138,29 @@ async function openRegionPicker(initialBounds = null) {
     const loadSavedButton = document.getElementById("btn-load-saved-region-box");
     const deleteSavedButton = document.getElementById("btn-delete-saved-region-box");
 
-    function setSelection(bounds, name = "") {
-      pickedRegionBounds = bounds ? { ...bounds } : null;
-      drawn.clearLayers();
+    const selectArea = areaEditor(map, drawn, (bounds, kind) => {
+      pickedRegionBounds = bounds;
       if (!bounds) {
-        note.textContent = "Draw a rectangle to continue. Keep it under 2 km wide and tall.";
+        note.textContent = "Draw a rectangle or polygon to continue.";
         return;
       }
-      const rect = L.rectangle([[bounds.south, bounds.west], [bounds.north, bounds.east]], {
-        color: "#1675d1", weight: 2, fillOpacity: 0.1,
-      });
-      drawn.addLayer(rect);
-      map.fitBounds(rect.getBounds(), { padding: [24, 24] });
-      note.textContent = `Selected ${bounds.south.toFixed(5)}, ${bounds.west.toFixed(5)} to ${bounds.north.toFixed(5)}, ${bounds.east.toFixed(5)}${name ? ` · ${name}` : ""}.`;
+      const label = kind === "rectangle" ? "Rectangle" : "Polygon (" + bounds.polygon.length + " points)";
+      note.textContent = label + " / " + Math.round((bounds.east-bounds.west)*111320*
+        Math.cos((bounds.south+bounds.north)*Math.PI/360)) + " m wide by " +
+        Math.round((bounds.north-bounds.south)*111320) + " m tall. Keep bounds under 2 km per side.";
+    });
+    function setSelection(bounds, name = "") {
       nameInput.value = name;
+      selectArea(bounds);
     }
+    document.getElementById("clear-region-shape").onclick = () => setSelection(null);
 
     function fillSavedOptions(selectedId = "") {
       savedSelect.replaceChildren();
       if (!savedRegions.length) {
         const option = document.createElement("option");
         option.value = "";
-        option.textContent = "No saved boxes yet";
+        option.textContent = "No saved areas yet";
         savedSelect.appendChild(option);
       }
       for (const region of savedRegions) {
@@ -174,11 +176,6 @@ async function openRegionPicker(initialBounds = null) {
 
     fillSavedOptions();
     if (pickedRegionBounds) setSelection(pickedRegionBounds);
-    map.on(L.Draw.Event.CREATED, (ev) => {
-      const b = ev.layer.getBounds();
-      setSelection({ south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() });
-    });
-    map.on(L.Draw.Event.DELETED, () => setSelection(null));
     loadSavedButton.onclick = () => {
       const region = savedRegions.find((item) => item.id === savedSelect.value);
       if (!region) return;
@@ -196,13 +193,13 @@ async function openRegionPicker(initialBounds = null) {
       } catch (err) { toast(err.message, "error"); }
     };
     document.getElementById("btn-save-region-box").onclick = async () => {
-      if (!pickedRegionBounds) { toast("Draw or load a rectangle before saving it.", "error"); return; }
+      if (!pickedRegionBounds) { toast("Draw or load an area before saving it.", "error"); return; }
       const name = nameInput.value.trim();
       if (!name) { toast("Enter a name for this work area.", "error"); return; }
       const existing = savedRegions.find((item) => item.name.toLowerCase() === name.toLowerCase());
       const prompt = existing
-        ? `Replace the saved work area “${existing.name}” with the current rectangle?`
-        : `Save this rectangle as “${name}” in work/regions/?`;
+        ? `Replace the saved work area “${existing.name}” with the current area?`
+        : `Save this area as “${name}” in work/regions/?`;
       if (!window.confirm(prompt)) return;
       try {
         const result = await api.saveRegionBox(name, pickedRegionBounds, Boolean(existing));

@@ -8,6 +8,7 @@ from shapely.geometry import Point
 from .capture_metadata import inspect_capture_image
 from .capture_planner import CAPTURE_LAYOUT_VERSION, build_capture_plan, camera_clearance_area, save_capture_plan
 from .config import BASE_DIR
+from .region_boxes import same_region
 from .manifest_loader import load_manifest
 from .models import CameraCapture
 
@@ -142,16 +143,16 @@ def position_plan_camera(cam, point, projection, restricted_area):
 def find_region_captures(bounds, projection, buildings):
     """Match new plans on OSM cache bounds and legacy plans on their building set."""
     building_ids = {b.id for b in buildings}
-    keys = ("south", "west", "north", "east")
-    bounds_key = tuple(f"{bounds[key]:.5f}" for key in keys)
     best = None
     for path in sorted(PLAN_ROOT.glob("skopje_region_*.json"), reverse=True):
         try:
             plan = json.loads(path.read_text(encoding="utf-8"))
             saved_bounds = plan.get("region_bounds")
             if saved_bounds:
-                if tuple(f"{saved_bounds[key]:.5f}" for key in keys) != bounds_key:
+                if not same_region(saved_bounds, bounds):
                     continue
+            elif bounds.get("polygon"):
+                continue
             elif (
                 {point.get("osm_building_id") for point in plan["points"]} != building_ids
                 or not (BASE_DIR / "captures" / path.stem).is_dir()

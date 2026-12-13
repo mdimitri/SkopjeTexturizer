@@ -21,6 +21,7 @@ from .geometry import compute_visibility_links
 from .models import JobStatus, PipelineRunRequest, PipelineStageProgress
 from .osm_client import fetch_osm_buildings, fetch_osm_buildings_in_bounds
 from .manifest_loader import load_manifest
+from .region_boxes import select_buildings
 from .region_captures import (
     bind_capture_plan, configure_capture_plan, find_region_captures, has_pending_capture,
     load_plan_cameras, plan_camera_id, position_plan_camera,
@@ -408,6 +409,7 @@ class PipelineJobManager:
             buildings = await fetch_osm_buildings_in_bounds(
                 bounds, self.state.projection, progress_cb=_prog
             )
+            buildings = select_buildings(buildings, region_bounds)
         else:
             buildings = await fetch_osm_buildings(
                 list(self.state.cameras.values()),

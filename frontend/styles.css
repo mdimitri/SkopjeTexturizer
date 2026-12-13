@@ -785,3 +785,10 @@ html, body {
   }
   .inspector-section { min-width: 280px; flex: 1; }
 }
+
+.area-handle { box-sizing: border-box; border: 2px solid white; border-radius: 50%; display: grid;
+  place-items: center; background: #1675d1; color: white; font: bold 18px/1 system-ui;
+  box-shadow: 0 1px 5px #10233988; cursor: grab; }
+.area-handle.area-move { background: #163155; }
+.area-handle.area-rotate { background: #b24909; }
+.area-handle.area-point { border-radius: 3px; }
