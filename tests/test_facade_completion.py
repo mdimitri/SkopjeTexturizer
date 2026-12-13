@@ -55,3 +55,31 @@ class FacadeCompletionTest(unittest.TestCase):
         atlas = photo_assist(base, colors, weights, colors[0])
         self.assertGreater(float(atlas[24, 12, 0]), 140)
         self.assertTrue(np.all(atlas[:, 24:] == base[:, 24:]))
+
+    def test_complete_facades_uses_stack_openings_for_unobserved_side_walls(self):
+        side_bands = [
+            FacadePiece(u0=0, u1=1, v0=i / 4, v1=(i + 1) / 4, color_rgb=[180, 180, 178])
+            for i in range(4)
+        ]
+        front = FacadeInfo(index=0, p0=[0, 0], p1=[40, 0], length=40, normal=[0, 1], coverage=0.7, pieces=side_bands)
+        side = FacadeInfo(index=1, p0=[40, 0], p1=[40, -18], length=18, normal=[1, 0], coverage=0.0, pieces=side_bands)
+        building = BuildingPrism(
+            id="block_side", footprint_latlon=[], footprint_local=[], centroid_local=[0, 0],
+            height=12.8, levels=4, tags={"building": "apartments"}, facades=[front, side], facade_elements=[],
+        )
+        stack_items = [
+            FacadeElementPlacement(
+                id="f-w", model_id="grid-Window", category="Window", family="window", facade_index=0,
+                u=0.25, v=0.375, width=1.6, height=1.4, source="fitted", color_rgb=[55, 70, 82],
+                source_camera_ids=["cam-1"],
+            ),
+            FacadeElementPlacement(
+                id="f-b", model_id="grid-Balcony", category="Balcony", family="projection", facade_index=0,
+                u=0.5, v=0.375, width=2.4, height=1.2, source="inferred", color_rgb=[160, 155, 145],
+            ),
+        ]
+        vis = {0: np.ones((40, 40), dtype=bool), 1: np.zeros((40, 40), dtype=bool)}
+        complete_facades(building, vis, {}, stacks={0: (stack_items, 1, 1)})
+        side_els = [e for e in building.facade_elements if e.facade_index == 1]
+        self.assertTrue(any(e.family == "window" for e in side_els))
+        self.assertTrue(any(e.family == "projection" for e in side_els))

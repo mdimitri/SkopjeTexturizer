@@ -733,26 +733,11 @@ def paint(w, y, roof, spans, *, bay_depths=None, samples=None, contributing_ids=
                 edge_hits = np.flatnonzero(np.abs(np.diff(depths)) >= 1.0)
                 if len(edge_hits):
                     sym_edge = int(edge_hits[0] + 1)
-                    # When depth-aligned reprojection yields as many or more stacks, prefer its
-                    # parallax-corrected positions and enforce bilateral symmetry.
-                    sym_rect = _symmetrize_stacks(rect_stacks, width, sym_edge)
-                    if len(sym_rect) >= len(stacks):
-                        stacks = sym_rect
-                    else:
-                        merged = list(stacks)
-                        for rs in rect_stacks:
-                            if not any(not (rs[1] <= s[0] + 3 or rs[0] >= s[1] - 3) for s in merged):
-                                merged.append(rs)
-                        stacks = _symmetrize_stacks(merged, width, sym_edge)
+                    stacks = _symmetrize_stacks(_retain_columns(rect_stacks, stacks), width, sym_edge)
             else:
-                # Per-bay: adopt depth-aligned stacks when they capture at least as many verticals.
-                merged = []
-                for lo, hi, _, _ in roof:
-                    old_b = [s for s in stacks if lo <= (s[0] + s[1]) / 2 < hi]
-                    new_b = [s for s in rect_stacks if lo <= (s[0] + s[1]) / 2 < hi]
-                    merged.extend(new_b if len(new_b) >= len(old_b) else old_b)
-                stacks = sorted(merged)
+                stacks = _retain_columns(rect_stacks, stacks)
 
+    stacks = _bridge_visible_gaps(stacks, signal(w.gray, w.mask, y), w.mask)
     # Infer verticals inside genuinely unobservable columns from the same bay's measured rhythm.
     stacks = _complete_occluded_stacks(w, stacks, roof, y)
     if is_symmetric:
@@ -763,13 +748,26 @@ def paint(w, y, roof, spans, *, bay_depths=None, samples=None, contributing_ids=
     returns = terrace_returns(w, stacks, depths)
     hanging = floating_panels(w, labels, stacks, roof)
     # The eave was originally back-projected onto the footprint plane.
-    # Remove the residual apparent rise of large forward projections.
+    # Remove the residual apparent rise of large forward projections without
+    # pushing a physically taller wing eave below a recessed central roof.
     if hasattr(w.view, "params") and not bay_depths:
         params = w.view.params
         distance = np.dot(np.array([params["x"], params["z"]]) - w.face.p0, w.face.normal)
+        cam_y = float(params.get("y", 2.5))
+        recessed_top = max(
+            (max(left, right) for lo, hi, left, right in roof if depths[(lo + hi) // 2] < -0.5),
+            default=None,
+        )
         adjusted = []
         for lo, hi, left, right in roof:
-            drop = min(0.1 * w.height, max(0, depths[lo] - 1.5) * 0.8 * w.height / max(distance, 1))
+            d_mid = float(depths[(lo + hi) // 2])
+            drop = min(
+                0.08 * w.height,
+                max(0.0, d_mid - 1.5) * 0.45 * max(0.0, w.height - cam_y) / max(distance, 1.0),
+            )
+            if recessed_top is not None and d_mid > 0.5 and min(left, right) > recessed_top:
+                margin = min(0.6, 0.5 * (min(left, right) - recessed_top))
+                drop = min(drop, max(0.0, min(left, right) - (recessed_top + margin)))
             adjusted.append((lo, hi, left - drop, right - drop))
         roof = adjusted
     for a, b, balcony, _ in stacks:
@@ -896,6 +894,90 @@ def _merit(wall, fit, face, score):
     return float(fit[0] * np.sqrt(wall.mask.mean()) * (max(score, 1.0) ** 0.08) * extent * density)
 
 
+def _bridge_visible_gaps(stacks, energy, mask):
+    """Continue a measured window rhythm only across a local edge response."""
+    added = []
+    for first, middle, last in zip(stacks, stacks[1:], stacks[2:]):
+        if any(s[2] for s in (first, middle, last)):
+            continue
+        x, y, z = [(a+b)/2 for a, b, _, _ in (first, middle, last)]
+        step, gap = sorted((y-x, z-y))
+        if not 22 <= step <= 52 or abs(gap-2*step) > .46*step:
+            continue
+        left, right = (first, middle) if y-x > z-y else (middle, last)
+        center = round((left[0]+left[1]+right[0]+right[1])/4)
+        half = min(12, round(step*.29), center-left[1]-3, right[0]-center-3)
+        if half < 5 or any(a <= center <= b for a,b,_,_ in added):
+            continue
+        band = slice(center-half, center+half)
+        if energy[band].mean() >= 5 and mask[:, band].mean(1).sum() >= 60:
+            added.append((center-half, center+half, False, middle[3]))
+    return sorted(stacks + added)
+
+
+def _retain_columns(rectified, original):
+    """Prefer parallax-corrected positions without replacing whole bays by count."""
+    merged = list(rectified)
+    for a, b, balcony, pitch in original:
+        if all((b <= lo + 2 or a >= hi - 2) and abs(a+b-lo-hi) >= 38
+               for lo, hi, _, _ in merged):
+            merged.append((a, b, balcony, pitch))
+    return sorted(merged)
+
+
+def _local_shift(primary, other, a, b, visible):
+    """Align the local recess instead of assuming that it lies on the roof plane."""
+    rows = np.flatnonzero(visible)
+    y0 = int(rows[0])
+    y1 = min(y0+140, int(rows[-1]))
+    x0, x1 = max(0, a-30), min(primary.w, b+30)
+    patch = other.gray[y0:y1, x0:x1]
+    left, top = max(0, x0-6*SCALE), max(0, y0-3*SCALE)
+    search = primary.gray[top:y1+3*SCALE, left:x1+6*SCALE]
+    scores = cv2.matchTemplate(search, patch, cv2.TM_CCOEFF_NORMED)
+    _, peak, _, (dx, dy) = cv2.minMaxLoc(scores)
+    shift = left+dx-x0
+    if peak < .52 or primary.mask[top+dy:top+dy+y1-y0, a+shift:b+shift].mean() < .5:
+        return 0
+    return shift
+
+
+def _merge_view_columns(primary, spans, candidates):
+    """Retain locally periodic openings that lost a whole-wall comparison."""
+    merged = list(spans)
+    proposals = []
+    for other, fit in candidates:
+        if other is primary:
+            continue
+        # A cropped photograph can support a stack without showing the roof.
+        local = fit[-1] if fit else detect(other.gray, other.mask, other.mask.argmax(0))
+        for a, b, strength in local:
+            visible = other.mask[:, a:b].mean(axis=1) > .6
+            if visible.sum() < 76:
+                continue
+            lag, corr = pitch_for(other, a, b)
+            if corr < .22 or (visible[lag:] & visible[:-lag]).sum() < lag:
+                continue
+            quality = corr * min(strength, 25) * visible.mean()**.5
+            shift = _local_shift(primary, other, a, b, visible)
+            proposals.append((quality, other, a+shift, b+shift, strength, shift))
+
+    provenance = []
+    for _, other, a, b, strength, shift in sorted(proposals, key=lambda x: (-x[0], x[1].view.id)):
+        x = (a+b)//2
+        if any(lo-9 <= x <= hi+9 or abs(lo+hi-2*x) < 38 for lo, hi, _ in merged):
+            continue
+        left = max([a] + [hi+3 for _,hi,_ in merged if hi < x])
+        right = min([b] + [lo-3 for lo,_,_ in merged if lo > x])
+        if right-left < max(10, .72*(b-a)):
+            continue
+        merged.append((left, right, strength))
+        provenance.append((left, right, other.view.id))
+        for channel in ("gray", "rgb", "mask"):
+            getattr(primary, channel)[:, left:right] = getattr(other, channel)[:, left-shift:right-shift]
+    return sorted(merged), provenance
+
+
 def fit_wings(building, face, levels, samples, stacks):
     sample_list = list(samples)
     if not sample_list:
@@ -911,15 +993,20 @@ def fit_wings(building, face, levels, samples, stacks):
             # Prefer the multi-view composite when it covers more of the facade cleanly.
             candidates.append((_merit(fused_wall, fused_fit, face, fused_sample[0]) * 1.15, fused_wall, fused_fit, True))
 
+    crops = []
     for score, view, img, mask in sample_list:
         wall = Wall(building, face, levels, (score, view, img, mask))
         fit = propose(wall)
+        crops.append((wall, fit))
         if fit:
             candidates.append((_merit(wall, fit, face, score), wall, fit, False))
 
     if not candidates:
         return
     _, w, (_, y, roof, spans), is_fused = max(candidates, key=lambda item: item[0])
+
+    w.building = building
+    spans, provenance = _merge_view_columns(w, spans, crops)
 
     # Measure multi-view 3D bay depths directly from parallax when distinct camera positions exist.
     bays = [(lo, hi) for lo, hi, _, _ in roof]
@@ -934,5 +1021,10 @@ def fit_wings(building, face, levels, samples, stacks):
         samples=sample_list if len(sample_list) >= 2 else None,
         contributing_ids=contributing_ids if is_fused else None,
     )
+    for detail in w.details:
+        for lo, hi, camera in provenance:
+            if lo <= detail.u * w.w < hi:
+                detail.source_camera_ids = [camera]
+                break
     stacks[face.index] = w.result()
     return w, None

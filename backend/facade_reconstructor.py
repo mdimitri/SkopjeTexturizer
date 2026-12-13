@@ -382,7 +382,7 @@ def _extended_walls(face, views, height):
     shape = round(height * SCALE), round(face.length * SCALE)
     points = _wall_points(face, height * EXTRA, (round(shape[0] * EXTRA), shape[1]))
     for score, view, _, weight in _wall_samples(face, views, height, shape, independent=False)[:12]:
-        if (weight > 0).mean() < .08:
+        if (weight > 0).mean() < .065:
             continue
         uv, depth = project_points(points.reshape(-1, 3), view.params)
         x, y = uv.T.astype(np.float32).reshape(2, *points.shape[:2])

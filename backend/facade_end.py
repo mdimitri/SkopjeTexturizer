@@ -327,4 +327,34 @@ def fit_end(building, front, rear, sides, stacks):
                 if e.facade_index != corner.index or e.source == "manual" or e.mount != "facade"
             ]
     continue_finish(w.face, finish)
+    # Mirror the fitted short end onto an unobserved opposite end wall of matching length.
+    for other_face in building.facades:
+        if (
+            other_face.index in stacks
+            or other_face.coverage >= 0.15
+            or other_face.roof_spans
+            or np.dot(w.face.normal, other_face.normal) > -0.98
+            or not (0.85 <= other_face.length / max(w.face.length, 0.1) <= 1.15)
+        ):
+            continue
+        other_face.main_color_rgb = w.face.main_color_rgb
+        other_face.floor_edges_v = list(w.face.floor_edges_v)
+        other_face.pieces = [
+            p.model_copy(update={"u0": 1.0 - p.u1, "u1": 1.0 - p.u0, "coverage": 0.0})
+            for p in reversed(w.face.pieces)
+        ]
+        mirrored_items = [
+            e.model_copy(
+                update={
+                    "id": f"{building.id}-fac{other_face.index}-mirror-{i}",
+                    "facade_index": other_face.index,
+                    "u": 1.0 - e.u,
+                    "outline_uv": [[1.0 - ux, vy] for ux, vy in e.outline_uv],
+                    "source": "inferred",
+                    "source_camera_ids": [],
+                }
+            )
+            for i, e in enumerate(stacks[w.face.index][0])
+        ]
+        stacks[other_face.index] = (mirrored_items, 0, len(mirrored_items))
     return w

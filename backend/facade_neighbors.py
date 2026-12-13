@@ -508,4 +508,13 @@ def complete_neighbors(buildings, targets):
                         sum(x*y for x,y in zip(front.normal, rear.normal)) < -.98 and
                         .9 < front.length/rear.length < 1.1):
                         roof_pair(b, front, rear, donor, source)
+            if any(abs(p.offset_m) > 0.05 for f in b.facades for p in f.pieces):
+                from .facade_relief import outline_from_profiles
+                profiles = [
+                    sorted((p.u0, p.u1, p.offset_m) for p in f.pieces if p.v1 == 1)
+                    for f in b.facades
+                ]
+                outline = outline_from_profiles(b.facades, profiles)
+                if outline:
+                    b.fitted_footprint_local = outline
     return changed

@@ -7,10 +7,10 @@ def terrace_returns(w, stacks, depths):
     """Find the inward balcony on a projecting wing flanking a deep step."""
     returns = {}
     scale = w.w / w.face.length
-    for edge in np.flatnonzero(abs(np.diff(depths)) > 5) + 1:
+    for edge in np.flatnonzero(abs(np.diff(depths)) > 3.8) + 1:
         sign = 1 if depths[edge - 1] > depths[edge] else -1
         front = depths[edge - 1 if sign == 1 else edge]
-        if front < 3:
+        if front < 2.0:
             continue
         # A gap between the last visible rail and the break includes
         # foreshortened side-wall pixels on an oblique camera.
@@ -63,7 +63,9 @@ def _symmetrize_stacks(stacks, width, edge, seed_pairs=()):
     """Fold both halves of wings and central bay into exact bilateral symmetry without overlaps."""
     canonical = list(seed_pairs)
     axial = []
-    tol = max(12.0, 0.036 * width)
+    # Rectified walls use 14 px/m. A percentage alone merges adjacent
+    # windows several metres apart on long apartment blocks.
+    tol = min(17., max(12., .036 * width))
 
     def add_canonical(a, b, balcony, pitch):
         cx = (a + b) / 2
@@ -124,7 +126,7 @@ def paired_wings(w, roof, stacks, labels):
             (u, v, q)
             for u, v, kind, q in stacks
             if u >= c
-            and kind == balcony
+            and (kind == balcony or (balcony and v >= width-2 and v-u >= 28))
             and abs((x + z + u + v) / 2 - width) < 0.06 * width
             and 0.55 < (z - x) / (v - u) < 1.8
         ]
@@ -173,6 +175,29 @@ def paired_wings(w, roof, stacks, labels):
     if any(k and edge < x < width - edge for x, _, k, _ in all_stacks):
         labels[edge : width - edge] = 2
     return roof, all_stacks, edge
+
+
+def _building_depth(w):
+    """Estimate front-to-back building thickness (m) perpendicular to w.face."""
+    b = getattr(w, "building", None)
+    fp = getattr(b, "footprint_local", None) if b is not None else None
+    if not fp or len(fp) < 3:
+        return None
+    pts = np.asarray(fp, dtype=np.float64)
+    p0 = np.asarray(w.face.p0, dtype=np.float64)
+    n = np.asarray(w.face.normal, dtype=np.float64)
+    d = float(np.percentile((pts - p0) @ (-n), 90))
+    return d if d >= 6.0 else None
+
+
+def _max_wing_step(w):
+    """Cap twin-wing recess depth so mirrored front+rear steps never pinch the core."""
+    depth = _building_depth(w)
+    if depth is None:
+        return 8.0
+    # Each mirrored recess consumes 45% of the step. Preserve at least
+    # 60% of the footprint depth as an uninterrupted central block.
+    return min(8.0, depth * .40 / .90)
 
 
 def symmetric_wings(w, roof, stacks, labels, bay_depths=None):
@@ -297,7 +322,8 @@ def symmetric_wings(w, roof, stacks, labels, bay_depths=None):
     ]
 
     # Combine stereo, perspective roofline drop, and architectural wing proportions.
-    step_arch = min(8.0, edge * w.face.length / width * 0.64)
+    max_step = _max_wing_step(w)
+    step_arch = min(max_step, edge * w.face.length / width * 0.64)
     step_persp = 0.0
     view = getattr(w, "view", None)
     if view is not None and hasattr(view, "params") and view.params:
@@ -306,7 +332,7 @@ def symmetric_wings(w, roof, stacks, labels, bay_depths=None):
         cam_y = float(params.get("y", 2.5))
         if dist > 6.0 and w.height > cam_y + 4.0:
             delta_h = max(left_eave, right_eave) - center_eave
-            step_persp = float(np.clip(delta_h * dist / (w.height - cam_y), 0.0, 8.0))
+            step_persp = float(np.clip(delta_h * dist / (w.height - cam_y), 0.0, max_step))
 
     step = step_arch
     wing_depths, wing_confs = [], []
@@ -324,14 +350,14 @@ def symmetric_wings(w, roof, stacks, labels, bay_depths=None):
         step_stereo = float(np.mean(wing_depths) - ctr_depth)
         wing_agree = abs(wing_depths[0] - wing_depths[-1]) <= 0.85
         if min(min(wing_confs), ctr_conf) >= 0.34 and wing_agree and step_stereo >= 2.2:
-            step = float(np.clip(step_stereo, 2.2, 8.0))
+            step = float(np.clip(step_stereo, 2.2, max_step))
         else:
-            step = float(np.clip(max(step_stereo, min(step_arch, max(step_persp, 0.85 * step_arch))), 2.5, 8.0))
+            step = float(np.clip(max(step_stereo, min(step_arch, max(step_persp, 0.85 * step_arch))), 2.5, max_step))
     elif wing_depths and ctr_depth is not None:
         step_stereo = float(max(wing_depths) - ctr_depth)
-        step = float(np.clip(max(step_stereo, min(step_arch, max(step_persp, 0.85 * step_arch))), 2.5, 8.0))
+        step = float(np.clip(max(step_stereo, min(step_arch, max(step_persp, 0.85 * step_arch))), 2.5, max_step))
     elif step_persp > 0:
-        step = float(np.clip(min(step_arch, max(step_persp, 0.80 * step_arch)), 2.2, 8.0))
+        step = float(np.clip(min(step_arch, max(step_persp, 0.80 * step_arch)), 2.2, max_step))
 
     sym_stacks = _symmetrize_stacks(stacks, width, edge, seed_pairs=pairs)
     return sym_roof, sym_stacks, edge, step
@@ -345,7 +371,8 @@ def mass_profile(w, roof, stacks, labels, bay_depths=None):
     paired = paired_wings(w, roof, stacks, labels)
     if paired:
         roof, stacks, edge = paired
-        step = min(8.0, edge * w.face.length / width * 0.64)
+        max_step = _max_wing_step(w)
+        step = min(max_step, edge * w.face.length / width * 0.64)
         # Refine step with high-confidence symmetric stereo when both wings and center agree.
         if bay_depths:
             w_ds = [(d, c) for (lo, hi), (d, c) in bay_depths.items() if (lo + hi) / 2 < edge or (lo + hi) / 2 > width - edge]
@@ -354,7 +381,7 @@ def mass_profile(w, roof, stacks, labels, bay_depths=None):
                 if abs(w_ds[0][0] - w_ds[-1][0]) <= 1.2:
                     step_stereo = float(np.mean([d for d, _ in w_ds]) - np.mean([d for d, _ in c_ds]))
                     if step_stereo >= 2.5:
-                        step = float(np.clip(max(step_stereo, 0.78 * step), 2.5, 8.0))
+                        step = float(np.clip(max(step_stereo, 0.78 * step), 2.5, max_step))
         depths[:] = step * 0.55
         depths[edge : width - edge] = -step * 0.45
         return roof, stacks, depths

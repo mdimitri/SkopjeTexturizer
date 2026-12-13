@@ -143,5 +143,23 @@ class NeighborTest(unittest.TestCase):
         self.assertEqual(len(side_trims), len(side_wins))
         self.assertTrue(all(0.0 < e.v < 1.0 for e in side_wins))
 
+    def test_stepped_neighbor_updates_fitted_footprint(self):
+        from backend.models import FacadePiece
 
-
+        donor = block("stepped_donor", 0, 8)
+        donor.facades[0].coverage = 0.7
+        donor.facades[0].pieces = [
+            FacadePiece(u0=0.0, u1=0.3, v0=0.0, v1=1.0, offset_m=2.0, color_rgb=[200, 200, 200]),
+            FacadePiece(u0=0.3, u1=0.7, v0=0.0, v1=1.0, offset_m=-1.5, color_rgb=[140, 155, 175]),
+            FacadePiece(u0=0.7, u1=1.0, v0=0.0, v1=1.0, offset_m=2.0, color_rgb=[200, 200, 200]),
+        ]
+        for i in range(8):
+            donor.facade_elements.append(
+                FacadeElementPlacement(
+                    id=f"sw-{i}", model_id="window", category="Window", family="window",
+                    facade_index=0, u=0.15, v=(i + 0.5) / 8, width=1.4, height=1.3,
+                )
+            )
+        target = block("stepped_target", 50, 4)
+        self.assertEqual(complete_neighbors([donor, target], {"stepped_target"}), [target])
+        self.assertGreater(len(target.fitted_footprint_local), len(target.footprint_local))

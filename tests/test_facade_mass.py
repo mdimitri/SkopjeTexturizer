@@ -331,5 +331,38 @@ class WingTest(unittest.TestCase):
         self.assertLess(float(d[450]), -2.5)
         self.assertGreater(float(d[100] - d[450]), 2.5)
 
+    def test_twin_wing_step_respects_building_footprint_depth_and_roof_order(self):
+        fp = [[0.0, 0.0], [45.0, 0.0], [45.0, -20.0], [0.0, -20.0]]
+        bldg = SimpleNamespace(id="thin_twin", height=34.0, footprint_local=fp)
+        face = FacadeInfo(index=0, p0=[0.0, 0.0], p1=[45.0, 0.0], normal=[0.0, 1.0], length=45.0)
+        w = SimpleNamespace(w=600, height=34.0, pitch=42.0, face=face, building=bldg)
+        roof = [(0, 180, 33.0, 30.5), (180, 420, 28.9, 28.9), (420, 600, 30.5, 33.0)]
+        labels = np.zeros(600, int)
+        labels[180:420] = 2
+        half = [(4, 38, True, 40), (70, 84, False, 40), (105, 156, True, 40)]
+        stacks = half + [(220, 239, False, 40)] + [(600 - b, 600 - a, k, p) for a, b, k, p in reversed(half)]
+        _, _, d = mass_profile(w, roof, stacks, labels)
+        step = float(d[0] - d[300])
+        self.assertGreater(step, 3.8)
+        self.assertLessEqual(step, 8.0)
+        self.assertGreaterEqual(20 - .9*step, .6*20)
 
+    def test_partial_reprojection_does_not_replace_a_distinct_column(self):
+        from backend.facade_mass import _retain_columns
+        first = [(30, 50, True, 40), (90, 110, False, 40)]
+        second = [(32, 52, True, 40), (144, 164, False, 40)]
+        self.assertEqual(_retain_columns(second, first), [second[0], first[1], second[1]])
 
+    def test_visible_gap_requires_local_contrast(self):
+        from backend.facade_mass import _bridge_visible_gaps
+        columns = [(x-7, x+7, False, 42) for x in (20, 50, 110)]
+        mask = np.ones((140, 130), bool)
+        energy = np.zeros(130)
+        self.assertEqual(_bridge_visible_gaps(columns, energy, mask), columns)
+        energy[70:90] = 9
+        self.assertEqual(len(_bridge_visible_gaps(columns, energy, mask)), 4)
+
+    def test_long_wall_does_not_merge_close_verticals(self):
+        from backend.facade_wings import _symmetrize_stacks
+        stacks = [(120, 134, False, 40), (151, 165, False, 40)]
+        self.assertEqual(len(_symmetrize_stacks(stacks, 1300, 320)), 4)

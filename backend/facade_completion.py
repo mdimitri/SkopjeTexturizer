@@ -159,7 +159,7 @@ def eligible_for_completion(building, examples):
 
 
 def complete_wall(building, face, coverage, image, existing, examples, *, expanded=True, appearance=None,
-                  retry_appearance=None):
+                  retry_appearance=None, building_projections=()):
     added = []
     considered = occupied = visible_blank = unresolved = 0
     if face.length >= 2.7 and face.pieces:
@@ -167,6 +167,14 @@ def complete_wall(building, face, coverage, image, existing, examples, *, expand
         columns, pitch = _column_grid(face.length, local)
         edges = face.floor_edges_v
         floors = list(zip(edges, edges[1:])) or sorted({(p.v0, p.v1) for p in face.pieces})
+        unobserved_end = (
+            not local
+            and face.coverage < 0.15
+            and face.length >= 12.0
+            and len(columns) >= 3
+            and bool(building_projections)
+            and str(building.tags.get("building", "")) in _REPEATABLE
+        )
         for floor, (v0, v1) in enumerate(floors):
             floor_height = (v1 - v0) * building.height
             if floor_height < 1.8:
@@ -216,8 +224,9 @@ def complete_wall(building, face, coverage, image, existing, examples, *, expand
                             continue
                 balconies = [e for e in same_column if e.family == "projection"]
                 distinct_balconies = len({_floor_index(e.v, floors) for e in balconies})
-                family = "projection" if floor >= 1 and distinct_balconies >= 2 else "window"
-                donors = balconies if family == "projection" else []
+                corner_balcony = unobserved_end and floor >= 1 and column in (0, len(columns) - 1)
+                family = "projection" if (floor >= 1 and distinct_balconies >= 2) or corner_balcony else "window"
+                donors = balconies if (family == "projection" and balconies) else (list(building_projections) if corner_balcony else [])
                 if family == "window":
                     for pool in (same_column, local, examples):
                         donors = [e for e in pool if e.family == "window"]
@@ -280,6 +289,21 @@ def complete_facades(building, visibility, colors, appearance=None, retry_appear
     stacks = stacks or {}
     examples = [item for item in building.facade_elements if item.source != "inferred"
                 and item.mount == "facade" and item.family in ("window", "projection")]
+    if stacks:
+        examples.extend(
+            item
+            for details, _, _ in stacks.values()
+            for item in details
+            if item.source != "inferred" and item.mount == "facade" and item.family in ("window", "projection")
+        )
+    building_projections = [
+        item
+        for item in [
+            *building.facade_elements,
+            *(e for details, _, _ in stacks.values() for e in details),
+        ]
+        if item.mount == "facade" and item.family == "projection"
+    ]
     # A validated grid replaces its seed elements before this pass. It can
     # stand on its own even if no generic opening examples remain.
     generic = eligible_for_completion(building, examples)
@@ -305,7 +329,8 @@ def complete_facades(building, visibility, colors, appearance=None, retry_appear
         existing = [e for e in building.facade_elements if e.facade_index == face.index and e.mount == "facade"]
         added, counts = complete_wall(building, face, visibility[face.index], colors.get(face.index), existing, examples,
                                      appearance=appearance.get(face.index) if appearance is not None else None,
-                                     retry_appearance=retry_appearance.get(face.index) if retry_appearance else None)
+                                     retry_appearance=retry_appearance.get(face.index) if retry_appearance else None,
+                                     building_projections=building_projections)
         building.facade_elements.extend(added)
         for key, count in counts.model_dump().items():
             totals[key] += count
