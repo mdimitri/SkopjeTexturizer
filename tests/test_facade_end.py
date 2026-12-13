@@ -3,8 +3,14 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from backend.facade_end import side_candidate
+from backend.facade_end import (
+    continue_finish,
+    paired_rails,
+    side_candidate,
+    upper_finish,
+)
 from backend.facade_finishes import terrace_color
+from backend.models import FacadePiece
 
 
 class SideTest(unittest.TestCase):
@@ -34,3 +40,31 @@ class SideTest(unittest.TestCase):
         np.testing.assert_allclose(terrace_color(w, 0, 40), [180, 150, 81])
         w.mask[50:] = False
         self.assertIsNone(terrace_color(w, 0, 40))
+
+    def test_side_carries_front_paint_break(self):
+        blue = FacadePiece(u0=0, u1=1, v0=0, v1=1, color_rgb=[60, 90, 120], offset_m=0, coverage=0.3)
+        face = SimpleNamespace(pieces=[blue])
+        self.assertIsNone(upper_finish(face))
+        base = [150, 155, 155]
+        front = SimpleNamespace(
+            pieces=[
+                blue.model_copy(update={"v1": 0.68, "color_rgb": base}),
+                blue.model_copy(update={"v0": 0.68}),
+            ]
+        )
+        continue_finish(face, upper_finish(front))
+        lower, upper = face.pieces
+        self.assertEqual((lower.v1, upper.v0), (0.68, 0.68))
+        self.assertEqual(lower.color_rgb, base)
+        self.assertEqual(upper.color_rgb, blue.color_rgb)
+
+    def test_balcony_pair_requires_visible_matching_bands(self):
+        rgb = np.full((120, 100, 3), 140, np.float32)
+        w = SimpleNamespace(rgb=rgb, mask=np.ones((120, 100), bool), h=120, w=100)
+        args = (w, [(30, 18), (70, 18)], 43, 57, np.zeros(100), 40)
+        rgb[50:60, 22:38] = [70, 105, 123]
+        self.assertFalse(paired_rails(*args))
+        rgb[50:60, 62:78] = [76, 109, 130]
+        self.assertEqual(set(paired_rails(*args)), {30, 70})
+        w.mask[:, 62:78] = False
+        self.assertFalse(paired_rails(*args))

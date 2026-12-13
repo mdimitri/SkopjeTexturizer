@@ -417,7 +417,7 @@ export class Viewer3D {
                   if (!side) return quad(p,q,r,s,.72);
                   const dx = side.p1[0]-side.p0[0], dz = side.p1[1]-side.p0[1];
                   const v = (((p[0]+q[0])/2-side.p0[0])*dx + (-(p[2]+q[2])/2-side.p0[1])*dz) / (dx*dx+dz*dz);
-                  const rgb = side.pieces.find(k => k.u0<=v && v<=k.u1)?.color_rgb;
+                  const rgb = side.pieces.find(k => k.v1 === 1 && k.u0<=v && v<=k.u1)?.color_rgb;
                   if (rgb) {
                     const saved = tint.clone();
                     tint.setHex((rgb[0]<<16)|(rgb[1]<<8)|rgb[2]);

@@ -34,7 +34,54 @@ def side_candidate(w):
     return quality, y, points, spans
 
 
-def paint_side(w, y, spans, eave):
+def upper_finish(front):
+    """Reuse a measured blue-over-neutral paint break at the same deck height."""
+    for p in front.pieces:
+        if p.v1 == 1 and p.v0 > 0 and p.color_rgb[2] - p.color_rgb[0] > 30:
+            for lower in front.pieces:
+                if (
+                    lower.u0 == p.u0
+                    and lower.u1 == p.u1
+                    and lower.v1 == p.v0
+                    and np.ptp(lower.color_rgb) < 25
+                ):
+                    return p.v0, lower.color_rgb
+
+
+def continue_finish(face, finish):
+    if not finish:
+        return
+    cut, base = finish
+    face.main_color_rgb = base
+    face.pieces = [
+        part
+        for p in face.pieces
+        for part in (p.model_copy(update={"v1": cut, "color_rgb": base}), p.model_copy(update={"v0": cut}))
+    ]
+
+
+def paired_rails(w, centers, a, b, y, pitch):
+    """Look for matching short blue parapets flanking a darker shaft."""
+    left = max(x for x, _ in centers if x < a)
+    right = min(x for x, _ in centers if x > b)
+    if max(a - left, right - b) > 1.6 * SCALE:
+        return {}
+    rows = np.arange(w.h)[:, None] - y
+    valid = w.mask & (rows > 19) & (rows < 3 * pitch)
+    blue = valid & (w.rgb[:, :, 2] - w.rgb[:, :, 0] > 30)
+    common = np.ones(w.h, bool)
+    regions = {}
+    for x in (left, right):
+        col = slice(max(0, round(x - 0.52 * SCALE)), min(w.w, round(x + 0.52 * SCALE)))
+        common &= blue[:, col].mean(1) > 0.56
+        regions[x] = col
+    runs = np.flatnonzero(np.diff(np.r_[False, common, False])).reshape(-1, 2)
+    if not any(0.12 * pitch <= j - i <= 0.55 * pitch for i, j in runs):
+        return {}
+    return {x: np.median(w.rgb[:, col][blue[:, col] & common[:, None]], axis=0) for x, col in regions.items()}
+
+
+def paint_side(w, y, spans, eave, finish, deck):
     # Use the first few visible storeys to identify facade-wide material
     # changes and the dark vertical core between flanking openings.
     rows = np.arange(w.h)[:, None] - y
@@ -61,36 +108,57 @@ def paint_side(w, y, spans, eave):
         for j in range(n):
             x = a + (j + 0.5) * (b - a) / n
             centers.append((x, (b - a) / n))
+    rails = {}
     for a, b in np.flatnonzero(np.diff(np.r_[False, core, False])).reshape(-1, 2):
         if not 0.65 * SCALE < b - a < 2.8 * SCALE:
             continue
         x = (a + b) / 2
         if not any(t < a for t, _ in centers) or not any(t > b for t, _ in centers):
             continue
+        rails.update(paired_rails(w, centers, a, b, y, pitch))
         top = w.h - min(eave[a:b]) * SCALE + 17
         w.box(x, (top + w.h) / 2, b - a, w.h - top, base * 0.42, 0.23)
         for k in range(1, int((w.h - top) / pitch)):
             w.box(x, w.h - k * pitch, b - a, 0.08 * pitch, base * 0.64, 0.38)
     for x, width in centers:
-        edge = min(x, w.w - x) < 0.23 * w.w
+        edge = x in (centers[0][0], centers[-1][0]) and min(x, w.w - x) < 0.23 * w.w
+        balcony = edge or x in rails
         lo = max(0, int(x - width))
         hi = min(w.w, int(x + width) + 1)
         ceiling = (min(eave[lo:hi]) - 0.5) * SCALE
+        if x in rails:
+            ceiling = (min(eave[max(0, int(t - SCALE)) : int(t + SCALE)].min() for t in rails) - 0.5) * SCALE
         count = max(1, min(w.levels, round(ceiling / pitch)))
         spacing = ceiling / count
+        # A clipped corner often leaves only the inner shutter in the mask.
+        # Complete a short missing return within one balcony width of the edge.
+        gap = min(x, w.w - x)
+        if edge and x not in rails and 2.4 * SCALE < gap < 4.5 * SCALE:
+            side = -1 if x < w.w / 2 else 1
+            cols = slice(0, int(x)) if side < 0 else slice(int(x), w.w)
+            supported = (upper[:, cols].sum(0) > 0.5 * pitch).sum()
+            if 0.7 * SCALE < supported < 2.4 * SCALE:
+                x += side * (gap - 1.6 * SCALE)
+                width = max(width, 1.65 * SCALE)
         for i in range(count - 1):
             cy = w.h - (count - i - 0.56) * spacing
-            w.opening(x, cy, width * 0.91, (0.68 if edge else 0.51) * pitch)
-            if edge:
+            w.opening(x, cy, width * 0.91, (0.68 if balcony else 0.51) * pitch)
+            if balcony:
                 side = -1 if x < w.w / 2 else 1
                 size = min(2.4 * SCALE, 2 * min(x, w.w - x) + width)
                 cx = np.clip(x + side * width * 0.72, size / 2, w.w - size / 2)
                 shade = color if colored[int(x)] else base
+                if x in rails:
+                    cx, size, shade = x, min(1.7 * SCALE, width * 1.35), rails[x]
+                if finish and (w.h - cy - 0.19 * pitch) / SCALE < finish[0] * deck:
+                    shade = np.asarray(finish[1])
                 w.box(cx, cy + 0.34 * pitch, size, 0.08 * pitch, shade * 0.88, 0.75)
-                w.box(cx, cy + 0.22 * pitch, size, 0.17 * pitch, shade, 0.13, "Balcony")
+                w.box(cx, cy + 0.19 * pitch, size, 0.23 * pitch, shade, 0.13, "Balcony")
+                w.details[-1].surface_offset_m = 0.62
+                w.box(cx, cy + 0.065 * pitch, size, 0.035 * pitch, shade * 0.63, 0.14)
                 w.details[-1].surface_offset_m = 0.62
                 for sign in (-1, 1):
-                    w.box(cx + sign * (size / 2 - 1), cy + 0.22 * pitch, 2, 0.17 * pitch, shade, 0.7)
+                    w.box(cx + sign * (size / 2 - 1), cy + 0.19 * pitch, 2, 0.23 * pitch, shade, 0.7)
     for e in w.details:
         e.v *= EXTRA
 
@@ -227,11 +295,17 @@ def fit_end(building, front, rear, sides, stacks):
         item.v *= 1 + delta / w.height
     edge = face.roof_spans[-1].right_m if at_end else face.roof_spans[0].left_m
     eave = edge + np.clip((ordered[0, 1] - y) / SCALE, -0.085 * w.height, 0.085 * w.height)
-    paint_side(w, y, spans, eave)
+    finish = upper_finish(face)
+    deck = min(
+        building.height, min(min(s.left_m, s.right_m) for f in building.facades for s in f.roof_spans) - 0.4
+    )
+    paint_side(w, y, spans, eave, finish, deck)
     stacks[w.face.index] = w.result()
     for other in alternatives:
         if np.dot(w.face.normal, other.face.normal) < -0.99 and other.face.index not in stacks:
             oblique_corner(other, front, rear, stacks, profile)
+            if other.face.index in stacks:
+                continue_finish(other.face, finish)
     # Complete a short beveled corner with the adjoining side material.
     for corner in building.facades:
         if corner.coverage >= 0.1 or corner.index in stacks:
@@ -244,10 +318,12 @@ def fit_end(building, front, rear, sides, stacks):
                     update={"u0": 0.0, "u1": 1.0, "color_rgb": shade, "coverage": 0.0}
                 )
             ]
+            continue_finish(corner, finish)
             stacks[corner.index] = ([], 0, 0)
             building.facade_elements = [
                 e
                 for e in building.facade_elements
                 if e.facade_index != corner.index or e.source == "manual" or e.mount != "facade"
             ]
+    continue_finish(w.face, finish)
     return w
