@@ -693,12 +693,22 @@ class PipelineJobManager:
             await self.broadcast("building_updated", b.model_dump())
             await self._broadcast_status()
 
+        from .facade_neighbors import complete_neighbors
+        completed = await loop.run_in_executor(
+            self.executor, complete_neighbors, list(self.state.buildings.values()), set(b_ids),
+        )
+        for building in completed:
+            self.state.bump()
+            await self.broadcast("building_updated", building.model_dump())
+        if completed:
+            await self.emit_log("info", f"Borrowed neighboring facade patterns for {len(completed)} buildings.")
+
         if colored_walls:
             await self.emit_log(
                 "success",
                 f"Fitted {colored_walls} wall colors and {fitted_elements} facade elements on "
                 f"{fitted_buildings} of {len(b_ids)} buildings.",
             )
-        else:
+        elif not completed:
             await self.emit_log("warn", "No facade fits. The building masks did not overlap the projected walls enough.")
         await self.broadcast("workspace_updated", {"reason": "reconstruct"})
