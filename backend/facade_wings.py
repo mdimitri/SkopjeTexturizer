@@ -28,7 +28,7 @@ def terrace_returns(w, stacks, depths):
     return returns
 
 
-def wrap_terrace(w, a, b, corner, cy, pitch, shade, base):
+def wrap_terrace(w, a, b, corner, cy, pitch, shade, base, slab):
     """Extend slab, parapet and handrail around a corner in wall-local axes."""
     edge, sign, front = corner
     scale = w.w / w.face.length
@@ -43,7 +43,7 @@ def wrap_terrace(w, a, b, corner, cy, pitch, shade, base):
         w.details[-1].surface_offset_m = float(offset)
 
     for y, h, offset, thickness, tint in (
-        (0.36, 0.095, 0, 1.05, base * 0.86),
+        (0.36, 0.095, 0, 1.05, slab),
         (0.22, 0.21, 0.92, 0.13, shade),
         (0.08, 0.035, 0.95, 0.08, shade * 0.75),
     ):
@@ -52,7 +52,7 @@ def wrap_terrace(w, a, b, corner, cy, pitch, shade, base):
         side = reach if offset == 0 else thickness * scale
         part(end - sign * side / 2, side, y, h, front - run, run + depth + offset - front, tint)
     if abs(start - edge) >= 1 and depth > front:
-        part((start + edge) / 2, abs(start - edge), 0.36, 0.095, front, depth - front, base * 0.86)
+        part((start + edge) / 2, abs(start - edge), 0.36, 0.095, front, depth - front, slab)
     part(edge + sign * reach / 2, reach, 0.22, 0.21, front - run, 0.13, shade)
     # Glazing behind the side parapet, with a central mullion.
     part(edge + sign * 0.025 * scale, 0.05 * scale, -0.02, 0.72, front - run * 0.91, run * 0.82, base * 0.54)

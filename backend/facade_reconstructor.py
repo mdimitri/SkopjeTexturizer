@@ -27,6 +27,8 @@ from .facade_layouts import fit_layout, extend_layouts
 from .facade_periodic import fit_repetition
 from .facade_symmetric import fit_unclassified
 from .facade_mass import EXTRA, SCALE, fit_wings
+from .facade_end import fit_end
+from .facade_finishes import match_edges
 from .facade_frontage import frontage
 from .facade_equipment import add_equipment
 from .segmentation import load_verified_mask
@@ -677,6 +679,9 @@ def reconstruct_building_facades(
         facade.depth_donor_face = None
         facade.joined_corners = False
         facade.roof_spans = []
+        facade.cross_roof = []
+        facade.cross_roof_camera = None
+        facade.cross_roof_corner = None
         facade.relief_sections = align_reference_sections(facade, height, reference) if reference else []
         fitted_floors.append(floors)
 
@@ -748,6 +753,9 @@ def reconstruct_building_facades(
                     and max(25, height*1.05) <= face.length <= 160):
                 wings = fit_wings(result, face, levels, _extended_walls(face, views, height), stacks)
                 if wings:
+                    wall = wings[0]
+                    points = _wall_points(face, height*EXTRA, (wall.h,wall.w))
+                    match_edges(wall, _front_views(face, views), points[:round(.5*wall.h)])
                     residential_layouts.append(wings)
                     equipment_views[face.index] = wings[0].view
                     continue
@@ -784,6 +792,16 @@ def reconstruct_building_facades(
         finish_tower_faces(result, stacks, equipment_views, depth_samples)
         if residential_layouts:
             extend_layouts(result, residential_layouts, stacks)
+            for front, _ in residential_layouts:
+                rear = next((f for f in result.facades if f.roof_spans and f.depth_donor_face == front.face.index), None)
+                if rear is None:
+                    continue
+                sides = [(f, _extended_walls(f, views, height)) for f in result.facades
+                         if f.coverage >= .18 and 8 <= f.length <= front.face.length*.7
+                         and abs(np.dot(f.normal,front.face.normal)) < .1 and not f.roof_spans]
+                end = fit_end(result, front, rear, sides, stacks)
+                if end:
+                    equipment_views[end.face.index] = end.view
             replaced = {idx for idx, (items, _, _) in stacks.items()
                         if items and items[0].model_id.startswith("grid-")}
             result.facade_elements = [e for e in result.facade_elements if e.facade_index not in replaced

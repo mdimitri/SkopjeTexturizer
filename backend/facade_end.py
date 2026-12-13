@@ -1,0 +1,253 @@
+"""Cross sections observed on the short ends of paired residential wings."""
+
+import itertools
+
+import numpy as np
+
+from .facade_finishes import warm_runs
+from .facade_layouts import Wall
+from .facade_mass import EXTRA, SCALE, detect, skyline
+from .facade_relief import outline_from_profiles
+
+
+def side_candidate(w):
+    fit = skyline(w.gray, w.mask)
+    if not fit:
+        return
+    y, points, quality = fit
+    if quality < 0.62 or len(points) < 4:
+        return
+    peak = int(np.argmin(y))
+    if not 0.16 * w.w < peak < 0.84 * w.w:
+        return
+    if min(y[0], y[-1]) - y[peak] < 0.65 * SCALE or abs(y[0] - y[-1]) < 0.7 * SCALE:
+        return
+    # Ignore steep silhouettes caused by a neighboring tower.
+    if np.max(abs(y[12:] - y[:-12])) > 2 * SCALE:
+        return
+    spans = detect(w.gray, w.mask, y)
+    if len(spans) < 3:
+        return
+    valid = w.mask & (np.arange(w.h)[:, None] > y + 19)
+    if (valid & (np.arange(w.h)[:, None] < y + 113)).sum() < w.w * 12:
+        return
+    return quality, y, points, spans
+
+
+def paint_side(w, y, spans, eave):
+    # Use the first few visible storeys to identify facade-wide material
+    # changes and the dark vertical core between flanking openings.
+    rows = np.arange(w.h)[:, None] - y
+    upper = w.mask & (rows > 19) & (rows < 113)
+    pixels = w.rgb[upper]
+    base = np.percentile(pixels, 89, axis=0)
+    blue = upper & (w.rgb[:, :, 2] - w.rgb[:, :, 0] > 30)
+    color = np.median(w.rgb[blue], axis=0) if blue.any() else base
+    strength = blue.sum(0) / np.maximum(upper.sum(0), 1)
+    colored = np.convolve(strength, np.ones(17) / 17, mode="same") > 0.45
+    dark = upper & (w.gray < 0.58 * base.mean())
+    shadow = np.convolve(dark.sum(0) / np.maximum(upper.sum(0), 1), np.ones(11) / 11, mode="same")
+    core = shadow > 0.56
+    changes = np.flatnonzero(np.diff(colored)) + 1
+    cuts = [0, *changes, w.w]
+    strips = [(a, b, color if colored[a] else base, 0) for a, b in itertools.pairwise(cuts)]
+    pitch = w.h / EXTRA / w.levels
+    w.height *= EXTRA
+    w.surface(base, [], strips)
+    w.face.floor_edges_v = np.linspace(0, 1, w.levels + 1).tolist()
+    centers = []
+    for a, b, _ in spans:
+        n = max(1, round((b - a) / (1.4 * SCALE)))
+        for j in range(n):
+            x = a + (j + 0.5) * (b - a) / n
+            centers.append((x, (b - a) / n))
+    for a, b in np.flatnonzero(np.diff(np.r_[False, core, False])).reshape(-1, 2):
+        if not 0.65 * SCALE < b - a < 2.8 * SCALE:
+            continue
+        x = (a + b) / 2
+        if not any(t < a for t, _ in centers) or not any(t > b for t, _ in centers):
+            continue
+        top = w.h - min(eave[a:b]) * SCALE + 17
+        w.box(x, (top + w.h) / 2, b - a, w.h - top, base * 0.42, 0.23)
+        for k in range(1, int((w.h - top) / pitch)):
+            w.box(x, w.h - k * pitch, b - a, 0.08 * pitch, base * 0.64, 0.38)
+    for x, width in centers:
+        edge = min(x, w.w - x) < 0.23 * w.w
+        lo = max(0, int(x - width))
+        hi = min(w.w, int(x + width) + 1)
+        ceiling = (min(eave[lo:hi]) - 0.5) * SCALE
+        count = max(1, min(w.levels, round(ceiling / pitch)))
+        spacing = ceiling / count
+        for i in range(count - 1):
+            cy = w.h - (count - i - 0.56) * spacing
+            w.opening(x, cy, width * 0.91, (0.68 if edge else 0.51) * pitch)
+            if edge:
+                side = -1 if x < w.w / 2 else 1
+                size = min(2.4 * SCALE, 2 * min(x, w.w - x) + width)
+                cx = np.clip(x + side * width * 0.72, size / 2, w.w - size / 2)
+                shade = color if colored[int(x)] else base
+                w.box(cx, cy + 0.34 * pitch, size, 0.08 * pitch, shade * 0.88, 0.75)
+                w.box(cx, cy + 0.22 * pitch, size, 0.17 * pitch, shade, 0.13, "Balcony")
+                w.details[-1].surface_offset_m = 0.62
+                for sign in (-1, 1):
+                    w.box(cx + sign * (size / 2 - 1), cy + 0.22 * pitch, 2, 0.17 * pitch, shade, 0.7)
+    for e in w.details:
+        e.v *= EXTRA
+
+
+def oblique_corner(w, front, rear, stacks, profile):
+    """Color a corner from a second view whose vertical roof jump is too
+    steep for estimating the ridge. Only continue an observed balcony stack."""
+    fit = skyline(w.gray, w.mask)
+    if not fit:
+        return
+    y, _, quality = fit
+    if quality < 0.7:
+        return
+    rows = np.arange(w.h)[:, None] - y
+    edge = w.mask & (rows >= 0) & (rows < 14)
+    top = w.mask & (rows > 17) & (rows < 150)
+    fascia = warm_runs(w.rgb, edge)
+    rails = warm_runs(w.rgb, top)
+    blue = top & (w.rgb[:, :, 2] - w.rgb[:, :, 0] > 30)
+    if fascia.sum() < w.w * 2 or rails.sum() < w.w or blue.sum() < w.w * 12:
+        return
+    forward = np.dot(np.subtract(w.face.p1, w.face.p0), front.face.normal) > 0
+    near = w.face.p1 if forward else w.face.p0
+    at_end = np.linalg.norm(np.subtract(near, front.face.p1)) < np.linalg.norm(
+        np.subtract(near, front.face.p0)
+    )
+    span = front.face.roof_spans[-1 if at_end else 0]
+    height = span.right_m if at_end else span.left_m
+    # Limit transfer to the measured outer wing, stopping at its first deep step.
+    tint = np.percentile(w.rgb[fascia], 80, axis=0).round().astype(int).tolist()
+    for face, reverse in ((front.face, at_end), (rear, not at_end)):
+        for s in reversed(face.roof_spans) if reverse else face.roof_spans:
+            if abs(s.offset_m - span.offset_m) > 2:
+                break
+            s.fascia_rgb = tint
+    rail = np.percentile(w.rgb[rails], 80, axis=0)
+    panel = np.median(w.rgb[blue], axis=0)
+    neutral = top & (np.ptp(w.rgb, axis=2) < 23)
+    base = (
+        np.percentile(w.rgb[neutral], 88, axis=0)
+        if neutral.sum() > 2 * w.w
+        else np.asarray(front.face.main_color_rgb)
+    )
+    boundary = int(np.median(np.where(blue)[1]))
+    boundary = (
+        np.clip(boundary, 0.45 * w.w, 0.8 * w.w) if forward else np.clip(boundary, 0.2 * w.w, 0.55 * w.w)
+    )
+    left, right = (base, panel) if forward else (panel, base)
+    w.surface(base, [], [(0, boundary, left, 0), (boundary, w.w, right, 0)])
+    w.face.cross_roof_camera = w.view.id
+    pitch = w.pitch
+    w.height *= EXTRA
+    for side in (-1, 1):
+        x = 2 * SCALE if side < 0 else w.w - 2 * SCALE
+        h = height if (side > 0) == forward else height + profile[-1][1]
+        n = max(1, round(h * SCALE / pitch))
+        for i in range(1, n):
+            cy = w.h - (i + 0.48) * (h - 0.65) * SCALE / n
+            w.opening(x, cy, 3.8 * SCALE, 0.7 * pitch, inferred=True)
+            w.box(x, cy + 0.33 * pitch, 4 * SCALE, 0.08 * pitch, rail * 0.86, 1.0)
+            w.box(x, cy + 0.205 * pitch, 4 * SCALE, 0.18 * pitch, rail, 0.13, "Balcony")
+            w.details[-1].surface_offset_m = 0.87
+    for e in w.details:
+        e.v *= EXTRA
+    stacks[w.face.index] = w.result()
+
+
+def fit_end(building, front, rear, sides, stacks):
+    best = None
+    alternatives = []
+    for side, samples in sides:
+        for sample in samples:
+            w = Wall(building, side, front.levels, sample)
+            alternatives.append(w)
+            candidate = side_candidate(w)
+            if not candidate:
+                continue
+            quality, y, pts, spans = candidate
+            score = quality * sample[0]
+            if best is None or score > best[0]:
+                best = score, w, y, pts, spans
+    if not best:
+        return
+    _, w, y, pts, spans = best
+    face = front.face
+    towards = np.dot(np.subtract(w.face.p1, w.face.p0), face.normal) < 0
+    start, end = (w.face.p0, w.face.p1) if towards else (w.face.p1, w.face.p0)
+    at_end = np.linalg.norm(np.subtract(start, face.p1)) < np.linalg.norm(np.subtract(start, face.p0))
+    near = face.p1 if at_end else face.p0
+    far = rear.p0 if at_end else rear.p1
+    if np.linalg.norm(np.subtract(end, far)) > 0.5:
+        return
+    distance = np.dot(np.subtract(near, far), face.normal)
+    if distance < 6:
+        return
+    # Use the side evidence to anchor the wing ends to the footprint.
+    # Preserve the measured relative recesses, checking the entire polygon.
+    anchor = face.roof_spans[-1 if at_end else 0].offset_m
+    if anchor > 0 and min(s.offset_m for s in face.roof_spans) - anchor >= -10:
+        profiles = [
+            sorted(
+                (p.u0, p.u1, p.offset_m - (anchor if f.index in (face.index, rear.index) else 0))
+                for p in f.pieces
+                if p.v1 == 1
+            )
+            for f in building.facades
+        ]
+        if outline_from_profiles(building.facades, profiles):
+            for f in (face, rear):
+                for part in [*f.pieces, *f.relief_sections, *f.roof_spans]:
+                    part.offset_m -= anchor
+                for span in f.roof_spans:
+                    span.canopy_m -= anchor
+                for item in stacks[f.index][0]:
+                    item.surface_offset_m -= anchor
+    t0 = float(np.clip(np.dot(np.subtract(near, start), face.normal) / distance, 0, 0.4))
+    if t0 > 0.01:
+        face.cross_roof_corner = [float(at_end), t0, *start]
+    ordered = pts if towards else pts[::-1]
+    profile = [[0.0, 0.0]]
+    for x, level in ordered:
+        t = x / (w.w - 1) if towards else 1 - x / (w.w - 1)
+        rise = float(np.clip((ordered[0, 1] - level) / SCALE, -0.085 * w.height, 0.085 * w.height))
+        if t0 or t:
+            profile.append([t0 + (1 - t0) * t, rise])
+    face.cross_roof = profile
+    face.cross_roof_camera = w.view.id
+    w.face.cross_roof_camera = w.view.id
+    delta = profile[-1][1]
+    for span in rear.roof_spans:
+        span.left_m += delta
+        span.right_m += delta
+    for item in stacks[rear.index][0]:
+        item.v *= 1 + delta / w.height
+    edge = face.roof_spans[-1].right_m if at_end else face.roof_spans[0].left_m
+    eave = edge + np.clip((ordered[0, 1] - y) / SCALE, -0.085 * w.height, 0.085 * w.height)
+    paint_side(w, y, spans, eave)
+    stacks[w.face.index] = w.result()
+    for other in alternatives:
+        if np.dot(w.face.normal, other.face.normal) < -0.99 and other.face.index not in stacks:
+            oblique_corner(other, front, rear, stacks, profile)
+    # Complete a short beveled corner with the adjoining side material.
+    for corner in building.facades:
+        if corner.coverage >= 0.1 or corner.index in stacks:
+            continue
+        if (corner.p0 == near and corner.p1 == start) or (corner.p1 == near and corner.p0 == start):
+            u = 0.1 if towards else 0.9
+            shade = next(p.color_rgb for p in w.face.pieces if p.u0 <= u <= p.u1)
+            corner.pieces = [
+                w.face.pieces[0].model_copy(
+                    update={"u0": 0.0, "u1": 1.0, "color_rgb": shade, "coverage": 0.0}
+                )
+            ]
+            stacks[corner.index] = ([], 0, 0)
+            building.facade_elements = [
+                e
+                for e in building.facade_elements
+                if e.facade_index != corner.index or e.source == "manual" or e.mount != "facade"
+            ]
+    return w

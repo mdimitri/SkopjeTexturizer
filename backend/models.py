@@ -75,6 +75,7 @@ class FacadeFitQuality(BaseModel):
 
 
 class RoofSpan(BaseModel):
+    fascia_rgb: Optional[List[int]] = None
     overhang_m: float = 0.0
     soffit_m: float = 0.0
     canopy_m: float
@@ -88,6 +89,10 @@ class RoofSpan(BaseModel):
 
 
 class FacadeInfo(BaseModel):
+    # Ordered (fraction from front to rear, rise above front eave in metres).
+    cross_roof: List[List[float]] = Field(default_factory=list)
+    cross_roof_camera: Optional[str] = None
+    cross_roof_corner: Optional[List[float]] = None
     roof_spans: List[RoofSpan] = Field(default_factory=list)
     index: int
     p0: List[float]          # [x, z] local meters
@@ -118,7 +123,7 @@ class FacadeReliefSection(BaseModel):
     u1: float = Field(ge=0, le=1)
     v0: float = Field(ge=0, le=1)
     v1: float = Field(ge=0, le=1)
-    offset_m: float = Field(ge=-6, le=6)
+    offset_m: float = Field(ge=-10, le=6)
     source_camera_ids: List[str] = Field(default_factory=list)
 
 

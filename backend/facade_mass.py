@@ -7,6 +7,7 @@ import numpy as np
 from scipy.ndimage import median_filter
 from scipy.signal import find_peaks
 
+from .facade_finishes import terrace_color
 from .facade_layouts import Wall, color
 from .facade_wings import floating_panels, mass_profile, terrace_returns, wrap_terrace
 from .models import RoofSpan
@@ -285,11 +286,8 @@ def paint(w, y, roof, spans):
         # Leave clearance below the lowest corner of the sloping canopy.
         n = max(1, int((roof_height - 0.42) * SCALE / pitch + (0.10 if balcony else 0.23)))
         p = pitch
-        rail = base * 0.88
-        region = w.rgb[:, a:b][w.mask[:, a:b]]
-        ochre = region[(region[:, 0] - region[:, 2] > 34) & (region[:, 1] - region[:, 2] > 20)]
-        if len(ochre) > 0.035 * len(region):
-            rail = np.median(ochre, axis=0)
+        ochre = terrace_color(w, a, b) if balcony else None
+        rail = base * 0.88 if ochre is None else ochre
         for i in range(n - 1):
             cy = w.h - (n - i - 0.53) * p
             # Sample through the apparent pitch of the projecting bay, then
@@ -316,8 +314,9 @@ def paint(w, y, roof, spans):
             if not balcony:
                 continue
             # Independent projecting slab, solid parapet and side returns.
-            shade = palette[labels[int(x)]] if i < 3 and labels[int(x)] else rail
-            w.box(x, cy + 0.36 * p, b - a, 0.095 * p, base * 0.86, 1.05)
+            shade = palette[labels[int(x)]] if ochre is None and i < 3 and labels[int(x)] else rail
+            slab = base * 0.86 if ochre is None else ochre * 0.88
+            w.box(x, cy + 0.36 * p, b - a, 0.095 * p, slab, 1.05)
             w.box(x, cy + 0.22 * p, b - a, 0.21 * p, shade, 0.13, "Balcony")
             w.details[-1].surface_offset_m += 0.92
             for sign in (-1, 1):
@@ -327,7 +326,7 @@ def paint(w, y, roof, spans):
             w.box(x, cy + 0.08 * p, b - a, 0.035 * p, shade * 0.75, 0.08)
             w.details[-1].surface_offset_m += 0.95
             if a in returns:
-                wrap_terrace(w, a, b, returns[a], cy, p, shade, base)
+                wrap_terrace(w, a, b, returns[a], cy, p, shade, base, slab)
     for e in w.details:
         e.v *= EXTRA
         if hanging[min(width - 1, int(e.u * width))]:
