@@ -123,6 +123,11 @@ def propose(w):
     return corr * sum(b.strength for b in supported), pitch, strips
 
 
+def _projection_depth(span_m):
+    """Estimate the step from the recessed wall to a projecting bay in metres."""
+    return min(2.4, 0.36 * span_m)
+
+
 def paint(w, pitch, strips):
     base = np.percentile(w.rgb[w.mask], 72, axis=0)
     # Anchor the rhythm at a broad ground-storey break when visible.
@@ -146,13 +151,8 @@ def paint(w, pitch, strips):
             bay = strips[k]
             neighbor = k - 1 if bay.left < w.w / 2 else k + 1
             if 0 <= neighbor < len(strips) and strips[neighbor].kind == "Window":
-                bay.depth = strips[neighbor].depth = min(
-                    1.6,
-                    0.24
-                    * (bay.right - bay.left + strips[neighbor].right - strips[neighbor].left)
-                    * w.face.length
-                    / w.w,
-                )
+                span = bay.right - bay.left + strips[neighbor].right - strips[neighbor].left
+                bay.depth = strips[neighbor].depth = _projection_depth(span * w.face.length / w.w)
     for k in range(1, len(strips) - 1):
         bay = strips[k]
         if (
@@ -163,7 +163,7 @@ def paint(w, pitch, strips):
             bay.kind = "Recess"
     for bay in strips:
         if bay.kind == "Balcony":
-            bay.depth = min(1.6, 0.24 * (bay.right - bay.left) * w.face.length / w.w)
+            bay.depth = _projection_depth((bay.right - bay.left) * w.face.length / w.w)
     colors = []
     for b in strips:
         shade = b.shade if b.kind == "Panel" else 0.45 * b.shade + 0.55 * base

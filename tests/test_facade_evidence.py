@@ -6,11 +6,15 @@ import numpy as np
 
 from backend.calibration import _sky_above
 from backend.facade_frontage import fuse, lines
-from backend.facade_periodic import fit_repetition, rhythm
+from backend.facade_periodic import _projection_depth, fit_repetition, rhythm
 from backend.models import FacadeInfo
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_periodic_bay_depth_scales_and_caps(self):
+        self.assertAlmostEqual(_projection_depth(5), 1.8)
+        self.assertAlmostEqual(_projection_depth(9), 2.4)
+
     def test_partial_periodic_wall(self):
         image = np.full((480, 360, 3), 170, np.uint8)
         mask = np.ones(image.shape[:2], np.float32)
