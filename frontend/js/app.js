@@ -9,6 +9,7 @@ import { AppState } from "./state.js";
 import { Viewer3D } from "./viewer3d.js";
 import { Viewer2D } from "./viewer2d.js";
 import { rgbToHex } from "./facade_assets.mjs";
+import { buildingExport } from "./building_export.mjs";
 
 const state = new AppState();
 const history = new HistoryManager(80, (canUndo, canRedo) => {
@@ -237,6 +238,43 @@ async function prepareCapturePlan() {
     toast(`Planned ${result.point_count} cameras. Select one to adjust it.`, "success");
   } catch (err) { toast(err.message, "error"); }
 }
+
+function downloadBuildings(buildings) {
+  const { filename, data } = buildingExport(state, buildings);
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.download = filename;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+document.getElementById("btn-export-building").onclick = () => {
+  const building = state.getPrimarySelectedBuilding();
+  if (building) downloadBuildings([building]);
+};
+
+document.getElementById("btn-export-json").onclick = () => {
+  const all = [...state.buildings.values()];
+  const selected = all.filter(b => state.selectedBuildingIds.has(b.id));
+  openModal("Export building JSON", `
+    <label class="field">Buildings to download<select id="export-scope"></select></label>
+    <p class="region-hint">Each record includes the OSM ID and link when available, name, address, tags,
+      footprints, heights, facade geometry, element sources and camera references.</p>
+    <p class="muted">Downloads one JSON file. Photos and local image paths are excluded.</p>`, [
+    {label: "Download JSON", cls: "btn-primary", onClick: close => {
+      const choice = scope.value;
+      const buildings = choice === "all" ? all : choice === "selected" ? selected : [all[Number(choice)]];
+      downloadBuildings(buildings);
+      close();
+    }},
+    {label: "Cancel", onClick: close => close()},
+  ]);
+  const scope = document.getElementById("export-scope");
+  if (selected.length) scope.add(new Option(`Selected buildings (${selected.length})`, "selected"));
+  scope.add(new Option(`All buildings (${all.length})`, "all"));
+  all.forEach((b, i) => scope.add(new Option([b.osm_id || b.id, b.name || b.address].filter(Boolean).join(" · "), String(i))));
+};
 
 function updateExtraViewsButton(canCapture) {
   const btn = document.getElementById("btn-extra-views");
@@ -1256,6 +1294,7 @@ window.addEventListener("keydown", async (ev) => {
 // Hydration & Live WebSocket Updates
 // ---------------------------------------------------------------------------
 function onFullHydrate(fitCamera = false) {
+  document.getElementById("btn-export-json").disabled = !state.buildings.size;
   const region = JSON.stringify(state.meta?.region_bounds || null);
   if (state.buildings.size && captureRegion !== region) {
     captureRegion = region;

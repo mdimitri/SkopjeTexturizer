@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=building-export-1" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -46,6 +46,7 @@
         <button id="btn-plan-cameras" class="btn btn-secondary" disabled>Plan Cameras</button>
         <button id="btn-capture-plan" class="btn btn-secondary" title="Capture and load Street View images using SkopjeImagery" disabled>Capture &amp; Load</button>
         <button id="btn-extra-views" class="btn btn-secondary" title="Run YOLO26 segmentation first" disabled>Get extra views</button>
+        <button id="btn-export-json" class="btn btn-secondary" title="Download buildings with OSM references and fitted geometry" disabled>Export JSON</button>
       </div>
 
       <div class="toolbar-divider"></div>
@@ -240,6 +241,7 @@
           <div id="bldg-details" class="hidden">
             <div class="kv-row"><span>Name</span><strong id="bldg-name">—</strong></div>
             <div class="kv-row"><span>OSM ID</span><code id="bldg-osm-id" class="mono">—</code></div>
+            <button id="btn-export-building" class="btn btn-secondary btn-sm">Export this building as JSON</button>
             <div class="kv-row"><span>Observing Views</span><span id="bldg-cam-count" class="mono">0</span></div>
             <div class="kv-row" title="Distinct views whose segmented pixels were used to fit a facade on this building">
               <span>Fit source views</span><span id="bldg-fit-view-count" class="mono">—</span>
@@ -380,6 +382,6 @@
 
   <div id="toast-container" aria-live="polite"></div>
 
-  <script type="module" src="/static/js/app.js?v=region-fix-1"></script>
+  <script type="module" src="/static/js/app.js?v=building-export-1"></script>
 </body>
 </html>

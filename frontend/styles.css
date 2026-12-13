@@ -50,7 +50,7 @@ html, body {
 
 #app-shell {
   display: grid;
-  grid-template-rows: 52px 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   width: 100vw;
   height: 100vh;
 }
@@ -58,9 +58,11 @@ html, body {
 /* Top Studio Header */
 #topbar {
   display: flex;
+  flex-wrap: wrap;
+  min-height: 52px;
   align-items: center;
   gap: 10px;
-  padding: 0 14px;
+  padding: 7px 14px;
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
@@ -100,6 +102,8 @@ html, body {
 
 .dataset-bar {
   display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: center;
   gap: 6px;
   flex: 0 0 auto;
@@ -757,6 +761,13 @@ html, body {
 @keyframes toastIn {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1640px) {
+  #topbar { gap: 6px 10px; }
+  #topbar .dataset-bar { order: 1; flex-basis: 100%; margin-left: 0; }
+  #topbar .toolbar-divider { display: none; }
+  #topbar .session-controls { margin-left: auto; }
 }
 
 @media (max-width: 1180px) {
