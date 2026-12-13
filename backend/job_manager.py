@@ -355,10 +355,22 @@ class PipelineJobManager:
             return
         completed = sum(cam.capture_status == "loaded" for cam in self.state.cameras.values())
         if not completed:
-            raise RuntimeError("No usable Street View images were captured. Check the visible Chrome window and selected region.")
+            black = sum(cam.capture_status == "black" for cam in self.state.cameras.values())
+            raise RuntimeError(
+                f"No usable Street View images loaded. {black} black views, "
+                f"{len(self.state.cameras)-black} missing or unrecognized. "
+                f"Check Chrome and {manifest_path}. Resume to retry."
+            )
+        await self._report_requested_poses()
         remaining = sum(bool(has_pending_capture(cam)) for cam in self.state.cameras.values())
         await self.emit_log("success", f"Loaded {completed} Street View images. {remaining} views can still be captured.")
         await self.broadcast("workspace_updated", {"reason": "capture_imported"})
+
+    async def _report_requested_poses(self):
+        approximate = sum(c.extra.get("pose_source") == "requested" for c in self.state.cameras.values())
+        if approximate:
+            await self.emit_log("warn", f"{approximate} images use requested camera poses. "
+                                        "Maps did not report the snapped positions. Run calibration.")
 
     def _target_cameras(self, req: PipelineRunRequest) -> List[str]:
         if req.building_ids:
@@ -427,6 +439,7 @@ class PipelineJobManager:
             if restored and not await self._check_pause_or_stop():
                 plan_path, cameras = restored
                 bind_capture_plan(self.state, plan_path, cameras)
+                await self._report_requested_poses()
                 completed = sum(cam.capture_status == "loaded" for cam in cameras)
                 await self.emit_log("info", f"Reopened capture plan with {completed} saved Street View images.")
         stage.message = f"Loaded {len(buildings)} OSM buildings"

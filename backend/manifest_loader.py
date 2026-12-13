@@ -8,7 +8,7 @@ from typing import Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
-from .capture_metadata import inspect_capture_image, parse_final_url, screenshot_horizontal_fov
+from .capture_metadata import inspect_capture_image, parse_final_url, requested_view, screenshot_horizontal_fov
 from .config import DEMO_DATA_DIR
 from .geometry import LocalProjection, build_facades, ensure_ccw, project_points
 from .models import BuildingPrism, CameraCapture
@@ -153,7 +153,8 @@ def load_manifest(
                 int(_parse_float(row, c_h, 768)) or 768,
                 False,
             )
-            if not black and is_street_view in ("0", "false", "no"):
+            request_pose = requested_view(row.get("final_url")) if image and not black else None
+            if not black and not request_pose and is_street_view in ("0", "false", "no"):
                 continue
 
             # SkopjeImagery records both the requested point and Google's snapped panorama.
@@ -172,6 +173,10 @@ def load_manifest(
             if pano.get("pano_fov") is not None:
                 fov = screenshot_horizontal_fov(pano["pano_fov"], w, h)
 
+            extra = {"osm_building_id": row["osm_building_id"]} if row.get("osm_building_id") else {}
+            if request_pose and not pano and not (row.get(c_pano_lat) and row.get(c_pano_lon)):
+                lat, lon, yaw, pitch, fov = request_pose
+                extra["pose_source"] = "requested"
             captures.append(
                 CameraCapture(
                     id=cap_id,
@@ -190,7 +195,7 @@ def load_manifest(
                     enabled=image is not None and not black,
                     image_url=f"/api/cameras/{cap_id}/image" if image else None,
                     capture_status=("black" if black else "loaded") if image else None,
-                    extra={"osm_building_id": row["osm_building_id"]} if row.get("osm_building_id") else {},
+                    extra=extra,
                 )
             )
 

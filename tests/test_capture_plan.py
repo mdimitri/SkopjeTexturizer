@@ -93,6 +93,33 @@ class CapturePlanTest(unittest.TestCase):
                 self.assertEqual(sum(p["in_capture_limit"] for p in restored["points"]), 9)
                 self.assertEqual(restored["points"][0]["lat"], original["points"][0]["lat"])
 
+    def test_unresolved_pano_link_import_and_resume(self):
+        from backend.manifest_loader import load_manifest
+        from backend.capture_metadata import requested_view
+
+        link = streetview_capture.street_view_url(41.988, 21.475, 212, 22, 100)
+        self.assertIsNone(requested_view(link.replace("pano", "map")))
+        self.assertIsNone(requested_view(link.replace("41.988", "nan")))
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            plan = folder / "plan.json"
+            plan.write_text(json.dumps({"points": [{"idx": 0, "lat": 41.988, "lon": 21.475}]}))
+            manifest = folder / "manifest.csv"
+            with manifest.open("w", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(["idx", "file", "lat", "lon", "is_street_view", "final_url"])
+                for i in range(3):
+                    name = f"{i:04d}.jpg"
+                    Image.new("RGB", (40, 24), "black" if i == 1 else "green").save(folder / name)
+                    writer.writerow([i, name, 41.988, 21.475, False, link if i < 2 else "https://www.google.com/maps/"])
+            cams, _, _ = load_manifest(tmp, str(manifest))
+            self.assertEqual([c.capture_status for c in cams], ["loaded", "black"])
+            self.assertEqual(cams[0].extra["pose_source"], "requested")
+            self.assertEqual((cams[0].yaw, cams[0].pitch, cams[0].fov), (212, 22, 100))
+            with patch.object(streetview_capture, "sync_playwright") as launch:
+                streetview_capture.batch(str(plan), True, "40x24", 0, 0, 0, 0, tmp)
+                launch.assert_not_called()
+
     def test_parallel_capture_splits_work_and_resumes(self):
         barrier = threading.Barrier(2, timeout=5)
         progress = []

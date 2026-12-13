@@ -41,9 +41,9 @@ from typing import Callable, Optional
 
 from playwright.sync_api import sync_playwright, Error as PlaywrightError
 if __package__:
-    from .capture_metadata import inspect_capture_image, parse_final_url
+    from .capture_metadata import inspect_capture_image, parse_final_url, requested_view
 else:
-    from capture_metadata import inspect_capture_image, parse_final_url
+    from capture_metadata import inspect_capture_image, parse_final_url, requested_view
 
 # Chrome refuses automation on your *everyday* profile folder, so the app keeps
 # its own Chrome profile here. Log in to Google in it once; it stays logged in.
@@ -170,8 +170,7 @@ def shoot(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb=None
             if page.is_closed():
                 raise RuntimeError("The Street View Chrome window was closed. Completed images are saved; start capture again to resume.")
             if time.monotonic() >= deadline:
-                print("  Warning: Street View picture did not appear.")
-                break
+                raise TimeoutError("Street View canvas did not appear.")
     remaining = wait
     while remaining > 0:
         if control_cb and control_cb():
@@ -268,7 +267,8 @@ def batch(
         with manifest.open(newline="", encoding="utf-8-sig") as old_mf:
             rows = {row["file"]: row for row in csv.DictReader(old_mf)}
         for filename, row in rows.items():
-            if (row.get("is_street_view") or "").strip().lower() in ("1", "true", "yes"):
+            if ((row.get("is_street_view") or "").strip().lower() in ("1", "true", "yes")
+                    or requested_view(row.get("final_url"))):
                 image = inspect_capture_image(folder / filename)
                 if image and not image[2]:
                     completed_files.add(filename)
@@ -374,9 +374,8 @@ def batch(
                             raise RuntimeError("The Street View Chrome window was closed. Completed images are saved; start capture again to resume.") from e
                         raise
                     pano = parse_final_url(final)
-            if pano is None:
-                print("  Note: not Street View here (no imagery nearby?)")
-            if has_good_image and (black or pano is None):
+            street_view = pano is not None or (not black and requested_view(final) is not None)
+            if has_good_image and (black or not street_view):
                 report(f"Recapture failed for {out.name}. Kept the saved image.", {"replacement_failed": True})
                 return
             if not staged.is_file():
@@ -389,7 +388,7 @@ def batch(
                 pv = pano or {}
                 w.writerow([idx, out.name, lat, lng, heading, pitch, fov, bid,
                             pv.get("pano_lat"), pv.get("pano_lng"), pv.get("pano_heading"),
-                            pv.get("pano_pitch"), pv.get("pano_fov"), pano is not None,
+                            pv.get("pano_pitch"), pv.get("pano_fov"), street_view,
                             final, datetime.now().isoformat(timespec="seconds")])
                 mf.flush()
                 report(("Black capture " if black else "Captured ") + out.name, {
@@ -398,7 +397,7 @@ def batch(
                         "osm_building_id": bid,
                         "pano_lat": pv.get("pano_lat"), "pano_lng": pv.get("pano_lng"),
                         "pano_heading": pv.get("pano_heading"), "pano_pitch": pv.get("pano_pitch"),
-                        "pano_fov": pv.get("pano_fov"), "is_street_view": pano is not None,
+                        "pano_fov": pv.get("pano_fov"), "is_street_view": street_view,
                         "width": 1600, "height": 900,
                     })
 
