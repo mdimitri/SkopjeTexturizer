@@ -163,6 +163,8 @@ class CapturePlanTest(unittest.TestCase):
         near, far = [frame_facade(d, 25, 20)["fov"] for d in (5, 50)]
         self.assertGreater(near, far)
         self.assertEqual(near, 120)
+        self.assertEqual(frame_facade(94, 25, 14.2)["fov"], 70)
+        self.assertGreater(frame_facade(18, 25, 14.2)["fov"], 70)
 
     def test_pose_changes_during_screenshot(self):
         import io

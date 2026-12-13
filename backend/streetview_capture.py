@@ -276,6 +276,12 @@ def batch(
         and (include_indices is None or point.get("idx") in include_indices)
     ]
     points = points[start:start + limit] if limit else points[start:]
+    if any(pt.get("facade_mid") and not pt.get("manual_orientation") for pt in points):
+        if __package__:
+            from .capture_planner import MIN_AUTO_HFOV, frame_facade
+        else:
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+            from backend.capture_planner import MIN_AUTO_HFOV, frame_facade
     area = data.get("area", Path(json_path).stem) if isinstance(data, dict) else Path(json_path).stem
     folder = Path(out_dir) if out_dir else CAPTURE_DIR / re.sub(r"[^A-Za-z0-9]+", "_", Path(json_path).stem).strip("_")
     folder.mkdir(parents=True, exist_ok=True)
@@ -346,6 +352,9 @@ def batch(
             heading = float(pt.get("heading", 0))
             pitch = float(pt.get("pitch", 0))
             fov = float(pt.get("fov", 90))
+            if not pt.get("manual_orientation") and pt.get("facade_mid"):
+                # Cached plans may still carry the previous 35-degree minimum.
+                fov = max(MIN_AUTO_HFOV, fov)
             print(f"idx {idx}: {lat:.6f},{lng:.6f} h={heading:g} p={pitch:g} fov={fov:g}")
             width, height = map(int, size.lower().split("x"))
             # Plans specify horizontal degrees. Desktop Maps applies the query
@@ -374,7 +383,6 @@ def batch(
                 want = bearing(pano["pano_lat"], pano["pano_lng"], float(fm["lat"]), float(fm["lon"]))
                 want_pitch, want_fov = pitch, fov
                 if pt.get("building_height_m") and pt.get("facade_width_m"):
-                    from .capture_planner import frame_facade
                     dlat = math.radians(float(fm["lat"]) - pano["pano_lat"])
                     dlon = math.radians(float(fm["lon"]) - pano["pano_lng"])
                     mean_lat = math.radians((float(fm["lat"]) + pano["pano_lat"]) / 2.0)
@@ -383,7 +391,8 @@ def batch(
                     want_pitch, want_fov = frame["pitch"], frame["fov"]
                 observed_fov = screenshot_horizontal_fov(pano["pano_fov"], width, height)
                 if (angle_diff(want, pano["pano_heading"]) > aim_tol
-                        or abs(want_pitch - pano["pano_pitch"]) > 2 or abs(want_fov - observed_fov) > 3):
+                        or abs(want_pitch - pano["pano_pitch"]) > 2
+                        or observed_fov < MIN_AUTO_HFOV - 0.1 or abs(want_fov - observed_fov) > 3):
                     print(f"  Panorama is off the requested point; re-aiming heading {heading:g} -> {want:.1f}")
                     remaining = capture_delay_seconds(delay) if isinstance(delay, tuple) else delay / 2
                     while remaining > 0:
