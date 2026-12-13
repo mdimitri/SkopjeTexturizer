@@ -97,11 +97,37 @@ def floor_grid(w, pitch, solid):
     return base, trim, top + np.arange(n + 1) * pitch
 
 
+def balcony_divider(w, a, b):
+    """Find a persistent light pier flanked by darker openings across multiple floors."""
+    scale = w.w / w.face.length
+    if (b - a) / scale < 5.5 or scale < 6:
+        return None
+    mid = (a + b) // 2
+    best = None
+    for x in range(mid - round(0.45 * scale), mid + round(0.45 * scale) + 1):
+        for r in range(round(0.17 * scale), round(0.4 * scale) + 1):
+            area = np.s_[:, x - 3 * r : x + 3 * r]
+            valid = w.mask[area].all(1)
+            if valid.sum() < 4 * w.pitch:
+                continue
+            l, c, h = np.split(w.gray[area][valid], 3, axis=1)
+            diff = c.mean(1) - np.maximum(l.mean(1), h.mean(1))
+            score = np.mean(diff.clip(-30, 60))
+            if best is None or score > best[0]:
+                best = score, x, r, (diff > 12).mean()
+    if best and best[0] > 12 and best[3] > 0.45:
+        _, x, r, _ = best
+        return x - r, x + r
+    return None
+
+
 def paint(w, spans, base, trim, edges, shared):
     # Sample the original locations, then register every part to the
     # building-wide elevations so the slab lines meet around corners.
     pitch = w.pitch = edges[1] - edges[0]
     strips = []
+    openings = []
+    dividers = set()
     cursor = 0
     scale = w.w / w.face.length
     for a, b in spans:
@@ -109,15 +135,33 @@ def paint(w, spans, base, trim, edges, shared):
             strips.append((cursor, a, base, 0))
         width = (b - a) / scale
         depth = _projection_depth(width / np.ceil(width / 4.5)) if width > 2.5 else 0
-        strips.append((a, b, base * 0.82, depth))
+        divider = balcony_divider(w, a, b)
+        if divider:
+            left, right = divider
+            # Keep the original balcony projection. The half-metre setback
+            # is a depth prior; a single view supplies only the pier width.
+            strips.extend(
+                [
+                    (a, left, base * 0.82, depth),
+                    (left, right, base * 0.87, depth - 0.5),
+                    (right, b, base * 0.82, depth),
+                ]
+            )
+            dividers.add(divider)
+            openings.extend([(a, left), (right, b)])
+        else:
+            strips.append((a, b, base * 0.82, depth))
+            openings.append((a, b))
         cursor = b
     if cursor < w.w:
         strips.append((cursor, w.w, base, 0))
     w.surface(base, shared, strips, (shared[0], trim * 0.85))
     for a, b, _, _ in strips:
+        if (a, b) in dividers:
+            continue
         for y in edges:
             w.box((a + b) / 2, y, b - a, 0.096 * pitch, trim, 0.12)
-    for a, b in spans:
+    for a, b in openings:
         width = (b - a) / scale
         # Narrow, continuously dark glazing vs separate openings with
         # opaque parapets. Estimate module count in metric coordinates.
@@ -133,7 +177,11 @@ def paint(w, spans, base, trim, edges, shared):
                 if glazed:
                     w.opening(x, y + 0.5 * pitch, span, 0.98 * pitch)
                     continue
-                w.opening(x, y + 0.42 * pitch, span * 0.96, pitch * 0.76)
+                # The window head projects 4% past the frame on each side.
+                frame = (
+                    span / 1.08 if dividers and any(a == r or b == l for l, r in dividers) else span * 0.96
+                )
+                w.opening(x, y + 0.42 * pitch, frame, pitch * 0.76)
                 if width < 2.3:
                     continue
                 shade = samples[i]

@@ -47,6 +47,25 @@ class SymmetricTest(unittest.TestCase):
         fit_unclassified(self.building, 10, {0: self.sample("a"), 1: self.sample("b")}, stacks)
         self.assertFalse(stacks)
 
+    def test_persistent_divider_splits_balconies_and_mirrors_recess(self):
+        self.rgb[:, 174:186] = 195
+        stacks = {}
+        fit_unclassified(self.building, 10, {0: self.sample("a"), 1: self.sample("b")}, stacks)
+        for face in self.building.facades:
+            left, center, right = sorted(face.relief_sections, key=lambda p: p.u0)
+            self.assertAlmostEqual(left.offset_m - center.offset_m, 0.5)
+            self.assertAlmostEqual(right.offset_m, left.offset_m)
+            self.assertAlmostEqual(center.u0, 174 / 360, delta=0.01)
+            for item in stacks[face.index][0]:
+                half = item.width / (2 * face.length)
+                self.assertTrue(item.u + half <= center.u0 + 1e-6 or item.u - half >= center.u1 - 1e-6)
+
+    def test_isolated_bright_patch_does_not_split_balconies(self):
+        self.rgb[:48, 174:186] = 245
+        stacks = {}
+        fit_unclassified(self.building, 10, {0: self.sample("a"), 1: self.sample("b")}, stacks)
+        self.assertEqual(len(self.building.facades[0].relief_sections), 1)
+
     def test_only_borrow_glazing_when_center_hidden_and_flanks_match(self):
         source = Wall(self.building, self.building.facades[0], 10, self.sample("a")[0])
         target = Wall(self.building, self.building.facades[2], 10, self.sample("b")[0])
