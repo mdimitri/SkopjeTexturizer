@@ -660,6 +660,50 @@ def _recover_from_secondary_views(w, spans, y, samples):
     return found
 
 
+def recessed_eaves(w, roof, depths, returns):
+    """Recover small paired roof steps inside an established twin-wing recess."""
+    if len(returns) != 2 or not np.allclose(depths, depths[::-1], atol=.05):
+        return roof, {}
+    edges = np.flatnonzero(abs(np.diff(depths)) > 3.8) + 1
+    if len(edges) != 2:
+        return roof, {}
+    lo, hi = map(int, edges)
+    core = next((r for r in roof if r[:2] == (lo, hi)), None)
+    if core is None or hi-lo < 6*SCALE:
+        return roof, {}
+    raw = w.mask.argmax(0)
+    x = np.arange(w.w)
+    valid = ((raw > 6) & (raw < .55*w.h) &
+             (w.gray[np.maximum(0, raw-6), x] > 135) &
+             (w.gray[np.maximum(0, raw-6), x]-w.gray[np.minimum(w.h-1,raw+4),x] > 18))
+    mid = w.w//2
+    if valid[lo:mid].mean() < .6:
+        return roof, {}
+    # Use the left silhouette as the template, rejecting thin pipes and noise.
+    trace = median_filter(np.interp(x, x[valid], raw[valid]), size=9)
+    jump = np.abs(trace[lo+10:mid]-trace[lo:mid-10])
+    peaks = find_peaks(jump, height=5, distance=17)[0]+lo+5
+    cuts = [lo] + [int(i) for i in peaks if lo+10 <= i <= mid-9] + [mid]
+    if len(cuts) < 4:
+        return roof, {}
+    # Leave the wings fixed. End the recess at the inside ends of both rails.
+    step = depths[0] - depths[lo]
+    depths[lo:hi] = depths[0] - min(4.5, .70*step)
+    samples = [np.median(trace[a:b]) for a,b in itertools.pairwise(cuts)]
+    datum = np.median(samples)
+    cap, parts = {}, []
+    for (a,b), level in zip(itertools.pairwise(cuts), samples):
+        rise = float(np.clip((datum-level)/SCALE, -.65, .65))
+        height = min(core[2]+rise, max(roof[0][2],roof[-1][3])-.35)
+        for start,end in ((a,b),(w.w-b,w.w-a)):
+            parts.append((start,end,height,height))
+            cap[start] = max(0., .35+rise)
+    if w.w % 2:
+        parts.append((mid,mid+1,height,height))
+        cap[mid] = cap[cuts[-2]]
+    return sorted([r for r in roof if r != core] + parts), cap
+
+
 def paint(w, y, roof, spans, *, bay_depths=None, samples=None, contributing_ids=None):
     base, labels, palette, upper = materials(w, y)
     width = w.w
@@ -746,6 +790,10 @@ def paint(w, y, roof, spans, *, bay_depths=None, samples=None, contributing_ids=
             stacks = _symmetrize_stacks(stacks, width, int(edge_hits[0] + 1))
 
     returns = terrace_returns(w, stacks, depths)
+    roof, cap_extra = recessed_eaves(w, roof, depths, returns)
+    if is_symmetric and len(returns) == 2:
+        mid = width//2
+        labels[-mid:] = labels[:mid][::-1]
     hanging = floating_panels(w, labels, stacks, roof)
     # The eave was originally back-projected onto the footprint plane.
     # Remove the residual apparent rise of large forward projections without
@@ -798,7 +846,7 @@ def paint(w, y, roof, spans, *, bay_depths=None, samples=None, contributing_ids=
                 u1=b / width,
                 left_m=z0,
                 right_m=z1,
-                canopy_m=(depths[lo:hi] + hanging[lo:hi]).max() + 0.62,
+                canopy_m=(depths[lo:hi] + hanging[lo:hi]).max() + 0.62 + cap_extra.get(lo, 0.),
                 overhang_m=hanging[a],
                 soffit_m=round(((left + right) / 2) * SCALE / pitch - 2) * pitch / SCALE if hanging[a] else 0,
                 offset_m=depth,

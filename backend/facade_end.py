@@ -358,3 +358,52 @@ def fit_end(building, front, rear, sides, stacks):
         ]
         stacks[other_face.index] = (mirrored_items, 0, len(mirrored_items))
     return w
+
+
+def join_stepped_ends(building):
+    """Fit flat side panels between the two displaced eaves, preserving OSM axes."""
+    faces = building.facades
+    if len(faces) != 4 or any(f.joined_corners for f in faces):
+        return
+    ends = [i for i,f in enumerate(faces) if not f.roof_spans]
+    if len(ends) != 2 or ends[1]-ends[0] != 2:
+        return
+    bounds = {}
+    for i in ends:
+        side, prev, nxt = faces[i], faces[i-1], faces[(i+1)%4]
+        if (side.relief_sections or not side.pieces or side.length < 1 or
+                any(abs(p.offset_m) > .001 for p in side.pieces) or
+                any(abs(np.dot(side.normal, f.normal)) > .02 for f in (prev,nxt))):
+            return
+        start = max(prev.roof_spans, key=lambda s:s.u1).offset_m
+        end = min(nxt.roof_spans, key=lambda s:s.u0).offset_m
+        lo, hi = -start/side.length, 1+end/side.length
+        if hi-lo < .25:
+            return
+        bounds[i] = (lo, hi-lo)
+    if not any(lo > .01 or lo+width < .99 for lo,width in bounds.values()):
+        return
+    profiles = []
+    for i, f in enumerate(faces):
+        # Connect the exact displaced endpoints directly. Including both
+        # projections of a slightly skew corner makes millimetre-wide loops.
+        if i in bounds:
+            profiles.append([])
+            continue
+        profiles.append(sorted((p.u0, p.u1, p.offset_m)
+                               for p in f.pieces if p.v1 == 1))
+    outline = outline_from_profiles(faces, profiles)
+    if not outline:
+        return
+    for i, (lo,width) in bounds.items():
+        side = faces[i]
+        for piece in side.pieces:
+            piece.u0, piece.u1 = lo+piece.u0*width, lo+piece.u1*width
+        for e in building.facade_elements:
+            if e.facade_index == side.index and e.mount == "facade" and e.source != "manual":
+                e.u = lo+e.u*width
+                e.width *= width
+                e.outline_uv = [[lo+x*width,y] for x,y in e.outline_uv]
+    for f in faces:
+        f.joined_corners = True
+    building.fitted_footprint_local = outline

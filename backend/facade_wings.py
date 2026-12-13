@@ -17,14 +17,17 @@ def terrace_returns(w, stacks, depths):
         candidates = []
         for a, b, balcony, _ in stacks:
             gap = (edge - b if sign == 1 else a - edge) / scale
-            if balcony and 0 <= gap <= 4 and abs(depths[(a + b) // 2] - front) < 0.7:
+            # Perspective can push the rail slightly across the eave break.
+            if (balcony and -min(1.25, .35*(b-a)/scale) <= gap <= 4
+                    and abs(depths[(a + b) // 2] - front) < 0.7):
                 candidates.append((gap, a, b))
         if not candidates:
             continue
         _, a, b = min(candidates)
         if min(edge, w.w - edge) < 2 * scale:
             continue
-        returns[a] = (int(edge), sign, front)
+        corner = max(edge, b) if sign == 1 else min(edge, a)
+        returns[a] = (int(corner), sign, front)
     return returns
 
 

@@ -366,3 +366,52 @@ class WingTest(unittest.TestCase):
         from backend.facade_wings import _symmetrize_stacks
         stacks = [(120, 134, False, 40), (151, 165, False, 40)]
         self.assertEqual(len(_symmetrize_stacks(stacks, 1300, 320)), 4)
+
+    def test_return_straddling_step_uses_nearest_terrace(self):
+        w = SimpleNamespace(w=560, face=SimpleNamespace(length=40))
+        depths = np.full(560, 4.)
+        depths[210:] = -2.
+        stacks = [(114, 156, True, 40), (161, 222, True, 40)]
+        self.assertEqual(terrace_returns(w, stacks, depths), {161: (222, 1, 4.)})
+
+    def test_recessed_roof_requires_steps_and_mirrors_left(self):
+        from backend.facade_mass import recessed_eaves
+        roof = [(0, 100, 25., 24.), (100, 300, 22., 22.), (300, 400, 24., 25.)]
+        depths = np.full(400, 3.3)
+        depths[100:300] = -2.7
+        returns = {50: (100, 1, 3.3), 310: (300, -1, 3.3)}
+        y = np.full(400, 120)
+        def run():
+            mask = np.arange(460)[:, None] >= y
+            w = SimpleNamespace(w=400, h=460, mask=mask, gray=np.where(mask, 60., 210.))
+            return recessed_eaves(w, roof, depths, returns)
+        self.assertEqual(run(), (roof, {}))
+        self.assertAlmostEqual(depths[200], -2.7)
+        y[130:165] = 110
+        y[165:200] = 100
+        sections, cap = run()
+        self.assertGreater(len(sections), 3)
+        self.assertAlmostEqual(depths[0]-depths[200], 4.2)
+        for a,b,left,right in sections[1:-1]:
+            self.assertIn((400-b,400-a,right,left),sections)
+            self.assertEqual(cap[a],cap[400-b])
+
+    def test_recessed_side_panels_meet_front_and_back(self):
+        from backend.facade_end import join_stepped_ends
+        from backend.models import FacadePiece
+        points = [[0,0],[30,0],[30,18],[0,18]]
+        faces = []
+        for i, normal in enumerate([[0,-1],[1,0],[0,1],[-1,0]]):
+            f = FacadeInfo(index=i, p0=points[i], p1=points[(i+1)%4],
+                           normal=normal, length=18 if i%2 else 30)
+            f.pieces = [FacadePiece(u0=0,u1=1,v0=0,v1=1,color_rgb=[80]*3,offset_m=0 if i%2 else -4)]
+            if not i%2:
+                f.roof_spans = [SimpleNamespace(u0=0,u1=1,offset_m=-4)]
+            faces.append(f)
+        block = SimpleNamespace(facades=faces,facade_elements=[])
+        join_stepped_ends(block)
+        for f in faces[1::2]:
+            self.assertTrue(f.joined_corners)
+            self.assertAlmostEqual(f.pieces[0].u0*18,4)
+            self.assertAlmostEqual(f.pieces[0].u1*18,14)
+        self.assertEqual(len(block.fitted_footprint_local),4)
