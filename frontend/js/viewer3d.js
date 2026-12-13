@@ -252,10 +252,15 @@ export class Viewer3D {
     const isSelected = this.state.selectedBuildingIds.has(b.id);
     const showFit = this.buildingView === "fitted";
     const footprint = showFit && b.fitted_footprint_local?.length ? b.fitted_footprint_local : b.footprint_local;
-    const h = Math.max(2.0, Number(showFit ? b.height : b.osm_height) || 12.0);
+    const height = Math.max(2.0, Number(showFit ? b.height : b.osm_height) || 12.0);
+    const spans = showFit ? (b.facades || []).flatMap(f => f.roof_spans || []) : [];
+    const h = Math.min(height, ...spans.map(s => Math.min(s.left_m, s.right_m) - 0.4));
 
     for (const facade of b.facades || []) {
       group.add(this._createFacadeWall(b.id, facade, h, showFit));
+      if (showFit && facade.roof_spans?.length) {
+        group.add(this._createRoofWings(b.id, facade, h));
+      }
     }
 
     // 2. Roof polygon cap
@@ -332,7 +337,7 @@ export class Viewer3D {
         const up = new THREE.Vector3(0, 1, 0);
         const wx = fac.p0[0] + dx * placement.u;
         const wz = fac.p0[1] + dz * placement.u;
-        const y = h * placement.v;
+        const y = (fac.roof_spans?.length ? height : h) * placement.v;
         const piece = fac.pieces?.find((part) =>
           placement.u >= part.u0 && placement.u <= part.u1 &&
           placement.v >= part.v0 && placement.v <= part.v1);
@@ -345,6 +350,48 @@ export class Viewer3D {
     }
 
     return group;
+  }
+
+  _createRoofWings(buildingId, facade, deck) {
+    // Loft each measured eave onto the common deck. The unseen return
+    // behind the eave is approximate and ends on the flat inner roof.
+    const { p0, p1, normal } = facade;
+    const vertices = [], colors = [];
+    const point = (u, y, d) => [
+      p0[0] + (p1[0] - p0[0]) * u + normal[0] * d, y,
+      -(p0[1] + (p1[1] - p0[1]) * u + normal[1] * d),
+    ];
+    const tint = new THREE.Color();
+    const quad = (a, b, c, d, shade) => {
+      for (const v of [a, b, c, a, c, d]) {
+        vertices.push(...v);
+        colors.push(tint.r * shade, tint.g * shade, tint.b * shade);
+      }
+    };
+    for (const s of facade.roof_spans) {
+      const { u0, u1, left_m: l, right_m: r, offset_m: depth, color_rgb: rgb } = s;
+      const block = (front, back, y0, y1, top0, top1) => {
+        const a = point(u0, y0, front), b = point(u1, y1, front);
+        const c = point(u1, top1, front), d = point(u0, top0, front);
+        const e = point(u0, y0, back), f = point(u1, y1, back);
+        const g = point(u1, top1, back), j = point(u0, top0, back);
+        quad(a,b,c,d,1); quad(e,f,g,j,.8);
+        quad(a,e,j,d,.72); quad(b,f,g,c,.72);
+        quad(d,c,g,j,1.12); quad(a,b,f,e,.56);
+      };
+      tint.setHex((rgb[0] << 16) | (rgb[1] << 8) | rgb[2]);
+      block(depth, -4.5, deck, deck, l-.32, r-.32);
+      tint.setHex(0x59606a);
+      block(s.canopy_m, -4.5, l-.32, r-.32, l, r);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+      vertexColors: true, side: THREE.DoubleSide, wireframe: this.showWireframe, toneMapped: false,
+    }));
+    mesh.userData.buildingId = buildingId;
+    return mesh;
   }
 
   _createFacadeWall(buildingId, facade, height, showFit) {

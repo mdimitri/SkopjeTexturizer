@@ -26,6 +26,7 @@ from .facade_towers import finish_tower_faces
 from .facade_layouts import fit_layout, extend_layouts
 from .facade_periodic import fit_repetition
 from .facade_symmetric import fit_unclassified
+from .facade_mass import EXTRA, SCALE, fit_wings
 from .facade_frontage import frontage
 from .facade_equipment import add_equipment
 from .segmentation import load_verified_mask
@@ -366,6 +367,21 @@ def _wall_samples(facade, views, height, shape):
     return selected
 
 
+def _extended_walls(face, views, height):
+    """Keep normal wall visibility, extending only the skyline search above the prism."""
+    shape = round(height * SCALE), round(face.length * SCALE)
+    points = _wall_points(face, height * EXTRA, (round(shape[0] * EXTRA), shape[1]))
+    for score, view, _, weight in _wall_samples(face, views, height, shape)[:5]:
+        if (weight > 0).mean() < .2:
+            continue
+        uv, depth = project_points(points.reshape(-1, 3), view.params)
+        x, y = uv.T.astype(np.float32).reshape(2, *points.shape[:2])
+        image = cv2.remap(view.rgb, x, y, cv2.INTER_LINEAR)
+        mask = (cv2.remap(view.support, x, y, cv2.INTER_LINEAR) > 1) & (depth.reshape(x.shape) > .5)
+        mask[-shape[0]:] &= weight > 0
+        yield score, view, image, mask
+
+
 def _fit_arrays(samples, levels, width, height, fallback):
     rgb, weights = [np.stack([item[i] for item in samples]) for i in (2, 3)]
     return _fit_pixels(rgb, weights, levels, width, height, fallback)[:3]
@@ -660,6 +676,7 @@ def reconstruct_building_facades(
         facade.depth_inliers = 0
         facade.depth_donor_face = None
         facade.joined_corners = False
+        facade.roof_spans = []
         facade.relief_sections = align_reference_sections(facade, height, reference) if reference else []
         fitted_floors.append(floors)
 
@@ -727,6 +744,13 @@ def reconstruct_building_facades(
         for face in result.facades:
             if (reference and face.index in reference.face_labels) or face.coverage < .18 or face.length < 6:
                 continue
+            if (not reference and levels >= 6 and height >= 14 and face.coverage >= .25
+                    and max(25, height*1.05) <= face.length <= 160):
+                wings = fit_wings(result, face, levels, _extended_walls(face, views, height), stacks)
+                if wings:
+                    residential_layouts.append(wings)
+                    equipment_views[face.index] = wings[0].view
+                    continue
             shape = (min(640, max(96, round(240*height/face.length))), 240)
             samples = _wall_samples(face, views, height, shape)
             pattern = fit_stacks(result, face, samples, visibility[face.index])

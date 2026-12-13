@@ -392,6 +392,8 @@ def fit_layout(building, face, levels, samples, stacks):
 
 def extend_layouts(building, layouts, stacks):
     for source, module in layouts:
+        if source.face.roof_spans:
+            continue
         for target in building.facades:
             if target.index in stacks or target.relief_sections:
                 continue

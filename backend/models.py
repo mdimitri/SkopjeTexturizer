@@ -74,7 +74,19 @@ class FacadeFitQuality(BaseModel):
     unseen_ssim_windows: int = 0
 
 
+class RoofSpan(BaseModel):
+    canopy_m: float
+    u0: float
+    u1: float
+    left_m: float
+    right_m: float
+    offset_m: float
+    color_rgb: List[int]
+    source_camera_id: str
+
+
 class FacadeInfo(BaseModel):
+    roof_spans: List[RoofSpan] = Field(default_factory=list)
     index: int
     p0: List[float]          # [x, z] local meters
     p1: List[float]          # [x, z] local meters
