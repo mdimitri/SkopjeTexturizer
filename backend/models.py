@@ -75,6 +75,8 @@ class FacadeFitQuality(BaseModel):
 
 
 class RoofSpan(BaseModel):
+    overhang_m: float = 0.0
+    soffit_m: float = 0.0
     canopy_m: float
     u0: float
     u1: float

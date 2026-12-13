@@ -4,10 +4,38 @@ from types import SimpleNamespace
 import numpy as np
 
 from backend.facade_mass import fit_wings, roof_lines, skyline
+from backend.facade_wings import floating_panels, mass_profile
 from backend.models import FacadeInfo
 
 
 class WingTest(unittest.TestCase):
+    def test_paired_wings_require_matching_stacks_and_roof(self):
+        w = SimpleNamespace(w=600, height=28, pitch=42, face=SimpleNamespace(length=44))
+        roof = [(0, 170, 31, 29), (170, 433, 26, 26), (433, 600, 29, 31)]
+        labels = np.zeros(600, int)
+        labels[170:433] = 2
+        labels[258:294] = 1
+        half = [(4, 38, True, 40), (70, 84, False, 40), (105, 156, True, 40)]
+        stacks = half + [(220, 239, False, 40)] + [(600 - b, 600 - a, k, p) for a, b, k, p in reversed(half)]
+        _, fitted, d = mass_profile(w, roof, stacks, labels.copy())
+        np.testing.assert_array_equal(d, d[::-1])
+        self.assertAlmostEqual(d[0] - d[300], 7.9, delta=0.2)
+        self.assertEqual(sum(k for _, _, k, _ in fitted), 6)
+        for partial in (stacks[:-1], half):
+            _, _, d = mass_profile(w, roof, partial, labels.copy())
+            self.assertLess(np.ptp(d), 3.0)
+
+    def test_floating_cladding_requires_windows_without_balconies(self):
+        w = SimpleNamespace(w=600, pitch=42, face=SimpleNamespace(length=44))
+        labels = np.zeros(600, int)
+        labels[200:365] = 1
+        stacks = [(225, 245, False, 40), (292, 318, False, 40)]
+        roof = [(0, 198, 28, 28), (198, 360, 27, 28), (360, 600, 26, 26)]
+        offset = floating_panels(w, labels.copy(), stacks, roof)
+        self.assertTrue(np.all(offset[198:360] == 1))
+        self.assertEqual(np.count_nonzero(offset), 162)
+        self.assertFalse(floating_panels(w, labels, stacks + [(330, 360, True, 40)], roof).any())
+
     def setUp(self):
         self.b = SimpleNamespace(id="generated", height=24)
         self.f = FacadeInfo(index=1, p0=[0, 0], p1=[36, 0], normal=[0, 1], length=36)

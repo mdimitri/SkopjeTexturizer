@@ -380,6 +380,11 @@ export class Viewer3D {
         quad(d,c,g,j,1.12); quad(a,b,f,e,.56);
       };
       tint.setHex((rgb[0] << 16) | (rgb[1] << 8) | rgb[2]);
+      if (s.overhang_m) {
+        block(depth+s.overhang_m, depth, s.soffit_m, s.soffit_m, l-.32, r-.32);
+        const base = facade.main_color_rgb;
+        tint.setHex((base[0] << 16) | (base[1] << 8) | base[2]);
+      }
       block(depth, -4.5, deck, deck, l-.32, r-.32);
       tint.setHex(0x59606a);
       block(s.canopy_m, -4.5, l-.32, r-.32, l, r);

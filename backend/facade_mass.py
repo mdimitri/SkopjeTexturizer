@@ -8,6 +8,7 @@ from scipy.ndimage import median_filter
 from scipy.signal import find_peaks
 
 from .facade_layouts import Wall, color
+from .facade_wings import floating_panels, mass_profile
 from .models import RoofSpan
 
 
@@ -209,16 +210,28 @@ def paint(w, y, roof, spans):
                     extras.append((a, b, False, p))
     stacks = sorted(stacks + extras)
     cuts = {0, width}
-    depths = np.zeros(width)
-    for lo, hi, left, right in roof:
-        # Tall sloped bays stand proud of the connecting wings.
-        depths[lo:hi] = np.clip(((left + right) / 2 - w.height) * 0.48, 0, 1.65)
+    roof, stacks, depths = mass_profile(w, roof, stacks, labels)
+    hanging = floating_panels(w, labels, stacks, roof)
+    # The eave was originally back-projected onto the footprint plane.
+    # Remove the residual apparent rise of large forward projections.
+    if hasattr(w.view, "params"):
+        params = w.view.params
+        distance = np.dot(np.array([params["x"], params["z"]]) - w.face.p0, w.face.normal)
+        adjusted = []
+        for lo, hi, left, right in roof:
+            drop = min(0.1 * w.height, max(0, depths[lo] - 1.5) * 0.8 * w.height / max(distance, 1))
+            adjusted.append((lo, hi, left - drop, right - drop))
+        roof = adjusted
     for a, b, balcony, _ in stacks:
         if balcony:
             depths[a:b] = depths[(a + b) // 2] + np.clip(0.22 * (b - a) / SCALE, 0.45, 1.1)
             cuts.update((a, b))
+        else:
+            depths[a:b] = depths[(a + b) // 2]
+            cuts.update((a, b))
     # Broad changes of cladding define a distinct upper volume.
     cuts.update(np.flatnonzero(np.diff(labels)) + 1)
+    cuts.update(np.flatnonzero(np.diff(hanging)) + 1)
     cuts.update(a for a, _, _, _ in roof)
     cuts = sorted(cuts)
     strips = []
@@ -237,7 +250,9 @@ def paint(w, y, roof, spans):
                 u1=b / width,
                 left_m=z0,
                 right_m=z1,
-                canopy_m=depths[lo:hi].max() + 0.62,
+                canopy_m=(depths[lo:hi] + hanging[lo:hi]).max() + 0.62,
+                overhang_m=hanging[a],
+                soffit_m=round(((left + right) / 2) * SCALE / pitch - 2) * pitch / SCALE if hanging[a] else 0,
                 offset_m=depth,
                 color_rgb=color(shade),
                 source_camera_id=w.view.id,
@@ -253,10 +268,11 @@ def paint(w, y, roof, spans):
     bottom = np.percentile(np.nonzero(clad)[0], 95) if clad.any() else w.h * 0.44
     cap = float(np.clip((w.h - bottom) / SCALE / deck, 0.59, 0.98))
     for piece, section in zip(w.face.pieces, w.face.roof_spans):
+        upper_color = color(base) if section.overhang_m else section.color_rgb
         pieces.extend(
             [
                 piece.model_copy(update={"v1": cap}),
-                piece.model_copy(update={"v0": cap, "color_rgb": section.color_rgb}),
+                piece.model_copy(update={"v0": cap, "color_rgb": upper_color}),
             ]
         )
     w.face.pieces = pieces
@@ -309,6 +325,10 @@ def paint(w, y, roof, spans):
             w.details[-1].surface_offset_m += 0.95
     for e in w.details:
         e.v *= EXTRA
+        if hanging[min(width - 1, int(e.u * width))]:
+            section = next(s for s in w.face.roof_spans if s.u0 <= e.u < s.u1)
+            if e.v * w.height / EXTRA >= section.soffit_m:
+                e.surface_offset_m += section.overhang_m
 
 
 def fit_wings(building, face, levels, samples, stacks):
