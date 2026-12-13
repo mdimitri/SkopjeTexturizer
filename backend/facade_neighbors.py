@@ -183,7 +183,8 @@ def _regularize_context_face(b, face, additions, origin):
     extra = []
     for bay_u0, bay_u1, bay_off in bays:
         bay_m = (bay_u1 - bay_u0) * face.length
-        if bay_m < 2.2 * col_pitch_m:
+        is_interior_bay = bay_u0 > 0.05 and bay_u1 < 0.95
+        if bay_m < 2.2 * col_pitch_m or (not is_interior_bay and bay_m < 14.0):
             continue
         bay_cols = [c for c in all_open_cols if bay_u0 - 0.005 <= c["u"] <= bay_u1 + 0.005]
         bay_wins = [c for c in win_cols if bay_u0 - 0.005 <= c["u"] <= bay_u1 + 0.005]
@@ -214,64 +215,197 @@ def _regularize_context_face(b, face, additions, origin):
     return combined + extra
 
 
+def _align_transferred_rows(additions, groups, n, face_length, wall_height):
+    """Snap transferred openings on each story to a shared floor elevation, moving attached trim with them."""
+    if not additions or n < 1:
+        return additions
+
+    # Estimate one consistent intra-floor center fraction across all transferred window openings.
+    fracs = []
+    for parent_idx, _ in groups:
+        e = additions[parent_idx]
+        if e.family == "window":
+            row = min(n - 1, max(0, math.floor(e.v * n)))
+            frac = e.v * n - row
+            if 0.18 <= frac <= 0.82:
+                fracs.append(frac)
+    fracs.sort()
+    target_frac = fracs[len(fracs) // 2] if fracs else 0.5
+
+    # Group openings by target story and check for same-column collisions after story shrinking.
+    kept_indices = set()
+    used_by_row = defaultdict(list)
+    updated = list(additions)
+
+    for parent_idx, child_indices in groups:
+        e = updated[parent_idx]
+        row = min(n - 1, max(0, math.floor(e.v * n)))
+        # Deduplicate two openings that collapsed onto the same column & target floor.
+        if any(abs(e.u - u_prev) * face_length < max(0.55, 0.45 * (e.width + w_prev)) for u_prev, w_prev in used_by_row[row]):
+            continue
+        used_by_row[row].append((e.u, e.width))
+
+        # Align windows/projections onto the shared floor line (keep ground doors anchored to grade).
+        dv = 0.0
+        if e.family != "door":
+            margin = min(0.45 / n, e.height / (2.0 * max(wall_height, 1.0)) + 0.01)
+            desired_v = (row + target_frac) / n
+            desired_v = max(row / n + margin, min((row + 1) / n - margin, desired_v))
+            desired_v = max(margin, min(1.0 - margin, desired_v))
+            dv = desired_v - e.v
+
+        for idx in (parent_idx, *child_indices):
+            item = updated[idx]
+            new_v = item.v + dv
+            if not (0.0 <= new_v <= 1.0):
+                continue
+            if dv:
+                new_outline = [[x, y + dv] for x, y in item.outline_uv]
+                updated[idx] = item.model_copy(update=dict(v=new_v, outline_uv=new_outline))
+            kept_indices.add(idx)
+
+    # Preserve standalone structural trims (not attached to any opening).
+    grouped_all = {idx for p, children in groups for idx in (p, *children)}
+    for idx in range(len(updated)):
+        if idx not in grouped_all:
+            kept_indices.add(idx)
+
+    return [updated[i] for i in range(len(updated)) if i in kept_indices]
+
+
 def transfer(b, face, donor, source, elements, existing, reverse):
-    # Keep the ground and crown, collapsing surplus intermediate stories.
+    # Keep the ground and crown, collapsing surplus intermediate stories atomically.
     n, m = floors(b), floors(donor)
     cut = (n + 1) // 2
+    drop_lo, drop_hi = cut, cut + (m - n)
+
     def vertical(v):
-        row = v*m
-        return (min(row, cut) + max(0, row-cut-(m-n))) / n
+        row = v * m
+        return (min(row, cut) + max(0, row - drop_hi)) / n
 
     def horizontal(u):
-        return 1-u if reverse else u
+        return 1 - u if reverse else u
 
     sx = face.length / source.length
-    sy = b.height*m / (donor.height*n)
-    scale = min(1., sx, b.height/donor.height)
+    sy = b.height * m / (donor.height * n)
+    scale = min(1.0, sx, b.height / donor.height)
     origin = f"{PREFIX}{donor.id}:{source.index}"
     empty = not face.coverage and not existing and not face.relief_sections and not face.roof_spans
+    has_roof = bool(source.roof_spans) and empty
+
     def patches(items, relief=False):
         result = []
         for p in items:
             lo, hi = vertical(p.v0), vertical(p.v1)
-            if hi-lo < 1e-6:
+            if hi - lo < 1e-6:
                 continue
             u0, u1 = sorted((horizontal(p.u0), horizontal(p.u1)))
-            fields = dict(u0=u0, u1=u1, v0=lo, v1=hi, offset_m=p.offset_m*scale)
-            fields.update({"source_camera_ids": []} if relief else {"coverage": 0.})
+            fields = dict(u0=u0, u1=u1, v0=lo, v1=hi, offset_m=p.offset_m * scale)
+            fields.update({"source_camera_ids": []} if relief else {"coverage": 0.0})
             result.append(p.model_copy(update=fields))
         return result
 
+    candidates = [
+        e for e in elements
+        if e.mount == "facade" and e.source != "manual" and e.family != "fixture"
+    ]
+    openings_src = [e for e in candidates if e.family in ("window", "projection", "door")]
+    trims_src = [e for e in candidates if e.family not in ("window", "projection", "door")]
+
+    # Bind each trim sub-element (glass pane, mullion, sill, rail, slab) to its parent opening
+    # so stories collapse cleanly without half-sliced windows or orphan rails.
+    children_of = defaultdict(list)
+    standalone_trims = []
+    donor_floor_h = donor.height / max(1, m)
+    for t in trims_src:
+        if t.height > 1.6 * donor_floor_h:
+            standalone_trims.append(t)
+            continue
+        best_p = None
+        best_d = math.inf
+        for idx, p in enumerate(openings_src):
+            du = abs(t.u - p.u) * source.length
+            dv = abs(t.v - p.v) * donor.height
+            if du <= max(p.width * 0.65, 0.6) and dv <= max(p.height * 0.85, 0.55 * donor_floor_h):
+                d = du + dv
+                if d < best_d:
+                    best_d = d
+                    best_p = idx
+        if best_p is not None:
+            children_of[best_p].append(t)
+        else:
+            standalone_trims.append(t)
+
     additions = []
-    for e in elements:
-        if e.mount != "facade" or e.source == "manual" or e.family == "fixture":
-            continue
-        if cut <= e.v*m < cut+m-n:
-            continue
-        u, v = horizontal(e.u), vertical(e.v)
-        width, height = e.width*sx, e.height*sy
-        if not empty and any(p.coverage > .15 and p.u0 <= u <= p.u1 and
-                             p.v0 <= v <= p.v1 for p in face.pieces):
-            continue
-        if not (0 <= u <= 1 and 0 <= v <= 1):
-            continue
-        if any(abs(u-x.u)*face.length < (width+x.width)/2 and
-               abs(v-x.v)*b.height < (height+x.height)/2 for x in existing):
-            continue
-        fields = dict(id=f"{b.id}-neighbor-{face.index}-{len(additions)}", source="inferred",
-                      source_observation_id=origin, source_camera_ids=[], vote_count=0,
-                      fit_confidence=min(.35, e.fit_confidence), facade_index=face.index,
-                      width=width, height=height, depth=e.depth*scale, u=u, v=v,
-                      outline_uv=[[horizontal(x), vertical(y)] for x,y in e.outline_uv],
-                      surface_offset_m=(e.surface_offset_m or 0)*scale if empty else None)
+    groups = []
+
+    def emit(e, u, v):
+        width, height = e.width * sx, e.height * sy
+        if not empty and any(
+            p.coverage > 0.15 and p.u0 <= u <= p.u1 and p.v0 <= v <= p.v1 for p in face.pieces
+        ):
+            return None
+        if not (0.0 <= u <= 1.0 and 0.0 <= v <= 1.0):
+            return None
+        if any(
+            abs(u - x.u) * face.length < (width + x.width) / 2
+            and abs(v - x.v) * b.height < (height + x.height) / 2
+            for x in existing
+        ):
+            return None
+        idx_out = len(additions)
+        fields = dict(
+            id=f"{b.id}-neighbor-{face.index}-{idx_out}",
+            source="inferred",
+            source_observation_id=origin,
+            source_camera_ids=[],
+            vote_count=0,
+            fit_confidence=min(0.35, e.fit_confidence),
+            facade_index=face.index,
+            width=width,
+            height=height,
+            depth=e.depth * scale,
+            u=u,
+            v=v,
+            outline_uv=[[horizontal(x), vertical(y)] for x, y in e.outline_uv],
+            surface_offset_m=(e.surface_offset_m or 0) * scale if empty else None,
+        )
         additions.append(e.model_copy(update=fields))
+        return idx_out
+
+    for idx, p in enumerate(openings_src):
+        # Drop donor gable openings above top floor when target has no matching roof profile.
+        if p.v >= 1.0 and not has_roof:
+            continue
+        row = p.v * m
+        if drop_lo <= row < drop_hi:
+            continue
+        pu, pv = horizontal(p.u), vertical(p.v)
+        p_out = emit(p, pu, pv)
+        if p_out is None:
+            continue
+        child_outs = []
+        for t in children_of[idx]:
+            tu = horizontal(t.u)
+            tv = pv + (t.v - p.v) * (m / n)
+            t_out = emit(t, tu, tv)
+            if t_out is not None:
+                child_outs.append(t_out)
+        groups.append((p_out, child_outs))
+
+    for t in standalone_trims:
+        if drop_lo <= t.v * m < drop_hi:
+            continue
+        emit(t, horizontal(t.u), vertical(t.v))
+
     if not any(e.family == "window" for e in additions):
         return False
     if empty:
+        additions = _align_transferred_rows(additions, groups, n, face.length, b.height)
         face.main_color_rgb = source.main_color_rgb
         face.pieces = patches(source.pieces)
         face.relief_sections = patches(source.relief_sections, True)
-        face.floor_edges_v = [i/n for i in range(n+1)]
+        face.floor_edges_v = [i / n for i in range(n + 1)]
         additions = _regularize_context_face(b, face, additions, origin)
     b.facade_elements.extend(additions)
     if b.facade_completion:

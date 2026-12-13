@@ -319,4 +319,17 @@ class WingTest(unittest.TestCase):
         self.assertTrue(any(u < 0.48 for u in ctr_us))
         self.assertTrue(any(u > 0.52 for u in ctr_us))
 
+    def test_asymmetric_recessed_right_wing_gets_full_recess_depth(self):
+        view = SimpleNamespace(params=dict(x=18.0, y=2.5, z=28.0))
+        face = FacadeInfo(index=0, p0=[0.0, 0.0], p1=[40.0, 0.0], normal=[0.0, 1.0], length=40.0)
+        w = SimpleNamespace(w=560, height=24.0, pitch=42.0, face=face, view=view)
+        # Left/center bays at nominal 24.5 m; right bay drops 1.8 m after roof_lines 0.55 damping.
+        roof = [(0, 220, 24.8, 24.8), (220, 380, 24.5, 24.5), (380, 560, 22.7, 22.7)]
+        labels = np.zeros(560, int)
+        stacks = [(20, 60, True, 40), (140, 180, True, 40), (260, 300, False, 40), (430, 460, False, 40)]
+        _, _, d = mass_profile(w, roof, stacks, labels)
+        self.assertLess(float(d[450]), -2.5)
+        self.assertGreater(float(d[100] - d[450]), 2.5)
+
+
 

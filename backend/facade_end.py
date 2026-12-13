@@ -128,8 +128,9 @@ def paint_side(w, y, spans, eave, finish, deck):
         ceiling = (min(eave[lo:hi]) - 0.5) * SCALE
         if x in rails:
             ceiling = (min(eave[max(0, int(t - SCALE)) : int(t + SCALE)].min() for t in rails) - 0.5) * SCALE
-        count = max(1, min(w.levels, round(ceiling / pitch)))
-        spacing = ceiling / count
+        count = max(1, min(w.levels, int(ceiling / pitch + 0.35)))
+        # Keep every column on the building's shared horizontal floor grid instead of
+        # stretching each column to its local sloping eave height.
         # A clipped corner often leaves only the inner shutter in the mask.
         # Complete a short missing return within one balcony width of the edge.
         gap = min(x, w.w - x)
@@ -141,7 +142,7 @@ def paint_side(w, y, spans, eave, finish, deck):
                 x += side * (gap - 1.6 * SCALE)
                 width = max(width, 1.65 * SCALE)
         for i in range(count - 1):
-            cy = w.h - (count - i - 0.56) * spacing
+            cy = w.h - (count - i - 0.56) * pitch
             w.opening(x, cy, width * 0.91, (0.68 if balcony else 0.51) * pitch)
             if balcony:
                 side = -1 if x < w.w / 2 else 1
@@ -214,9 +215,9 @@ def oblique_corner(w, front, rear, stacks, profile):
     for side in (-1, 1):
         x = 2 * SCALE if side < 0 else w.w - 2 * SCALE
         h = height if (side > 0) == forward else height + profile[-1][1]
-        n = max(1, round(h * SCALE / pitch))
+        n = max(1, min(w.levels, int((h - 0.65) * SCALE / pitch + 0.35)))
         for i in range(1, n):
-            cy = w.h - (i + 0.48) * (h - 0.65) * SCALE / n
+            cy = w.h - (i + 0.48) * pitch
             w.opening(x, cy, 3.8 * SCALE, 0.7 * pitch, inferred=True)
             w.box(x, cy + 0.33 * pitch, 4 * SCALE, 0.08 * pitch, rail * 0.86, 1.0)
             w.box(x, cy + 0.205 * pitch, 4 * SCALE, 0.18 * pitch, rail, 0.13, "Balcony")

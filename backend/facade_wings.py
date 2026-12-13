@@ -367,47 +367,8 @@ def mass_profile(w, roof, stacks, labels, bay_depths=None):
         depths[edge : width - edge] = -step * 0.45
         return roof, stacks, depths
 
-    # 3. General asymmetric geometry-first depth from multi-view parallax.
-    if bay_depths:
-        measured = {
-            (lo, hi): val[0]
-            for (lo, hi), val in bay_depths.items()
-            if val is not None and np.isfinite(val[0])
-        }
-        if measured:
-            m_roofs = np.array(
-                [(left + right) / 2 for lo, hi, left, right in roof if (lo, hi) in measured],
-                dtype=np.float64,
-            )
-            m_depths = np.array(
-                [measured[(lo, hi)] for lo, hi, _, _ in roof if (lo, hi) in measured],
-                dtype=np.float64,
-            )
-            for lo, hi, left, right in roof:
-                if (lo, hi) in measured:
-                    depths[lo:hi] = measured[(lo, hi)]
-                else:
-                    r_mid = (left + right) / 2
-                    if len(m_roofs) >= 2 and float(np.ptp(m_roofs)) >= 0.6:
-                        slope = float(np.cov(m_roofs, m_depths, ddof=0)[0, 1] / max(np.var(m_roofs), 1e-4))
-                        slope = float(np.clip(slope, 0.0, 2.2))
-                        est = float(m_depths.mean() + slope * (r_mid - m_roofs.mean()))
-                        lo_cap, hi_cap = float(m_depths.min()) - 0.8, float(m_depths.max()) + 0.8
-                        depths[lo:hi] = np.clip(est, max(-4.5, lo_cap), min(4.5, hi_cap))
-                    else:
-                        ref_r = float(m_roofs.mean())
-                        ref_d = float(m_depths.mean())
-                        depths[lo:hi] = np.clip(ref_d + (r_mid - ref_r) * 0.75, -4.0, 4.0)
-            return roof, stacks, depths
-
-    broad = w.face.length > 2 * w.height and np.mean(labels == 2) > 0.15
-    if broad:
-        stacks = [
-            (a, b, k and not (b - a < 0.9 * w.pitch and labels[(a + b) // 2] == 2), p)
-            for a, b, k, p in stacks
-        ]
-
-    # Single-view perspective depth scale when camera pose is available.
+    # Compute camera-distance perspective scale once when pose is available.
+    # roof_lines() attenuates apparent eave shifts by 0.55; undo that factor here.
     cam_scale = None
     view = getattr(w, "view", None)
     if view is not None and hasattr(view, "params") and view.params:
@@ -417,12 +378,59 @@ def mass_profile(w, roof, stacks, labels, bay_depths=None):
         if dist > 6.0 and w.height > cam_y + 4.0:
             cam_scale = dist / (w.height - cam_y)
 
+    # 3. General asymmetric geometry-first depth from multi-view parallax.
+    if bay_depths:
+        measured = {
+            (lo, hi): val
+            for (lo, hi), val in bay_depths.items()
+            if val is not None and np.isfinite(val[0])
+        }
+        if measured:
+            m_roofs = np.array(
+                [(left + right) / 2 for lo, hi, left, right in roof if (lo, hi) in measured],
+                dtype=np.float64,
+            )
+            m_depths = np.array(
+                [measured[(lo, hi)][0] for lo, hi, _, _ in roof if (lo, hi) in measured],
+                dtype=np.float64,
+            )
+            max_roof = max((left + right) / 2 for _, _, left, right in roof)
+            persp_gain = (cam_scale / 0.55) * 0.78 if cam_scale is not None else 1.35
+            for lo, hi, left, right in roof:
+                r_mid = (left + right) / 2
+                if (lo, hi) in measured:
+                    d_val, conf = measured[(lo, hi)]
+                    # Do not let a low-NCC stereo estimate flatten a clearly recessed low-eave bay.
+                    if conf < 0.36 and r_mid < max_roof - 1.2:
+                        persp_d = float(np.clip(m_depths.max() + (r_mid - max_roof) * persp_gain, -4.5, 4.5))
+                        d_val = min(d_val, persp_d)
+                    depths[lo:hi] = d_val
+                else:
+                    if len(m_roofs) >= 2 and float(np.ptp(m_roofs)) >= 0.6:
+                        slope = float(np.cov(m_roofs, m_depths, ddof=0)[0, 1] / max(np.var(m_roofs), 1e-4))
+                        slope = float(np.clip(slope, 0.0, 2.8))
+                        est = float(m_depths.mean() + slope * (r_mid - m_roofs.mean()))
+                        lo_cap, hi_cap = float(m_depths.min()) - 1.4, float(m_depths.max()) + 1.0
+                        depths[lo:hi] = np.clip(est, max(-4.5, lo_cap), min(4.5, hi_cap))
+                    else:
+                        ref_r = float(m_roofs.mean())
+                        ref_d = float(m_depths.mean())
+                        depths[lo:hi] = np.clip(ref_d + (r_mid - ref_r) * persp_gain, -4.5, 4.5)
+            return roof, stacks, depths
+
+    broad = w.face.length > 2 * w.height and np.mean(labels == 2) > 0.15
+    if broad:
+        stacks = [
+            (a, b, k and not (b - a < 0.9 * w.pitch and labels[(a + b) // 2] == 2), p)
+            for a, b, k, p in stacks
+        ]
+
     mid_roof = float(np.median([(left + right) / 2 for _, _, left, right in roof])) if roof else w.height
     for lo, hi, left, right in roof:
         rise = (left + right) / 2 - w.height
         rel_rise = (left + right) / 2 - mid_roof
         if cam_scale is not None:
-            depths[lo:hi] = np.clip(rel_rise * cam_scale * 0.72, -3.5, 3.5)
+            depths[lo:hi] = np.clip((rel_rise / 0.55) * cam_scale * 0.78, -4.5, 4.5)
         else:
             depths[lo:hi] = np.clip(rise * 0.48, -1.1, 1.65)
         if broad:

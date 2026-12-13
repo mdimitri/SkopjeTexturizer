@@ -103,4 +103,45 @@ class NeighborTest(unittest.TestCase):
         ctr_elems = [e for e in target.facade_elements if e.facade_index == 0 and 0.30 < e.u < 0.70]
         self.assertTrue(all(e.surface_offset_m is not None and e.surface_offset_m < -1.5 for e in ctr_elems))
 
+    def test_shorter_side_wall_aligns_windows_to_shared_floors_and_keeps_trims_atomic(self):
+        # 8-story donor side face (index 1, length 12m) with staggered column heights and attached trim
+        # near the story-collapse boundary (v=0.25) plus an above-eave gable window (v=1.05).
+        donor = block("tall_donor", 0, 8)
+        donor.facades[1].coverage = 0.65
+        for col_u, offset in ((0.25, -0.025), (0.75, 0.03)):
+            for i in range(8):
+                v = (i + 0.5) / 8 + offset
+                donor.facade_elements.append(
+                    FacadeElementPlacement(
+                        id=f"w-{col_u}-{i}", model_id="grid-Window", category="Window", family="window",
+                        facade_index=1, u=col_u, v=v, width=1.4, height=1.3,
+                    )
+                )
+                donor.facade_elements.append(
+                    FacadeElementPlacement(
+                        id=f"t-{col_u}-{i}", model_id="grid-Trim", category="Trim", family="trim",
+                        facade_index=1, u=col_u, v=v + 0.02, width=1.5, height=0.2,
+                    )
+                )
+        # Gable window above nominal roof height on donor
+        donor.facade_elements.append(
+            FacadeElementPlacement(
+                id="gable", model_id="grid-Window", category="Window", family="window",
+                facade_index=1, u=0.5, v=1.04, width=1.4, height=1.3,
+            )
+        )
+
+        small = block("small_approx", 50, 4)
+        self.assertEqual(complete_neighbors([donor, small], {"small_approx"}), [small])
+        side_wins = [e for e in small.facade_elements if e.facade_index == 1 and e.family == "window"]
+        side_trims = [e for e in small.facade_elements if e.facade_index == 1 and e.family == "trim"]
+        self.assertEqual(len(side_wins), 8)  # 2 columns x 4 floors
+        # Every window on the same floor shares the exact same v coordinate across columns.
+        unique_vs = sorted({round(e.v, 4) for e in side_wins})
+        self.assertEqual(len(unique_vs), 4)
+        # Every kept window has its trim aligned with it (no orphan trims from collapsed middle floors).
+        self.assertEqual(len(side_trims), len(side_wins))
+        self.assertTrue(all(0.0 < e.v < 1.0 for e in side_wins))
+
+
 
