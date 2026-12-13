@@ -29,7 +29,7 @@ from .facade_layouts import fit_layout, extend_layouts
 from .facade_periodic import fit_repetition
 from .facade_symmetric import fit_unclassified
 from .facade_mass import EXTRA, SCALE, fit_wings
-from .facade_end import fit_end, join_stepped_ends
+from .facade_end import fit_end, join_stepped_ends, reconcile_wing_corner
 from .facade_compact import fit_compact
 from . import facade_estate
 from .facade_finishes import match_edges
@@ -635,6 +635,7 @@ def reconstruct_building_facades(
 ):
     """Rebuild the fitted model from camera evidence, keeping manually placed elements."""
     result = building.model_copy(deep=True)
+    result.fitted_axes = {}
     cache = depth_cache if depth_cache is not None else {}
     estate = _estate_plan(result, cameras_by_id, scene, cache, max_distance)
     if estate:
@@ -904,6 +905,7 @@ def reconstruct_building_facades(
             suppressed = displaced | directly_observed
             result.facade_elements = [item for item in result.facade_elements if item.id not in suppressed] + repeats
     join_stepped_ends(result)
+    reconcile_wing_corner(result)
     baseline, fitted, completed, count = totals
     if count > 0:
         def score(error):

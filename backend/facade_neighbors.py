@@ -454,7 +454,7 @@ def complete_neighbors(buildings, targets):
 
     changed = []
     for b in buildings:
-        if b.id not in targets or not b.facades:
+        if b.id not in targets or not b.facades or b.fitted_axes:
             continue
         x, y = cell(b)
         nearby = [item for i in range(x-1, x+2) for j in range(y-1, y+2)

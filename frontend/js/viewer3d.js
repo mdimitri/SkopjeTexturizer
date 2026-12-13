@@ -251,6 +251,10 @@ export class Viewer3D {
     group.userData.buildingId = b.id;
     const isSelected = this.state.selectedBuildingIds.has(b.id);
     const showFit = this.buildingView === "fitted";
+    if (showFit && Object.keys(b.fitted_axes || {}).length) {
+      b = { ...b, facades: b.facades.filter(f => b.fitted_axes[f.index])
+        .map(f => ({ ...f, ...b.fitted_axes[f.index] })) };
+    }
     const footprint = showFit && b.fitted_footprint_local?.length ? b.fitted_footprint_local : b.footprint_local;
     const height = Math.max(2.0, Number(showFit ? b.height : b.osm_height) || 12.0);
     const spans = showFit ? (b.facades || []).flatMap(f => f.roof_spans || []) : [];

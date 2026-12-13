@@ -181,6 +181,13 @@ def clip_polygon_near_plane(
     return out
 
 
+def fitted_faces(building):
+    if not building.fitted_axes:
+        return building.facades
+    return [f.model_copy(update=building.fitted_axes[f.index].model_dump())
+            for f in building.facades if f.index in building.fitted_axes]
+
+
 def project_building_to_camera(
     building: BuildingPrism,
     cam: CameraCapture,
@@ -200,7 +207,8 @@ def project_building_to_camera(
     projected_facades = []
     any_visible = False
 
-    for fac in building.facades:
+    review_fit = override_params is None and bool(building.fitted_axes)
+    for fac in (fitted_faces(building) if review_fit else building.facades):
         # Check if camera is on the outward side of the facade
         mid_x = 0.5 * (fac.p0[0] + fac.p1[0])
         mid_z = 0.5 * (fac.p0[1] + fac.p1[1])
@@ -242,7 +250,7 @@ def project_building_to_camera(
         )
 
     # Also project roof outline for 2D overlay clarity
-    roof_pts = [np.array([p[0], h, p[1]], dtype=np.float64) for p in building.footprint_local]
+    roof_pts = [np.array([p[0], h, p[1]], dtype=np.float64) for p in (building.fitted_footprint_local if review_fit else building.footprint_local)]
     clipped_roof = clip_polygon_near_plane(roof_pts, pos, forward, near=0.3)
     roof_poly = []
     if len(clipped_roof) >= 3:
@@ -264,12 +272,13 @@ def project_facade_elements(building: BuildingPrism, cam: CameraCapture) -> List
         return []
     params = effective_camera_params(cam)
     out: List[Dict] = []
+    faces = {f.index: f for f in fitted_faces(building)}
     for element in building.facade_elements:
         half_w = max(0.03, float(element.width) * 0.5)
         half_h = max(0.03, float(element.height) * 0.5)
         has_outline = element.mount == "facade" and bool(element.outline_uv)
         if has_outline:
-            facade = next((face for face in building.facades if face.index == element.facade_index), None)
+            facade = faces.get(element.facade_index)
             if facade is None:
                 continue
             uv_local = np.asarray(element.outline_uv, dtype=np.float64)
@@ -285,9 +294,9 @@ def project_facade_elements(building: BuildingPrism, cam: CameraCapture) -> List
             center = np.array([cx, building.height + half_h, cz], dtype=np.float64)
             axes = (np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, 1.0]))
         else:
-            if not (0 <= element.facade_index < len(building.facades)):
+            if element.facade_index not in faces:
                 continue
-            facade = building.facades[element.facade_index]
+            facade = faces[element.facade_index]
             dx = facade.p1[0] - facade.p0[0]
             dz = facade.p1[1] - facade.p0[1]
             length = max(0.01, math.hypot(dx, dz))

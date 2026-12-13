@@ -407,3 +407,90 @@ def join_stepped_ends(building):
     for f in faces:
         f.joined_corners = True
     building.fitted_footprint_local = outline
+
+
+def reconcile_wing_corner(building):
+    """Test a rectangular envelope against a weakly observed single chamfer."""
+    from .geometry import build_facades
+    from .models import FittedAxis
+
+    faces = building.facades
+    if len(faces) != 5 or building.fitted_axes:
+        return
+    front = next((f for f in faces if f.roof_spans and f.depth_donor_face is None), None)
+    if front is None or front.coverage < .25:
+        return
+    i = faces.index(front)
+    bevel, right, rear, left = [faces[(i+j) % 5] for j in range(1, 5)]
+    if (rear.depth_donor_face != front.index or not rear.roof_spans
+            or bevel.length > .18*front.length or bevel.coverage >= .15
+            or not 1 < rear.length/front.length < 1.15
+            or abs(np.dot(left.normal, front.normal)) > .025
+            or np.dot(right.normal, left.normal) > -.99
+            or np.dot(front.normal, rear.normal) > -.995
+            or any(e.source == "manual" or (e.facade_index == bevel.index and e.source == "fitted"
+                                          and e.family in ("window", "projection"))
+                   for e in building.facade_elements)):
+        return
+    # Require matching stepped wings and a recessed link before changing topology.
+    spans = front.roof_spans
+    if (len(spans) < 6 or not front.source_camera_ids
+            or any(abs(a.u0+b.u1-1) > .005 or abs(a.offset_m-b.offset_m) > .1
+                   or abs(a.left_m-b.right_m) > .15 for a,b in zip(spans,reversed(spans)))):
+        return
+    center = next((s for s in spans if s.u0 <= .5 <= s.u1), None)
+    if not center or spans[0].offset_m-center.offset_m < 3:
+        return
+    # Continue the observed left end perpendicular to the front. Both long
+    # walls share the same width, including the rear of the roof sweep.
+    n = np.asarray(front.normal)
+    depth = float(np.dot(np.subtract(front.p0,rear.p1), n))
+    if depth < 6 or abs(depth-left.length) > .05*left.length:
+        return
+    back = [np.asarray(p)-depth*n for p in (front.p1,front.p0)]
+    axes = build_facades([front.p0, front.p1, *back])
+    if len(axes) != 4:
+        return
+    profiles = [sorted((p.u0,p.u1,p.offset_m) for p in f.pieces if p.v1 == 1)
+                if f.roof_spans else [] for f in (front,right,rear,left)]
+    outline = outline_from_profiles(axes, profiles)
+    if not outline:
+        return
+    outer = spans[0].offset_m
+    for axis in (axes[1], axes[3]):
+        sign = 1 if axis is axes[1] else -1
+        axis.p0 = (np.array(axis.p0)+sign*outer*n).tolist()
+        axis.p1 = (np.array(axis.p1)-sign*outer*n).tolist()
+        axis.length += 2*outer
+    building.fitted_axes = {face.index: FittedAxis(**axis.model_dump())
+                            for face,axis in zip((front,right,rear,left),axes)}
+    building.fitted_footprint_local = outline
+    if front.cross_roof_corner:
+        split = front.cross_roof_corner[1]
+        front.cross_roof = [[(t-split)/(1-split), rise] for t,rise in front.cross_roof if t >= split]
+        front.cross_roof_corner = None
+    for face in (front,right,rear,left):
+        face.joined_corners = True
+    # Mirror structural placements, leaving observed shutters and fixtures local.
+    right.pieces = [p.model_copy(update={"u0":1-p.u1,"u1":1-p.u0,"coverage":0.})
+                    for p in reversed(left.pieces)]
+    right.relief_sections = [p.model_copy(update={"u0":1-p.u1,"u1":1-p.u0,"source_camera_ids":[]})
+                             for p in reversed(left.relief_sections)]
+    right.floor_edges_v = list(left.floor_edges_v)
+    right.main_color_rgb = left.main_color_rgb
+    items = []
+    for e in building.facade_elements:
+        if e.mount != "facade":
+            items.append(e)
+            continue
+        if e.facade_index == bevel.index or (e.facade_index == right.index and e.family != "fixture"):
+            continue
+        if e.facade_index == rear.index:
+            e.width *= front.length/rear.length
+        if e.facade_index == left.index and e.family != "fixture":
+            items.append(e.model_copy(update=dict(
+                id=e.id+"-opposite", facade_index=right.index, u=1-e.u,
+                outline_uv=[[1-x,y] for x,y in e.outline_uv], source="inferred",
+                vote_count=0, source_camera_ids=[], fit_confidence=.25)))
+        items.append(e)
+    building.facade_elements = items

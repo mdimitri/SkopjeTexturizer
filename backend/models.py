@@ -161,6 +161,13 @@ class FacadeCompletion(BaseModel):
     unresolved: int = 0
 
 
+class FittedAxis(BaseModel):
+    p0: List[float]
+    p1: List[float]
+    normal: List[float]
+    length: float
+
+
 class BuildingPrism(BaseModel):
     id: str
     osm_id: Optional[str] = None
@@ -168,6 +175,7 @@ class BuildingPrism(BaseModel):
     address: Optional[str] = None
     footprint_latlon: List[List[float]]       # [[lat, lon], ...]
     footprint_local: List[List[float]]        # [[x, z], ...] CCW in East-North plane
+    fitted_axes: Dict[int, FittedAxis] = Field(default_factory=dict)
     fitted_footprint_local: List[List[float]] = Field(default_factory=list)
     centroid_local: List[float]               # [x, z]
     osm_height: float = 12.0                  # Initial height from OSM tags or default

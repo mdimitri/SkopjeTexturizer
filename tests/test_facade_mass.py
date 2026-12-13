@@ -415,3 +415,29 @@ class WingTest(unittest.TestCase):
             self.assertAlmostEqual(f.pieces[0].u0*18,4)
             self.assertAlmostEqual(f.pieces[0].u1*18,14)
         self.assertEqual(len(block.fitted_footprint_local),4)
+
+    def test_symmetric_wings_correct_only_an_unsupported_bevel(self):
+        from backend.geometry import build_facades, fitted_faces
+        from backend.models import BuildingPrism, FacadePiece, RoofSpan
+        from backend.facade_end import reconcile_wing_corner
+        points = [[0,0], [40,0], [44,4], [44,20], [0,20]]
+        faces = build_facades(points)
+        building = BuildingPrism(id="block", footprint_local=points, footprint_latlon=[],
+                                  centroid_local=[22,10], facades=faces)
+        faces[0].coverage = .6
+        faces[0].source_camera_ids = ["camera"]
+        faces[3].depth_donor_face = 0
+        for face in (faces[0], faces[3]):
+            for i, d in enumerate([1, 0, -4, -4, 0, 1]):
+                bounds = dict(u0=i/6, u1=(i+1)/6, offset_m=d, color_rgb=[150]*3)
+                face.pieces.append(FacadePiece(**bounds, v0=0, v1=1))
+                face.roof_spans.append(RoofSpan(**bounds, left_m=25, right_m=25,
+                                                canopy_m=d+.6, source_camera_id="camera"))
+        faces[1].coverage = .5
+        reconcile_wing_corner(building)
+        self.assertFalse(building.fitted_axes)
+        faces[1].coverage = .04
+        reconcile_wing_corner(building)
+        self.assertEqual([f.length for f in fitted_faces(building)], [40,22,40,22])
+        self.assertEqual(building.footprint_local, points)
+        self.assertEqual(max(x for x,y in building.fitted_footprint_local), 40)
