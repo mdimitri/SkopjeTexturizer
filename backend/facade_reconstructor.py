@@ -29,6 +29,7 @@ from .facade_symmetric import fit_unclassified
 from .facade_mass import EXTRA, SCALE, fit_wings
 from .facade_end import fit_end
 from .facade_compact import fit_compact
+from . import facade_estate
 from .facade_finishes import match_edges
 from .facade_frontage import frontage
 from .facade_equipment import add_equipment
@@ -598,12 +599,38 @@ def _colored_pieces(floors, edges, choices, shape, length, tones, visible):
     return result
 
 
+def _estate_plan(building, cameras, scene, cache, distance):
+    if not scene or not facade_estate.eligible(building):
+        return
+    # The normal ownership buffer stops at the OSM roof. Probe taller
+    # prisms separately, keeping all neighboring occluders in the scene.
+    trial = [b.model_copy(update={"height": facade_estate.SEARCH_HEIGHT})
+             if facade_estate.eligible(b) else b for b in scene]
+    def analyze(b):
+        key = ("estate", b.id, distance)
+        if key not in cache:
+            views = _load_views(b, cameras, trial, {}, distance)
+            scale = facade_estate.SCALE
+            height = facade_estate.SEARCH_HEIGHT
+            cache[key] = facade_estate.survey(
+                item for f in b.facades if f.length >= 8
+                for item in _wall_samples(f, views, height, (height*scale, round(f.length*scale)))[:5]
+            )
+        return cache[key]
+    return facade_estate.neighborhood(building, scene, analyze)
+
+
 def reconstruct_building_facades(
     building, cameras_by_id, scene=None, depth_cache=None, max_distance=100.0,
 ):
     """Rebuild the fitted model from camera evidence, keeping manually placed elements."""
     result = building.model_copy(deep=True)
-    views = _load_views(result, cameras_by_id, scene, depth_cache if depth_cache is not None else {}, max_distance)
+    cache = depth_cache if depth_cache is not None else {}
+    estate = _estate_plan(result, cameras_by_id, scene, cache, max_distance)
+    if estate:
+        result.height = result.estimated_height = estate.height
+        scene = [result if b.id == result.id else b for b in scene]
+    views = _load_views(result, cameras_by_id, scene, {} if estate else cache, max_distance)
     reference = load_reference(result.id, cameras_by_id, views)
     height = max(2.0, float(result.height))
     levels = max(1, min(32, round(result.levels or height / 3.2)))
@@ -747,7 +774,12 @@ def reconstruct_building_facades(
         residential_layouts = fit_unclassified(result, levels, candidates, stacks)
         equipment_views.update({w.face.index: w.view for w, _ in residential_layouts})
     if levels >= 4 and result.tags.get("building") in {"apartments", "residential", "hotel", "dormitory"}:
-        if (not reference and levels >= 6 and len(result.facades) == 4
+        if estate and not reference:
+            residential_layouts = facade_estate.fit_estate(
+                result, estate, lambda f, shape: _wall_samples(f, views, height, shape), stacks,
+            )
+            equipment_views.update({w.face.index: w.view for w, _ in residential_layouts if w.mask.any()})
+        elif (not reference and levels >= 6 and len(result.facades) == 4
                 and all(12 <= f.length <= 1.35 * height for f in result.facades)
                 and max(f.length for f in result.facades) < 1.3 * min(f.length for f in result.facades)):
             residential_layouts = fit_compact(
