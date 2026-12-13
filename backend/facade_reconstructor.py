@@ -24,6 +24,8 @@ from .facade_layout import align_details, align_observations, detect_levels
 from .facade_stacks import fit_stacks
 from .facade_towers import finish_tower_faces
 from .facade_layouts import fit_layout, extend_layouts
+from .facade_periodic import fit_repetition
+from .facade_frontage import frontage
 from .facade_equipment import add_equipment
 from .segmentation import load_verified_mask
 
@@ -726,12 +728,22 @@ def reconstruct_building_facades(
                 equipment_views[face.index] = max((item[1] for item in samples), key=lambda v: sources.count(v.id))
             elif samples:
                 equipment_views[face.index] = samples[0][1]
-            if not reference and (levels < 8 or pattern):
+            if reference:
+                continue
+            layout = None
+            if levels < 8 or pattern:
                 shape = (max(160, min(650, round(480*height/face.length))), 480)
                 layout = fit_layout(result, face, levels, _wall_samples(face, views, height, shape), stacks)
-                if layout:
-                    residential_layouts.append(layout)
-                    equipment_views[face.index] = layout[0].view
+            columns = {e.u for e in pattern[0] if e.model_id == "stack-Window"} if pattern else set()
+            if not layout and levels >= 6 and len(columns) < 3:
+                shape = (min(800, max(160, round(480*height/face.length))), 480)
+                layout = fit_repetition(result, face, levels, _wall_samples(face, views, height, shape), stacks)
+            if not layout and face.length > 1.65*height and len(samples) >= 2:
+                shape = (max(2, round(600*height/face.length)), 600)
+                layout = frontage(result, face, levels, _wall_samples(face, views, height, shape), stacks)
+            if layout:
+                residential_layouts.append(layout)
+                equipment_views[face.index] = layout[0].view
     if stacks:
         depth_samples = {
             f.index: _wall_samples(f, views, height, (min(720, max(96, round(360*height/f.length))), 360))

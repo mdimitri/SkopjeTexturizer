@@ -3,7 +3,7 @@
 import cv2
 import numpy as np
 
-from .facade_towers import _mirror, _register_profile
+from .facade_towers import _mirror, _register_profile, _supported_fraction
 from .models import FacadeElementPlacement, FacadePiece, FacadeReliefSection
 
 FRAME = (205, 200, 187)
@@ -25,6 +25,7 @@ class Wall:
         self.h, self.w = self.mask.shape
         self.pitch = self.h / levels
         self.details = []
+        self.four_way_symmetry = False
         self.counts = [0, 0]
 
     def surface(self, base, edges, strips, cap=None):
@@ -283,6 +284,7 @@ def stepped_front(w, pattern):
     w.face.relief_sections, w.details = _register_profile(
         w.face, w.face.relief_sections, w.details, w.view, w.height
     )
+    w.four_way_symmetry = True
     return True
 
 
@@ -399,7 +401,7 @@ def extend_layouts(building, layouts, stacks):
             # Below the stack fitting threshold, rotate onto one adjacent face
             # and reflect onto the other so asymmetric bay widths correspond.
             if (
-                len(source.face.relief_sections) == 3
+                source.four_way_symmetry
                 and len(building.facades) == 4
                 and abs(alignment) < 0.1
                 and 0.85 < ratio < 1.18
@@ -408,7 +410,11 @@ def extend_layouts(building, layouts, stacks):
                 stacks[target.index] = _mirror(
                     source.face, target, stacks[source.face.index], reverse=target.p1 == source.face.p0
                 )
-            elif target.coverage >= 0.10:
+            elif target.coverage >= 0.10 and (
+                target.coverage >= 0.18
+                or not source.face.relief_sections
+                or _supported_fraction(target, building.facade_elements, building.height) >= 0.10
+            ):
                 continue
             elif alignment < -0.96 and 0.9 < ratio < 1.1:
                 stacks[target.index] = _mirror(source.face, target, stacks[source.face.index])

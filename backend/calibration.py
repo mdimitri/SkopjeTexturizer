@@ -57,6 +57,15 @@ def _render_projected_building_mask(
     return canvas
 
 
+def _sky_above(image, u, top):
+    """Reject foliage and sign edges when the mask ends below the roof."""
+    patch = image[max(0, top-20):top-2, max(0,u-6):u+7]
+    if not patch.size:
+        return False
+    blue, green, red = cv2.split(patch.astype(np.float32))
+    return np.mean((blue > 125) & (blue >= green-8) & (blue >= red-10)) >= .65
+
+
 def estimate_building_height_multiview(
     building: BuildingPrism,
     cameras_by_id: Dict[str, CameraCapture],
@@ -72,6 +81,8 @@ def estimate_building_height_multiview(
     """
     estimates: List[float] = []
     weights: List[float] = []
+    positions = []
+    untagged = not building.levels and not building.tags.get("height")
 
     for cid in building.observing_camera_ids:
         cam = cameras_by_id.get(cid)
@@ -82,6 +93,7 @@ def estimate_building_height_multiview(
             continue
 
         mh, mw = mask.shape[:2]
+        image = cv2.imread(cam.image_path) if untagged else None
         params = effective_camera_params(cam)
         params["width"] = float(mw)
         params["height"] = float(mh)
@@ -125,6 +137,8 @@ def estimate_building_height_multiview(
                 # Skip if roofline is clipped at the very top of the image frame
                 if v_top <= 3:
                     continue
+                if untagged and (image is None or not _sky_above(image, u, v_top)):
+                    continue
                 # Ensure base is below top
                 if v_base <= v_top + 6:
                     continue
@@ -149,6 +163,8 @@ def estimate_building_height_multiview(
                 hit_y = float(cam_pos[1] + t * ray_dir[1])
                 if min_height_m <= hit_y <= max_height_m:
                     estimates.append(hit_y)
+                    if untagged:
+                        positions.append((round(cam.x), round(cam.z)))
                     weights.append(cos_inc / max(5.0, float(depth[0])))
 
     if not estimates:
@@ -163,6 +179,11 @@ def estimate_building_height_multiview(
     cum_w = np.cumsum(w_s)
     mid_idx = int(np.searchsorted(cum_w, 0.5 * cum_w[-1]))
     est_h = float(arr_s[min(mid_idx, len(arr_s) - 1)])
+    if untagged:
+        agreeing = [position for position, h in zip(positions, estimates)
+                    if abs(h-est_h) <= max(1.5, .15*est_h)]
+        if len(set(agreeing)) < 2 or len(agreeing) < max(4, .5*len(estimates)):
+            return building.height, 0.0
 
     # Confidence from sample count & consistency (low MAD = high confidence)
     mad = float(np.median(np.abs(arr - est_h)))
