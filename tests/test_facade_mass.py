@@ -10,6 +10,20 @@ from backend.models import FacadeInfo
 
 
 class WingTest(unittest.TestCase):
+    def test_skyline_can_use_alternate_crop_without_double_counting_color(self):
+        from unittest.mock import patch
+        from backend import facade_reconstructor as fitter
+
+        views = [SimpleNamespace(id=i, location=(0., 0.)) for i in ("wide", "close")]
+        weights = np.ones((8, 8))
+        with patch.object(fitter, "_wall_points"), patch.object(
+            fitter, "_front_views", return_value=[(v, 1.) for v in views]
+        ), patch.object(fitter, "_sample", return_value=(None, weights)):
+            args = SimpleNamespace(index=0), views, 30, weights.shape
+            self.assertEqual(len(fitter._wall_samples(*args)), 1)
+            crops = fitter._wall_samples(*args, independent=False)
+            self.assertEqual([v.id for _, v, _, _ in crops], ["close", "wide"])
+
     def test_return_balconies_follow_the_inward_walls_only(self):
         w = SimpleNamespace(w=600, face=SimpleNamespace(length=44))
         bays = [(0, 40, True, 40), (110, 160, True, 40), (440, 490, True, 40), (560, 600, True, 40)]

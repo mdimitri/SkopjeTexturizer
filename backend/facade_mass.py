@@ -341,7 +341,13 @@ def fit_wings(building, face, levels, samples, stacks):
         wall = Wall(building, face, levels, (score, view, img, mask))
         fit = propose(wall)
         if fit:
-            merit = fit[0] * wall.mask.mean() * score**0.12
+            # Prefer repeated, spatially distributed stacks over a close crop
+            # dominated by one wing. Saturate support at one bay per 3 m.
+            spans = fit[-1]
+            supported = [(a, b) for a, b, _ in spans if pitch_for(wall, a, b)[1] > .22]
+            extent = (supported[-1][1] - supported[0][0]) / wall.w
+            density = min(1., len(supported) * 3 / face.length)
+            merit = fit[0] * np.sqrt(wall.mask.mean()) * score**.08 * extent * density
             if best is None or merit > best[0]:
                 best = merit, wall, fit
     if not best:

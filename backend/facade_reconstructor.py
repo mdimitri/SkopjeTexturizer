@@ -350,7 +350,7 @@ def _regularize(floors, baseline, colors, weights):
         floor.details = verified
 
 
-def _wall_samples(facade, views, height, shape):
+def _wall_samples(facade, views, height, shape, *, independent=True):
     points = _wall_points(facade, height, shape)
     candidates = []
     for view, angle in _front_views(facade, views):
@@ -358,6 +358,10 @@ def _wall_samples(facade, views, height, shape):
         if np.count_nonzero(weight) >= 24:
             candidates.append((float(weight.sum()), view, rgb, weight))
     candidates.sort(key=lambda item: (-item[0], item[1].id))
+    # Different crops from one panorama compete for skyline coverage, but
+    # must never count as independent observations in color fusion.
+    if not independent:
+        return candidates
     selected = []
     for candidate in candidates:
         view = candidate[1]
@@ -375,7 +379,7 @@ def _extended_walls(face, views, height):
     """Keep normal wall visibility, extending only the skyline search above the prism."""
     shape = round(height * SCALE), round(face.length * SCALE)
     points = _wall_points(face, height * EXTRA, (round(shape[0] * EXTRA), shape[1]))
-    for score, view, _, weight in _wall_samples(face, views, height, shape)[:5]:
+    for score, view, _, weight in _wall_samples(face, views, height, shape, independent=False)[:12]:
         if (weight > 0).mean() < .2:
             continue
         uv, depth = project_points(points.reshape(-1, 3), view.params)
@@ -794,7 +798,7 @@ def reconstruct_building_facades(
             if (reference and face.index in reference.face_labels) or face.coverage < .18 or face.length < 6:
                 continue
             if (not reference and levels >= 6 and height >= 14 and face.coverage >= .25
-                    and max(25, height*1.05) <= face.length <= 160):
+                    and max(25, height*.92) <= face.length <= 160):
                 wings = fit_wings(result, face, levels, _extended_walls(face, views, height), stacks)
                 if wings:
                     wall = wings[0]
