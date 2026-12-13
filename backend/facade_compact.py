@@ -58,6 +58,11 @@ def row_count(w, edges):
 
 
 def balcony(w, x, cy, width, base, pitch, bridge):
+    slab_depth = 0.96
+    rail_outer = slab_depth - 0.02
+    rail_thickness = 0.10
+    rail_inner = rail_outer - rail_thickness
+
     def extend(extra):
         # The slab on just one of the perpendicular walls spans the corner
         # square. Both parapets run to its outside edge.
@@ -67,15 +72,22 @@ def balcony(w, x, cy, width, base, pitch, bridge):
 
     # Recessed opening, projecting slab, glass-colored balustrade and end caps.
     w.opening(x, cy, width * 0.91, 0.72 * pitch)
-    w.box(x, cy + 0.36 * pitch, width, 0.075 * pitch, base * 1.08, 1.14)
+    w.box(x, cy + 0.36 * pitch, width, 0.075 * pitch, base * 1.08, slab_depth)
     if bridge:
-        extend(1.14)
+        extend(slab_depth)
     for dy, h, tint in ((0.22, 0.19, [107, 118, 116]), (0.30, 0.09, base), (0.105, 0.036, base * 1.1)):
-        w.box(x, cy + dy * pitch, width, h * pitch, tint, 0.10, "Balcony" if dy == 0.22 else "Trim")
-        w.details[-1].surface_offset_m = 1.02
-        extend(1.12 if bridge else 1.02)
+        w.box(x, cy + dy * pitch, width, h * pitch, tint, rail_thickness, "Balcony" if dy == 0.22 else "Trim")
+        w.details[-1].surface_offset_m = rail_inner
+        extend(rail_outer if bridge else rail_inner)
     inner = 1 if x < w.w / 2 else -1
-    w.box(x + inner * (width / 2 - 1.5), cy + 0.21 * pitch, 3, 0.24 * pitch, base, 1.08)
+    w.box(
+        x + inner * (width / 2 - 1.5),
+        cy + 0.21 * pitch,
+        3,
+        0.24 * pitch,
+        base,
+        rail_inner + rail_thickness / 2,
+    )
 
 
 def paint_wall(w, kind, measure, separation, base, rows):

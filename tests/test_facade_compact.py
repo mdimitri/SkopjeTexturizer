@@ -42,6 +42,17 @@ class CompactTest(unittest.TestCase):
         self.assertTrue(all(e.source == "inferred" for e in stacks[2][0]))
         self.assertEqual(sum(e.category == "Balcony" for e in stacks[1][0]), 14)
 
+    def test_corner_rails_meet_inside_slab_edge(self):
+        stacks = self.fit()
+        for index, face in enumerate(self.building.facades):
+            items = stacks[index][0]
+            rail = next(e for e in items if e.category == "Balcony" and e.u < 0.5)
+            slab = next(e for e in items if e.u < 0.1 and e.depth > 0.9)
+            self.assertAlmostEqual(slab.depth, 0.96)
+            self.assertAlmostEqual(rail.surface_offset_m + rail.depth, slab.depth - 0.02)
+            extension = rail.width / 2 - rail.u * face.length
+            self.assertAlmostEqual(extension, rail.surface_offset_m + (rail.depth if index % 2 else 0))
+
     def test_occluded_cross_face_is_insufficient(self):
         self.samples[1][0][3][:] = False
         self.assertFalse(self.fit())
