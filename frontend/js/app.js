@@ -238,6 +238,69 @@ async function prepareCapturePlan() {
   } catch (err) { toast(err.message, "error"); }
 }
 
+function updateExtraViewsButton(canCapture) {
+  const btn = document.getElementById("btn-extra-views");
+  const photos = [...state.cameras.values()].filter(c => c.enabled && c.capture_status === "loaded");
+  const ready = photos.some(c => c.segmented && c.segmentation_backend?.startsWith("YOLO26 (")
+    && c.segmentation_backend.includes("Cityscapes Semantic"));
+  btn.disabled = !canCapture || !ready;
+  btn.title = ready ? "Find obscured facades using segmented photos" : "Run YOLO26 semantic segmentation first";
+}
+
+function getExtraViews() {
+  const cfg = getPipelineConfig(null, ["capture", "segment"]);
+  cfg.views_per_building = null;
+  openModal("Get extra views", `
+    <p class="region-hint">Check ${cfg.building_ids?.length ? cfg.building_ids.length + " selected buildings" : "all buildings"} within ${cfg.facade_max_distance_m} m.
+    Request new angles where at least 10% of a facade was in frame but YOLO26 found less than 10% visible across all photos.</p>
+    <label class="field">Extra views per facade
+      <input id="extra-count" type="number" min="1" max="12" value="2" step="1" required />
+    </label>
+    <p id="extra-summary" aria-live="polite"></p>
+    <div id="extra-list" class="muted" style="max-height: 28vh; overflow-y: auto"></div>
+    <p class="muted">Chrome will capture only the extra views. Saved images are kept. YOLO26 runs again after capture.</p>`, [
+    {label: "Capture & segment", cls: "btn-primary", onClick: async close => {
+      close();
+      await startPipeline(cfg);
+    }},
+    {label: "Cancel", onClick: close => close()},
+  ]);
+  const input = document.getElementById("extra-count");
+  const summary = document.getElementById("extra-summary");
+  const list = document.getElementById("extra-list");
+  const start = document.querySelector("#modal-footer .btn-primary");
+  let version = 0;
+  let timer;
+  input.oninput = () => {
+    clearTimeout(timer);
+    const current = ++version;
+    start.disabled = true;
+    list.replaceChildren();
+    if (!input.validity.valid) {
+      summary.textContent = "Enter a whole number from 1 to 12.";
+      return;
+    }
+    cfg.extra_views_per_facade = input.valueAsNumber;
+    summary.textContent = "Checking segmented facades…";
+    timer = setTimeout(async () => {
+      try {
+        const result = await api.previewExtraViews(cfg);
+        if (version !== current) return;
+        summary.textContent = `${result.facades.length} facades below 10% · ${result.count} extra views available`;
+        for (const f of result.facades) {
+          const row = document.createElement("div");
+          row.textContent = `${f.building} · face ${f.face} · ${f.coverage}% visible · ${f.count} ${f.count === 1 ? "view" : "views"}`;
+          list.appendChild(row);
+        }
+        start.disabled = !result.count;
+      } catch (err) {
+        if (version === current) summary.textContent = err.message;
+      }
+    }, 250);
+  };
+  input.oninput();
+}
+
 async function capturePlannedCameras() {
   try {
     const count = captureCount();
@@ -585,6 +648,7 @@ function renderJobStatus(job) {
   document.getElementById("btn-plan-cameras").disabled = !canCapture;
   document.getElementById("btn-capture-plan").disabled = !canCapture;
   captureCountInput.disabled = !canCapture;
+  updateExtraViewsButton(canCapture);
   document.getElementById("chk-stage-capture").disabled = !canCapture;
 
   const dot = document.getElementById("job-state-dot");
@@ -1202,6 +1266,7 @@ function onFullHydrate(fitCamera = false) {
     captureRegion = "";
   }
   const canCapture = Boolean(state.meta?.region_bounds) && state.buildings.size > 0 && !["running", "paused", "stopping"].includes(state.job.state);
+  updateExtraViewsButton(canCapture);
   document.getElementById("btn-capture-plan").disabled = !canCapture;
   document.getElementById("chk-stage-capture").disabled = !canCapture;
   viewer3d.rebuildAll();
@@ -1218,6 +1283,7 @@ document.getElementById("btn-region").onclick = () => openRegionPicker();
 document.getElementById("btn-empty-region").onclick = () => openRegionPicker();
 document.getElementById("btn-plan-cameras").onclick = prepareCapturePlan;
 document.getElementById("btn-capture-plan").onclick = capturePlannedCameras;
+document.getElementById("btn-extra-views").onclick = getExtraViews;
 document.getElementById("camera-enabled").onchange = async (event) => {
   const cam = state.cameras.get(state.activeCameraId);
   if (!cam) return;

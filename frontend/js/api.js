@@ -49,6 +49,11 @@ export const api = {
     body: JSON.stringify({ views_per_building: viewsPerBuilding }),
   }),
 
+  previewExtraViews: (payload) => request("/api/region/extra-views", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  }),
+
   proceedPipeline: (payload) =>
     request("/api/pipeline/proceed", {
       method: "POST",

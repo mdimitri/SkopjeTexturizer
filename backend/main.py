@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from .config import BASE_DIR, DEFAULT_YOLO_MODEL, FRONTEND_DIR, MASKS_DIR, TEXTURES_DIR, default_data_dir
 from .geometry import LocalProjection, compute_visibility_links, project_building_to_camera, project_facade_elements
 from .capture_planner import camera_clearance_area
+from .extra_views import extra_plan
 from shapely.geometry import Point
 from .element_catalog import ELEMENT_BY_ID, ELEMENT_CATALOG, ELEMENT_CATEGORIES, get_element_variants
 from .job_manager import PipelineJobManager
@@ -156,6 +157,21 @@ async def api_select_region(req: RegionBoundsRequest) -> Dict[str, Any]:
     await job_manager.broadcast("workspace_updated", {"reason": "region_selected"})
     await job_manager.start_or_resume(PipelineRunRequest(stages=["osm"]))
     return await get_state()
+
+
+@app.post("/api/region/extra-views")
+async def preview_extra_views(req: PipelineRunRequest) -> Dict[str, Any]:
+    if job_manager.status.state in ("running", "paused", "stopping"):
+        raise HTTPException(status_code=409, detail="Finish or stop the running job first.")
+    if not req.extra_views_per_facade:
+        raise HTTPException(status_code=400, detail="Enter the number of views per facade.")
+    try:
+        _, _, selected, details = await asyncio.get_running_loop().run_in_executor(
+            job_manager.executor, extra_plan, workspace, req,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"count": len(selected), "facades": details}
 
 
 @app.post("/api/region/capture-plan")

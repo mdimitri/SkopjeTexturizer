@@ -14,6 +14,7 @@ from fastapi import WebSocket
 
 from .calibration import calibrate_camera_pose, estimate_building_height_multiview, valid_storey_height
 from .capture_planner import camera_clearance_area
+from .extra_views import extra_plan
 from .facade_reconstructor import reconstruct_building_facades
 from .facade_pose import refine_facade_poses
 from .geometry import compute_visibility_links
@@ -264,7 +265,16 @@ class PipelineJobManager:
         if not self.state.meta.get("region_bounds") or not self.state.buildings:
             raise RuntimeError("Load an OSM region before capturing Street View views.")
         buildings = list(self.state.buildings.values())
-        plan_path, plan = configure_capture_plan(self.state, req.views_per_building, req.capture_plan_path)
+        extra_indices = None
+        if req.extra_views_per_facade:
+            plan_path, plan, extra_indices, _ = await loop.run_in_executor(
+                self.executor, extra_plan, self.state, req, True,
+            )
+            if not extra_indices:
+                await self.emit_log("info", "No extra viewpoints needed or available.")
+                return
+        else:
+            plan_path, plan = configure_capture_plan(self.state, req.views_per_building, req.capture_plan_path)
         cameras = await loop.run_in_executor(
             self.executor, load_plan_cameras, plan_path, plan, self.state.projection,
             buildings, self.state.cameras,
@@ -278,6 +288,10 @@ class PipelineJobManager:
             if req.recapture_saved and cam.capture_status == "loaded"
             and planned[cam.id].get("in_capture_limit", True) and planned[cam.id].get("enabled", True)
         }
+        if extra_indices is not None:
+            allowed = set(extra_indices)
+            pending_ids = {cid for cid in pending_ids if planned[cid]["idx"] in allowed}
+            recapture_ids.clear()
         pending = {planned[cid]["idx"]: planned[cid] for cid in pending_ids | recapture_ids}
         completed = sum(cam.capture_status == "loaded" for cam in cameras)
         stage.total = len(pending)

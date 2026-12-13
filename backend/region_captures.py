@@ -44,6 +44,8 @@ def configure_capture_plan(state, count=None, plan_ref=None):
     by_key = {request_key(point): point for point in desired["points"]}
     existing = set()
     for point in plan["points"]:
+        if point.get("extra_view"):
+            continue
         key = request_key(point)
         selected = key in by_key and key not in existing
         point["in_capture_limit"] = selected

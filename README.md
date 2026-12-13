@@ -58,4 +58,8 @@ Regenerate the JPEG mosaic (with a progressive preview replaced after each mesh)
 4. SkopjeTexturizer opens the SkopjeImagery Chrome workflow, writes the images and `manifest.csv` locally, and adds each successful image to this workspace as soon as it is captured.
 5. Use the footer controls to pause/resume, stop, or clear active work. **Clear** can also delete SkopjeTexturizer's region capture files on disk. After capture, use **Proceed** to run segmentation, calibration, and facade reconstruction.
 
+After running YOLO26 semantic segmentation, choose **Get extra views** to inspect poorly visible facades. The planner combines coverage across enabled photos in the current scope and distance limit. It flags walls with at least 10% in frame but less than 10% covered by verified building pixels. A low score can result from trees, other obstructions, or camera alignment errors.
+
+Set **Extra views per facade** (1–12, default 2) and review the proposed count. **Capture & segment** requests alternate positions, keeps saved images, and runs segmentation again. Street View may snap different positions to the same panorama. Run calibration and reconstruction again to use the new evidence.
+
 The capture planner and browser workflow are integrated into this codebase and follow the batch and camera-aiming logic from [SkopjeImagery](https://github.com/mdimitri/SkopjeImagery). Plans are written under `cache/capture_plans/`; captured files go under `captures/`. Install `requirements.txt` and have Google Chrome installed. The first run may show a Chrome consent or sign-in prompt.

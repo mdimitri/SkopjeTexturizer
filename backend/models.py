@@ -231,6 +231,7 @@ class ClearWorkspaceRequest(BaseModel):
 
 
 class PipelineRunRequest(BaseModel):
+    extra_views_per_facade: Optional[int] = Field(default=None, ge=1, le=12)
     building_ids: Optional[List[str]] = None
     capture_plan_path: Optional[str] = None
     views_per_building: Optional[int] = Field(default=None, ge=1, le=12)
