@@ -10,6 +10,9 @@ from pathlib import Path
 from PIL import Image
 
 
+MIN_CAPTURE_HFOV = 90.0
+
+
 _PANO_RE = re.compile(
     r"@(-?\d+\.\d+),(-?\d+\.\d+),(3a|\d+a)"
     r"(?:,([\d.]+)y)?(?:,(-?[\d.]+)h)?(?:,([\d.]+)t)?"

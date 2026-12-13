@@ -5,7 +5,7 @@ from pathlib import Path
 
 from shapely.geometry import Point
 
-from .capture_metadata import inspect_capture_image
+from .capture_metadata import MIN_CAPTURE_HFOV, inspect_capture_image
 from .capture_planner import CAPTURE_LAYOUT_VERSION, build_capture_plan, camera_clearance_area, save_capture_plan
 from .config import BASE_DIR
 from .region_boxes import same_region
@@ -100,7 +100,7 @@ def load_plan_cameras(path, plan, projection, buildings, previous=None):
             cam = CameraCapture(
                 id=cam_id, filename="Planned view", image_path="",
                 lat=point["lat"], lon=point["lon"], y=2.5,
-                yaw=point["heading"], pitch=point["pitch"], fov=point["fov"],
+                yaw=point["heading"], pitch=point["pitch"], fov=max(MIN_CAPTURE_HFOV, point["fov"]),
                 width=1600, height=900,
                 extra={"planned": True, "plan_idx": point["idx"]},
             )
@@ -135,7 +135,7 @@ def position_plan_camera(cam, point, projection, restricted_area):
     retry = cam.capture_status in ("black", "pending_pose")
     cam.enabled = enabled and not retry
     cam.extra["in_capture_limit"] = active
-    if retry:
+    if retry or (cam.capture_status == "loaded" and cam.fov < MIN_CAPTURE_HFOV):
         cam.extra["retry_capture"] = enabled and active
     if cam.capture_status:
         cam.extra.update(source="google_street_view", osm_building_id=point.get("osm_building_id"))

@@ -133,6 +133,7 @@ class CapturePlanTest(unittest.TestCase):
         from backend.capture_metadata import resolved_capture_pose, matches_image_pose
         final = "https://www.google.com/maps/@41.98,21.48,244a,60y,294h,97t/data=!3m7!1e1!3m5!1sactual!2e0!"
         page = MagicMock()
+        page.viewport_size = {"width": 160, "height": 90}
         page.url = streetview_capture.street_view_url(41, 22, 10, 4, 90)
         urls = iter([final.replace("244a", "0a"), final.replace("60y,", ""), final, final, final])
         page.wait_for_timeout.side_effect = lambda _: setattr(page, "url", next(urls))
@@ -155,6 +156,7 @@ class CapturePlanTest(unittest.TestCase):
     def test_pose_timeout_stop_and_distance(self):
         from backend.capture_planner import frame_facade
         page = MagicMock()
+        page.viewport_size = {"width": 160, "height": 90}
         page.url = "https://www.google.com/maps/@41.98,21.48,0a,60y,294h,97t/data=!1e1!"
         with self.assertRaises(TimeoutError):
             streetview_capture.wait_for_pose(page, polls=4)
@@ -163,13 +165,34 @@ class CapturePlanTest(unittest.TestCase):
         near, far = [frame_facade(d, 25, 20)["fov"] for d in (5, 50)]
         self.assertGreater(near, far)
         self.assertEqual(near, 120)
-        self.assertEqual(frame_facade(94, 25, 14.2)["fov"], 70)
-        self.assertGreater(frame_facade(18, 25, 14.2)["fov"], 70)
+        self.assertEqual(frame_facade(94, 25, 14.2)["fov"], 90)
+        self.assertGreater(frame_facade(12, 25, 14.2)["fov"], 90)
+
+    def test_narrow_pose_retries_and_never_overwrites(self):
+        import io
+        page = MagicMock()
+        page.viewport_size = {"width": 160, "height": 90}
+        page.url = "https://www.google.com/maps/@41.98,21.48,3a,58.7y,10h,90t/data=!1e1!3m5!1sactual!2e0!"
+        buf = io.BytesIO()
+        Image.new("RGB", (160, 90), "green").save(buf, "JPEG")
+        page.screenshot.return_value = buf.getvalue()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "photo.jpg"
+            out.write_bytes(b"original")
+            with self.assertRaises(streetview_capture.NarrowViewError):
+                streetview_capture.shoot(page, 41, 22, 10, 4, 25, out, False, 0)
+            self.assertEqual(out.read_bytes(), b"original")
+            self.assertEqual(page.goto.call_count, 2)
+            self.assertIn("fov=100", page.goto.call_args.args[0])
+            page.url = page.url.replace("58.7y", "58.8y")
+            streetview_capture.shoot(page, 41, 22, 10, 4, 25, out, False, 0)
+            self.assertNotEqual(out.read_bytes(), b"original")
 
     def test_pose_changes_during_screenshot(self):
         import io
         page = MagicMock()
-        final = "https://www.google.com/maps/@41.98,21.48,3a,55y,10h,90t/data=!1e1!3m5!1sactual!2e0!"
+        page.viewport_size = {"width": 160, "height": 90}
+        final = "https://www.google.com/maps/@41.98,21.48,3a,65y,10h,90t/data=!1e1!3m5!1sactual!2e0!"
         page.url = final.replace("actual", "stale")
         buf = io.BytesIO()
         Image.new("RGB", (40, 24), "green").save(buf, "PNG")
@@ -194,7 +217,7 @@ class CapturePlanTest(unittest.TestCase):
         def shoot(page, lat, lng, heading, pitch, fov, image, *args):
             barrier.wait()  # Both independent workers must be active.
             Image.new("RGB", (24, 24), (160, 170, 190)).save(image)
-            return "", "https://www.google.com/maps/@41.98,21.48,3a,80y,294h,97t/data=!3m7!1e1!3m5!1sactual!2e0!"
+            return "", "https://www.google.com/maps/@41.98,21.48,3a,90y,294h,97t/data=!3m7!1e1!3m5!1sactual!2e0!"
 
         with (
             tempfile.TemporaryDirectory() as tmp,
@@ -227,7 +250,7 @@ class CapturePlanTest(unittest.TestCase):
             out = folder / "0000.jpg"
             plan = folder / "plan.json"
             plan.write_text(json.dumps({"points": [{"idx": 0, "lat": 41.98, "lon": 21.48}]}))
-            final_url = "https://www.google.com/maps/@41.98,21.48,3a,80y,294h,97t/data=!3m7!1e1!3m5!1sactual!2e0!"
+            final_url = "https://www.google.com/maps/@41.98,21.48,3a,90y,294h,97t/data=!3m7!1e1!3m5!1sactual!2e0!"
 
             def shoot_good(page, lat, lng, heading, pitch, fov, image, *args):
                 Image.new("RGB", (24, 24), (160, 170, 190)).save(image)

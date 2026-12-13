@@ -15,7 +15,7 @@ Arguments:
     place       "lat,lng" or a place name (searched inside Skopje)
     --heading   compass direction 0-360 (0 = north, 90 = east)
     --pitch     up/down angle, -90 (down) to 90 (up)
-    --fov       zoom / field of view, 10-100 degrees (smaller = more zoom)
+    --fov       zoom / field of view, 90-120 degrees (smaller = more zoom)
     --clean     hide Google's buttons and overlays, keep only the picture
     --out       output file (default: captures/<place>_<timestamp>.png)
     --size      window size, e.g. 1920x1080
@@ -27,6 +27,7 @@ import json
 import math
 import random
 import re
+import io
 import sys
 import tempfile
 import threading
@@ -39,12 +40,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
+from PIL import Image
 from playwright.sync_api import sync_playwright, Error as PlaywrightError
 if __package__:
-    from .capture_metadata import (embed_pose, inspect_capture_image, maps_viewport_angle, matches_image_pose,
+    from .capture_metadata import (MIN_CAPTURE_HFOV, embed_pose, inspect_capture_image, maps_viewport_angle, matches_image_pose,
                                    resolved_capture_pose, screenshot_horizontal_fov)
 else:
-    from capture_metadata import (embed_pose, inspect_capture_image, maps_viewport_angle, matches_image_pose,
+    from capture_metadata import (MIN_CAPTURE_HFOV, embed_pose, inspect_capture_image, maps_viewport_angle, matches_image_pose,
                                    resolved_capture_pose, screenshot_horizontal_fov)
 
 # Chrome refuses automation on your *everyday* profile folder, so the app keeps
@@ -162,7 +164,27 @@ def wait_for_pose(page, control_cb=None, polls=226):
 
 
 def shoot(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb=None):
-    """Open one view in an already-open browser page and save a screenshot."""
+    """Request horizontal degrees and verify the actual screenshot before writing."""
+    viewport = page.viewport_size
+    width, height = viewport["width"], viewport["height"]
+    target = max(MIN_CAPTURE_HFOV, min(120, fov))
+    # Maps rounds the returned angle to tenths. Leave room above the cutoff.
+    angle = max(maps_viewport_angle(target, width, height),
+                maps_viewport_angle(MIN_CAPTURE_HFOV, width, height) + 0.2)
+    try:
+        return _shoot_once(page, lat, lng, heading, pitch, round(min(100, angle), 3),
+                           out, clean, wait, control_cb)
+    except NarrowViewError:
+        if control_cb and control_cb():
+            raise RuntimeError("Capture stopped by user")
+        return _shoot_once(page, lat, lng, heading, pitch, 100, out, clean, wait, control_cb)
+
+
+class NarrowViewError(ValueError):
+    pass
+
+
+def _shoot_once(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb):
     url = street_view_url(lat, lng, heading, pitch, fov)
     page.goto(url, wait_until="domcontentloaded", timeout=60_000)
 
@@ -211,6 +233,10 @@ def shoot(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb=None
             if attempt == 2:
                 raise TimeoutError("Panorama pose changed during capture. Resume to retry.")
             continue
+        with Image.open(io.BytesIO(data)) as shot:
+            actual = screenshot_horizontal_fov(pose["pano_fov"], *shot.size)
+        if actual < MIN_CAPTURE_HFOV:
+            raise NarrowViewError(f"Maps returned {actual:.2f}° horizontal FOV. Minimum is {MIN_CAPTURE_HFOV:g}°.")
         out.write_bytes(embed_pose(data, pose))
         image = inspect_capture_image(out)
         if image and not image[2]:
@@ -278,10 +304,10 @@ def batch(
     points = points[start:start + limit] if limit else points[start:]
     if any(pt.get("facade_mid") and not pt.get("manual_orientation") for pt in points):
         if __package__:
-            from .capture_planner import MIN_AUTO_HFOV, frame_facade
+            from .capture_planner import frame_facade
         else:
             sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-            from backend.capture_planner import MIN_AUTO_HFOV, frame_facade
+            from backend.capture_planner import frame_facade
     area = data.get("area", Path(json_path).stem) if isinstance(data, dict) else Path(json_path).stem
     folder = Path(out_dir) if out_dir else CAPTURE_DIR / re.sub(r"[^A-Za-z0-9]+", "_", Path(json_path).stem).strip("_")
     folder.mkdir(parents=True, exist_ok=True)
@@ -296,7 +322,8 @@ def batch(
             if (pose and matches_image_pose(folder / filename, pose)
                     and (row.get("is_street_view") or "").lower() in ("1", "true", "yes")):
                 image = inspect_capture_image(folder / filename)
-                if image and not image[2]:
+                if (image and not image[2] and screenshot_horizontal_fov(
+                        pose["pano_fov"], *image[:2]) >= MIN_CAPTURE_HFOV):
                     completed_files.add(filename)
 
     delay_label = f"{delay[0]:g}–{delay[1]:g}" if isinstance(delay, tuple) else f"{delay:g}"
@@ -351,20 +378,13 @@ def batch(
             lat, lng = float(pt["lat"]), float(pt.get("lon", pt.get("lng")))
             heading = float(pt.get("heading", 0))
             pitch = float(pt.get("pitch", 0))
-            fov = float(pt.get("fov", 90))
-            if not pt.get("manual_orientation") and pt.get("facade_mid"):
-                # Cached plans may still carry the previous 35-degree minimum.
-                fov = max(MIN_AUTO_HFOV, fov)
+            fov = max(MIN_CAPTURE_HFOV, float(pt.get("fov", 90)))
             print(f"idx {idx}: {lat:.6f},{lng:.6f} h={heading:g} p={pitch:g} fov={fov:g}")
             width, height = map(int, size.lower().split("x"))
-            # Plans specify horizontal degrees. Desktop Maps applies the query
-            # angle to the short axis. Only the resolved URL governs projection.
-            def request_angle(horizontal):
-                return round(max(10, min(100, maps_viewport_angle(horizontal, width, height))), 3)
 
             black = False
             try:
-                _, final = shoot(page, lat, lng, heading, pitch, request_angle(fov), staged, clean, wait, stopped)
+                _, final = shoot(page, lat, lng, heading, pitch, fov, staged, clean, wait, stopped)
             except BlackCaptureError as exc:
                 black, final = True, exc.final_url
             except Exception as e:
@@ -392,7 +412,7 @@ def batch(
                 observed_fov = screenshot_horizontal_fov(pano["pano_fov"], width, height)
                 if (angle_diff(want, pano["pano_heading"]) > aim_tol
                         or abs(want_pitch - pano["pano_pitch"]) > 2
-                        or observed_fov < MIN_AUTO_HFOV - 0.1 or abs(want_fov - observed_fov) > 3):
+                        or abs(want_fov - observed_fov) > 3):
                     print(f"  Panorama is off the requested point; re-aiming heading {heading:g} -> {want:.1f}")
                     remaining = capture_delay_seconds(delay) if isinstance(delay, tuple) else delay / 2
                     while remaining > 0:
@@ -402,7 +422,7 @@ def batch(
                         time.sleep(interval)
                         remaining -= interval
                     try:
-                        _, final = shoot(page, pano["pano_lat"], pano["pano_lng"], want, want_pitch, request_angle(want_fov), staged, clean, wait, stopped)
+                        _, final = shoot(page, pano["pano_lat"], pano["pano_lng"], want, want_pitch, want_fov, staged, clean, wait, stopped)
                     except BlackCaptureError as exc:
                         black, final = True, exc.final_url
                     except Exception as e:
@@ -518,7 +538,7 @@ def main():
                 return
             heading = float(input("Heading 0-360 [0]: ") or 0)
             pitch = float(input("Pitch -90..90 [0]: ") or 0)
-            fov = float(input("FOV 10-100 [90]: ") or 90)
+            fov = float(input("FOV 90-120 [90]: ") or 90)
             clean = (input("Hide Google UI? y/N: ").strip().lower() == "y")
             capture(place, heading, pitch, fov, None, clean, a.size, a.wait)
 

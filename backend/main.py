@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import BASE_DIR, DEFAULT_YOLO_MODEL, FRONTEND_DIR, MASKS_DIR, TEXTURES_DIR, default_data_dir
 from .geometry import LocalProjection, compute_visibility_links, project_building_to_camera, project_facade_elements
+from .capture_metadata import MIN_CAPTURE_HFOV
 from .capture_planner import camera_clearance_area
 from .extra_views import extra_plan
 from shapely.geometry import Point
@@ -330,7 +331,7 @@ async def api_update_camera(cam_id: str, req: CameraUpdateRequest) -> Dict[str, 
                         point["lat"], point["lon"] = workspace.projection.to_latlon(cam.x + a.dx, cam.z + a.dz)
                         point["heading"] = (cam.yaw + a.d_yaw) % 360
                         point["pitch"] = max(-90, min(90, cam.pitch + a.d_pitch))
-                        point["fov"] = max(10, min(120, cam.fov + a.d_fov))
+                        point["fov"] = max(MIN_CAPTURE_HFOV, min(120, cam.fov + a.d_fov))
                         point["manual_orientation"] = True
                     point["enabled"] = cam.enabled
                     break

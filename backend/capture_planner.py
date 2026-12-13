@@ -9,6 +9,7 @@ from typing import Dict, List
 from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
+from .capture_metadata import MIN_CAPTURE_HFOV
 from .config import BASE_DIR
 from .geometry import LocalProjection
 from .models import BuildingPrism, FacadeInfo
@@ -26,10 +27,6 @@ def camera_clearance_area(buildings: List[BuildingPrism]):
     return unary_union([p.buffer(1.05) for p in polygons if p.is_valid and not p.is_empty])
 
 
-# Keep surrounding facade context when Maps snaps to a more distant street.
-MIN_AUTO_HFOV = 70.0
-
-
 def frame_facade(distance_m: float, width_m: float, height_m: float) -> Dict[str, float]:
     """Frame the facade with a 10% margin in a 16:9 Street View image."""
     distance_m = max(1.0, distance_m)
@@ -41,7 +38,7 @@ def frame_facade(distance_m: float, width_m: float, height_m: float) -> Dict[str
     width_hfov = 2.0 * math.atan2(width_m * 0.55, distance_m)
     required = math.degrees(max(vertical_hfov, width_hfov))
     return {"pitch": round(max(-45.0, min(70.0, pitch)), 1),
-            "fov": round(max(MIN_AUTO_HFOV, min(120.0, required)), 1),
+            "fov": round(max(MIN_CAPTURE_HFOV, min(120.0, required)), 1),
             "required_fov": round(required, 1)}
 
 
