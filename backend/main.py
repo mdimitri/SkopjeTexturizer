@@ -309,8 +309,8 @@ async def api_update_camera(cam_id: str, req: CameraUpdateRequest) -> Dict[str, 
     cam = workspace.cameras.get(cam_id)
     if not cam:
         raise HTTPException(status_code=404, detail="Camera not found")
-    if req.enabled and cam.capture_status == "black":
-        raise HTTPException(status_code=400, detail="Retry the black capture before including it.")
+    if req.enabled and cam.capture_status in ("black", "pending_pose"):
+        raise HTTPException(status_code=400, detail="Retry this capture with a confirmed panorama pose before including it.")
     if req.adjustments is not None:
         if cam.extra.get("planned") and camera_clearance_area(list(workspace.buildings.values())).covers(Point(cam.x + req.adjustments.dx, cam.z + req.adjustments.dz)):
             raise HTTPException(status_code=400, detail="Camera must be outside buildings and more than 1 metre from every building edge.")
@@ -330,7 +330,7 @@ async def api_update_camera(cam_id: str, req: CameraUpdateRequest) -> Dict[str, 
                         point["lat"], point["lon"] = workspace.projection.to_latlon(cam.x + a.dx, cam.z + a.dz)
                         point["heading"] = (cam.yaw + a.d_yaw) % 360
                         point["pitch"] = max(-90, min(90, cam.pitch + a.d_pitch))
-                        point["fov"] = max(10, min(100, cam.fov + a.d_fov))
+                        point["fov"] = max(10, min(120, cam.fov + a.d_fov))
                         point["manual_orientation"] = True
                     point["enabled"] = cam.enabled
                     break

@@ -354,14 +354,14 @@ class PipelineJobManager:
         if await self._check_pause_or_stop():
             return
         completed = sum(cam.capture_status == "loaded" for cam in self.state.cameras.values())
+        await self._report_requested_poses()
         if not completed:
             black = sum(cam.capture_status == "black" for cam in self.state.cameras.values())
             raise RuntimeError(
                 f"No usable Street View images loaded. {black} black views, "
-                f"{len(self.state.cameras)-black} missing or unrecognized. "
+                f"{len(self.state.cameras)-black} missing or awaiting panorama metadata. "
                 f"Check Chrome and {manifest_path}. Resume to retry."
             )
-        await self._report_requested_poses()
         remaining = sum(bool(has_pending_capture(cam)) for cam in self.state.cameras.values())
         await self.emit_log("success", f"Loaded {completed} Street View images. {remaining} views can still be captured.")
         await self.broadcast("workspace_updated", {"reason": "capture_imported"})
@@ -369,8 +369,8 @@ class PipelineJobManager:
     async def _report_requested_poses(self):
         approximate = sum(c.extra.get("pose_source") == "requested" for c in self.state.cameras.values())
         if approximate:
-            await self.emit_log("warn", f"{approximate} images use requested camera poses. "
-                                        "Maps did not report the snapped positions. Run calibration.")
+            await self.emit_log("warn", f"{approximate} images are preview only and excluded from fitting. "
+                                        "Maps did not report the snapped positions. Resume capture to retry.")
 
     def _target_cameras(self, req: PipelineRunRequest) -> List[str]:
         if req.building_ids:

@@ -113,12 +113,77 @@ class CapturePlanTest(unittest.TestCase):
                     Image.new("RGB", (40, 24), "black" if i == 1 else "green").save(folder / name)
                     writer.writerow([i, name, 41.988, 21.475, False, link if i < 2 else "https://www.google.com/maps/"])
             cams, _, _ = load_manifest(tmp, str(manifest))
-            self.assertEqual([c.capture_status for c in cams], ["loaded", "black"])
+            self.assertEqual([c.capture_status for c in cams], ["pending_pose", "black"])
             self.assertEqual(cams[0].extra["pose_source"], "requested")
             self.assertEqual((cams[0].yaw, cams[0].pitch, cams[0].fov), (212, 22, 100))
-            with patch.object(streetview_capture, "sync_playwright") as launch:
+            self.assertFalse(cams[0].enabled)
+            self.assertTrue(region_captures.has_pending_capture(cams[0]))
+            before = manifest.read_bytes(), (folder / "0000.jpg").read_bytes()
+            with (
+                patch.object(streetview_capture, "sync_playwright", MagicMock()),
+                patch.object(streetview_capture, "open_browser", return_value=(MagicMock(), MagicMock())),
+                patch.object(streetview_capture, "shoot", return_value=("", link)) as shoot,
+            ):
                 streetview_capture.batch(str(plan), True, "40x24", 0, 0, 0, 0, tmp)
-                launch.assert_not_called()
+                shoot.assert_called_once()
+            self.assertEqual(before, (manifest.read_bytes(), (folder / "0000.jpg").read_bytes()))
+
+    def test_wait_for_resolved_metadata_and_embed(self):
+        import io
+        from backend.capture_metadata import resolved_capture_pose, matches_image_pose
+        final = "https://www.google.com/maps/@41.98,21.48,244a,60y,294h,97t/data=!3m7!1e1!3m5!1sactual!2e0!"
+        page = MagicMock()
+        page.url = streetview_capture.street_view_url(41, 22, 10, 4, 90)
+        urls = iter([final.replace("244a", "0a"), final.replace("60y,", ""), final, final, final])
+        page.wait_for_timeout.side_effect = lambda _: setattr(page, "url", next(urls))
+        buf = io.BytesIO()
+        Image.new("RGB", (160, 90), "green").save(buf, "JPEG")
+        page.screenshot.return_value = buf.getvalue()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "photo.jpg"
+            _, url = streetview_capture.shoot(page, 41, 22, 10, 4, 90, out, False, 0)
+            self.assertEqual(url, final)
+            self.assertEqual(page.wait_for_timeout.call_count, 5)
+            pose = resolved_capture_pose(final)
+            self.assertEqual((pose["pano_pitch"], pose["pano_heading"]), (7, 294))
+            self.assertTrue(matches_image_pose(out, pose))
+            self.assertFalse(matches_image_pose(out, dict(pose, pano_heading=295)))
+            with Image.open(out) as image:
+                meta = json.loads(image.getexif()[270].split(" ", 1)[1])
+                self.assertAlmostEqual(meta["horizontal_fov"], 91.4928, places=3)
+
+    def test_pose_timeout_stop_and_distance(self):
+        from backend.capture_planner import frame_facade
+        page = MagicMock()
+        page.url = "https://www.google.com/maps/@41.98,21.48,0a,60y,294h,97t/data=!1e1!"
+        with self.assertRaises(TimeoutError):
+            streetview_capture.wait_for_pose(page, polls=4)
+        with self.assertRaisesRegex(RuntimeError, "stopped"):
+            streetview_capture.wait_for_pose(page, lambda: True)
+        near, far = [frame_facade(d, 25, 20)["fov"] for d in (5, 50)]
+        self.assertGreater(near, far)
+        self.assertEqual(near, 120)
+
+    def test_pose_changes_during_screenshot(self):
+        import io
+        page = MagicMock()
+        final = "https://www.google.com/maps/@41.98,21.48,3a,55y,10h,90t/data=!1e1!3m5!1sactual!2e0!"
+        page.url = final.replace("actual", "stale")
+        buf = io.BytesIO()
+        Image.new("RGB", (40, 24), "green").save(buf, "PNG")
+
+        def screenshot(**kwargs):
+            page.url = final
+            return buf.getvalue()
+
+        page.screenshot.side_effect = screenshot
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "photo.png"
+            _, url = streetview_capture.shoot(page, 41, 22, 10, 4, 90, out, False, 0)
+            self.assertEqual(page.screenshot.call_count, 2)
+            self.assertEqual(url, final)
+            with Image.open(out) as image:
+                self.assertIn("actual", image.getexif()[270])
 
     def test_parallel_capture_splits_work_and_resumes(self):
         barrier = threading.Barrier(2, timeout=5)
@@ -127,7 +192,7 @@ class CapturePlanTest(unittest.TestCase):
         def shoot(page, lat, lng, heading, pitch, fov, image, *args):
             barrier.wait()  # Both independent workers must be active.
             Image.new("RGB", (24, 24), (160, 170, 190)).save(image)
-            return "", "https://www.google.com/maps/@41.98,21.48,3a,80y,294h,97t/data=!3m7!1e1!"
+            return "", "https://www.google.com/maps/@41.98,21.48,3a,80y,294h,97t/data=!3m7!1e1!3m5!1sactual!2e0!"
 
         with (
             tempfile.TemporaryDirectory() as tmp,
@@ -160,7 +225,7 @@ class CapturePlanTest(unittest.TestCase):
             out = folder / "0000.jpg"
             plan = folder / "plan.json"
             plan.write_text(json.dumps({"points": [{"idx": 0, "lat": 41.98, "lon": 21.48}]}))
-            final_url = "https://www.google.com/maps/@41.98,21.48,3a,80y,294h,97t/data=!3m7!1e1!"
+            final_url = "https://www.google.com/maps/@41.98,21.48,3a,80y,294h,97t/data=!3m7!1e1!3m5!1sactual!2e0!"
 
             def shoot_good(page, lat, lng, heading, pitch, fov, image, *args):
                 Image.new("RGB", (24, 24), (160, 170, 190)).save(image)

@@ -629,6 +629,7 @@ export class Viewer3D {
     const p = this._effectiveCam(c);
     const pos = new THREE.Vector3(p.x, p.y, -p.z);
     const color = c.capture_status === "black" ? 0xf04444
+      : c.capture_status === "pending_pose" ? 0xffaa22
       : c.image_url ? 0x22c55e
       : c.enabled ? 0x38bdf8 : 0x707070;
 

@@ -128,7 +128,7 @@ def alternatives(b, f, coverage, count, projection, prior, excluded, solid, dist
             "facade_width_m": width,
             "building_height_m": b.height,
             "requested_distance_m": round(radius, 1),
-            "framing_may_crop": framing["required_fov"] > 100,
+            "framing_may_crop": framing["required_fov"] > 120,
             "extra_view": True,
             "in_capture_limit": True,
         }

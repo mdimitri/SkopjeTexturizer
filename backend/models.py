@@ -40,7 +40,7 @@ class CameraCapture(BaseModel):
     mask_url: Optional[str] = None
     overlay_url: Optional[str] = None
     image_url: Optional[str] = None
-    capture_status: Optional[Literal["loaded", "black"]] = None
+    capture_status: Optional[Literal["loaded", "black", "pending_pose"]] = None
     calibrated: bool = False
     alignment_score: float = 0.0
     visible_building_ids: List[str] = Field(default_factory=list)

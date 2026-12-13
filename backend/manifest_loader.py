@@ -8,7 +8,8 @@ from typing import Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
-from .capture_metadata import inspect_capture_image, parse_final_url, requested_view, screenshot_horizontal_fov
+from .capture_metadata import (inspect_capture_image, matches_image_pose, resolved_capture_pose,
+                               requested_view, screenshot_horizontal_fov)
 from .config import DEMO_DATA_DIR
 from .geometry import LocalProjection, build_facades, ensure_ccw, project_points
 from .models import BuildingPrism, CameraCapture
@@ -160,7 +161,9 @@ def load_manifest(
             # SkopjeImagery records both the requested point and Google's snapped panorama.
             # Use the actual panorama pose when it is available for accurate projection.
             final_url = row.get("final_url") if c_is_street_view else None
-            pano = parse_final_url(final_url or "") or {}
+            pano = resolved_capture_pose(final_url or "") or {}
+            if image and pano and not matches_image_pose(img_p, pano):
+                pano = {}
             lat = pano.get("pano_lat", _parse_float(row, c_pano_lat, lat))
             lon = pano.get("pano_lng", _parse_float(row, c_pano_lon, lon))
             yaw = _parse_float(row, c_pano_yaw, _parse_float(row, c_yaw, 0.0))
@@ -174,9 +177,12 @@ def load_manifest(
                 fov = screenshot_horizontal_fov(pano["pano_fov"], w, h)
 
             extra = {"osm_building_id": row["osm_building_id"]} if row.get("osm_building_id") else {}
-            if request_pose and not pano and not (row.get(c_pano_lat) and row.get(c_pano_lon)):
+            pending_pose = bool(image and not black and not pano and
+                                (request_pose or (c_is_street_view and "idx" in row and "final_url" in row)))
+            if pending_pose and request_pose:
                 lat, lon, yaw, pitch, fov = request_pose
-                extra["pose_source"] = "requested"
+            if pending_pose:
+                extra.update(pose_source="requested", retry_capture=True)
             captures.append(
                 CameraCapture(
                     id=cap_id,
@@ -191,10 +197,10 @@ def load_manifest(
                     fov=fov,
                     width=w,
                     height=h,
-                    pano_id=(row.get(c_pano) or None) if c_pano else None,
-                    enabled=image is not None and not black,
+                    pano_id=pano.get("pano_id") or (row.get(c_pano) if c_pano else None),
+                    enabled=image is not None and not black and not pending_pose,
                     image_url=f"/api/cameras/{cap_id}/image" if image else None,
-                    capture_status=("black" if black else "loaded") if image else None,
+                    capture_status=("black" if black else "pending_pose" if pending_pose else "loaded") if image else None,
                     extra=extra,
                 )
             )

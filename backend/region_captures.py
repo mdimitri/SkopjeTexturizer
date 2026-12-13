@@ -119,7 +119,10 @@ def load_plan_cameras(path, plan, projection, buildings, previous=None):
 
         position_plan_camera(cam, point, projection, restricted_area)
         old = (previous or {}).get(cam_id)
-        if old and cam.capture_status == old.capture_status == "loaded" and cam.image_path == old.image_path:
+        # A recapture reuses the filename, but its snapped camera can change.
+        pose_fields = ("image_path", "pano_id", "lat", "lon", "yaw", "pitch", "fov", "width", "height")
+        if (old and cam.capture_status == old.capture_status == "loaded"
+                and all(getattr(cam, k) == getattr(old, k) for k in pose_fields)):
             cam = old.model_copy(update={"extra": {**old.extra, **cam.extra}})
         result.append(cam)
     return result
@@ -129,9 +132,10 @@ def position_plan_camera(cam, point, projection, restricted_area):
     cam.x, cam.z = projection.to_local(cam.lat, cam.lon)
     enabled = point.get("enabled", True)
     active = point.get("in_capture_limit", True)
-    cam.enabled = enabled and cam.capture_status != "black"
+    retry = cam.capture_status in ("black", "pending_pose")
+    cam.enabled = enabled and not retry
     cam.extra["in_capture_limit"] = active
-    if cam.capture_status == "black":
+    if retry:
         cam.extra["retry_capture"] = enabled and active
     if cam.capture_status:
         cam.extra.update(source="google_street_view", osm_building_id=point.get("osm_building_id"))

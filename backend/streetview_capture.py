@@ -41,9 +41,11 @@ from typing import Callable, Optional
 
 from playwright.sync_api import sync_playwright, Error as PlaywrightError
 if __package__:
-    from .capture_metadata import inspect_capture_image, parse_final_url, requested_view
+    from .capture_metadata import (embed_pose, inspect_capture_image, maps_viewport_angle, matches_image_pose,
+                                   resolved_capture_pose, screenshot_horizontal_fov)
 else:
-    from capture_metadata import inspect_capture_image, parse_final_url, requested_view
+    from capture_metadata import (embed_pose, inspect_capture_image, maps_viewport_angle, matches_image_pose,
+                                   resolved_capture_pose, screenshot_horizontal_fov)
 
 # Chrome refuses automation on your *everyday* profile folder, so the app keeps
 # its own Chrome profile here. Log in to Google in it once; it stays logged in.
@@ -142,6 +144,23 @@ class BlackCaptureError(RuntimeError):
         self.final_url = final_url
 
 
+def wait_for_pose(page, control_cb=None, polls=226):
+    """Require 400 ms of stable metadata, with 45 s of active polling."""
+    previous = None
+    samples = 0
+    for tick in range(polls):
+        if tick:
+            page.wait_for_timeout(200)
+        if control_cb and control_cb():
+            raise RuntimeError("Capture stopped by user")
+        pose = resolved_capture_pose(page.url)
+        samples = samples + 1 if pose and pose == previous else 1
+        if pose and samples >= 3:
+            return pose
+        previous = pose
+    raise TimeoutError("Maps did not supply a stable panorama position, heading, pitch and FOV. Resume to retry.")
+
+
 def shoot(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb=None):
     """Open one view in an already-open browser page and save a screenshot."""
     url = street_view_url(lat, lng, heading, pitch, fov)
@@ -184,15 +203,18 @@ def shoot(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb=None
         page.wait_for_timeout(500)
 
     for attempt in range(3):
-        if control_cb and control_cb():
-            raise RuntimeError("Capture stopped by user")
-        if out.suffix.lower() in (".jpg", ".jpeg"):
-            page.screenshot(path=str(out), type="jpeg", quality=90)
-        else:
-            page.screenshot(path=str(out))
+        pose = wait_for_pose(page, control_cb)
+        kind = "jpeg" if out.suffix.lower() in (".jpg", ".jpeg") else "png"
+        data = page.screenshot(type=kind, **({"quality": 90} if kind == "jpeg" else {}))
+        final = page.url
+        if resolved_capture_pose(final) != pose:
+            if attempt == 2:
+                raise TimeoutError("Panorama pose changed during capture. Resume to retry.")
+            continue
+        out.write_bytes(embed_pose(data, pose))
         image = inspect_capture_image(out)
         if image and not image[2]:
-            break
+            return url, final
         if attempt == 2:
             raise BlackCaptureError(page.url)
         print("  Screenshot is nearly black; waiting for imagery and retrying...")
@@ -200,7 +222,6 @@ def shoot(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb=None
             if control_cb and control_cb():
                 raise RuntimeError("Capture stopped by user")
             page.wait_for_timeout(200)
-    return url, page.url
 
 
 def capture(place, heading, pitch, fov, out, clean, size, wait):
@@ -212,8 +233,6 @@ def capture(place, heading, pitch, fov, out, clean, size, wait):
         url, final = shoot(page, lat, lng, heading, pitch, fov, out, clean, wait)
         print(f"Saved: {out}")
         print(f"Final Google URL: {final}")
-        if parse_final_url(final) is None:
-            print("Note: this doesn't look like Street View. Maybe there's no imagery nearby.")
         ctx.close()
     return out
 
@@ -267,8 +286,9 @@ def batch(
         with manifest.open(newline="", encoding="utf-8-sig") as old_mf:
             rows = {row["file"]: row for row in csv.DictReader(old_mf)}
         for filename, row in rows.items():
-            if ((row.get("is_street_view") or "").strip().lower() in ("1", "true", "yes")
-                    or requested_view(row.get("final_url"))):
+            pose = resolved_capture_pose(row.get("final_url"))
+            if (pose and matches_image_pose(folder / filename, pose)
+                    and (row.get("is_street_view") or "").lower() in ("1", "true", "yes")):
                 image = inspect_capture_image(folder / filename)
                 if image and not image[2]:
                     completed_files.add(filename)
@@ -301,12 +321,13 @@ def batch(
         bid = pt.get("osm_building_id", "")
         basename = f"{idx:04d}_{bid}" if bid else f"{idx:04d}"
         png = folder / f"{basename}.png"
-        out = png if png.name in completed_files else folder / f"{basename}.jpg"
+        out = png if png.is_file() else folder / f"{basename}.jpg"
         saved = out.name in completed_files
         if saved and idx not in recapture_indices:
             report(f"Already captured {out.name}")
         else:
-            jobs.put((pt, idx, bid, out, saved))
+            existing = inspect_capture_image(out)
+            jobs.put((pt, idx, bid, out, bool(existing and not existing[2])))
 
     count = min(workers, jobs.qsize())
     if not count or stopped():
@@ -326,9 +347,15 @@ def batch(
             pitch = float(pt.get("pitch", 0))
             fov = float(pt.get("fov", 90))
             print(f"idx {idx}: {lat:.6f},{lng:.6f} h={heading:g} p={pitch:g} fov={fov:g}")
+            width, height = map(int, size.lower().split("x"))
+            # Plans specify horizontal degrees. Desktop Maps applies the query
+            # angle to the short axis. Only the resolved URL governs projection.
+            def request_angle(horizontal):
+                return round(max(10, min(100, maps_viewport_angle(horizontal, width, height))), 3)
+
             black = False
             try:
-                _, final = shoot(page, lat, lng, heading, pitch, fov, staged, clean, wait, stopped)
+                _, final = shoot(page, lat, lng, heading, pitch, request_angle(fov), staged, clean, wait, stopped)
             except BlackCaptureError as exc:
                 black, final = True, exc.final_url
             except Exception as e:
@@ -337,9 +364,9 @@ def batch(
                 if stopped():
                     return
                 print(f"  Failed: {e}")
-                report(f"Capture failed for {bid or idx}: {e}")
+                report(f"Capture failed for {bid or idx}: {e}", {"replacement_failed": True})
                 return
-            pano = parse_final_url(final)
+            pano = resolved_capture_pose(final)
             # Google snaps to the nearest panorama, which can be metres away from
             # the requested point, so the camera may miss the facade. Re-aim at it.
             fm = pt.get("facade_mid")
@@ -354,7 +381,9 @@ def batch(
                     distance = 6371000.0 * math.hypot(dlat, dlon * math.cos(mean_lat))
                     frame = frame_facade(distance, float(pt["facade_width_m"]), float(pt["building_height_m"]))
                     want_pitch, want_fov = frame["pitch"], frame["fov"]
-                if angle_diff(want, heading) > aim_tol or abs(want_pitch - pitch) > 2 or abs(want_fov - fov) > 3:
+                observed_fov = screenshot_horizontal_fov(pano["pano_fov"], width, height)
+                if (angle_diff(want, pano["pano_heading"]) > aim_tol
+                        or abs(want_pitch - pano["pano_pitch"]) > 2 or abs(want_fov - observed_fov) > 3):
                     print(f"  Panorama is off the requested point; re-aiming heading {heading:g} -> {want:.1f}")
                     remaining = capture_delay_seconds(delay) if isinstance(delay, tuple) else delay / 2
                     while remaining > 0:
@@ -364,7 +393,7 @@ def batch(
                         time.sleep(interval)
                         remaining -= interval
                     try:
-                        _, final = shoot(page, pano["pano_lat"], pano["pano_lng"], want, want_pitch, want_fov, staged, clean, wait, stopped)
+                        _, final = shoot(page, pano["pano_lat"], pano["pano_lng"], want, want_pitch, request_angle(want_fov), staged, clean, wait, stopped)
                     except BlackCaptureError as exc:
                         black, final = True, exc.final_url
                     except Exception as e:
@@ -372,9 +401,13 @@ def batch(
                             return
                         if page.is_closed() or "has been closed" in str(e):
                             raise RuntimeError("The Street View Chrome window was closed. Completed images are saved; start capture again to resume.") from e
-                        raise
-                    pano = parse_final_url(final)
-            street_view = pano is not None or (not black and requested_view(final) is not None)
+                        report(f"Re-aim failed for {out.name}: {e}", {"replacement_failed": True})
+                        return
+                    pano = resolved_capture_pose(final)
+            street_view = pano is not None
+            if not black and not street_view:
+                report(f"Missing panorama pose for {out.name}. Resume to retry.", {"replacement_failed": True})
+                return
             if has_good_image and (black or not street_view):
                 report(f"Recapture failed for {out.name}. Kept the saved image.", {"replacement_failed": True})
                 return

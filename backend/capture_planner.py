@@ -37,7 +37,7 @@ def frame_facade(distance_m: float, width_m: float, height_m: float) -> Dict[str
     width_hfov = 2.0 * math.atan2(width_m * 0.55, distance_m)
     required = math.degrees(max(vertical_hfov, width_hfov))
     return {"pitch": round(max(-45.0, min(70.0, pitch)), 1),
-            "fov": round(max(35.0, min(100.0, required)), 1),
+            "fov": round(max(35.0, min(120.0, required)), 1),
             "required_fov": round(required, 1)}
 
 
@@ -119,7 +119,7 @@ def build_capture_plan(
                     "facade_width_m": width,
                     "building_height_m": height,
                     "requested_distance_m": round(actual_distance, 1),
-                    "framing_may_crop": framing["required_fov"] > 100.0,
+                    "framing_may_crop": framing["required_fov"] > 120.0,
                 })
                 count += 1
                 if len(points) > MAX_CAPTURE_POINTS:

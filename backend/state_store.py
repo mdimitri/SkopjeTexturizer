@@ -95,6 +95,11 @@ class WorkspaceState:
         self.cameras = {
             c["id"]: CameraCapture(**c) for c in snap.get("cameras", [])
         }
+        for cam in self.cameras.values():
+            if cam.extra.get("pose_source") == "requested":
+                cam.capture_status = "pending_pose"
+                cam.enabled = False
+                cam.extra.setdefault("retry_capture", True)
         self.buildings = {
             b["id"]: BuildingPrism(**b) for b in snap.get("buildings", [])
         }

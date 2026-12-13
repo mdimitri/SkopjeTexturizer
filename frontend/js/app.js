@@ -376,7 +376,7 @@ async function capturePlannedCameras() {
       return;
     }
     openModal("Capture Street View", `
-      <p class="region-hint">${count} target views per building, with extra views for long and multi-faceted buildings. ${result.remaining_count} missing or black views and ${result.recapture_count} saved views in this plan.</p>
+      <p class="region-hint">${count} target views per building, with extra views for long and multi-faceted buildings. ${result.remaining_count} missing, black or unconfirmed views and ${result.recapture_count} saved views in this plan.</p>
       <label class="field"><span><input id="chk-recapture-saved" type="checkbox" ${result.recapture_count ? "" : "disabled"} /> Recapture saved views too</span></label>
       <p class="muted">Up to ${captureWorkers.valueAsNumber} Chrome processes will open. Failed recaptures keep their saved images.</p>`, [
       { label: "Start Capture & Load", cls: "btn-primary", onClick: async (close) => {
@@ -490,7 +490,7 @@ function syncCameraDropdown() {
     const opt = document.createElement("option");
     opt.value = c.id;
     const tag = c.calibrated ? "✓" : (c.segmented ? "•" : "");
-    const status = c.capture_status === "black" ? " (black capture)" : "";
+    const status = c.capture_status === "black" ? " (black capture)" : c.capture_status === "pending_pose" ? " (preview only, missing pose)" : "";
     opt.textContent = `${tag} ${c.filename}${status}`;
     sel.appendChild(opt);
   }
@@ -667,8 +667,8 @@ function syncCameraUI() {
   details.classList.remove("hidden");
   const include = document.getElementById("camera-enabled");
   include.checked = cam.enabled !== false;
-  include.disabled = cam.capture_status === "black";
-  include.title = include.disabled ? "Retry the black capture before including it." : "";
+  include.disabled = ["black", "pending_pose"].includes(cam.capture_status);
+  include.title = include.disabled ? "Retry this capture with a confirmed panorama pose before including it." : "";
   document.getElementById("cam-filename").textContent = cam.filename;
   document.getElementById("cam-gps").textContent = `${cam.lat.toFixed(5)}, ${cam.lon.toFixed(5)}`;
   document.getElementById("cam-bldg-ratio").textContent = cam.segmented
