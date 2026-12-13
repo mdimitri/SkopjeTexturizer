@@ -96,3 +96,19 @@ def visible_at_depth(depth, x, y, depth_buffer, image_width, image_height, toler
     front = cv2.remap(depth_buffer, x * (width / image_width), y * (height / image_height), cv2.INTER_NEAREST)
     # Allow for quantization and modest uncertainty in OSM position and height.
     return front * (depth - np.maximum(tolerance, 0.025 * depth)) <= 1.0
+
+
+def not_occluded_by_other_building(scene, building_id, depth, x, y, image_width, image_height, tolerance=0.65):
+    """Allow non-zero facade depth offsets without self-occlusion from the flat OSM prism."""
+    if not isinstance(scene, SceneVisibility) or building_id is None:
+        return visible_at_depth(depth, x, y, scene, image_width, image_height, tolerance)
+    height, width = scene.inverse_depth.shape
+    sx, sy = x * (width / image_width), y * (height / image_height)
+    front = cv2.remap(scene.inverse_depth, sx, sy, cv2.INTER_NEAREST)
+    owner = cv2.remap(scene.owners, sx, sy, cv2.INTER_NEAREST)
+    own_labels = {label for (bid, _), label in scene.surfaces.items() if bid == building_id}
+    if not own_labels:
+        return front * (depth - np.maximum(tolerance, 0.025 * depth)) <= 1.0
+    is_other = (owner > 0) & ~np.isin(owner, list(own_labels))
+    return ~is_other | (front * (depth - np.maximum(tolerance, 0.025 * depth)) <= 1.0)
+

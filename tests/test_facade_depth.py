@@ -44,3 +44,51 @@ class DepthTest(unittest.TestCase):
         self.assertEqual(faces[1].p0, [24, 0])
         self.assertAlmostEqual(faces[1].pieces[0].u0, .09)
         self.assertAlmostEqual(faces[3].pieces[0].u1, .91)
+
+    def test_measure_bay_depths_recovers_extruded_and_recessed_bays(self):
+        from types import SimpleNamespace
+        from backend.facade_depth import _warp_to_plane, measure_bay_depths
+        from backend.models import FacadeInfo
+
+        face = FacadeInfo(index=0, p0=[0.0, 0.0], p1=[30.0, 0.0], normal=[0.0, 1.0], length=30.0)
+        h, w = 240, 420
+        rng = np.random.default_rng(7)
+        base = np.full((h, w, 3), 180, np.uint8)
+        for x in range(20, w - 20, 32):
+            for y in range(40, h - 20, 38):
+                base[y : y + 18, x : x + 16] = rng.integers(40, 80)
+        base[:35] = 235
+        base_mask = np.ones((h, w), bool)
+        base_mask[:35] = False
+
+        # Synthesize two cameras observing bay 0 at +2.5 m and bay 1 at -2.5 m,
+        # with an exposure gain/offset difference on camera B.
+        ys, xs = np.meshgrid(np.arange(h, dtype=np.float32), np.arange(w, dtype=np.float32), indexing="ij")
+        cams = [
+            SimpleNamespace(id="a", location=(6.0, 26.0), params=dict(x=6.0, y=2.5, z=26.0)),
+            SimpleNamespace(id="b", location=(24.0, 26.0), params=dict(x=24.0, y=2.5, z=26.0)),
+        ]
+        samples = []
+        for idx, view in enumerate(cams):
+            cam_tuple = (view.params["x"] / 30.0, view.params["y"] / 24.0, view.params["z"])
+            rgb = np.full((h, w, 3), 235, np.uint8)
+            msk = np.zeros((h, w), bool)
+            for (lo, hi), true_z in (((0, 210), 2.5), ((210, 420), -2.5)):
+                # Inverse warp: sample plane true_z onto z=0 canvas by projecting -true_z inverse.
+                scale = (cam_tuple[2] - true_z) / cam_tuple[2]
+                cx, cy = cam_tuple[0] * w, (1.0 - cam_tuple[1]) * h
+                mx = (cx + scale * (xs[:, lo:hi] - cx)).astype(np.float32)
+                my = (cy + scale * (ys[:, lo:hi] - cy)).astype(np.float32)
+                import cv2
+                rgb[:, lo:hi] = cv2.remap(base, mx, my, cv2.INTER_LINEAR, borderValue=(235, 235, 235))
+                msk[:, lo:hi] = cv2.remap(base_mask.astype(np.float32), mx, my, cv2.INTER_NEAREST) > 0.5
+            if idx == 1:
+                rgb = np.clip(rgb.astype(np.float32) * 0.8 + 18, 0, 255).astype(np.uint8)
+            samples.append((10.0, view, rgb, msk))
+
+        measured = measure_bay_depths(face, [(0, 210), (210, 420)], samples, 24.0)
+        self.assertIn((0, 210), measured)
+        self.assertIn((210, 420), measured)
+        self.assertAlmostEqual(measured[(0, 210)][0], 2.5, delta=0.5)
+        self.assertAlmostEqual(measured[(210, 420)][0], -2.5, delta=0.5)
+

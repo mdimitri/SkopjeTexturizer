@@ -146,8 +146,9 @@ def complete_neighbors(buildings, targets):
         longest = max(f.length for f in b.facades)
         for face in b.facades:
             existing = local[b.id, face.index]
-            if (face.length < 5 or face.coverage >= .15 or face.reference_fill or
-                any(e.source == "inferred" for e in existing)):
+            fitted_openings = sum(e.family in ("window", "projection") and e.source == "fitted" for e in existing)
+            if (face.length < 5 or face.coverage >= .30 or (face.coverage >= .15 and fitted_openings >= 2)
+                or face.reference_fill or any(e.source == "inferred" for e in existing)):
                 continue
             best = math.inf
             for donor, f, items in nearby:

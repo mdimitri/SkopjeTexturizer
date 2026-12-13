@@ -51,3 +51,26 @@ class NeighborTest(unittest.TestCase):
     def test_different_use(self):
         self.b.tags["building"] = "industrial"
         self.assertFalse(complete_neighbors([self.a,self.b], {"target"}))
+
+    def test_partially_obstructed_face_borrows_unobserved_pieces_only(self):
+        from backend.models import FacadePiece
+
+        # Target face 0 has 22% coverage (one observed strip at u=[0, 0.5], unobstructed elsewhere)
+        # and no fitted openings yet; neighbor should fill u=0.75 without touching u=0.25.
+        self.a.facade_elements.extend(
+            FacadeElementPlacement(
+                id=f"r-{i}", model_id="window", category="Window", family="window",
+                v=(i + 0.5) / 8, u=0.75,
+            )
+            for i in range(8)
+        )
+        self.b.facades[0].coverage = 0.22
+        self.b.facades[0].pieces = [
+            FacadePiece(u0=0.0, u1=0.5, v0=0.0, v1=1.0, color_rgb=[180, 180, 180], coverage=0.44),
+            FacadePiece(u0=0.5, u1=1.0, v0=0.0, v1=1.0, color_rgb=[180, 180, 180], coverage=0.0),
+        ]
+        self.b.facades[2].coverage = 0.7
+        self.assertEqual(complete_neighbors([self.a, self.b], {"target"}), [self.b])
+        us = {round(e.u, 2) for e in self.b.facade_elements if e.facade_index == 0}
+        self.assertEqual(us, {0.75})
+

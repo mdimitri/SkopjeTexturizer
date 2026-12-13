@@ -9,7 +9,9 @@ import cv2
 import numpy as np
 
 from .geometry import effective_camera_params, project_points
-from .facade_visibility import SceneVisibility, scene_depth, surface_at_pixels, visible_at_depth, wall_distance
+from .facade_visibility import (
+    SceneVisibility, not_occluded_by_other_building, scene_depth, surface_at_pixels, visible_at_depth, wall_distance,
+)
 from .facade_registration import harmonize_samples, tune_camera_weights
 from .facade_reference import (
     align_reference_sections, fit_reference_elements, fit_wall_panel_colors, load_reference,
@@ -380,12 +382,16 @@ def _extended_walls(face, views, height):
     shape = round(height * SCALE), round(face.length * SCALE)
     points = _wall_points(face, height * EXTRA, (round(shape[0] * EXTRA), shape[1]))
     for score, view, _, weight in _wall_samples(face, views, height, shape, independent=False)[:12]:
-        if (weight > 0).mean() < .2:
+        if (weight > 0).mean() < .08:
             continue
         uv, depth = project_points(points.reshape(-1, 3), view.params)
         x, y = uv.T.astype(np.float32).reshape(2, *points.shape[:2])
+        depth_2d = depth.reshape(x.shape)
         image = cv2.remap(view.rgb, x, y, cv2.INTER_LINEAR)
-        mask = (cv2.remap(view.support, x, y, cv2.INTER_LINEAR) > 1) & (depth.reshape(x.shape) > .5)
+        mask = (cv2.remap(view.support, x, y, cv2.INTER_LINEAR) > 1) & (depth_2d > .5)
+        mask &= not_occluded_by_other_building(
+            view.depth, view.building_id, depth_2d, x, y, view.params["width"], view.params["height"],
+        )
         mask[-shape[0]:] &= weight > 0
         yield score, view, image, mask
 

@@ -127,9 +127,44 @@ def paired_wings(w, roof, stacks, labels):
     return roof, sorted(pairs + mirrored), edge
 
 
-def mass_profile(w, roof, stacks, labels):
+def mass_profile(w, roof, stacks, labels, bay_depths=None):
     width = w.w
     depths = np.zeros(width)
+
+    # Geometry-first: when multi-view parallax measured bay depths directly, use them
+    # instead of paint-color or symmetry heuristics.
+    if bay_depths:
+        measured = {
+            (lo, hi): val[0]
+            for (lo, hi), val in bay_depths.items()
+            if val is not None and np.isfinite(val[0])
+        }
+        if measured:
+            m_roofs = np.array(
+                [(left + right) / 2 for lo, hi, left, right in roof if (lo, hi) in measured],
+                dtype=np.float64,
+            )
+            m_depths = np.array(
+                [measured[(lo, hi)] for lo, hi, _, _ in roof if (lo, hi) in measured],
+                dtype=np.float64,
+            )
+            for lo, hi, left, right in roof:
+                if (lo, hi) in measured:
+                    depths[lo:hi] = measured[(lo, hi)]
+                else:
+                    r_mid = (left + right) / 2
+                    if len(m_roofs) >= 2 and float(np.ptp(m_roofs)) >= 0.6:
+                        slope = float(np.cov(m_roofs, m_depths, ddof=0)[0, 1] / max(np.var(m_roofs), 1e-4))
+                        slope = float(np.clip(slope, 0.0, 2.2))
+                        est = float(m_depths.mean() + slope * (r_mid - m_roofs.mean()))
+                        lo_cap, hi_cap = float(m_depths.min()) - 0.8, float(m_depths.max()) + 0.8
+                        depths[lo:hi] = np.clip(est, max(-4.0, lo_cap), min(4.0, hi_cap))
+                    else:
+                        ref_r = float(m_roofs.mean())
+                        ref_d = float(m_depths.mean())
+                        depths[lo:hi] = np.clip(ref_d + (r_mid - ref_r) * 0.75, -3.5, 3.5)
+            return roof, stacks, depths
+
     paired = paired_wings(w, roof, stacks, labels)
     if paired:
         roof, stacks, edge = paired
@@ -146,9 +181,25 @@ def mass_profile(w, roof, stacks, labels):
             (a, b, k and not (b - a < 0.9 * w.pitch and labels[(a + b) // 2] == 2), p)
             for a, b, k, p in stacks
         ]
+
+    # Single-view perspective depth scale when camera pose is available.
+    cam_scale = None
+    view = getattr(w, "view", None)
+    if view is not None and hasattr(view, "params") and view.params:
+        params = view.params
+        dist = float(np.dot(np.array([params["x"], params["z"]]) - w.face.p0, w.face.normal))
+        cam_y = float(params.get("y", 2.5))
+        if dist > 6.0 and w.height > cam_y + 4.0:
+            cam_scale = dist / (w.height - cam_y)
+
+    mid_roof = float(np.median([(left + right) / 2 for _, _, left, right in roof])) if roof else w.height
     for lo, hi, left, right in roof:
         rise = (left + right) / 2 - w.height
-        depths[lo:hi] = np.clip(rise * 0.48, 0, 1.65)
+        rel_rise = (left + right) / 2 - mid_roof
+        if cam_scale is not None:
+            depths[lo:hi] = np.clip(rel_rise * cam_scale * 0.72, -2.8, 2.8)
+        else:
+            depths[lo:hi] = np.clip(rise * 0.48, -1.1, 1.65)
         if broad:
             # Flat cladding between high projecting bays is the reference
             # plane. A low connector is set further back.

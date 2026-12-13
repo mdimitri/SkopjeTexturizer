@@ -127,3 +127,128 @@ class WingTest(unittest.TestCase):
             self.assertGreater(rail.surface_offset_m, 0.9)
         self.assertTrue(any(e.source == "inferred" and e.category == "Window" for e in details))
         self.assertEqual(self.f, FacadeInfo.model_validate_json(self.f.model_dump_json()))
+
+    def _render_stepped_view(self, face, height, levels, bays, verticals, cam, tree_ranges=()):
+        import cv2
+        from backend.facade_reconstructor import _View
+        from backend.geometry import project_points
+
+        W, H = cam["width"], cam["height"]
+        img = np.broadcast_to(np.array([215, 232, 248], np.uint8), (H, W, 3)).copy()
+        mask = np.zeros((H, W), np.uint8)
+        zbuf = np.full((H, W), 1e9, np.float32)
+        p0 = np.array([face.p0[0], 0.0, face.p0[1]])
+        along = np.array([face.p1[0], 0.0, face.p1[1]]) - p0
+        nrm = np.array([face.normal[0], 0.0, face.normal[1]])
+
+        def quad(u0, u1, y0, y1, depth_m, col, is_bldg=True):
+            pts = np.array([
+                p0 + u0 * along + depth_m * nrm + [0, y0, 0],
+                p0 + u1 * along + depth_m * nrm + [0, y0, 0],
+                p0 + u1 * along + depth_m * nrm + [0, y1, 0],
+                p0 + u0 * along + depth_m * nrm + [0, y1, 0],
+            ])
+            uv, d = project_points(pts, cam)
+            if np.any(d <= 0.5):
+                return
+            poly = np.rint(uv).astype(np.int32)
+            x0, y_lo = np.maximum(0, poly.min(0))
+            x1, y_hi = np.minimum([W, H], poly.max(0) + 1)
+            if x1 <= x0 or y_hi <= y_lo:
+                return
+            sub = np.zeros((y_hi - y_lo, x1 - x0), np.uint8)
+            cv2.fillPoly(sub, [poly - [x0, y_lo]], 1)
+            hit = (sub > 0) & (float(d.mean()) < zbuf[y_lo:y_hi, x0:x1])
+            if not hit.any():
+                return
+            zbuf[y_lo:y_hi, x0:x1][hit] = float(d.mean())
+            img[y_lo:y_hi, x0:x1][hit] = np.clip(col, 0, 255).astype(np.uint8)
+            mask[y_lo:y_hi, x0:x1][hit] = 255 if is_bldg else 0
+
+        for b in sorted(bays, key=lambda item: item["depth_m"]):
+            col = np.array([218, 214, 206], np.float32) * b.get("shade", 1.0)
+            quad(b["u0"], b["u1"], 0.0, b["roof_m"], b["depth_m"], col)
+            quad(b["u0"], b["u1"], b["roof_m"] - 0.55, b["roof_m"], b["depth_m"] + 0.05, [50, 50, 52])
+        pitch = height / levels
+        for v in verticals:
+            bay = next(b for b in bays if b["u0"] - 1e-4 <= (v["u0"] + v["u1"]) / 2 <= b["u1"] + 1e-4)
+            shade, d_m = bay.get("shade", 1.0), bay["depth_m"]
+            for fl in range(1, max(2, int((bay["roof_m"] - 0.6) / pitch))):
+                yc = (fl + 0.5) * pitch
+                if v["kind"] == "balcony":
+                    quad(v["u0"], v["u1"], yc - 0.42 * pitch, yc + 0.38 * pitch, d_m + 0.04, np.array([38, 42, 46]) * shade)
+                    quad(v["u0"], v["u1"], yc - 0.42 * pitch, yc - 0.08 * pitch, d_m + 0.55, np.array([205, 198, 188]) * shade)
+                else:
+                    quad(v["u0"], v["u1"], yc - 0.25 * pitch, yc + 0.25 * pitch, d_m + 0.04, np.array([48, 56, 62]) * shade)
+        for tu0, tu1 in tree_ranges:
+            quad(tu0, tu1, 0.0, height * 0.85, 5.0, [45, 92, 38], is_bldg=False)
+        support = cv2.distanceTransform((mask > 127).astype(np.uint8), cv2.DIST_L2, 3)
+        return _View(cam["id"], dict(cam), img, support, None, (cam["x"], cam["z"]), 100.0, "b1")
+
+    def test_multiview_fusion_recovers_recessed_verticals_and_occluded_edges(self):
+        import math
+        from backend.facade_reconstructor import _extended_walls
+
+        L, H, N = 52.0, 24.0, 8
+        face = FacadeInfo(index=0, p0=[0.0, 0.0], p1=[L, 0.0], normal=[0.0, 1.0], length=L, coverage=0.8)
+        bldg = SimpleNamespace(id="b1", height=H, facades=[face])
+        bays = [
+            dict(u0=0.00, u1=0.35, depth_m=2.0, roof_m=26.0, shade=1.0),
+            dict(u0=0.35, u1=0.62, depth_m=-2.6, roof_m=23.2, shade=0.66),
+            dict(u0=0.62, u1=1.00, depth_m=1.8, roof_m=25.8, shade=0.96),
+        ]
+        verts = [
+            dict(u0=0.03, u1=0.12, kind="balcony"),
+            dict(u0=0.16, u1=0.20, kind="window"),
+            dict(u0=0.24, u1=0.33, kind="balcony"),
+            dict(u0=0.38, u1=0.415, kind="window"),
+            dict(u0=0.44, u1=0.475, kind="window"),
+            dict(u0=0.50, u1=0.535, kind="window"),
+            dict(u0=0.56, u1=0.595, kind="window"),
+            dict(u0=0.66, u1=0.75, kind="balcony"),
+            dict(u0=0.80, u1=0.84, kind="window"),
+            dict(u0=0.88, u1=0.96, kind="balcony"),
+        ]
+
+        def cam(cid, x, z, tx, fov):
+            yaw = math.degrees(math.atan2(tx - x, -z)) % 360
+            pitch = math.degrees(math.atan2(12.0 - 2.5, math.hypot(tx - x, -z)))
+            return dict(id=cid, x=x, y=2.5, z=z, yaw=yaw, pitch=pitch, roll=0.0, fov=fov, width=1024, height=576)
+
+        views = [
+            self._render_stepped_view(face, H, N, bays, verts, cam("main", 18.0, 32.0, 22.0, 68), [(0.78, 1.0)]),
+            self._render_stepped_view(face, H, N, bays, verts, cam("right", 44.0, 27.0, 42.0, 68), [(0.0, 0.36)]),
+            self._render_stepped_view(face, H, N, bays, verts, cam("mid", 28.0, 34.0, 26.0, 74), [(0.82, 1.0)]),
+        ]
+        stacks = {}
+        self.assertIsNotNone(fit_wings(bldg, face, N, _extended_walls(face, views, H), stacks))
+        openings = [e for e in stacks[0][0] if e.category in ("Window", "Balcony")]
+        cols = []
+        for e in sorted(openings, key=lambda item: item.u):
+            if not cols or abs(e.u - cols[-1]) > 0.015:
+                cols.append(e.u)
+        # All 4 shadowed recessed windows and the right-edge verticals from the secondary camera are recovered.
+        for expected in (0.40, 0.46, 0.52, 0.58, 0.82, 0.92):
+            self.assertTrue(any(abs(u - expected) < 0.03 for u in cols), f"Missing vertical near u={expected}: {cols}")
+        # Central bay is geometrically recessed while flanking bays protrude without any blue-paint cue.
+        center = next(s for s in face.roof_spans if s.u0 <= 0.48 < s.u1)
+        left = next(s for s in face.roof_spans if s.u0 <= 0.18 < s.u1)
+        right = next(s for s in face.roof_spans if s.u0 <= 0.82 < s.u1)
+        self.assertLess(center.offset_m, -1.5)
+        self.assertGreater(left.offset_m, 1.0)
+        self.assertGreater(right.offset_m, 1.0)
+
+    def test_occluded_columns_complete_from_bay_rhythm_without_filling_blank_wall(self):
+        from backend.facade_mass import _complete_occluded_stacks
+
+        mask = np.ones((300, 300), bool)
+        mask[:, 150:210] = False  # Genuinely obstructed stretch
+        w = SimpleNamespace(h=300, w=300, mask=mask)
+        y = np.full(300, 40.0)
+        roof = [(0, 300, 24.0, 24.0)]
+        observed = [(30, 50, False, 40.0), (90, 110, False, 40.0)]
+        completed = _complete_occluded_stacks(w, observed, roof, y)
+        # Fills the unobservable slot around x=160, but NOT the clearly observed blank wall at x=220..280.
+        self.assertTrue(any(145 <= (a + b) / 2 <= 185 for a, b, _, _ in completed))
+        self.assertFalse(any((a + b) / 2 >= 215 for a, b, _, _ in completed))
+
