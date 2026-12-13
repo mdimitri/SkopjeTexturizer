@@ -25,6 +25,7 @@ from .facade_stacks import fit_stacks
 from .facade_towers import finish_tower_faces
 from .facade_layouts import fit_layout, extend_layouts
 from .facade_periodic import fit_repetition
+from .facade_symmetric import fit_unclassified
 from .facade_frontage import frontage
 from .facade_equipment import add_equipment
 from .segmentation import load_verified_mask
@@ -715,6 +716,13 @@ def reconstruct_building_facades(
     stacks = {}
     residential_layouts = []
     equipment_views = {}
+    if levels >= 8 and result.tags.get("building") in {None, "yes"} and not reference:
+        candidates = {
+            f.index: _wall_samples(f, views, height, (min(800, max(160, round(480*height/f.length))), 480))
+            for f in result.facades if f.coverage >= .18 and 6 <= f.length <= 1.5*height
+        }
+        residential_layouts = fit_unclassified(result, levels, candidates, stacks)
+        equipment_views.update({w.face.index: w.view for w, _ in residential_layouts})
     if levels >= 4 and result.tags.get("building") in {"apartments", "residential", "hotel", "dormitory"}:
         for face in result.facades:
             if (reference and face.index in reference.face_labels) or face.coverage < .18 or face.length < 6:

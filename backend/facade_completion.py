@@ -280,7 +280,10 @@ def complete_facades(building, visibility, colors, appearance=None, retry_appear
     stacks = stacks or {}
     examples = [item for item in building.facade_elements if item.source != "inferred"
                 and item.mount == "facade" and item.family in ("window", "projection")]
-    if not eligible_for_completion(building, examples):
+    # A validated grid replaces its seed elements before this pass. It can
+    # stand on its own even if no generic opening examples remain.
+    generic = eligible_for_completion(building, examples)
+    if not generic and not stacks:
         return
     totals = dict.fromkeys(FacadeCompletion.model_fields, 0)
     for face in building.facades:
@@ -296,6 +299,8 @@ def complete_facades(building, visibility, colors, appearance=None, retry_appear
             totals["bays"] += observed + inferred
             totals["observed_elements"] += observed
             totals["inferred_elements"] += inferred
+            continue
+        if not generic:
             continue
         existing = [e for e in building.facade_elements if e.facade_index == face.index and e.mount == "facade"]
         added, counts = complete_wall(building, face, visibility[face.index], colors.get(face.index), existing, examples,
