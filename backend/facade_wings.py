@@ -59,6 +59,50 @@ def wrap_terrace(w, a, b, corner, cy, pitch, shade, base, slab):
     part(edge + sign * 0.05 * scale, 0.1 * scale, -0.02, 0.72, front - run * 0.5, 0.1, base)
 
 
+def _symmetrize_stacks(stacks, width, edge, seed_pairs=()):
+    """Fold both halves of wings and central bay into exact bilateral symmetry without overlaps."""
+    canonical = list(seed_pairs)
+    axial = []
+    tol = max(12.0, 0.036 * width)
+
+    def add_canonical(a, b, balcony, pitch):
+        cx = (a + b) / 2
+        if abs(cx - width / 2) < max(8.0, 0.022 * width) and a < width / 2 < b:
+            half_w = (b - a) / 2
+            if not any(abs((x + z) / 2 - width / 2) < tol for x, z, _, _ in axial):
+                axial.append((round(width / 2 - half_w), round(width / 2 + half_w), balcony, pitch))
+            return
+        if cx > width / 2:
+            a, b = width - b, width - a
+            cx = (a + b) / 2
+        if b - a < 8 or cx >= width / 2 - 4:
+            return
+        for i, (ca, cb, ck, cp) in enumerate(canonical):
+            overlap = min(cb, b) - max(ca, a)
+            if abs((ca + cb) / 2 - cx) < tol or overlap > 0.25 * min(cb - ca, b - a):
+                canonical[i] = (
+                    round((ca + a) / 2),
+                    round((cb + b) / 2),
+                    ck or balcony,
+                    (cp + pitch) / 2,
+                )
+                return
+        canonical.append((int(round(a)), int(round(b)), bool(balcony), float(pitch)))
+
+    for a, b, balcony, pitch in stacks:
+        cx = (a + b) / 2
+        # Clamp spans to their own side of the wing step boundary so nothing straddles the return wall.
+        if cx < edge:
+            add_canonical(a, min(b, edge - 1), balcony, pitch)
+        elif cx > width - edge:
+            add_canonical(max(a, width - edge + 1), b, balcony, pitch)
+        else:
+            add_canonical(max(a, edge + 1), min(b, width - edge - 1), balcony, pitch)
+
+    mirrored = [(width - b, width - a, k, p) for a, b, k, p in canonical]
+    return sorted(canonical + axial + mirrored)
+
+
 def paired_wings(w, roof, stacks, labels):
     """Require opposing pitches, a lower link and repeated flanking openings."""
     width = w.w
@@ -117,22 +161,213 @@ def paired_wings(w, roof, stacks, labels):
             if end - size > edge:
                 pairs.append((end - size, end, True, rail[3]))
                 labels[end - size : end] = labels[width - end : width - end + size] = 2
-    limit = min((x for x, _, _, _ in pairs if x > edge), default=width // 2)
-    for s in stacks:
-        if edge < s[0] and s[1] < limit and not any(abs(x - s[0]) < 0.045 * width for x, _, _, _ in pairs):
-            pairs.append(s)
-    if any(k and x > edge for x, _, k, _ in pairs):
+    # Collect center stacks from BOTH left and right halves so verticals seen only on
+    # the right half of the recessed core are never dropped.
+    center_limit = min((x for x, _, _, _ in pairs if x > edge), default=width // 2)
+    center_stacks = [
+        s for s in stacks
+        if edge < s[0] and s[1] < width - edge
+        and (s[1] < center_limit or s[0] > width - center_limit)
+    ]
+    all_stacks = _symmetrize_stacks(center_stacks, width, edge, seed_pairs=pairs)
+    if any(k and edge < x < width - edge for x, _, k, _ in all_stacks):
         labels[edge : width - edge] = 2
-    mirrored = [(width - v, width - u, k, p) for u, v, k, p in pairs]
-    return roof, sorted(pairs + mirrored), edge
+    return roof, all_stacks, edge
+
+
+def symmetric_wings(w, roof, stacks, labels, bay_depths=None):
+    """Detect general bilaterally symmetric twin-wing facades (flat or sloped roofs, any finish)."""
+    width = w.w
+    if len(roof) < 2:
+        return None
+
+    # Merge contiguous flat roof spans at the same elevation (e.g. a split central bay).
+    merged_roof = []
+    for lo, hi, l, r in roof:
+        if (
+            merged_roof
+            and abs(l - r) < 0.4
+            and abs(merged_roof[-1][2] - merged_roof[-1][3]) < 0.4
+            and abs((l + r) / 2 - (merged_roof[-1][2] + merged_roof[-1][3]) / 2) < 0.6
+        ):
+            p_lo, p_hi, p_l, p_r = merged_roof[-1]
+            tot = (p_hi - p_lo) + (hi - lo)
+            avg = ((p_hi - p_lo) * (p_l + p_r) / 2 + (hi - lo) * (l + r) / 2) / max(1, tot)
+            merged_roof[-1] = (p_lo, hi, avg, avg)
+        else:
+            merged_roof.append((lo, hi, l, r))
+    if len(merged_roof) < 2:
+        return None
+
+    # Find the lowest central bay flanked by higher left and right wings.
+    eaves = [(lo, hi, (l + r) / 2, l, r) for lo, hi, l, r in merged_roof]
+    b = c = center_eave = left_eave = right_eave = None
+    left_spans = right_spans = None
+
+    if len(merged_roof) >= 3:
+        center_cands = [
+            item for item in eaves
+            if 0.14 * width <= item[0] <= 0.44 * width
+            and 0.56 * width <= item[1] <= 0.86 * width
+            and abs(item[0] + item[1] - width) <= 0.13 * width
+        ]
+        if center_cands:
+            b, c, center_eave, _, _ = min(center_cands, key=lambda item: item[2])
+            left_spans = [item for item in eaves if item[1] <= b + 2]
+            right_spans = [item for item in eaves if item[0] >= c - 2]
+    elif len(merged_roof) == 2:
+        # On close Street View shots of tall blocks, one projecting wing's roof can clip at
+        # the top of the camera frame (out-of-frame black pixels above the mask). Recover
+        # symmetry only when the opposite wing is top-clipped AND confirmed by mirrored openings.
+        def _is_top_clipped(lo_c, hi_c):
+            if not hasattr(w, "mask") or not hasattr(w, "gray") or hi_c <= lo_c:
+                return False
+            sub_m = w.mask[:, lo_c:hi_c]
+            if sub_m[:12].mean() > 0.10:
+                return True
+            raw = sub_m.argmax(0)
+            xs = np.arange(lo_c, hi_c)
+            above = w.gray[np.maximum(0, raw - 6), xs]
+            return float((above < 30).mean()) > 0.30
+
+        (a0, a1, am, al, ar), (b0, b1, bm, bl, br) = eaves
+        if 0.16 * width <= a1 <= 0.42 * width and am - bm >= 1.5 and _is_top_clipped(width - a1, width):
+            b, c, center_eave = a1, width - a1, bm
+            left_spans = [(a0, a1, am, al, ar)]
+            right_spans = [(c, width, am, ar, al)]
+        elif 0.58 * width <= b0 <= 0.84 * width and bm - am >= 1.5 and _is_top_clipped(0, width - b0):
+            b, c, center_eave = width - b0, b0, am
+            left_spans = [(0, b, bm, br, bl)]
+            right_spans = [(b0, b1, bm, bl, br)]
+
+    if not left_spans or not right_spans or b is None:
+        return None
+
+    def weighted_eave(spans):
+        tot = sum(hi - lo for lo, hi, _, _, _ in spans)
+        return sum((hi - lo) * mid for lo, hi, mid, _, _ in spans) / max(1, tot)
+
+    left_eave = weighted_eave(left_spans)
+    right_eave = weighted_eave(right_spans)
+    if min(left_eave, right_eave) - center_eave < 1.1:
+        return None
+    if abs(left_eave - right_eave) > 3.8:
+        return None
+
+    # Require opening symmetry across the outer wings so asymmetric facades stay untouched.
+    left_wing = [s for s in stacks if (s[0] + s[1]) / 2 <= b + 6]
+    right_wing = [s for s in stacks if (s[0] + s[1]) / 2 >= c - 6]
+    if not left_wing or not right_wing:
+        return None
+    pairs = []
+    for x, z, balcony, p in left_wing:
+        matches = [
+            (u, v, kind, q)
+            for u, v, kind, q in right_wing
+            if abs((x + z + u + v) / 2 - width) < 0.08 * width
+            and (0.35 < (z - x) / max(1, v - u) < 2.8 or min(z - x, v - u) < 16)
+        ]
+        if not matches:
+            continue
+        u, v, kind, q = min(matches, key=lambda t: abs(x + z + t[0] + t[1] - 2 * width))
+        pairs.append((round((x + width - v) / 2), round((z + width - u) / 2), balcony or kind, (p + q) / 2))
+
+    # Require strong symmetric wing confirmation (>=2 mirrored balconies OR >=3 mirrored pairs).
+    if len(pairs) < 2 or (sum(s[2] for s in pairs) < 2 and len(pairs) < 3):
+        return None
+
+    edge = round((b + width - c) / 2)
+    # Symmetrize wing roof profiles (preserving any observed outer slope).
+    left_main = max(left_spans, key=lambda item: item[1] - item[0])
+    right_main = max(right_spans, key=lambda item: item[1] - item[0])
+    l_slope = left_main[3] - left_main[4]
+    r_slope = right_main[4] - right_main[3]
+    if abs(l_slope) > 0.7 and abs(r_slope) < 0.4:
+        wing_hi, wing_lo = left_main[3], left_main[4]
+    elif abs(r_slope) > 0.7 and abs(l_slope) < 0.4:
+        wing_hi, wing_lo = right_main[4], right_main[3]
+    else:
+        wing_hi = (left_main[3] + right_main[4]) / 2
+        wing_lo = (left_main[4] + right_main[3]) / 2
+
+    sym_roof = [
+        (0, edge, wing_hi, wing_lo),
+        (edge, width - edge, center_eave, center_eave),
+        (width - edge, width, wing_lo, wing_hi),
+    ]
+
+    # Combine stereo, perspective roofline drop, and architectural wing proportions.
+    step_arch = min(8.0, edge * w.face.length / width * 0.64)
+    step_persp = 0.0
+    view = getattr(w, "view", None)
+    if view is not None and hasattr(view, "params") and view.params:
+        params = view.params
+        dist = float(np.dot(np.array([params["x"], params["z"]]) - w.face.p0, w.face.normal))
+        cam_y = float(params.get("y", 2.5))
+        if dist > 6.0 and w.height > cam_y + 4.0:
+            delta_h = max(left_eave, right_eave) - center_eave
+            step_persp = float(np.clip(delta_h * dist / (w.height - cam_y), 0.0, 8.0))
+
+    step = step_arch
+    wing_depths, wing_confs = [], []
+    ctr_depth, ctr_conf = None, 0.0
+    if bay_depths:
+        for (lo, hi), (d_val, conf) in bay_depths.items():
+            mid = (lo + hi) / 2
+            if mid < b + 2 or mid > c - 2:
+                wing_depths.append(d_val)
+                wing_confs.append(conf)
+            elif b - 2 <= mid <= c + 2:
+                ctr_depth, ctr_conf = d_val, conf
+
+    if len(wing_depths) >= 2 and ctr_depth is not None:
+        step_stereo = float(np.mean(wing_depths) - ctr_depth)
+        wing_agree = abs(wing_depths[0] - wing_depths[-1]) <= 0.85
+        if min(min(wing_confs), ctr_conf) >= 0.34 and wing_agree and step_stereo >= 2.2:
+            step = float(np.clip(step_stereo, 2.2, 8.0))
+        else:
+            step = float(np.clip(max(step_stereo, min(step_arch, max(step_persp, 0.85 * step_arch))), 2.5, 8.0))
+    elif wing_depths and ctr_depth is not None:
+        step_stereo = float(max(wing_depths) - ctr_depth)
+        step = float(np.clip(max(step_stereo, min(step_arch, max(step_persp, 0.85 * step_arch))), 2.5, 8.0))
+    elif step_persp > 0:
+        step = float(np.clip(min(step_arch, max(step_persp, 0.80 * step_arch)), 2.2, 8.0))
+
+    sym_stacks = _symmetrize_stacks(stacks, width, edge, seed_pairs=pairs)
+    return sym_roof, sym_stacks, edge, step
 
 
 def mass_profile(w, roof, stacks, labels, bay_depths=None):
     width = w.w
     depths = np.zeros(width)
 
-    # Geometry-first: when multi-view parallax measured bay depths directly, use them
-    # instead of paint-color or symmetry heuristics.
+    # 1. Exact paired sloped wings (enforces strict bilateral wing & center symmetry).
+    paired = paired_wings(w, roof, stacks, labels)
+    if paired:
+        roof, stacks, edge = paired
+        step = min(8.0, edge * w.face.length / width * 0.64)
+        # Refine step with high-confidence symmetric stereo when both wings and center agree.
+        if bay_depths:
+            w_ds = [(d, c) for (lo, hi), (d, c) in bay_depths.items() if (lo + hi) / 2 < edge or (lo + hi) / 2 > width - edge]
+            c_ds = [(d, c) for (lo, hi), (d, c) in bay_depths.items() if edge <= (lo + hi) / 2 <= width - edge]
+            if len(w_ds) >= 2 and c_ds and min(min(c for _, c in w_ds), min(c for _, c in c_ds)) >= 0.50:
+                if abs(w_ds[0][0] - w_ds[-1][0]) <= 1.2:
+                    step_stereo = float(np.mean([d for d, _ in w_ds]) - np.mean([d for d, _ in c_ds]))
+                    if step_stereo >= 2.5:
+                        step = float(np.clip(max(step_stereo, 0.78 * step), 2.5, 8.0))
+        depths[:] = step * 0.55
+        depths[edge : width - edge] = -step * 0.45
+        return roof, stacks, depths
+
+    # 2. General bilaterally symmetric twin-wing blocks (flat or sloped roofs, any finish).
+    sym = symmetric_wings(w, roof, stacks, labels, bay_depths=bay_depths)
+    if sym:
+        roof, stacks, edge, step = sym
+        depths[:] = step * 0.55
+        depths[edge : width - edge] = -step * 0.45
+        return roof, stacks, depths
+
+    # 3. General asymmetric geometry-first depth from multi-view parallax.
     if bay_depths:
         measured = {
             (lo, hi): val[0]
@@ -158,22 +393,12 @@ def mass_profile(w, roof, stacks, labels, bay_depths=None):
                         slope = float(np.clip(slope, 0.0, 2.2))
                         est = float(m_depths.mean() + slope * (r_mid - m_roofs.mean()))
                         lo_cap, hi_cap = float(m_depths.min()) - 0.8, float(m_depths.max()) + 0.8
-                        depths[lo:hi] = np.clip(est, max(-4.0, lo_cap), min(4.0, hi_cap))
+                        depths[lo:hi] = np.clip(est, max(-4.5, lo_cap), min(4.5, hi_cap))
                     else:
                         ref_r = float(m_roofs.mean())
                         ref_d = float(m_depths.mean())
-                        depths[lo:hi] = np.clip(ref_d + (r_mid - ref_r) * 0.75, -3.5, 3.5)
+                        depths[lo:hi] = np.clip(ref_d + (r_mid - ref_r) * 0.75, -4.0, 4.0)
             return roof, stacks, depths
-
-    paired = paired_wings(w, roof, stacks, labels)
-    if paired:
-        roof, stacks, edge = paired
-        # Split the inferred step around the footprint line, keeping the
-        # connector inside the prism and the two wings equally far out.
-        step = min(8.0, edge * w.face.length / width * 0.64)
-        depths[:] = step * 0.55
-        depths[edge : width - edge] = -step * 0.45
-        return roof, stacks, depths
 
     broad = w.face.length > 2 * w.height and np.mean(labels == 2) > 0.15
     if broad:
@@ -197,7 +422,7 @@ def mass_profile(w, roof, stacks, labels, bay_depths=None):
         rise = (left + right) / 2 - w.height
         rel_rise = (left + right) / 2 - mid_roof
         if cam_scale is not None:
-            depths[lo:hi] = np.clip(rel_rise * cam_scale * 0.72, -2.8, 2.8)
+            depths[lo:hi] = np.clip(rel_rise * cam_scale * 0.72, -3.5, 3.5)
         else:
             depths[lo:hi] = np.clip(rise * 0.48, -1.1, 1.65)
         if broad:

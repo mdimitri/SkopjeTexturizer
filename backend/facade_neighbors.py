@@ -33,6 +33,187 @@ def similarity(b, donor):
     return distance / 150 + sum(abs(math.log(r)) for r in ratios)
 
 
+def _column_clusters(items, length):
+    """Group facade elements into horizontal columns sorted by u."""
+    tol = min(0.035, 1.2 / max(length, 4.0))
+    cols = []
+    for e in sorted(items, key=lambda item: item.u):
+        if not cols or abs(e.u - cols[-1]["u"]) > tol:
+            cols.append({"u": e.u, "items": [e]})
+        else:
+            cols[-1]["items"].append(e)
+            cols[-1]["u"] = sum(x.u for x in cols[-1]["items"]) / len(cols[-1]["items"])
+    return cols
+
+
+def _donor_completeness(items, length):
+    """Measure horizontal span and largest empty gap of a donor's openings."""
+    openings = [e for e in items if e.mount == "facade" and e.family in ("window", "projection")]
+    cols = _column_clusters(openings, length)
+    if len(cols) < 2:
+        return 0.0, 1.0
+    us = [c["u"] for c in cols]
+    spread = us[-1] - us[0]
+    gaps = [b - a for a, b in zip([0.0, *us], [*us, 1.0])]
+    return spread, max(gaps)
+
+
+def _bay_offset_at(face, u):
+    for s in reversed(face.relief_sections):
+        if s.u0 - 1e-6 <= u <= s.u1 + 1e-6:
+            return s.offset_m
+    return 0.0
+
+
+def _regularize_context_face(b, face, additions, origin):
+    """Ensure fully context-approximated faces are bilaterally coherent and free of blank bay holes."""
+    openings = [e for e in additions if e.family in ("window", "projection")]
+    cols = _column_clusters(openings, face.length)
+    if len(cols) < 2:
+        return additions
+
+    all_cols = _column_clusters(additions, face.length)
+    extra = []
+    next_id = len(additions)
+
+    def clone_column(template_items, target_u, *, mirror=False, target_offset=None):
+        nonlocal next_id
+        src_u = sum(x.u for x in template_items) / len(template_items)
+        src_off = next((x.surface_offset_m for x in template_items if x.surface_offset_m is not None), 0.0)
+        for item in template_items:
+            if mirror:
+                new_u = 1.0 - item.u
+                new_outline = [[1.0 - x, y] for x, y in item.outline_uv]
+            else:
+                du = item.u - src_u
+                new_u = target_u + du
+                new_outline = [[x - src_u + target_u, y] for x, y in item.outline_uv]
+            if not (0.01 <= new_u <= 0.99):
+                continue
+            off = item.surface_offset_m
+            if target_offset is not None and off is not None:
+                off = target_offset + (off - src_off)
+            elif target_offset is not None:
+                off = target_offset
+            extra.append(
+                item.model_copy(
+                    update=dict(
+                        id=f"{b.id}-neighbor-{face.index}-{next_id}",
+                        source="inferred",
+                        source_observation_id=origin,
+                        source_camera_ids=[],
+                        u=new_u,
+                        outline_uv=new_outline,
+                        surface_offset_m=off,
+                    )
+                )
+            )
+            next_id += 1
+
+    # 1. Bilateral symmetry repair when the borrowed massing or outer columns are symmetric.
+    open_us = [c["u"] for c in cols]
+    mirrored_pairs = sum(
+        1 for u in open_us if u < 0.46 and any(abs(u + other - 1.0) < 0.065 for other in open_us)
+    )
+    relief_sym = False
+    if len(face.relief_sections) >= 2:
+        left_s = min(face.relief_sections, key=lambda s: s.u0)
+        right_s = max(face.relief_sections, key=lambda s: s.u1)
+        relief_sym = abs(left_s.u1 + right_s.u0 - 1.0) < 0.09 and abs(left_s.offset_m - right_s.offset_m) < 1.0
+
+    if mirrored_pairs >= 2 or (mirrored_pairs >= 1 and relief_sym):
+        tol = min(0.055, max(0.03, 1.5 / max(face.length, 4.0)))
+        for col in all_cols:
+            if not any(e.family in ("window", "projection") for e in col["items"]):
+                continue
+            u_c = col["u"]
+            if abs(u_c - 0.5) < 0.04:
+                continue
+            mirror_u = 1.0 - u_c
+            if not any(abs(other["u"] - mirror_u) < tol for other in all_cols):
+                clone_column(col["items"], mirror_u, mirror=True, target_offset=_bay_offset_at(face, mirror_u))
+
+    combined = additions + extra
+
+    # 2. Fill awkward empty central bay holes on context-approximated multi-bay facades.
+    # Determine bay intervals from distinct depth sections (or full face if flat).
+    bays = []
+    if face.relief_sections:
+        ordered = sorted(face.relief_sections, key=lambda s: s.u0)
+        cur_u0, cur_u1, cur_off = ordered[0].u0, ordered[0].u1, ordered[0].offset_m
+        for s in ordered[1:]:
+            if abs(s.offset_m - cur_off) < 0.6 and s.u0 <= cur_u1 + 0.01:
+                cur_u1 = max(cur_u1, s.u1)
+            else:
+                bays.append((cur_u0, cur_u1, cur_off))
+                cur_u0, cur_u1, cur_off = s.u0, s.u1, s.offset_m
+        bays.append((cur_u0, cur_u1, cur_off))
+    if not bays:
+        bays = [(0.0, 1.0, 0.0)]
+
+    all_open_cols = _column_clusters([e for e in combined if e.family in ("window", "projection")], face.length)
+    win_cols = [
+        c for c in _column_clusters(combined, face.length)
+        if any(e.family == "window" for e in c["items"]) and not any(e.family == "projection" for e in c["items"])
+    ]
+    if not win_cols:
+        # If the donor only had balcony wings and an empty center, extract a clean window
+        # column template from the glazing elements inside the balcony stacks.
+        for c in all_open_cols:
+            wins = [
+                e.model_copy(update=dict(width=min(e.width, 1.8), depth=0.05))
+                for e in c["items"]
+                if e.family == "window"
+            ]
+            if wins:
+                win_cols.append({"u": c["u"], "items": wins})
+                break
+    if not win_cols:
+        return combined
+
+    # Estimate natural residential window column pitch in metres.
+    all_gaps_m = [
+        (b_c["u"] - a_c["u"]) * face.length
+        for a_c, b_c in zip(all_open_cols, all_open_cols[1:])
+        if 1.6 <= (b_c["u"] - a_c["u"]) * face.length <= 5.5
+    ]
+    col_pitch_m = float(sum(all_gaps_m) / len(all_gaps_m)) if all_gaps_m else 3.2
+    col_pitch_m = max(2.2, min(4.2, col_pitch_m))
+
+    extra = []
+    for bay_u0, bay_u1, bay_off in bays:
+        bay_m = (bay_u1 - bay_u0) * face.length
+        if bay_m < 2.2 * col_pitch_m:
+            continue
+        bay_cols = [c for c in all_open_cols if bay_u0 - 0.005 <= c["u"] <= bay_u1 + 0.005]
+        bay_wins = [c for c in win_cols if bay_u0 - 0.005 <= c["u"] <= bay_u1 + 0.005]
+        template = bay_wins[0]["items"] if bay_wins else win_cols[0]["items"]
+
+        if not bay_cols:
+            # Completely empty interior bay flanked by populated bays (e.g., recessed center):
+            # populate symmetrically across the bay at the facade's natural column pitch.
+            if bay_u0 > 0.05 and bay_u1 < 0.95:
+                n_fill = max(2, min(8, round(bay_m / col_pitch_m)))
+                margin = 0.5 / n_fill
+                for k in range(n_fill):
+                    u_pos = bay_u0 + (bay_u1 - bay_u0) * (margin + k / n_fill)
+                    clone_column(template, u_pos, target_offset=bay_off)
+            continue
+
+        # Check interior gaps between consecutive columns inside this bay.
+        bay_us = [c["u"] for c in bay_cols]
+        bay_gaps = [(bay_us[i], bay_us[i + 1]) for i in range(len(bay_us) - 1)]
+        for u_left, u_right in bay_gaps:
+            gap_m = (u_right - u_left) * face.length
+            if gap_m >= 1.85 * col_pitch_m:
+                n_fill = max(1, min(6, round(gap_m / col_pitch_m) - 1))
+                for k in range(1, n_fill + 1):
+                    u_pos = u_left + (u_right - u_left) * (k / (n_fill + 1))
+                    clone_column(template, u_pos, target_offset=bay_off)
+
+    return combined + extra
+
+
 def transfer(b, face, donor, source, elements, existing, reverse):
     # Keep the ground and crown, collapsing surplus intermediate stories.
     n, m = floors(b), floors(donor)
@@ -91,6 +272,7 @@ def transfer(b, face, donor, source, elements, existing, reverse):
         face.pieces = patches(source.pieces)
         face.relief_sections = patches(source.relief_sections, True)
         face.floor_edges_v = [i/n for i in range(n+1)]
+        additions = _regularize_context_face(b, face, additions, origin)
     b.facade_elements.extend(additions)
     if b.facade_completion:
         b.facade_completion.inferred_elements += len(additions)
@@ -133,7 +315,8 @@ def complete_neighbors(buildings, targets):
             if (f.coverage >= .18 and f.length >= 5 and
                 sum(e.family == "window" and e.source == "fitted" for e in items) >= 3
                 and not any((e.source_observation_id or "").startswith(PREFIX) for e in items)):
-                donors[cell(b)].append((b, f, items))
+                spread, max_gap = _donor_completeness(items, f.length)
+                donors[cell(b)].append((b, f, items, spread, max_gap))
 
     changed = []
     for b in buildings:
@@ -151,7 +334,7 @@ def complete_neighbors(buildings, targets):
                 or face.reference_fill or any(e.source == "inferred" for e in existing)):
                 continue
             best = math.inf
-            for donor, f, items in nearby:
+            for donor, f, items, spread, max_gap in nearby:
                 if donor.id == b.id or not .66 <= face.length/f.length <= 1.35:
                     continue
                 if (face.length >= .72*longest) != (f.length >= .72*max(x.length for x in donor.facades)):
@@ -160,7 +343,13 @@ def complete_neighbors(buildings, targets):
                 if cost is None:
                     continue
                 dot = sum(x*y for x,y in zip(face.normal, f.normal))
-                cost += 2*abs(math.log(face.length/f.length)) + .3*(1-abs(dot)) - .4*f.coverage
+                cost += (
+                    2*abs(math.log(face.length/f.length))
+                    + .3*(1-abs(dot))
+                    - .4*f.coverage
+                    - .45*spread
+                    + .65*max(0., max_gap - .24)
+                )
                 if cost < best:
                     best = cost
                     # Choose opposite winding even for a block rotated 90 degrees.

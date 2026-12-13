@@ -252,3 +252,71 @@ class WingTest(unittest.TestCase):
         self.assertTrue(any(145 <= (a + b) / 2 <= 185 for a, b, _, _ in completed))
         self.assertFalse(any((a + b) / 2 >= 215 for a, b, _, _ in completed))
 
+    def test_paired_wings_collects_center_verticals_from_right_half_too(self):
+        from backend.facade_wings import paired_wings
+
+        w = SimpleNamespace(w=600, height=28, pitch=42, face=SimpleNamespace(length=44))
+        roof = [(0, 170, 31, 29), (170, 430, 26, 26), (430, 600, 29, 31)]
+        labels = np.zeros(600, int)
+        half = [(4, 38, True, 40), (70, 84, False, 40), (105, 156, True, 40)]
+        # Central verticals detected ONLY on the right half of the recessed core (x=330..395).
+        right_center = [(330, 350, False, 40), (375, 395, False, 40)]
+        stacks = half + right_center + [(600 - b, 600 - a, k, p) for a, b, k, p in reversed(half)]
+        _, fitted, edge = paired_wings(w, roof, stacks, labels)
+        center_centers = sorted((a + b) / 2 for a, b, _, _ in fitted if edge < a and b < 600 - edge)
+        # Both right-half verticals survive AND mirror symmetrically onto the left half (215, 260, 340, 385).
+        self.assertEqual(len(center_centers), 4)
+        for expected in (215, 260, 340, 385):
+            self.assertTrue(any(abs(c - expected) < 12 for c in center_centers), center_centers)
+
+    def test_symmetric_twin_wings_keep_symmetry_and_deep_recess_under_pose_drift(self):
+        import math
+        from backend.facade_reconstructor import _extended_walls
+
+        L, H, N = 46.0, 26.0, 8
+        face = FacadeInfo(index=0, p0=[0.0, 0.0], p1=[L, 0.0], normal=[0.0, 1.0], length=L, coverage=0.8)
+        bldg = SimpleNamespace(id="b_sym", height=H, facades=[face])
+        bays = [
+            dict(u0=0.00, u1=0.32, depth_m=3.8, roof_m=28.5, shade=1.0),
+            dict(u0=0.32, u1=0.68, depth_m=-3.4, roof_m=24.8, shade=0.62),
+            dict(u0=0.68, u1=1.00, depth_m=3.8, roof_m=28.5, shade=0.96),
+        ]
+        verts = [
+            dict(u0=0.02, u1=0.11, kind="balcony"),
+            dict(u0=0.14, u1=0.18, kind="window"),
+            dict(u0=0.21, u1=0.30, kind="balcony"),
+            dict(u0=0.36, u1=0.40, kind="window"),
+            dict(u0=0.43, u1=0.47, kind="window"),
+            dict(u0=0.53, u1=0.57, kind="window"),
+            dict(u0=0.60, u1=0.64, kind="window"),
+            dict(u0=0.70, u1=0.79, kind="balcony"),
+            dict(u0=0.82, u1=0.86, kind="window"),
+            dict(u0=0.89, u1=0.98, kind="balcony"),
+        ]
+
+        def cam(cid, x, z, tx, fov):
+            yaw = math.degrees(math.atan2(tx - x, -z)) % 360
+            pitch = math.degrees(math.atan2(12.0 - 2.5, math.hypot(tx - x, -z)))
+            return dict(id=cid, x=x, y=2.5, z=z, yaw=yaw, pitch=pitch, roll=0.0, fov=fov, width=1024, height=576)
+
+        v1 = self._render_stepped_view(face, H, N, bays, verts, cam("v1", 16.0, 32.0, 23.0, 72), [(0.34, 0.49)])
+        v2 = self._render_stepped_view(face, H, N, bays, verts, cam("v2", 34.0, 30.0, 23.0, 72), [(0.34, 0.48)])
+        # Inject realistic Street View calibration jitter on v2.
+        v2.params["x"] += 0.9
+        v2.params["yaw"] -= 1.1
+
+        stacks = {}
+        self.assertIsNotNone(fit_wings(bldg, face, N, _extended_walls(face, [v1, v2], H), stacks))
+        left_d = next(s.offset_m for s in face.roof_spans if s.u0 <= 0.16 < s.u1)
+        ctr_d = next(s.offset_m for s in face.roof_spans if s.u0 <= 0.50 < s.u1)
+        right_d = next(s.offset_m for s in face.roof_spans if s.u0 <= 0.84 < s.u1)
+        # Left and right wings remain strictly symmetric and the central core stays deeply recessed.
+        self.assertAlmostEqual(left_d, right_d, delta=0.05)
+        self.assertLess(ctr_d, -2.0)
+        self.assertGreater(left_d - ctr_d, 5.0)
+        # Both left and right halves of the occluded center have verticals.
+        ctr_us = [e.u for e in stacks[0][0] if e.category == "Window" and 0.34 < e.u < 0.66]
+        self.assertTrue(any(u < 0.48 for u in ctr_us))
+        self.assertTrue(any(u > 0.52 for u in ctr_us))
+
+

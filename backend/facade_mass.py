@@ -1,6 +1,7 @@
 """Fit stepped apartment wings in a rectified image at 14 pixels per metre."""
 
 import itertools
+from types import SimpleNamespace
 
 import cv2
 import numpy as np
@@ -11,7 +12,7 @@ from .facade_depth import measure_bay_depths
 from .facade_finishes import terrace_color
 from .facade_layouts import Wall, color
 from .facade_visibility import not_occluded_by_other_building
-from .facade_wings import floating_panels, mass_profile, terrace_returns, wrap_terrace
+from .facade_wings import _symmetrize_stacks, floating_panels, mass_profile, terrace_returns, wrap_terrace
 from .geometry import project_points
 from .models import RoofSpan
 
@@ -605,10 +606,69 @@ def _reproject_bays_to_depths(face, height, roof, depths, samples, base_rgb, bas
     return rect_rgb, rect_mask
 
 
+def _recover_from_secondary_views(w, spans, y, samples):
+    """Harvest strongly periodic verticals visible in secondary views inside uncovered gaps."""
+    if not samples or len(samples) < 2:
+        return []
+    width = w.w
+    intervals = []
+    ordered = sorted(spans)
+    if not ordered:
+        intervals.append((0, width))
+    else:
+        if ordered[0][0] >= 16:
+            intervals.append((0, ordered[0][0]))
+        for (_, left, _), (right, _, _) in itertools.pairwise(ordered):
+            if right - left >= 16:
+                intervals.append((left, right))
+        if width - ordered[-1][1] >= 16:
+            intervals.append((ordered[-1][1], width))
+    intervals = [
+        (lo, hi)
+        for lo, hi in intervals
+        if w.mask[:, lo:hi].mean() < 0.35
+    ]
+    if not intervals:
+        return []
+
+    found = []
+    for score, view, rgb, mask in samples:
+        if view.id == w.view.id:
+            continue
+        sub_w = Wall(SimpleNamespace(id=w.building_id, height=w.height), w.face, w.levels, (score, view, rgb, mask))
+        sub_sky = skyline(sub_w.gray, sub_w.mask, sub_w.rgb)
+        sub_y = sub_sky[0] if sub_sky else y
+        for lo, hi in intervals:
+            if sub_w.mask[:, lo:hi].mean() < 0.35:
+                continue
+            # Run recovery strictly inside this uncovered interval on the secondary view.
+            fake_spans = []
+            if lo > 0:
+                fake_spans.append((0, lo, 20))
+            if hi < width:
+                fake_spans.append((hi, width, 20))
+            cands = recover_verticals(sub_w, fake_spans, sub_y)
+            for a, b, val in cands:
+                if a < lo or b > hi:
+                    continue
+                _, c = pitch_for(sub_w, a, b)
+                if c < 0.25:
+                    continue
+                if any(not (b <= ea + 3 or a >= eb - 3) for ea, eb, _ in ordered + found):
+                    continue
+                found.append((a, b, val))
+    return found
+
+
 def paint(w, y, roof, spans, *, bay_depths=None, samples=None, contributing_ids=None):
     base, labels, palette, upper = materials(w, y)
     width = w.w
     pitch = w.pitch = w.h / EXTRA / w.levels
+
+    if samples and len(samples) >= 2:
+        sec_spans = _recover_from_secondary_views(w, spans, y, samples)
+        if sec_spans:
+            spans = sorted(spans + sec_spans)
 
     def build_stacks(wall, wall_y, raw_spans):
         built = []
@@ -640,11 +700,20 @@ def paint(w, y, roof, spans, *, bay_depths=None, samples=None, contributing_ids=
     stacks = sorted(stacks + extras)
     cuts = {0, width}
     roof, stacks, depths = mass_profile(w, roof, stacks, labels, bay_depths=bay_depths)
+    is_symmetric = (
+        len(depths) > 4
+        and np.allclose(depths, depths[::-1], atol=0.05)
+        and float(np.ptp(depths)) >= 1.5
+    )
 
-    # When multi-view geometry measured significant depth steps, re-rectify each bay onto its
-    # true 3D depth plane so overlapping views align without parallax shift, then re-detect
-    # verticals across the depth-aligned canvas.
-    if samples and bay_depths and np.ptp(depths) >= 0.75:
+    # Re-rectify each bay onto its measured 3D depth plane only when stereo NCC confidence
+    # confirms well-calibrated camera poses; merge detections without dropping verified stacks.
+    stereo_ncc = (
+        float(np.mean([val[1] for val in bay_depths.values() if val is not None]))
+        if bay_depths
+        else 0.0
+    )
+    if samples and bay_depths and stereo_ncc >= 0.34 and np.ptp(depths) >= 0.75:
         rect_rgb, rect_mask = _reproject_bays_to_depths(
             w.face, w.height, roof, depths, samples, w.rgb.astype(np.uint8), w.mask
         )
@@ -659,10 +728,37 @@ def paint(w, y, roof, spans, *, bay_depths=None, samples=None, contributing_ids=
         rect_primary = detect(w.gray, w.mask, y, bay_edges=step_edges)
         rect_spans = sorted(rect_primary + recover_verticals(w, rect_primary, y, bay_edges=step_edges))
         if len(rect_spans) >= 3:
-            stacks = build_stacks(w, y, rect_spans)
+            rect_stacks = build_stacks(w, y, rect_spans)
+            if is_symmetric:
+                edge_hits = np.flatnonzero(np.abs(np.diff(depths)) >= 1.0)
+                if len(edge_hits):
+                    sym_edge = int(edge_hits[0] + 1)
+                    # When depth-aligned reprojection yields as many or more stacks, prefer its
+                    # parallax-corrected positions and enforce bilateral symmetry.
+                    sym_rect = _symmetrize_stacks(rect_stacks, width, sym_edge)
+                    if len(sym_rect) >= len(stacks):
+                        stacks = sym_rect
+                    else:
+                        merged = list(stacks)
+                        for rs in rect_stacks:
+                            if not any(not (rs[1] <= s[0] + 3 or rs[0] >= s[1] - 3) for s in merged):
+                                merged.append(rs)
+                        stacks = _symmetrize_stacks(merged, width, sym_edge)
+            else:
+                # Per-bay: adopt depth-aligned stacks when they capture at least as many verticals.
+                merged = []
+                for lo, hi, _, _ in roof:
+                    old_b = [s for s in stacks if lo <= (s[0] + s[1]) / 2 < hi]
+                    new_b = [s for s in rect_stacks if lo <= (s[0] + s[1]) / 2 < hi]
+                    merged.extend(new_b if len(new_b) >= len(old_b) else old_b)
+                stacks = sorted(merged)
 
     # Infer verticals inside genuinely unobservable columns from the same bay's measured rhythm.
     stacks = _complete_occluded_stacks(w, stacks, roof, y)
+    if is_symmetric:
+        edge_hits = np.flatnonzero(np.abs(np.diff(depths)) >= 1.0)
+        if len(edge_hits):
+            stacks = _symmetrize_stacks(stacks, width, int(edge_hits[0] + 1))
 
     returns = terrace_returns(w, stacks, depths)
     hanging = floating_panels(w, labels, stacks, roof)

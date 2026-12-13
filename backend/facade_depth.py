@@ -131,7 +131,7 @@ def measure_bay_depths(face, bays, samples, height, offsets=None):
     Returns {bay_tuple: (depth_m, confidence)} for bays with confident stereo support.
     """
     if offsets is None:
-        offsets = np.arange(-4.5, 4.51, 0.5)
+        offsets = np.arange(-5.0, 5.01, 0.5)
     else:
         offsets = np.asarray(offsets, dtype=np.float64)
 
@@ -185,6 +185,7 @@ def measure_bay_depths(face, bays, samples, height, offsets=None):
             continue
 
         scores = np.zeros(len(offsets), dtype=np.float64)
+        ncc_sum = np.zeros(len(offsets), dtype=np.float64)
         total_w = np.zeros(len(offsets), dtype=np.float64)
         min_shared = max(60, int(0.08 * xs.size))
 
@@ -220,19 +221,23 @@ def measure_bay_depths(face, bays, samples, height, offsets=None):
                     combined = 0.72 * ncc + 0.28 * iou
                     w_pair = pair_w * np.sqrt(n_both)
                     scores[k] += w_pair * combined
+                    ncc_sum[k] += w_pair * ncc
                     total_w[k] += w_pair
 
         valid_k = total_w > 0
         if not valid_k.any():
             continue
         mean_score = np.where(valid_k, scores / np.maximum(total_w, 1e-8), -1.0)
+        mean_ncc = np.where(valid_k, ncc_sum / np.maximum(total_w, 1e-8), -1.0)
         # Gentle preference against extreme depths when scores are nearly tied.
-        penalized = mean_score - 0.004 * np.abs(offsets)
+        penalized = mean_score - 0.003 * np.abs(offsets)
         best_k = int(np.argmax(penalized))
         best_score = float(mean_score[best_k])
+        best_ncc = float(mean_ncc[best_k])
         zero_k = int(np.argmin(np.abs(offsets)))
         zero_score = float(mean_score[zero_k]) if valid_k[zero_k] else 0.0
-        if best_score < 0.32:
+        # Require genuine appearance correlation (not just mask overlap from drifted poses).
+        if best_score < 0.36 or best_ncc < 0.26:
             continue
         # Parabolic sub-step refinement around the winning plane.
         z_est = float(offsets[best_k])
@@ -246,6 +251,6 @@ def measure_bay_depths(face, bays, samples, height, offsets=None):
         # If non-zero depth doesn't beat zero meaningfully, snap to zero.
         if abs(z_est) > 0.35 and best_score < zero_score + 0.02:
             z_est = 0.0
-        results[(lo_i, hi_i)] = (float(np.clip(z_est, -4.5, 4.5)), best_score)
+        results[(lo_i, hi_i)] = (float(np.clip(z_est, -5.0, 5.0)), best_ncc)
     return results
 

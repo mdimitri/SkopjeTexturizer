@@ -74,3 +74,33 @@ class NeighborTest(unittest.TestCase):
         us = {round(e.u, 2) for e in self.b.facade_elements if e.facade_index == 0}
         self.assertEqual(us, {0.75})
 
+    def test_context_approximated_block_fills_empty_center_bay_and_prefers_complete_donor(self):
+        from backend.models import FacadeReliefSection
+
+        # Donor has symmetric projecting wings and a recessed center with NO openings (e.g. tree-blocked).
+        donor = block("donor_hole", 0, 8)
+        donor.facades[0].coverage = 0.7
+        donor.facades[0].relief_sections = [
+            FacadeReliefSection(u0=0.0, u1=0.30, v0=0.0, v1=1.0, offset_m=3.0),
+            FacadeReliefSection(u0=0.30, u1=0.70, v0=0.0, v1=1.0, offset_m=-2.5),
+            FacadeReliefSection(u0=0.70, u1=1.0, v0=0.0, v1=1.0, offset_m=3.0),
+        ]
+        for col_u in (0.10, 0.22, 0.78, 0.90):
+            for i in range(8):
+                donor.facade_elements.append(
+                    FacadeElementPlacement(
+                        id=f"w-{col_u}-{i}", model_id="window", category="Window", family="window",
+                        facade_index=0, u=col_u, v=(i + 0.5) / 8, width=1.6, height=1.5, surface_offset_m=3.0,
+                    )
+                )
+
+        target = block("approx_10_130", 60, 8)
+        self.assertEqual(complete_neighbors([donor, target], {"approx_10_130"}), [target])
+        ctr_us = sorted({round(e.u, 2) for e in target.facade_elements if e.facade_index == 0 and 0.30 < e.u < 0.70})
+        # Central recessed bay is populated symmetrically with at least 2 verticals on the recessed plane.
+        self.assertGreaterEqual(len(ctr_us), 2)
+        self.assertAlmostEqual(ctr_us[0] + ctr_us[-1], 1.0, delta=0.04)
+        ctr_elems = [e for e in target.facade_elements if e.facade_index == 0 and 0.30 < e.u < 0.70]
+        self.assertTrue(all(e.surface_offset_m is not None and e.surface_offset_m < -1.5 for e in ctr_elems))
+
+
