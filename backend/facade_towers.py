@@ -7,36 +7,145 @@ from .models import FacadeReliefSection
 from .facade_depth import measure_profile
 
 
+def _is_warm_brick_core(face, x1, x2):
+    """True when the central strip [x1, x2] between paired terrace bays is warm red brick."""
+    mid_pieces = [
+        p for p in face.pieces
+        if p.color_rgb and p.u1 > x1 + 0.01 and p.u0 < x2 - 0.01 and p.v1 > 0.25
+    ]
+    if not mid_pieces:
+        return False
+    cols = np.array([p.color_rgb for p in mid_pieces], dtype=np.float32)
+    r, g, b = np.percentile(cols, 70, axis=0)
+    wing_pieces = [
+        p for p in face.pieces
+        if p.color_rgb and (p.u1 <= x1 - 0.02 or p.u0 >= x2 + 0.02) and p.v1 > 0.25
+    ]
+    wing_warmth = 0.0
+    if wing_pieces:
+        wcols = np.array([p.color_rgb for p in wing_pieces], dtype=np.float32)
+        wr, _, wb = np.median(wcols, axis=0)
+        wing_warmth = float(wr - wb)
+    return bool((r - g) >= 11.0 and (r - b) >= max(18.0, wing_warmth + 10.0))
+
+
 def _tower_sections(face, elements):
-    """Use paired stack boundaries for width. Depth is a bounded architectural prior."""
+    """Use paired stack boundaries for width. Distinguish recessed brick cores from extruded concrete stairwells."""
     bays = {}
+    wide_wins = {}
     core = {}
+    other_stacks = []
     for e in elements:
         if e.source != "fitted":
             continue
         if e.model_id == "stack-Balcony":
             bays.setdefault(e.u, []).append(e)
-        if e.model_id == "stack-Window" and .065 < e.width/face.length < .145:
-            core.setdefault(e.u, []).append(e)
-    wide = [items[0] for _, items in sorted(bays.items()) if len(items) >= 3]
-    if len(wide) != 2 or not .72 <= wide[0].width/wide[1].width <= 1.4:
+        elif e.model_id == "stack-Window":
+            other_stacks.append(e)
+            if e.width >= 2.8 and e.width / max(face.length, 1.0) >= 0.095:
+                wide_wins.setdefault(e.u, []).append(e)
+            if .032 < e.width / face.length < .195:
+                core.setdefault(e.u, []).append(e)
+    balcony_wide = [items[0] for _, items in sorted(bays.items()) if len(items) >= 3]
+    if len(balcony_wide) == 2 and .65 <= balcony_wide[0].width / balcony_wide[1].width <= 1.55:
+        wide = balcony_wide
+    else:
+        wide = list(balcony_wide)
+        # Promote wide fitted window stacks (e.g. partially tree-clipped terrace bays)
+        # only when balcony stacks alone didn't already yield a clean pair.
+        for u, items in sorted(wide_wins.items()):
+            if len(items) < 3:
+                continue
+            if all(abs(u - w.u) > 0.08 for w in wide):
+                wide.append(items[0])
+        wide.sort(key=lambda e: e.u)
+        if len(wide) > 2:
+            wide = [wide[0], wide[-1]]
+
+    if len(wide) == 1 and other_stacks:
+        # Single clearly visible wide terrace bay with the opposite half partially occluded:
+        # mirror its geometry across u=0.5 only if the opposite half has fitted stack support.
+        only = wide[0]
+        opp_has_support = any((e.u - 0.5) * (only.u - 0.5) < -0.05 for e in other_stacks)
+        if opp_has_support and only.width >= 3.0 and abs(only.u - 0.5) >= 0.12:
+            mirrored = only.model_copy(update={"u": 1.0 - only.u})
+            wide = sorted([only, mirrored], key=lambda e: e.u)
+
+    if len(wide) != 2 or not .60 <= wide[0].width / wide[1].width <= 1.65:
         return []
     a, b = wide
-    left, right = a.width/(2*face.length), b.width/(2*face.length)
-    # Snap to the same grid as the material cuts to avoid zero-width panels.
-    x0, x1, x2, x3 = [round(u*240)/240 for u in (a.u-left, a.u+left, b.u-right, b.u+right)]
-    if not .015 < x0 < x1 < x2 < x3 < .985 or not .06 < x2-x1 < .32:
+    half_w = max(a.width, b.width) / (2 * face.length)
+    left = a.width / (2 * face.length)
+    right = b.width / (2 * face.length)
+    ox0, ox1, ox2, ox3 = [round(u * 240) / 240 for u in (a.u - left, a.u + left, b.u - right, b.u + right)]
+    x0, x1, x2, x3 = ox0, ox1, ox2, ox3
+    brick_core = _is_warm_brick_core(face, ox1, ox2)
+    # Symmetrize paired terrace widths around u=0.5 on symmetric brick-recess faces (even from oblique views),
+    # or gently pull near-symmetric concrete-core faces toward their shared axis.
+    axis = (a.u + b.u) / 2
+    if brick_core and abs(axis - 0.5) < 0.24:
+        axis = 0.5
+    elif abs(axis - 0.5) < 0.12:
+        axis = 0.5 * axis + 0.25
+    sep = (b.u - a.u) / 2
+    sx0, sx1, sx2, sx3 = [round(u * 240) / 240 for u in (axis - sep - half_w, axis - sep + half_w,
+                                                      axis + sep - half_w, axis + sep + half_w)]
+    max_snap = 0.26 if brick_core else 0.10
+    if (0.015 < sx0 < sx1 < sx2 < sx3 < 0.985 and 0.0 < ox0 < ox1 < ox2 < ox3 < 1.0
+            and abs(sx1 - ox1) < max_snap and abs(sx2 - ox2) < max_snap):
+        x0, x1, x2, x3 = sx0, sx1, sx2, sx3
+    if not .015 < x0 < x1 < x2 < x3 < .985 or not .05 < x2 - x1 < .36:
         return []
-    depth = float(np.clip(.15*min(a.width, b.width), .55, 1.15))
+    # Keep pieces and element coordinates locked to the symmetrized bay boundaries.
+    if (x0, x1, x2, x3) != (ox0, ox1, ox2, ox3) and 0.0 < ox0 < ox1 < ox2 < ox3 < 1.0:
+        src_knots = [0.0, ox0, ox1, ox2, ox3, 1.0]
+        dst_knots = [0.0, x0, x1, x2, x3, 1.0]
+
+        def warp_sym(val):
+            return float(np.interp(val, src_knots, dst_knots))
+
+        face.pieces = [
+            p.model_copy(update={"u0": warp_sym(p.u0), "u1": warp_sym(p.u1)})
+            for p in face.pieces
+            if warp_sym(p.u1) - warp_sym(p.u0) > 1e-5
+        ]
+        for idx_e, el in enumerate(elements):
+            hw_e = el.width / (2.0 * face.length)
+            nl, nr = warp_sym(max(0.0, el.u - hw_e)), warp_sym(min(1.0, el.u + hw_e))
+            if nr > nl + 1e-5:
+                elements[idx_e] = el.model_copy(update={
+                    "u": 0.5 * (nl + nr),
+                    "width": (nr - nl) * face.length,
+                })
+        # Refresh core positions after symmetry warp.
+        core = {}
+        for e in elements:
+            if e.source == "fitted" and e.model_id == "stack-Window" and .032 < e.width / face.length < .195:
+                core.setdefault(e.u, []).append(e)
+    # Brutalist tower terraces project substantially (~2-3m) from their concrete side wings.
+    depth = float(np.clip(.38 * max(a.width, b.width), 1.55, 2.75))
     profile = [(x0, x1, depth), (x2, x3, depth)]
-    center = next((items[0] for u, items in core.items()
-                   if len(items) >= 3 and abs(u-(x1+x2)/2) < .035), None)
-    if center:
-        radius = min(center.width/face.length/2 + 1/240, .35*(x2-x1))
-        profile.append((center.u-radius, center.u+radius, depth*1.22))
+    core_cols = [
+        items[0] for u, items in sorted(core.items())
+        if len(items) >= 3 and x1 + 0.008 <= u <= x2 - 0.008
+    ]
+    if not brick_core and core_cols:
+        # Concrete middle section with window vertical(s) (e.g. Bato 39 back / Bato 41): extruded stairwell core!
+        c_lo = min(c.u - c.width / (2 * face.length) for c in core_cols) - 0.012
+        c_hi = max(c.u + c.width / (2 * face.length) for c in core_cols) + 0.012
+        c_lo = max(x1 + 1 / 240, round(c_lo * 240) / 240)
+        c_hi = min(x2 - 1 / 240, round(c_hi * 240) / 240)
+        if c_hi > c_lo + 0.02:
+            if c_lo > x1 + 0.01:
+                profile.append((x1, c_lo, depth * .25))
+            profile.append((c_lo, c_hi, depth * 1.28))
+            if c_hi < x2 - 0.01:
+                profile.append((c_hi, x2, depth * .25))
+        else:
+            profile.append((x1, x2, depth * 1.28))
     else:
-        # Keep a shallow, recessed central wall behind the paired balconies.
-        profile.append((x1, x2, depth*.28))
+        # Deep recessed central wall (e.g. red-brick core on Bato 39 east, Bato 43 south & east) behind paired terraces.
+        profile.append((x1, x2, depth * .20))
     return [FacadeReliefSection(u0=l, u1=r, v0=0, v1=1, offset_m=d,
                                 source_camera_ids=a.source_camera_ids)
             for l, r, d in profile]
@@ -51,19 +160,29 @@ def _supported_fraction(face, elements, height):
 
 
 def _register_profile(face, sections, details, view, height):
-    """Contract the grid along the camera rays as its front moves toward the camera."""
+    """Contract and un-parallax the grid along the camera rays as its front moves toward the camera."""
     origin = np.asarray(face.p0)
     camera = np.array([view.params["x"], view.params["z"]]) - origin
     distance = camera @ face.normal
     if distance < 8:
         return sections, details
-    u = camera @ (np.asarray(face.p1)-origin) / face.length**2
-    v = view.params["y"]/height
-    # Use one plane for the grid to keep floor lines continuous across returns.
-    t = min(.075, (sections[0].offset_m+.12)/distance)
+    u = camera @ (np.asarray(face.p1) - origin) / face.length**2
+    v = view.params["y"] / height
+    t = min(.075, (sections[0].offset_m + .12) / distance)
     left = min(s.u0 for s in sections)
     right = max(s.u1 for s in sections)
-    start, end = left+t*(u-left), right+t*(u-right)
+    # If _tower_sections already symmetrized a brick-core face around 0.5, preserve its horizontal symmetry
+    # instead of re-skewing it toward an off-axis camera; still contract vertical perspective v cleanly.
+    is_sym_brick = abs((left + right) - 1.0) < 0.015 and _is_warm_brick_core(
+        face, sections[0].u1, sections[1].u0 if len(sections) > 1 else 0.6
+    )
+    if is_sym_brick:
+        if not 0 <= v <= 1:
+            return sections, details
+        return (sections,
+                [e.model_copy(update={"v": e.v + t * (v - e.v), "height": e.height * (1 - t)})
+                 for e in details])
+    start, end = left + t * (u - left), right + t * (u - right)
     if start <= .01 or end >= .99 or not 0 <= v <= 1:
         return sections, details
 
@@ -72,8 +191,8 @@ def _register_profile(face, sections, details, view, height):
 
     face.pieces = [p.model_copy(update={"u0": warp(p.u0), "u1": warp(p.u1)}) for p in face.pieces]
     return ([s.model_copy(update={"u0": warp(s.u0), "u1": warp(s.u1)}) for s in sections],
-            [e.model_copy(update={"u": warp(e.u), "v": e.v+t*(v-e.v),
-                                  "height": e.height*(1-t), "width": e.width*(1-t)})
+            [e.model_copy(update={"u": warp(e.u), "v": e.v + t * (v - e.v),
+                                  "height": e.height * (1 - t), "width": e.width * (1 - t)})
              for e in details])
 
 
@@ -138,19 +257,20 @@ def _depth_profiles(building, stacks, views, samples):
         face.depth_inliers = fit["inliers"]
         front = prior
         if fit["wing"] is not None:
-            step = fit["front"]-fit["wing"]
+            step = fit["front"] - fit["wing"]
             # Keep the OSM corner as the outer bound for the wing plane.
             if len(building.facades) == 4 and len(profiles) >= 2:
-                face.wing_offset_m = float(np.clip(fit["wing"], -min(5., .14*face.length), 0.))
+                face.wing_offset_m = float(np.clip(fit["wing"], -min(5., .14 * face.length), 0.))
             front = face.wing_offset_m + step
         for section in sections[:2]:
             section.offset_m = front
             section.source_camera_ids = fit["cameras"]
-        if fit["center"] is not None:
-            sections[2].offset_m = float(np.clip(front + fit["center"]-fit["front"], -6, 6))
-            sections[2].source_camera_ids = fit["cameras"]
-        else:
-            sections[2].offset_m += front-prior
+        for extra_sec in sections[2:]:
+            if fit["center"] is not None and len(sections) == 3 and extra_sec.offset_m < prior:
+                extra_sec.offset_m = float(np.clip(front + fit["center"] - fit["front"], -6, 6))
+                extra_sec.source_camera_ids = fit["cameras"]
+            else:
+                extra_sec.offset_m += front - prior
     return profiles
 
 

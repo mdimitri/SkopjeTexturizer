@@ -77,7 +77,10 @@ def measure_profile(face, sections, samples, anchor, height):
         return None
     first = _features(*ref[2:])
     a = _camera(anchor, face, height)
-    left, right, center = sections
+    if len(sections) < 3:
+        return None
+    left, right = sections[0], sections[1]
+    center = max(sections[2:], key=lambda s: s.u1 - s.u0)
     best = None
     for _, view, image, weight in samples:
         if view.id == anchor.id:

@@ -31,10 +31,12 @@ from .facade_symmetric import fit_unclassified
 from .facade_mass import EXTRA, SCALE, fit_wings
 from .facade_end import fit_end, join_stepped_ends, reconcile_wing_corner
 from .facade_compact import fit_compact
+from .facade_tower_types import fit_tower_types
 from . import facade_estate
 from .facade_finishes import match_edges
 from .facade_frontage import frontage
 from .facade_equipment import add_equipment
+from .facade_roof import reconstruct_roof_details
 from .segmentation import load_verified_mask
 
 
@@ -118,8 +120,14 @@ def _sample(points, view, incidence, tolerance=0.65, facade_index=None):
     projected_area = float(pixel_area.sum())
     pixel_area = np.where(observed, pixel_area, 0)
     visible_area = min(float(pixel_area.sum()), view.params["width"] * view.params["height"])
-    if visible_area < max(64, 0.025 * projected_area):
+    min_visible = 24 if visible_area >= 0.15 * max(projected_area, 1.0) else 64
+    if visible_area < max(min_visible, 0.025 * projected_area):
         return rgb, np.zeros(shape, dtype=np.float32)
+    # When upsampling a distant facade (few source pixels per rectified texel), use bicubic
+    # interpolation so window/balcony edges stay sharper than bilinear tent filtering.
+    obs_areas = pixel_area[observed]
+    if obs_areas.size and float(np.median(obs_areas)) < 0.45:
+        rgb = np.clip(cv2.remap(view.rgb, x, y, cv2.INTER_CUBIC), 0, 255).astype(np.uint8)
     # Larger projected detail and more total visible pixels strengthen this camera's evidence.
     weight = np.sqrt(pixel_area) * np.minimum(1, support / 10) * incidence**2 / np.maximum(2, depth)
     weight *= math.sqrt(visible_area)
@@ -209,31 +217,50 @@ def _sums(integral, width, height):
     return integral[height:, width:] - integral[:-height, width:] - integral[height:, :-width] + integral[:-height, :-width]
 
 
+def _contrast_scale(rgb: np.ndarray, mask: np.ndarray) -> float:
+    """Adapt contrast thresholds smoothly for distant hazy views without loosening blank walls."""
+    if int(np.count_nonzero(mask)) < 24:
+        return 1.0
+    lum = rgb[mask].mean(axis=-1)
+    lo, hi = np.percentile(lum, [8, 92])
+    span = float(hi - lo)
+    if span < 28.0 or span >= 85.0:
+        return 1.0
+    return float(np.clip(span / 85.0, 0.65, 1.0))
+
+
 def _details(rgb, weight, support, wall_color, wall_width, floor_height):
-    """Greedily fit non-overlapping rectangles by their reduction in RGB squared error."""
+    """Greedily fit non-overlapping rectangles across small & large scales by RGB error reduction."""
     rows, cols = weight.shape
-    widths = sorted({round(cols * meters / max(wall_width, 0.25)) for meters in (0.55, 0.8, 1.15, 1.55, 2.1, 2.8, 3.8, 5)})
-    heights = sorted({round(rows * meters / floor_height) for meters in (0.55, 0.85, 1.15, 1.5, 1.9, 2.35)})
-    observed = cv2.integral((weight > 0.18).astype(np.float32))
+    widths = sorted({round(cols * meters / max(wall_width, 0.25)) for meters in (0.45, 0.7, 1.05, 1.45, 2.0, 2.7, 3.6, 4.8, 6.4)})
+    heights = sorted({round(rows * meters / floor_height) for meters in (0.45, 0.75, 1.1, 1.45, 1.85, 2.35, 2.85)})
+    obs_mask = weight > 0.18
+    c_scale = _contrast_scale(rgb, obs_mask)
+    multi_thr = (17.0 * c_scale) ** 2
+    single_thr = (29.0 * c_scale) ** 2
+    observed = cv2.integral(obs_mask.astype(np.float32))
     evidence = cv2.integral(support.astype(np.float32))
     weights = cv2.integral(weight)
     delta = cv2.integral((rgb - wall_color) * weight[..., None])
     occupied = np.zeros_like(weight, dtype=np.uint8)
     candidates = []
     for height in heights:
-        if not 3 <= height <= rows * 0.90:
+        if not 2 <= height <= rows * 0.92:
             continue
         for width in widths:
-            if not 3 <= width <= cols * 0.86:
+            if not 2 <= width <= cols * 0.88:
                 continue
             area = width * height
+            if area < 6:
+                continue
             w = _sums(weights, width, height)
             count = _sums(observed, width, height)
             views = _sums(evidence, width, height) / np.maximum(count, 1)
             change = _sums(delta, width, height) / np.maximum(w[..., None], 1e-6)
             strength = np.mean(change**2, axis=-1)
-            # Charge for extra parameters and demand higher contrast from single-view details.
-            gain = w * (strength - np.where(views >= 1.5, 17**2, 29**2)) - 1800
+            # Scale complexity penalty fairly for both small openings and large bays/loggias.
+            penalty = min(1800.0, 520.0 + 38.0 * area) * (c_scale ** 2)
+            gain = w * (strength - np.where(views >= 1.5, multi_thr, single_thr)) - penalty
             gain[(count < 0.60 * area) | (w < 0.37 * area)] = -np.inf
             candidates.append((width, height, gain, change, count))
 
@@ -299,7 +326,8 @@ def _contrast_support(colors, weights, region, context, single_view):
     if len(colors) == 1:
         return single_view
     num, den, pixels = 0.0, 0.0, 0
-    minimum = max(15, int(region.sum() * 0.24))
+    region_area = int(region.sum())
+    minimum = max(4, min(15, int(region_area * 0.50))) if region_area < 60 else max(15, int(region_area * 0.24))
     for index, (first, first_weights) in enumerate(zip(colors, weights)):
         for second, second_weights in zip(colors[index + 1:], weights[index + 1:]):
             shared = np.minimum(first_weights, second_weights)
@@ -340,16 +368,43 @@ def _regularize(floors, baseline, colors, weights):
         context = np.ones(floor_weights.shape[1:], dtype=bool)
         for rect in floor.details:
             context[rect.y:rect.y + rect.height, rect.x:rect.x + rect.width] = False
+        floor_c_scale = _contrast_scale(
+            np.mean(floor_colors, axis=0), np.any(floor_weights > 0, axis=0),
+        )
+        min_contrast = max(12.0, 18.0 * floor_c_scale)
         verified = []
         for rect in floor.details:
             region = np.zeros_like(context)
             region[rect.y:rect.y + rect.height, rect.x:rect.x + rect.width] = True
             detail_strength = _contrast_support(floor_colors, floor_weights, region, context, 0.16)
             contrast = (rect.rgb - unregularized) * detail_strength
-            if np.linalg.norm(contrast) >= 18:
+            if np.linalg.norm(contrast) >= min_contrast:
                 rect.rgb = np.clip(floor.rgb + contrast, 0, 255)
                 verified.append(rect)
         floor.details = verified
+
+
+def _fused_sample(samples):
+    """Build a harmonized union composite across multiple partial views (e.g. gaps between trees)."""
+    if len(samples) < 2:
+        return None
+    best_cov = max(float((s[3] > 0).mean()) for s in samples)
+    union_cov = float(np.any([s[3] > 0 for s in samples], axis=0).mean())
+    min_gain = 0.08 if best_cov >= 0.40 else 0.04
+    if best_cov >= 0.78 or union_cov < best_cov + min_gain:
+        return None
+    rgbs = np.stack([s[2] for s in samples])
+    ws = np.stack([s[3] for s in samples])
+    rgbs, ws = harmonize_samples(rgbs, ws)
+    total = ws.sum(axis=0)
+    fused_rgb = np.zeros_like(samples[0][2], dtype=np.uint8)
+    valid = total > 0
+    if not np.any(valid):
+        return None
+    avg = np.einsum("vhwi,vhw->hwi", rgbs.astype(np.float32), ws) / np.maximum(total[..., None], 1e-6)
+    fused_rgb[valid] = np.clip(np.rint(avg[valid]), 0, 255).astype(np.uint8)
+    total_score = sum(s[0] for s in samples)
+    return (total_score, samples[0][1], fused_rgb, total.astype(np.float32))
 
 
 def _wall_samples(facade, views, height, shape, *, independent=True):
@@ -783,29 +838,52 @@ def reconstruct_building_facades(
             for f in result.facades if f.coverage >= .18 and 6 <= f.length <= 1.5*height
         }
         residential_layouts = fit_unclassified(result, levels, candidates, stacks)
-        equipment_views.update({w.face.index: w.view for w, _ in residential_layouts})
+        if not residential_layouts:
+            residential_layouts = fit_tower_types(
+                result, levels, height,
+                lambda f, shape: _wall_samples(f, views, height, shape),
+                _fused_sample, stacks, scene,
+            )
+        equipment_views.update({
+            w.face.index: w.view for w, _ in residential_layouts
+            if hasattr(w.view, "params") and w.mask.any()
+        })
     if levels >= 4 and result.tags.get("building") in {"apartments", "residential", "hotel", "dormitory"}:
         if estate and not reference:
             residential_layouts = facade_estate.fit_estate(
                 result, estate, lambda f, shape: _wall_samples(f, views, height, shape), stacks,
             )
             equipment_views.update({w.face.index: w.view for w, _ in residential_layouts if w.mask.any()})
-        elif (not reference and levels >= 6 and len(result.facades) == 4
-                and all(12 <= f.length <= 1.35 * height for f in result.facades)
-                and max(f.length for f in result.facades) < 1.3 * min(f.length for f in result.facades)):
-            residential_layouts = fit_compact(
-                result, levels,
-                lambda f: _wall_samples(f, views, height, (min(800, round(480 * height / f.length)), 480)),
-                stacks,
+        elif not reference and levels >= 6:
+            residential_layouts = fit_tower_types(
+                result, levels, height,
+                lambda f, shape: _wall_samples(f, views, height, shape),
+                _fused_sample, stacks, scene,
             )
-            equipment_views.update({w.face.index: w.view for w, _ in residential_layouts})
+            if residential_layouts:
+                equipment_views.update({
+                    w.face.index: w.view for w, _ in residential_layouts
+                    if hasattr(w.view, "params") and w.mask.any()
+                })
+            elif (len(result.facades) == 4
+                    and all(12 <= f.length <= 1.35 * height for f in result.facades)
+                    and max(f.length for f in result.facades) < 1.3 * min(f.length for f in result.facades)):
+                residential_layouts = fit_compact(
+                    result, levels,
+                    lambda f: _wall_samples(f, views, height, (min(800, round(480 * height / f.length)), 480)),
+                    stacks,
+                )
+                equipment_views.update({w.face.index: w.view for w, _ in residential_layouts})
+        max_f_len = max((f.length for f in result.facades), default=0.0)
+        min_f_len = min((f.length for f in result.facades if f.length >= 6.0), default=max_f_len)
+        is_compact_tower = (len(result.facades) == 4 and levels >= 8 and max_f_len <= 1.38 * max(min_f_len, 1.0))
         for face in result.facades:
             if face.index in stacks:
                 continue
             if (reference and face.index in reference.face_labels) or face.coverage < .18 or face.length < 6:
                 continue
-            if (not reference and levels >= 6 and height >= 14 and face.coverage >= .25
-                    and max(25, height*.92) <= face.length <= 160):
+            if (not reference and not is_compact_tower and levels >= 4 and height >= 12.0
+                    and face.coverage >= .22 and max(24, height * .88) <= face.length <= 160):
                 wings = fit_wings(result, face, levels, _extended_walls(face, views, height), stacks)
                 if wings:
                     wall = wings[0]
@@ -816,7 +894,9 @@ def reconstruct_building_facades(
                     continue
             shape = (min(640, max(96, round(240*height/face.length))), 240)
             samples = _wall_samples(face, views, height, shape)
-            pattern = fit_stacks(result, face, samples, visibility[face.index])
+            fused = _fused_sample(samples)
+            stack_samples = [fused, *samples] if fused is not None else samples
+            pattern = fit_stacks(result, face, stack_samples, visibility[face.index])
             if pattern:
                 stacks[face.index] = pattern
                 sources = [e.source_camera_ids[0] for e in pattern[0] if e.source == "fitted"]
@@ -832,7 +912,11 @@ def reconstruct_building_facades(
             columns = {e.u for e in pattern[0] if e.model_id == "stack-Window"} if pattern else set()
             if not layout and levels >= 6 and len(columns) < 3:
                 shape = (min(800, max(160, round(480*height/face.length))), 480)
-                layout = fit_repetition(result, face, levels, _wall_samples(face, views, height, shape), stacks)
+                rep_samples = _wall_samples(face, views, height, shape)
+                rep_fused = _fused_sample(rep_samples)
+                if rep_fused is not None:
+                    rep_samples = [rep_fused, *rep_samples]
+                layout = fit_repetition(result, face, levels, rep_samples, stacks)
             if not layout and face.length > 1.65*height and len(samples) >= 2:
                 shape = (max(2, round(600*height/face.length)), 600)
                 layout = frontage(result, face, levels, _wall_samples(face, views, height, shape), stacks)
@@ -857,15 +941,20 @@ def reconstruct_building_facades(
                 end = fit_end(result, front, rear, sides, stacks)
                 if end:
                     equipment_views[end.face.index] = end.view
-            replaced = {idx for idx, (items, _, _) in stacks.items()
-                        if items and items[0].model_id.startswith("grid-")}
-            result.facade_elements = [e for e in result.facade_elements if e.facade_index not in replaced
-                                      or e.source == "manual" or e.mount != "facade"]
-            profiles = [sorted((p.u0, p.u1, p.offset_m) for p in f.pieces if p.v1 == 1)
-                        for f in result.facades]
-            roof = outline_from_profiles(result.facades, profiles)
-            if roof:
-                result.fitted_footprint_local = roof
+        replaced = {
+            idx for idx, (items, _, _) in stacks.items()
+            if items and (
+                items[0].model_id.startswith("grid-")
+                or (items[0].model_id.startswith("stack-") and len(items) >= 12)
+            )
+        }
+        result.facade_elements = [e for e in result.facade_elements if e.facade_index not in replaced
+                                  or e.source == "manual" or e.mount != "facade"]
+        profiles = [sorted((p.u0, p.u1, p.offset_m) for p in f.pieces if p.v1 == 1)
+                    for f in result.facades]
+        roof = outline_from_profiles(result.facades, profiles)
+        if roof:
+            result.fitted_footprint_local = roof
     complete_facades(result, visibility, facade_colors, facade_appearance, stacks=stacks)
     # Fixtures can overlap an opening. Detect them after structural replacement
     # and keep them out of the donor set for hidden and mirrored walls.
@@ -906,6 +995,7 @@ def reconstruct_building_facades(
             result.facade_elements = [item for item in result.facade_elements if item.id not in suppressed] + repeats
     join_stepped_ends(result)
     reconcile_wing_corner(result)
+    reconstruct_roof_details(result, cameras_by_id)
     baseline, fitted, completed, count = totals
     if count > 0:
         def score(error):

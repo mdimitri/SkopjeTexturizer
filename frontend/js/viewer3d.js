@@ -324,13 +324,32 @@ export class Viewer3D {
           ? this._createRectangle(placement, b.id)
           : createFacadeAssetMesh(THREE, placement, b.id);
       if (placement.mount === "roof") {
-        const fp = b.footprint_local || [];
+        const fp = b.footprint_local?.length >= 3 ? b.footprint_local : (footprint || []);
         if (fp.length < 3) continue;
-        const xs = fp.map((p) => p[0]);
-        const zs = fp.map((p) => p[1]);
-        const cx = (Math.min(...xs) + Math.max(...xs)) * 0.5;
-        const cz = (Math.min(...zs) + Math.max(...zs)) * 0.5;
-        element.position.set(cx, h + Math.max(0.05, Number(placement.height) || 0.5) * 0.5, -cz);
+        const primary = (b.facades || []).reduce(
+          (best, f) => (!best || (f.length || 0) > (best.length || 0) ? f : best),
+          null,
+        );
+        const dx = primary ? primary.p1[0] - primary.p0[0] : 1;
+        const dz = primary ? primary.p1[1] - primary.p0[1] : 0;
+        const flen = Math.max(0.01, Math.hypot(dx, dz));
+        const axU = [dx / flen, dz / flen];
+        const axV = [-axU[1], axU[0]];
+        const us = fp.map((p) => p[0] * axU[0] + p[1] * axU[1]);
+        const vs = fp.map((p) => p[0] * axV[0] + p[1] * axV[1]);
+        const uMin = Math.min(...us), uMax = Math.max(...us);
+        const vMin = Math.min(...vs), vMax = Math.max(...vs);
+        const pu = uMin + (placement.u ?? 0.5) * (uMax - uMin);
+        const pv = vMin + (placement.v ?? 0.5) * (vMax - vMin);
+        const rx = pu * axU[0] + pv * axV[0];
+        const rz = pu * axU[1] + pv * axV[1];
+        const lift = Number(placement.surface_offset_m) || 0;
+        const roofH = Math.max(0.05, Number(placement.height) || 0.5);
+        element.position.set(rx, h + lift + roofH * 0.5, -rz);
+        const tangent = new THREE.Vector3(axU[0], 0, -axU[1]);
+        const up = new THREE.Vector3(0, 1, 0);
+        const normal = new THREE.Vector3(axV[0], 0, -axV[1]);
+        element.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(tangent, up, normal));
       } else {
         const fac = (b.facades || []).find((item) => item.index === placement.facade_index);
         if (!fac) continue;
@@ -373,9 +392,9 @@ export class Viewer3D {
     const section = facade.cross_roof;
     const corner = facade.cross_roof_corner;
     const ends = faces.filter(f => f !== facade && f.cross_roof_camera);
-    const roofTop = (a,b,c,d,slab) => {
+    const roofTop = (a,b,c,d,slab,fascia) => {
       const saved = tint.clone();
-      if (slab) tint.setHex(0x59606a);
+      if (slab) tint.setHex(fascia ? (fascia[0]<<16)|(fascia[1]<<8)|fascia[2] : 0x59606a);
       quad(a,b,c,d,1.12);
       tint.copy(saved);
     };
@@ -412,7 +431,7 @@ export class Viewer3D {
             if (t === 0 || t === 1) quad(a,b,c,d,1);
             if (previous) {
               const [e,f,g,j] = previous;
-              roofTop(d,c,g,j,back == null && y0 !== deck); quad(a,b,f,e,.56);
+              roofTop(d,c,g,j,back == null && y0 !== deck, s.fascia_rgb); quad(a,b,f,e,.56);
               const edge = (u, p, q, r, s) => {
                 if (!slab && (u === 0 || u === 1)) {
                   const ref = u === 0 ? facade.p0 : facade.p1;
@@ -445,7 +464,7 @@ export class Viewer3D {
         const g = point(u1, top1, depthAtBack, far || join), j = point(u0, top0, depthAtBack, far || join);
         quad(a,b,c,d,1); quad(e,f,g,j,join ? 1 : .8);
         quad(a,e,j,d,.72); quad(b,f,g,c,.72);
-        roofTop(d,c,g,j,back == null && y0 !== deck); quad(a,b,f,e,.56);
+        roofTop(d,c,g,j,back == null && y0 !== deck, s.fascia_rgb); quad(a,b,f,e,.56);
       };
       tint.setHex((rgb[0] << 16) | (rgb[1] << 8) | rgb[2]);
       if (s.overhang_m) {
