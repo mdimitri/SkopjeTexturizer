@@ -215,12 +215,12 @@ def _classify_tower_evidence(building, levels: int, height: float, side_samples:
             edge_horiz_energy = float(edge_dy.sum()) / max(int(edge_zone[3:, :].sum()), 1)
 
             if (
-                edge_pale_frac >= 0.34
-                and edge_brick_frac < 0.11
-                and mid_wing_brick_frac >= 0.13
-                and edge_horiz_energy < 14.5
+                edge_pale_frac >= 0.24
+                and edge_brick_frac < 0.12
+                and mid_wing_brick_frac >= 0.11
+                and edge_horiz_energy < 18.0
             ):
-                diag_brick_scores.append(cov * (edge_pale_frac + mid_wing_brick_frac))
+                diag_brick_scores.append(cov * 1.45 * (edge_pale_frac + mid_wing_brick_frac))
                 if brick_px.any():
                     sampled_colors["brick"].append(np.percentile(rgb[brick_px], 65, axis=0))
                 if pale_px.any():
@@ -554,7 +554,7 @@ def _paint_blue_crown_face(w: Wall, palette: dict, height: float, is_primary_pai
             _rspan(w, u0=0.730, u1=0.885, left_m=h_base + 1.35, right_m=h_base + 0.95, offset_m=0.78, canopy_m=0.95, color_rgb=b_col, fascia_rgb=f_col),
             _rspan(w, u0=0.885, u1=1.000, left_m=h_base + 0.95, right_m=h_base + 0.45, offset_m=0.55, canopy_m=0.75, color_rgb=b_col, fascia_rgb=f_col),
         ]
-        w.face.cross_roof = [(0.0, 0.0), (0.22, 0.55), (0.50, 0.95), (0.78, 0.55), (1.0, 0.0)]
+        w.face.cross_roof = [[0.0, 0.0], [0.22, 0.55], [0.50, 0.95], [0.78, 0.55], [1.0, 0.0]]
 
 
 def levels_crown_is_three(w: Wall, p: float) -> bool:
@@ -729,7 +729,7 @@ def _paint_jane_recessed_wing_tower_face(w: Wall, palette: dict, height: float, 
             _rspan(w, u0=0.385, u1=0.615, left_m=h_base + 0.95, right_m=h_base + 0.95, offset_m=-0.30, canopy_m=0.10, color_rgb=color(concrete), fascia_rgb=f_col),
             _rspan(w, u0=0.615, u1=1.000, left_m=h_base + 1.55, right_m=h_base + 0.45, offset_m=0.72, canopy_m=0.95, color_rgb=r_col, fascia_rgb=f_col),
         ]
-        w.face.cross_roof = [(0.0, 0.0), (0.5, 0.75), (1.0, 0.0)]
+        w.face.cross_roof = [[0.0, 0.0], [0.5, 0.75], [1.0, 0.0]]
 
 
 def _paint_jane_gable_brick_tower_face(w: Wall, palette: dict, height: float, is_front_back: bool, is_roof_master: bool):
@@ -1264,7 +1264,7 @@ def _paint_green_split_tower_face(w: Wall, palette: dict, height: float, is_spli
                 _rspan(w, u0=0.500, u1=0.645, left_m=h_base + rise + 0.75, right_m=h_base + rise + 0.25, offset_m=1.15, canopy_m=1.55, color_rgb=g_col, fascia_rgb=gf_col),
                 _rspan(w, u0=0.645, u1=1.000, left_m=h_base + rise, right_m=h_base + 0.45, offset_m=0.35, canopy_m=0.85, color_rgb=c_col, fascia_rgb=gf_col),
             ]
-            w.face.cross_roof = [(0.0, 0.0), (0.42, 0.48), (0.50, -0.15), (0.58, 0.48), (1.0, 0.0)]
+            w.face.cross_roof = [[0.0, 0.0], [0.42, 0.48], [0.50, -0.15], [0.58, 0.48], [1.0, 0.0]]
 
 
 # ---------------------------------------------------------------------------

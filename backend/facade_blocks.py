@@ -356,7 +356,7 @@ def _fit_stepped_two_block(building, levels: int, height: float, face_samples: d
                 _rspan(w, u0=0.880, u1=0.940, left_m=h_base - 1.40, right_m=h_base - 0.10, offset_m=0.15, canopy_m=0.45, color_rgb=c_col, fascia_rgb=r_col),
                 _rspan(w, u0=0.940, u1=1.000, left_m=h_base - 0.10, right_m=h_base - 1.40, offset_m=0.15, canopy_m=0.45, color_rgb=c_col, fascia_rgb=r_col),
             ]
-            w.face.cross_roof = [(0.0, 0.0), (0.5, 1.15), (1.0, 0.0)]
+            w.face.cross_roof = [[0.0, 0.0], [0.5, 1.15], [1.0, 0.0]]
             if roof_master is None:
                 roof_master = w.face
             else:
@@ -596,7 +596,7 @@ def _fit_green_wing_block(building, levels: int, height: float, face_samples: di
                 _rspan(w, u0=0.835, u1=0.915, left_m=h_base + 0.85, right_m=h_base + 1.55, offset_m=1.35, canopy_m=1.65, color_rgb=g_col, fascia_rgb=gf_col),
                 _rspan(w, u0=0.915, u1=1.000, left_m=h_base + 1.55, right_m=h_base + 0.55, offset_m=1.35, canopy_m=1.65, color_rgb=g_col, fascia_rgb=gf_col),
             ]
-            w.face.cross_roof = [(0.0, 0.0), (0.35, 0.75), (0.65, 0.75), (1.0, 0.0)]
+            w.face.cross_roof = [[0.0, 0.0], [0.35, 0.75], [0.65, 0.75], [1.0, 0.0]]
             if roof_master is None:
                 roof_master = w.face
             else:
