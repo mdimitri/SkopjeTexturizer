@@ -548,7 +548,9 @@ export class Viewer3D {
     const [r, g, b] = placement.color_rgb;
     const material = new THREE.MeshBasicMaterial({ color: (r << 16) | (g << 8) | b, toneMapped: false });
     const geometry = new THREE.BoxGeometry(placement.width, placement.height, placement.depth);
-    geometry.translate(0, 0, placement.depth / 2);
+    if (placement.mount !== "roof") {
+      geometry.translate(0, 0, placement.depth / 2);
+    }
     const mesh = new THREE.Mesh(geometry, material);
     mesh.userData.buildingId = buildingId;
     mesh.userData.elementId = placement.id;
