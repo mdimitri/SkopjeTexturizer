@@ -32,6 +32,7 @@ from .facade_mass import EXTRA, SCALE, fit_wings
 from .facade_end import fit_end, join_stepped_ends, reconcile_wing_corner
 from .facade_compact import fit_compact
 from .facade_tower_types import fit_tower_types
+from .facade_blocks import fit_specialized_blocks
 from . import facade_estate
 from .facade_finishes import match_edges
 from .facade_frontage import frontage
@@ -832,7 +833,18 @@ def reconstruct_building_facades(
     stacks = {}
     residential_layouts = []
     equipment_views = {}
-    if levels >= 8 and result.tags.get("building") in {None, "yes"} and not reference:
+    if not reference and not estate and levels >= 2:
+        residential_layouts = fit_specialized_blocks(
+            result, levels, height,
+            lambda f, shape: _wall_samples(f, views, height, shape),
+            _fused_sample, stacks, scene,
+        )
+        if residential_layouts:
+            equipment_views.update({
+                w.face.index: w.view for w, _ in residential_layouts
+                if hasattr(w.view, "params") and w.mask.any()
+            })
+    if not residential_layouts and levels >= 8 and result.tags.get("building") in {None, "yes"} and not reference:
         candidates = {
             f.index: _wall_samples(f, views, height, (min(800, max(160, round(480*height/f.length))), 480))
             for f in result.facades if f.coverage >= .18 and 6 <= f.length <= 1.5*height
@@ -848,7 +860,7 @@ def reconstruct_building_facades(
             w.face.index: w.view for w, _ in residential_layouts
             if hasattr(w.view, "params") and w.mask.any()
         })
-    if levels >= 4 and result.tags.get("building") in {"apartments", "residential", "hotel", "dormitory"}:
+    if not residential_layouts and levels >= 4 and result.tags.get("building") in {"apartments", "residential", "hotel", "dormitory"}:
         if estate and not reference:
             residential_layouts = facade_estate.fit_estate(
                 result, estate, lambda f, shape: _wall_samples(f, views, height, shape), stacks,
@@ -931,6 +943,19 @@ def reconstruct_building_facades(
         finish_tower_faces(result, stacks, equipment_views, depth_samples)
         if residential_layouts:
             extend_layouts(result, residential_layouts, stacks)
+            # Connect independently-fitted opposite wing roofs (e.g. Asnom 14/118) so the roof
+            # bridges continuously across the middle and fit_end can model the short gable ends.
+            for front, _ in residential_layouts:
+                if not front.face.roof_spans or front.face.depth_donor_face is not None:
+                    continue
+                if any(f.depth_donor_face == front.face.index and f.roof_spans for f in result.facades):
+                    continue
+                for rear in result.facades:
+                    if (rear.index != front.face.index and rear.roof_spans and rear.depth_donor_face is None
+                            and np.dot(front.face.normal, rear.normal) < -0.95
+                            and 0.80 <= rear.length / max(front.face.length, 1.0) <= 1.25):
+                        rear.depth_donor_face = front.face.index
+                        break
             for front, _ in residential_layouts:
                 rear = next((f for f in result.facades if f.roof_spans and f.depth_donor_face == front.face.index), None)
                 if rear is None:
@@ -945,6 +970,7 @@ def reconstruct_building_facades(
             idx for idx, (items, _, _) in stacks.items()
             if items and (
                 items[0].model_id.startswith("grid-")
+                or "-grid-" in items[0].id
                 or (items[0].model_id.startswith("stack-") and len(items) >= 12)
             )
         }

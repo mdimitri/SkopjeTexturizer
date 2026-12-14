@@ -198,8 +198,14 @@ def panels(w, plan, compact, irregular):
             strip(0.36, 0.64, brick, -0.38)
             strip(0.64, 0.81, trim, 0.24)
             strip(0.81, 1, brick, 0)
-            openings.extend([((j + t) * length, length * 0.11) for t in (0.1, 0.9)])
-            balconies.append(((j + 0.5) * length, length * 0.26))
+            if compact:
+                # Compact 1-module blocks (e.g. Jane Sandanski 14) carry outer corner terraces
+                # in addition to the central terrace bay.
+                balconies.extend([((j + 0.14) * length, length * 0.24), ((j + 0.86) * length, length * 0.24)])
+                balconies.append(((j + 0.5) * length, length * 0.24))
+            else:
+                openings.extend([((j + t) * length, length * 0.11) for t in (0.1, 0.9)])
+                balconies.append(((j + 0.5) * length, length * 0.26))
             continue
         pier = 0.065 if compact or irregular else 0.045
         strip(0, 0.20, brick, 0)
@@ -209,10 +215,19 @@ def panels(w, plan, compact, irregular):
         strip(0.5 + pier, 0.69, brick, 0.35)
         strip(0.69, 0.80, trim, -0.34)
         strip(0.80, 1, brick, 0)
-        for t, size in ((0.046, 0.048), (0.145, 0.067), (0.38, 0.095)):
-            for v in (t, 1 - t):
-                span = warp(v + size / 2) - warp(v - size / 2)
-                openings.append(((j + warp(v)) * length, min(span * length, 0.82 * p)))
+        if compact and count == 1:
+            # Compact single-module blocks feature outer corner terraces as well as inner terraces.
+            for t, size in ((0.145, 0.067), (0.38, 0.095)):
+                for v in (t, 1 - t):
+                    span = warp(v + size / 2) - warp(v - size / 2)
+                    openings.append(((j + warp(v)) * length, min(span * length, 0.82 * p)))
+            for t in (0.055, 0.945):
+                balconies.append(((j + warp(t)) * length, max(0.095 * length, (warp(min(1.0, t + 0.05)) - warp(max(0.0, t - 0.05))) * length)))
+        else:
+            for t, size in ((0.046, 0.048), (0.145, 0.067), (0.38, 0.095)):
+                for v in (t, 1 - t):
+                    span = warp(v + size / 2) - warp(v - size / 2)
+                    openings.append(((j + warp(v)) * length, min(span * length, 0.82 * p)))
         for t in (0.255, 0.745):
             balconies.append(((j + warp(t)) * length, (warp(t + 0.054) - warp(t - 0.054)) * length))
     w.surface(brick, [], strips)

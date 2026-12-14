@@ -71,7 +71,7 @@ def skyline(g, m, rgb=None):
         rgb_below = rgb_f[np.minimum(h - 1, raw + 4), x]
         contrast = contrast | (np.linalg.norm(rgb_above - rgb_below, axis=-1) > 20)
     valid = (raw > 6) & (raw < h * 0.46) & (above > 135) & contrast
-    if valid.mean() < 0.44:
+    if valid.mean() < 0.30:
         return
     y = median_filter(np.interp(x, x[valid], raw[valid]), size=11)
     pts = cv2.approxPolyDP(np.column_stack([x, y]).astype("float32"), 6, False)[:, 0].astype(int)
@@ -301,22 +301,40 @@ def materials(w, y):
     pixels = w.rgb[w.mask]
     neutral = pixels[np.ptp(pixels, axis=1) < 32]
     base = np.percentile(neutral if len(neutral) > 100 else pixels, 91, axis=0)
-    # Measure upper-storey cladding separately from window glass and sky.
+    # Measure upper-storey and full-height chromatic cladding separately from window glass and sky.
     rows = np.arange(w.h)[:, None] - y
     upper = w.mask & (rows > 19) & (rows < 100)
-    blue = (w.rgb[:, :, 2] - w.rgb[:, :, 0] > 21) & (w.gray < 150)
+    body = w.mask & (rows > 19) & (np.arange(w.h)[:, None] < 0.90 * w.h)
+    r, g, b = w.rgb[:, :, 0], w.rgb[:, :, 1], w.rgb[:, :, 2]
+    blue = (b - r > 21) & (w.gray < 150)
     dark = (w.gray < base.mean() * 0.68) & (np.ptp(w.rgb, axis=2) < 30)
+    # Yellow-ochre extrusions (e.g. Asnom 2/126, 4/124) and red-brick walls (e.g. Sandanski 5)
+    warm = (r - b > 26) & (r > 102) & (g > 52) & (w.gray > 68)
+    # Olive/sage-green extruded bays (e.g. Sandanski 15/17/19)
+    green = (g - r > 4.5) & (g - b > 12.0) & (g > 65) & (w.gray < 195)
 
-    def fraction(mask):
-        return cv2.blur((mask & upper).sum(0).astype("float32")[None, :], (31, 1))[0] / np.maximum(
-            25, cv2.blur(upper.sum(0).astype("float32")[None, :], (31, 1))[0]
+    def fraction(mask, region=upper):
+        return cv2.blur((mask & region).sum(0).astype("float32")[None, :], (31, 1))[0] / np.maximum(
+            25, cv2.blur(region.sum(0).astype("float32")[None, :], (31, 1))[0]
         )
 
-    labels = np.where(fraction(blue) > 0.35, 2, np.where(fraction(dark) > 0.58, 1, 0))
+    labels = np.where(
+        fraction(blue) > 0.35,
+        2,
+        np.where(
+            fraction(green, body) > 0.28,
+            4,
+            np.where(
+                fraction(warm, body) > 0.34,
+                3,
+                np.where(fraction(dark) > 0.58, 1, 0),
+            ),
+        ),
+    )
     labels = median_filter(labels, size=29)
     palette = [base]
-    for mask in (dark, blue):
-        data = w.rgb[upper & mask]
+    for mask, reg in ((dark, upper), (blue, upper), (warm, body), (green, body)):
+        data = w.rgb[reg & mask]
         palette.append(np.median(data, axis=0) if len(data) else base)
     return base, labels, palette, upper
 
@@ -833,13 +851,16 @@ def paint(w, y, roof, spans, *, bay_depths=None, samples=None, contributing_ids=
     strips = []
     w.face.roof_spans = []
     for a, b in itertools.pairwise(cuts):
-        idx = labels[a]
+        idx = int(labels[a])
         depth = depths[a]
         shade = palette[idx]
-        strips.append((a, b, base, depth))
+        # Full-height chromatic bay cladding (yellow-ochre, red brick, olive green) carries down the wall strip.
+        strip_color = shade if idx in (3, 4) else base
+        strips.append((a, b, strip_color, depth))
         lo, hi, left, right = next(line for line in roof if line[0] <= a < line[1])
 
         z0, z1 = np.interp([a, b], [lo, hi], [left, right])
+        fascia_c = color(shade * 0.78) if idx == 4 else None
         w.face.roof_spans.append(
             RoofSpan(
                 u0=a / width,
@@ -851,6 +872,7 @@ def paint(w, y, roof, spans, *, bay_depths=None, samples=None, contributing_ids=
                 soffit_m=round(((left + right) / 2) * SCALE / pitch - 2) * pitch / SCALE if hanging[a] else 0,
                 offset_m=depth,
                 color_rgb=color(shade),
+                fascia_rgb=fascia_c,
                 source_camera_id=w.view.id,
             )
         )

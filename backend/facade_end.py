@@ -11,25 +11,25 @@ from .facade_relief import outline_from_profiles
 
 
 def side_candidate(w):
-    fit = skyline(w.gray, w.mask)
+    fit = skyline(w.gray, w.mask, getattr(w, "rgb", None))
     if not fit:
         return
     y, points, quality = fit
-    if quality < 0.62 or len(points) < 4:
+    if quality < 0.42 or len(points) < 3:
         return
     peak = int(np.argmin(y))
-    if not 0.16 * w.w < peak < 0.84 * w.w:
+    if not 0.14 * w.w < peak < 0.86 * w.w:
         return
-    if min(y[0], y[-1]) - y[peak] < 0.65 * SCALE or abs(y[0] - y[-1]) < 0.7 * SCALE:
+    if min(y[0], y[-1]) - y[peak] < 0.55 * SCALE:
         return
     # Ignore steep silhouettes caused by a neighboring tower.
-    if np.max(abs(y[12:] - y[:-12])) > 2 * SCALE:
+    if np.max(abs(y[12:] - y[:-12])) > 2.4 * SCALE:
         return
     spans = detect(w.gray, w.mask, y)
-    if len(spans) < 3:
+    if len(spans) < 2:
         return
     valid = w.mask & (np.arange(w.h)[:, None] > y + 19)
-    if (valid & (np.arange(w.h)[:, None] < y + 113)).sum() < w.w * 12:
+    if (valid & (np.arange(w.h)[:, None] < y + 113)).sum() < w.w * 10:
         return
     return quality, y, points, spans
 
@@ -97,7 +97,11 @@ def paint_side(w, y, spans, eave, finish, deck):
     core = shadow > 0.56
     changes = np.flatnonzero(np.diff(colored)) + 1
     cuts = [0, *changes, w.w]
-    strips = [(a, b, color if colored[a] else base, 0) for a, b in itertools.pairwise(cuts)]
+    # Blue-clad vertical end bays (e.g. Asnom 14/118, 16/134, 18/136) project outward with terraces & windows.
+    strips = [
+        (a, b, color if colored[a] else base, 0.82 if (colored[a] and (b - a) < 0.68 * w.w) else 0.0)
+        for a, b in itertools.pairwise(cuts)
+    ]
     pitch = w.h / EXTRA / w.levels
     w.height *= EXTRA
     w.surface(base, [], strips)
@@ -373,7 +377,7 @@ def join_stepped_ends(building):
         side, prev, nxt = faces[i], faces[i-1], faces[(i+1)%4]
         if (side.relief_sections or not side.pieces or side.length < 1 or
                 any(abs(p.offset_m) > .001 for p in side.pieces) or
-                any(abs(np.dot(side.normal, f.normal)) > .02 for f in (prev,nxt))):
+                any(abs(np.dot(side.normal, f.normal)) > .12 for f in (prev,nxt))):
             return
         start = max(prev.roof_spans, key=lambda s:s.u1).offset_m
         end = min(nxt.roof_spans, key=lambda s:s.u0).offset_m
