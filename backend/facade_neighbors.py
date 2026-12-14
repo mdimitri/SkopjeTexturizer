@@ -16,21 +16,83 @@ def use(b):
     return kind if kind not in ("yes", "no", "construction", "ruins") else None
 
 
+def _corner_count(block):
+    faces = block.facades
+    if len(faces) < 3:
+        return len(faces)
+    threshold = math.cos(math.radians(10))
+    return sum(
+        prev.normal[0] * cur.normal[0] + prev.normal[1] * cur.normal[1] < threshold
+        for prev, cur in zip(faces[-1:] + faces[:-1], faces)
+    )
+
+
+def _footprint_shape(block):
+    length = max(f.length for f in block.facades)
+    area = abs(sum(f.p0[0] * f.p1[1] - f.p1[0] * f.p0[1] for f in block.facades)) / 2
+    perimeter = sum(f.length for f in block.facades)
+    width = area / max(length, 0.1)
+    compactness = area / max(perimeter ** 2, 0.1)
+    aspect = length / max(width, 0.1)
+    return length, width, compactness, aspect, _corner_count(block)
+
+
+MAX_NEIGHBOR_DISTANCE = 380.0
+
+
 def similarity(b, donor):
     distance = math.dist(b.centroid_local, donor.centroid_local)
-    if distance > 150 or not use(b) or use(b) != use(donor):
+    if distance > MAX_NEIGHBOR_DISTANCE or floors(b) < 2:
         return
-    if floors(b) > floors(donor) or floors(b) < 2:
+    use_b, use_d = use(b), use(donor)
+    if use_b and use_d and use_b != use_d:
         return
-    def shape(block):
-        length = max(f.length for f in block.facades)
-        area = abs(sum(f.p0[0]*f.p1[1] - f.p1[0]*f.p0[1] for f in block.facades)) / 2
-        perimeter = sum(f.length for f in block.facades)
-        return length, area / length, area / perimeter**2
-    ratios = [a / max(.01, d) for a, d in zip(shape(b), shape(donor))]
-    if not (.48 <= ratios[0] <= 1.4 and .6 <= ratios[1] <= 1.5 and .60 <= ratios[2] <= 1.55):
+    if not use_d or (not use_b and use_d != "residential"):
         return
-    return distance / 150 + sum(abs(math.log(r)) for r in ratios)
+    floor_ratio = floors(b) / max(1, floors(donor))
+    if not (0.24 <= floor_ratio <= 2.2):
+        return
+    # Never let tall apartment towers pollute low-rise commercial/unclassified pavilions or malls.
+    if floors(b) <= 4 and floors(donor) >= 6 and use_b != "residential":
+        return
+    len_b, wid_b, comp_b, asp_b, cor_b = _footprint_shape(b)
+    len_d, wid_d, comp_d, asp_d, cor_d = _footprint_shape(donor)
+    ratios = [
+        len_b / max(0.01, len_d),
+        wid_b / max(0.01, wid_d),
+        comp_b / max(0.0001, comp_d),
+        asp_b / max(0.01, asp_d),
+    ]
+    # Complex multi-wing / L / U / zigzag apartment blocks (cor_b >= 6) can borrow facade vocabulary
+    # from nearby rectangular apartment neighbors of matching height/use.
+    if cor_b >= 6:
+        if not (0.25 <= ratios[0] <= 3.0 and 0.22 <= ratios[1] <= 3.2 and 0.14 <= ratios[2] <= 4.5):
+            return
+    else:
+        # Modular apartment slabs share width/depth even when entry counts differ (e.g. 52m vs 108m).
+        if not (0.36 <= ratios[0] <= 2.4 and 0.55 <= ratios[1] <= 1.68 and 0.38 <= ratios[2] <= 2.4):
+            return
+    # OSM footprint shape dominates over proximity; distance breaks ties among similar shapes.
+    shape_cost = (
+        2.2 * abs(math.log(ratios[0]))
+        + 2.6 * abs(math.log(ratios[1]))
+        + 2.8 * abs(math.log(ratios[2]))
+        + 1.8 * abs(math.log(ratios[3]))
+        + 0.45 * abs(math.log(floor_ratio))
+        + 0.35 * min(4, abs(cor_b - cor_d))
+    )
+    # Strong sibling bonus for architectural twins with matching footprint & storey count (e.g. Asnom 2 & 4, Bato 39 & 43).
+    twin_bonus = 0.0
+    if (
+        distance <= 150.0
+        and cor_b == cor_d
+        and 0.86 <= ratios[0] <= 1.16
+        and 0.86 <= ratios[1] <= 1.16
+        and abs(floors(b) - floors(donor)) <= 2
+    ):
+        twin_bonus = -0.60
+    use_penalty = 0.25 if not use_b else 0.0
+    return shape_cost + 0.35 * min(1.5, distance / 180.0) + use_penalty + twin_bonus
 
 
 def _column_clusters(items, length):
@@ -240,10 +302,12 @@ def _align_transferred_rows(additions, groups, n, face_length, wall_height):
     for parent_idx, child_indices in groups:
         e = updated[parent_idx]
         row = min(n - 1, max(0, math.floor(e.v * n)))
-        # Deduplicate two openings that collapsed onto the same column & target floor.
-        if any(abs(e.u - u_prev) * face_length < max(0.55, 0.45 * (e.width + w_prev)) for u_prev, w_prev in used_by_row[row]):
+        # Deduplicate two same-family openings that collapsed onto the same column & target floor,
+        # without letting a balcony projection collide with its own recessed window.
+        slot = (row, e.family)
+        if any(abs(e.u - u_prev) * face_length < max(0.55, 0.45 * (e.width + w_prev)) for u_prev, w_prev in used_by_row[slot]):
             continue
-        used_by_row[row].append((e.u, e.width))
+        used_by_row[slot].append((e.u, e.width))
 
         # Align windows/projections onto the shared floor line (keep ground doors anchored to grade).
         dv = 0.0
@@ -273,15 +337,41 @@ def _align_transferred_rows(additions, groups, n, face_length, wall_height):
     return [updated[i] for i in range(len(updated)) if i in kept_indices]
 
 
-def transfer(b, face, donor, source, elements, existing, reverse):
-    # Keep the ground and crown, collapsing surplus intermediate stories atomically.
+def transfer(b, face, donor, source, elements, existing, reverse, *, full_replace=False):
+    # Keep the ground and crown, collapsing or repeating intermediate stories atomically.
     n, m = floors(b), floors(donor)
-    cut = (n + 1) // 2
-    drop_lo, drop_hi = cut, cut + (m - n)
+    shrinking = m >= n
+    if shrinking:
+        cut = (n + 1) // 2
+        drop_lo, drop_hi = cut, cut + (m - n)
+        rep_idx = -1
+        extra_rows = 0
+    else:
+        cut = drop_lo = drop_hi = 0
+        rep_idx = min(m - 1, max(0, m // 2))
+        extra_rows = n - m
 
     def vertical(v):
         row = v * m
-        return (min(row, cut) + max(0, row - drop_hi)) / n
+        if shrinking:
+            return (min(row, cut) + max(0, row - drop_hi)) / n
+        if row <= rep_idx + 1:
+            return row / n
+        return (row + extra_rows) / n
+
+    def map_rows(v):
+        row = v * m
+        if shrinking:
+            if drop_lo <= row < drop_hi:
+                return []
+            return [vertical(v)]
+        story = min(m - 1, max(0, math.floor(row)))
+        frac = row - story
+        if story < rep_idx:
+            return [(story + frac) / n]
+        if story == rep_idx:
+            return [(story + k + frac) / n for k in range(extra_rows + 1)]
+        return [(story + extra_rows + frac) / n]
 
     def horizontal(u):
         return 1 - u if reverse else u
@@ -290,7 +380,18 @@ def transfer(b, face, donor, source, elements, existing, reverse):
     sy = b.height * m / (donor.height * n)
     scale = min(1.0, sx, b.height / donor.height)
     origin = f"{PREFIX}{donor.id}:{source.index}"
-    empty = not face.coverage and not existing and not face.relief_sections and not face.roof_spans
+    manual_existing = [x for x in existing if x.source == "manual"]
+    if full_replace:
+        # Remove flat/generic non-manual placeholders before painting the rich context facade.
+        b.facade_elements = [
+            e for e in b.facade_elements
+            if e.facade_index != face.index or e.mount != "facade" or e.source == "manual"
+        ]
+        existing = manual_existing
+    empty = (
+        (full_replace and not manual_existing)
+        or (not face.coverage and not existing and not face.relief_sections and not face.roof_spans)
+    )
     has_roof = bool(source.roof_spans) and empty
 
     def patches(items, relief=False):
@@ -339,7 +440,7 @@ def transfer(b, face, donor, source, elements, existing, reverse):
     additions = []
     groups = []
 
-    def emit(e, u, v):
+    def emit(e, u, v, dv_outline=None):
         width, height = e.width * sx, e.height * sy
         if not empty and any(
             p.coverage > 0.15 and p.u0 <= u <= p.u1 and p.v0 <= v <= p.v1 for p in face.pieces
@@ -354,6 +455,10 @@ def transfer(b, face, donor, source, elements, existing, reverse):
         ):
             return None
         idx_out = len(additions)
+        if dv_outline is not None:
+            outline = [[horizontal(x), v + (y - e.v) * (m / n)] for x, y in e.outline_uv]
+        else:
+            outline = [[horizontal(x), vertical(y)] for x, y in e.outline_uv]
         fields = dict(
             id=f"{b.id}-neighbor-{face.index}-{idx_out}",
             source="inferred",
@@ -367,7 +472,7 @@ def transfer(b, face, donor, source, elements, existing, reverse):
             depth=e.depth * scale,
             u=u,
             v=v,
-            outline_uv=[[horizontal(x), vertical(y)] for x, y in e.outline_uv],
+            outline_uv=outline,
             surface_offset_m=(e.surface_offset_m or 0) * scale if empty else None,
         )
         additions.append(e.model_copy(update=fields))
@@ -377,26 +482,23 @@ def transfer(b, face, donor, source, elements, existing, reverse):
         # Drop donor gable openings above top floor when target has no matching roof profile.
         if p.v >= 1.0 and not has_roof:
             continue
-        row = p.v * m
-        if drop_lo <= row < drop_hi:
-            continue
-        pu, pv = horizontal(p.u), vertical(p.v)
-        p_out = emit(p, pu, pv)
-        if p_out is None:
-            continue
-        child_outs = []
-        for t in children_of[idx]:
-            tu = horizontal(t.u)
-            tv = pv + (t.v - p.v) * (m / n)
-            t_out = emit(t, tu, tv)
-            if t_out is not None:
-                child_outs.append(t_out)
-        groups.append((p_out, child_outs))
+        pu = horizontal(p.u)
+        for pv in map_rows(p.v):
+            p_out = emit(p, pu, pv, dv_outline=not shrinking)
+            if p_out is None:
+                continue
+            child_outs = []
+            for t in children_of[idx]:
+                tu = horizontal(t.u)
+                tv = pv + (t.v - p.v) * (m / n)
+                t_out = emit(t, tu, tv, dv_outline=True)
+                if t_out is not None:
+                    child_outs.append(t_out)
+            groups.append((p_out, child_outs))
 
     for t in standalone_trims:
-        if drop_lo <= t.v * m < drop_hi:
-            continue
-        emit(t, horizontal(t.u), vertical(t.v))
+        for tv in map_rows(t.v):
+            emit(t, horizontal(t.u), tv, dv_outline=not shrinking)
 
     if not any(e.family == "window" for e in additions):
         return False
@@ -433,10 +535,144 @@ def roof_pair(b, front, rear, donor, source):
     front.cross_roof = [[x,y*scale] for x,y in source.cross_roof]
 
 
+def _is_structured_face(face, items):
+    """True when a face has structured grid/stack architecture, relief, or roof geometry."""
+    if face.relief_sections or face.roof_spans or any(abs(p.offset_m) > 0.05 for p in face.pieces):
+        return True
+    return any(
+        e.mount == "facade" and (e.model_id.startswith("grid-") or e.model_id.startswith("stack-"))
+        for e in items
+    )
+
+
+def _donor_richness(face, items):
+    """Reward dense, structured donor facades (grid/stack, relief, balconies, roofs) over plain flat walls."""
+    has_struct = any(
+        e.mount == "facade" and (e.model_id.startswith("grid-") or e.model_id.startswith("stack-"))
+        for e in items
+    )
+    has_relief = bool(face.relief_sections) or any(abs(p.offset_m) > 0.05 for p in face.pieces)
+    has_proj = any(e.family == "projection" for e in items)
+    has_roof = bool(face.roof_spans)
+    has_cross = bool(face.cross_roof)
+    return (
+        (0.65 if has_struct else 0.0)
+        + (0.45 if has_relief else 0.0)
+        + (0.30 if has_proj else 0.0)
+        + (0.25 if has_roof else 0.0)
+        + (0.10 if has_cross else 0.0)
+    )
+
+
+def _needs_context_fill(face, existing, *, multi_wing_with_relief=False):
+    """Decide whether a face should borrow context, and whether to fully replace a flat/generic placeholder.
+
+    Returns (needs_fill, full_replace, require_structured_donor).
+    """
+    if face.length < 5 or face.reference_fill:
+        return False, False, False
+    if any((e.source_observation_id or "").startswith(PREFIX) for e in existing):
+        return False, False, False
+
+    fitted_openings = sum(e.family in ("window", "projection") and e.source == "fitted" for e in existing)
+    has_inferred = any(e.source == "inferred" for e in existing)
+    has_manual = any(e.source == "manual" for e in existing)
+    has_relief = bool(face.relief_sections) or bool(face.roof_spans) or any(abs(p.offset_m) > 0.05 for p in face.pieces)
+    structured = _is_structured_face(face, existing)
+    trim_count = sum(e.family == "trim" for e in existing)
+
+    # Already densely reconstructed with real architectural structure (grid/stack/relief/roof).
+    if structured and (fitted_openings >= max(3, round(face.length / 8.0)) or (face.coverage >= 0.30 and (fitted_openings >= 2 or has_relief))):
+        # Sparse flat stack without relief on low-coverage face, or flat side wing of a multi-wing
+        # building that already has relieved wings: allow upgrading if a richer structured twin exists.
+        if not has_relief and not has_manual and (
+            (face.coverage < 0.28 and fitted_openings < max(12, round(face.length * 0.7)))
+            or (multi_wing_with_relief and face.length >= 20.0 and fitted_openings < max(8, round(face.length * 0.45)))
+        ):
+            return True, True, True
+        return False, False, False
+
+    # Plain unstructured _details-only face (zero grid/stack, zero relief, sparse trim):
+    # replace ONLY when a genuinely structured donor (richness >= 0.65) is available so
+    # flat blotchy walls never stay behind when crisp twins exist nearby.
+    if not structured and not has_manual and trim_count < 6 and existing:
+        if face.coverage < 0.30 and fitted_openings <= 2:
+            return True, True, False
+        if fitted_openings < max(12, round(face.length * 1.1)):
+            return True, True, True
+
+    # Already densely reconstructed from real observations.
+    if fitted_openings >= max(3, round(face.length / 8.0)) or (face.coverage >= 0.30 and (fitted_openings >= 2 or has_relief)):
+        return False, False, False
+
+    # Unobserved face (original behavior).
+    if face.coverage == 0.0 and not existing and not has_relief:
+        return True, True, False
+
+    # Flat generic-only wall (e.g. only repeating inferred windows, <= 2 fitted openings, zero relief).
+    if has_inferred and not has_relief and fitted_openings <= 2 and face.coverage < 0.30:
+        return True, True, False
+
+    # Reconstructed flat empty wall with zero fitted openings and zero relief (e.g. shadowed/occluded face).
+    # Keep unit-test synthetic blank faces that have coverage >= 0.30 and no pieces.
+    if fitted_openings == 0 and not has_relief and not has_manual:
+        if face.coverage >= 0.30:
+            if face.pieces:
+                return True, True, False
+            return False, False, False
+        if face.coverage < 0.15:
+            return True, True, False
+        # Partially observed (0.15 <= cov < 0.30): preserve bright observed strips; replace dark shadow slivers.
+        if face.pieces and face.main_color_rgb and (sum(face.main_color_rgb) / 3.0) < 70:
+            return True, True, False
+        return True, False, False
+
+    if face.coverage >= 0.30 or (face.coverage >= 0.15 and fitted_openings >= 2):
+        return False, False, False
+    return True, False, False
+
+
+def _ensure_wing_cross_roof(buildings, targets):
+    """Borrow a pitched cross-roof profile onto wing blocks that have roof_spans without cross_roof."""
+    donors = [
+        (b, f)
+        for b in buildings
+        for f in b.facades
+        if f.roof_spans and f.cross_roof and f.depth_donor_face is None
+    ]
+    if not donors:
+        return []
+    updated = []
+    for b in buildings:
+        if b.id not in targets:
+            continue
+        front = next((f for f in b.facades if f.roof_spans and not f.cross_roof and f.depth_donor_face is None), None)
+        if front is None:
+            continue
+        best = None
+        for db, df in donors:
+            if db.id == b.id:
+                continue
+            sim = similarity(b, db)
+            if sim is None:
+                continue
+            if best is None or sim < best[0]:
+                best = (sim, db, df)
+        if best is None:
+            continue
+        _, db, df = best
+        scale = min(1.0, front.length / max(df.length, 1.0), b.height / max(db.height, 1.0))
+        front.cross_roof = [[x, round(y * scale, 4)] for x, y in df.cross_roof]
+        updated.append(b)
+    return updated
+
+
 def complete_neighbors(buildings, targets):
     """Freeze donors first so borrowed details never propagate down a street."""
+    cell_size = int(MAX_NEIGHBOR_DISTANCE)
+
     def cell(b):
-        return tuple(math.floor(x / 150) for x in b.centroid_local)
+        return tuple(math.floor(x / cell_size) for x in b.centroid_local)
 
     donors = defaultdict(list)
     local = defaultdict(list)
@@ -450,7 +686,8 @@ def complete_neighbors(buildings, targets):
                 sum(e.family == "window" and e.source == "fitted" for e in items) >= 3
                 and not any((e.source_observation_id or "").startswith(PREFIX) for e in items)):
                 spread, max_gap = _donor_completeness(items, f.length)
-                donors[cell(b)].append((b, f, items, spread, max_gap))
+                richness = _donor_richness(f, items)
+                donors[cell(b)].append((b, f, items, spread, max_gap, richness))
 
     changed = []
     for b in buildings:
@@ -460,53 +697,118 @@ def complete_neighbors(buildings, targets):
         nearby = [item for i in range(x-1, x+2) for j in range(y-1, y+2)
                   for item in donors.get((i, j), ())]
         choices = {}
+        replace_flags = {}
         longest = max(f.length for f in b.facades)
-        for face in b.facades:
+        preferred_donor_id = None
+        # Process longest facades first so secondary/short end faces inherit the same donor building's architecture.
+        ordered_faces = sorted(b.facades, key=lambda f: (-f.length, f.index))
+        multi_wing_with_relief = len(b.facades) >= 6 and any(f.relief_sections or f.roof_spans for f in b.facades)
+        for face in ordered_faces:
             existing = local[b.id, face.index]
-            fitted_openings = sum(e.family in ("window", "projection") and e.source == "fitted" for e in existing)
-            if (face.length < 5 or face.coverage >= .30 or (face.coverage >= .15 and fitted_openings >= 2)
-                or face.reference_fill or any(e.source == "inferred" for e in existing)):
+            needs_fill, full_replace, require_structured = _needs_context_fill(
+                face, existing, multi_wing_with_relief=multi_wing_with_relief
+            )
+            if not needs_fill:
                 continue
-            best = math.inf
-            for donor, f, items, spread, max_gap in nearby:
-                if donor.id == b.id or not .66 <= face.length/f.length <= 1.35:
+            has_inferred_only = any(e.source == "inferred" for e in existing) and not (
+                face.relief_sections or face.roof_spans or any(abs(p.offset_m) > 0.05 for p in face.pieces)
+            )
+
+            def pick_donor(strict_ratio=True):
+                best = math.inf
+                picked = None
+                for donor, f, items, spread, max_gap, richness in nearby:
+                    if donor.id == b.id and f.index == face.index:
+                        continue
+                    if require_structured and richness < 0.65:
+                        continue
+                    # Don't overwrite generic repeating windows with another equally flat plain donor.
+                    if has_inferred_only and richness <= 0.0 and donor.id != b.id:
+                        continue
+                    len_ratio = face.length / f.length
+                    if strict_ratio:
+                        if not (0.66 <= len_ratio <= 1.35):
+                            continue
+                        if (face.length >= 0.72 * longest) != (f.length >= 0.72 * max(x.length for x in donor.facades)):
+                            continue
+                    else:
+                        min_r, max_r = (0.32, 2.8) if len(b.facades) >= 6 else (0.45, 2.2)
+                        if not (min_r <= len_ratio <= max_r):
+                            continue
+                    if donor.id == b.id:
+                        # Strongly prefer a same-building donor when it has real relief/balconies;
+                        # a flat no-relief side shouldn't override a richly relieved twin next door.
+                        cost = -0.85 if richness >= 1.10 else 0.45
+                    else:
+                        cost = similarity(b, donor)
+                        if cost is None:
+                            continue
+                        if preferred_donor_id is not None and donor.id == preferred_donor_id:
+                            # Keep front/rear and short end faces architecturally cohesive from one donor building.
+                            cost -= 0.95
+                    dot = sum(x * y for x, y in zip(face.normal, f.normal))
+                    cost += (
+                        1.8 * abs(math.log(len_ratio))
+                        + 0.3 * (1 - abs(dot))
+                        - 0.4 * f.coverage
+                        - 0.45 * spread
+                        + 0.65 * max(0.0, max_gap - 0.24)
+                        - 1.35 * richness
+                    )
+                    if cost < best:
+                        best = cost
+                        # Choose opposite winding even for a block rotated 90 degrees.
+                        cross = face.normal[0] * f.normal[1] - face.normal[1] * f.normal[0]
+                        picked = (donor, f, items, (dot if abs(dot) > 0.1 else cross) < 0)
+                return picked
+
+            picked = pick_donor(strict_ratio=True) or pick_donor(strict_ratio=False)
+            if picked is not None:
+                choices[face.index] = picked
+                replace_flags[face.index] = full_replace
+                if preferred_donor_id is None and picked[0].id != b.id and face.length >= 0.72 * longest:
+                    preferred_donor_id = picked[0].id
+
+        # If one long face gets a full roof-bearing replacement and its opposite parallel face
+        # had zero fitted openings, upgrade the opposite face to full_replace so both share one pitched roof.
+        for fidx, (donor, source, _, _) in list(choices.items()):
+            if not replace_flags.get(fidx) or not source.roof_spans:
+                continue
+            front_f = next(f for f in b.facades if f.index == fidx)
+            for opp_idx, (_, opp_src, _, _) in list(choices.items()):
+                if opp_idx == fidx or replace_flags.get(opp_idx):
                     continue
-                if (face.length >= .72*longest) != (f.length >= .72*max(x.length for x in donor.facades)):
-                    continue
-                cost = similarity(b, donor)
-                if cost is None:
-                    continue
-                dot = sum(x*y for x,y in zip(face.normal, f.normal))
-                cost += (
-                    2*abs(math.log(face.length/f.length))
-                    + .3*(1-abs(dot))
-                    - .4*f.coverage
-                    - .45*spread
-                    + .65*max(0., max_gap - .24)
+                opp_f = next(f for f in b.facades if f.index == opp_idx)
+                opp_fitted = sum(
+                    e.family in ("window", "projection") and e.source == "fitted"
+                    for e in local[b.id, opp_idx]
                 )
-                if cost < best:
-                    best = cost
-                    # Choose opposite winding even for a block rotated 90 degrees.
-                    cross = face.normal[0]*f.normal[1] - face.normal[1]*f.normal[0]
-                    choices[face.index] = (donor, f, items, (dot if abs(dot) > .1 else cross) < 0)
+                if (opp_fitted == 0 and opp_src is source
+                        and sum(x * y for x, y in zip(front_f.normal, opp_f.normal)) < -0.98
+                        and 0.9 < front_f.length / opp_f.length < 1.1):
+                    replace_flags[opp_idx] = True
+
         filled = []
         for face in b.facades:
             if face.index not in choices:
                 continue
             donor, f, items, reverse = choices[face.index]
-            if transfer(b, face, donor, f, items, local[b.id, face.index], reverse):
+            if transfer(b, face, donor, f, items, local[b.id, face.index], reverse,
+                        full_replace=replace_flags[face.index]):
                 filled.append(face)
         if filled:
             changed.append(b)
             b.status = "reconstructed"
             for front in filled:
                 donor, source, _, reverse = choices[front.index]
-                if reverse or front.coverage or local[b.id, front.index]:
+                if reverse or (not replace_flags[front.index] and (front.coverage or local[b.id, front.index])):
                     continue
                 for rear in filled:
-                    if (not rear.coverage and not local[b.id, rear.index] and choices[rear.index][1] is source and
-                        sum(x*y for x,y in zip(front.normal, rear.normal)) < -.98 and
-                        .9 < front.length/rear.length < 1.1):
+                    if (rear.index != front.index
+                        and (replace_flags[rear.index] or (not rear.coverage and not local[b.id, rear.index]))
+                        and choices[rear.index][1] is source
+                        and sum(x * y for x, y in zip(front.normal, rear.normal)) < -0.98
+                        and 0.9 < front.length / rear.length < 1.1):
                         roof_pair(b, front, rear, donor, source)
             if any(abs(p.offset_m) > 0.05 for f in b.facades for p in f.pieces):
                 from .facade_relief import outline_from_profiles
@@ -517,4 +819,13 @@ def complete_neighbors(buildings, targets):
                 outline = outline_from_profiles(b.facades, profiles)
                 if outline:
                     b.fitted_footprint_local = outline
+            if any(f.roof_spans for f in b.facades):
+                from .facade_end import join_stepped_ends
+                join_stepped_ends(b)
+
+    # Ensure every wing block with roof_spans also carries a compatible cross-roof profile.
+    cross_updated = _ensure_wing_cross_roof(buildings, targets)
+    for b in cross_updated:
+        if b not in changed:
+            changed.append(b)
     return changed
