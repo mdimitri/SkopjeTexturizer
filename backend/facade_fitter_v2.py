@@ -426,14 +426,14 @@ def _align_and_fuse_views(
         max_dx = min(max(2, int(round(0.55 * px_x))), max(2, w // 12))
         max_dy = min(max(2, int(round(0.40 * px_y))), max(2, h // 12))
 
-        if os.environ.get("V2_REG", "1") != "0":
+        if os.environ.get("V2_REG", "0") != "0":
             from .facade_registration_v2 import register_views
             aligned_rgb, aligned_w, reg_T, _ = register_views(aligned_rgb, aligned_w, wall_width_m, wall_height_m)
             if transforms_out is not None:
                 transforms_out[:] = [np.asarray(t, dtype=np.float64) for t in reg_T]
             anchor_mask = aligned_w[anchor_idx] > 0
         for i in range(n_views):
-            if i == anchor_idx or os.environ.get("V2_REG", "1") != "0":
+            if i == anchor_idx or os.environ.get("V2_REG", "0") != "0":
                 continue
             other_mask = aligned_w[i] > 0
             if not other_mask.any():
