@@ -24,6 +24,7 @@ Everything is deterministic and runs on CPU at a capped working resolution.
 from __future__ import annotations
 
 import math
+import os
 
 import cv2
 import numpy as np
@@ -38,7 +39,7 @@ MIN_OVERLAP_FRAC = 0.04        # of the smaller valid area, for a correlation to
 REJECT_NCC = 0.12
 DOWNWEIGHT_NCC = 0.25
 JUDGE_OVERLAP = 0.12           # fraction of the view that must overlap the reference to judge it
-MODEL_MARGIN = {"euclid": 0.012, "affine": 0.02, "homography": 0.02}
+MODEL_MARGIN = {"scale": 0.025, "euclid": 0.012, "affine": 0.02, "homography": 0.05}
 MAX_ROT_DEG = 5.0
 SCALE_RANGE = (0.88, 1.14)
 MAX_SHEAR = 0.06
@@ -248,7 +249,13 @@ def _escalate(ref_e, ref_m, src_e, src_m, t, max_shift_px):
     best_T, name = T, "translation"
     best = _score(ref_e, ref_m, cv2.warpPerspective(src_e, T, shape[::-1]),
                   ref_m & (cv2.warpPerspective(src_m.astype(np.uint8), T, shape[::-1], flags=cv2.INTER_NEAREST) > 0))[0]
-    chain = [("euclid", cv2.MOTION_EUCLIDEAN), ("affine", cv2.MOTION_AFFINE), ("homography", cv2.MOTION_HOMOGRAPHY)]
+    mode = os.environ.get("V2_REG_MODELS", "scale")
+    if mode == "translation":
+        return best_T, name, best
+    if mode == "scale":  # rectified wall plane: translation + uniform scale only
+        chain = [("scale", cv2.MOTION_AFFINE)]
+    else:
+        chain = [("euclid", cv2.MOTION_EUCLIDEAN), ("affine", cv2.MOTION_AFFINE), ("homography", cv2.MOTION_HOMOGRAPHY)]
     for label, motion in chain:
         if label == "homography" and name != "affine":
             break
@@ -258,6 +265,11 @@ def _escalate(ref_e, ref_m, src_e, src_m, t, max_shift_px):
             continue
         cand = np.linalg.inv(W)
         cand /= cand[2, 2]
+        if label == "scale":
+            sc_ = float(math.sqrt(max(np.linalg.det(cand[:2, :2]), 1e-6)))
+            ctr = np.array([shape[1] / 2.0, shape[0] / 2.0, 1.0])
+            c2 = (cand @ ctr)[:2]
+            cand = np.array([[sc_, 0, c2[0] - sc_ * ctr[0]], [0, sc_, c2[1] - sc_ * ctr[1]], [0, 0, 1.0]])
         if not _sane(cand, shape, max_shift_px):
             continue
         w_e = cv2.warpPerspective(src_e, cand, shape[::-1])
@@ -283,24 +295,49 @@ def _register_pair(ref_pyr, src_pyr0, work_ppm, shape, max_shift_m, allow_escala
     rx = int(min(max(2, round(max_shift_m * ppm_c)), 0.4 * cw))
     ry = int(min(max(2, round(max_shift_m * ppm_c)), 0.4 * ch))
     min_ov = max(24.0, MIN_OVERLAP_FRAC * min(int(cm.sum()), int(sm.sum())))
-    ncc, _ = _masked_ncc_map(cv2.GaussianBlur(ce, (0, 0), 0.8), cm, cv2.GaussianBlur(se, (0, 0), 0.8), sm, rx, ry, min_ov)
+    ncc, _ = _masked_ncc_map(ce, cm, se, sm, rx, ry, min_ov)
     dx, dy, sc, zero = _best_shift(ncc, rx, ry)
     confident = sc >= SEARCH_GATE and sc >= zero + SEARCH_MARGIN
+    starts = [np.zeros(2)]
     if confident:
-        t = np.array([dx, dy])
-    # refine through the finer levels
-    for lev in range(n_lev - 2, -1, -1):
-        t = t * 2.0
-        re, rm = ref_pyr[lev]
-        se, sm = src_pyr0[lev]
-        r = 2
-        for _ in range(2 if lev == 0 else 1):
-            s_sh, m_sh = _shift_img(se, t[0], t[1]), _shift_mask(sm, t[0], t[1])
-            ncc, _ = _masked_ncc_map(cv2.GaussianBlur(re, (0, 0), 0.8), rm, cv2.GaussianBlur(s_sh, (0, 0), 0.8), m_sh,
-                                     r, r, max(24.0, MIN_OVERLAP_FRAC * min(int(rm.sum()), int(m_sh.sum()))))
-            ddx, ddy, s2, z2 = _best_shift(ncc, r, r, reg=0.0)
-            if s2 > z2 and s2 > 0.05:
-                t = t + np.array([ddx, ddy])
+        starts = [np.array([dx, dy])]
+        # a few runner-up peaks: coarse NCC can prefer a spurious peak (repetitive structure, scale residue)
+        work = ncc.copy()
+        yy, xx = np.mgrid[-ry:ry + 1, -rx:rx + 1]
+        work[(np.abs(xx - dx) <= 2.5) & (np.abs(yy - dy) <= 2.5)] = -1.0
+        for _ in range(2):
+            iy, ix = np.unravel_index(int(np.argmax(work)), work.shape)
+            if work[iy, ix] < max(SEARCH_GATE, sc - 0.12):
+                break
+            starts.append(np.array([float(ix - rx), float(iy - ry)]))
+            work[(np.abs(xx - (ix - rx)) <= 2.5) & (np.abs(yy - (iy - ry)) <= 2.5)] = -1.0
+
+    def refine(t):
+        for lev in range(n_lev - 2, -1, -1):
+            t = t * 2.0
+            re, rm = ref_pyr[lev]
+            se, sm = src_pyr0[lev]
+            r = 2
+            for _ in range(2 if lev == 0 else 1):
+                s_sh, m_sh = _shift_img(se, t[0], t[1]), _shift_mask(sm, t[0], t[1])
+                ncc, _ = _masked_ncc_map(cv2.GaussianBlur(re, (0, 0), 0.8), rm, cv2.GaussianBlur(s_sh, (0, 0), 0.8), m_sh,
+                                         r, r, max(24.0, MIN_OVERLAP_FRAC * min(int(rm.sum()), int(m_sh.sum()))))
+                ddx, ddy, s2, z2 = _best_shift(ncc, r, r, reg=0.0)
+                if s2 > z2 and s2 > 0.05:
+                    t = t + np.array([ddx, ddy])
+        return t
+
+    if len(starts) == 1:
+        t = refine(starts[0])
+    else:
+        best_sc, t = -2.0, starts[0]
+        e0, m0 = ref_pyr[0]
+        for st in starts:
+            cand = refine(st)
+            s0 = _score(e0, m0, _shift_img(src_pyr0[0][0], cand[0], cand[1]),
+                        m0 & _shift_mask(src_pyr0[0][1], cand[0], cand[1]))[0]
+            if s0 > best_sc:
+                best_sc, t = s0, cand
     max_px = (max_shift_m * work_ppm + 2, max_shift_m * work_ppm + 2)
     T = np.array([[1, 0, t[0]], [0, 1, t[1]], [0, 0, 1.0]])
     model = "translation"
@@ -451,13 +488,21 @@ def register_views(rgb_stack, weight_stack, wall_width_m, wall_height_m, max_shi
             rec.update(model="identity", ncc_after=float(n_before))
             n_after = n_before
             final_w[i] = (edges[i], masks[i])
-        judged = ov_frac >= JUDGE_OVERLAP
+        ov_id = ov_b / float(view_px)
+        if ov_id > 0 and ov_frac < 0.6 * ov_id:  # moved mostly out of the overlap: the fit rests on a sliver
+            n_after = n_after * ov_frac / (0.6 * ov_id)
+        judged = max(ov_frac, ov_id) >= JUDGE_OVERLAP
         rec["quality"] = float(max(0.0, n_after) * min(1.0, ov_frac / 0.25)) if judged else 0.0
         if judged and n_after < REJECT_NCC:
-            rec["rejected"] = True
-            rec["downweight"] = 0.0
+            if os.environ.get("V2_REG_REJECT", "soft") == "hard" and n >= 4:
+                rec["rejected"] = True
+                rec["downweight"] = 0.0
+            else:  # conservative: keep the view at reduced weight, never delete coverage
+                rec["downweight"] = 0.3
         elif judged and n_after < DOWNWEIGHT_NCC:
             rec["downweight"] = float(np.clip(n_after / DOWNWEIGHT_NCC, 0.3, 1.0))
+        if rec["downweight"] < 1.0 and n <= 3:
+            rec["downweight"] = max(rec["downweight"], 0.6)  # too few views to judge
 
     # ---- apply to the full-resolution stacks
     for i in range(n):

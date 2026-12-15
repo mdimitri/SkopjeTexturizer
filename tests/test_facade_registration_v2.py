@@ -1,7 +1,9 @@
 """Synthetic recovery tests for the v2 multiscale view registration."""
 from __future__ import annotations
 
+import os
 import unittest
+from unittest import mock
 
 import cv2
 import numpy as np
@@ -47,6 +49,7 @@ def _residual(T, G):
 
 
 class RegistrationTests(unittest.TestCase):
+    @mock.patch.dict(os.environ, {"V2_REG_MODELS": "full"})
     def test_recovers_shift_scale_rotation(self):
         base = _wall()
         Gs = [np.eye(3), _affine(dx=37, dy=-12), _affine(dx=-6, dy=5, scale=1.015, rot_deg=0.8),
@@ -69,6 +72,30 @@ class RegistrationTests(unittest.TestCase):
         again = warp_with_transform(rgb[1], Ts[1], (H, W), cv2.INTER_CUBIC)
         self.assertTrue(np.array_equal(again, out_rgb[1]))
 
+    def test_scale_mode_recovers_shift_and_scale(self):
+        base = _wall()
+        Gs = [np.eye(3), _affine(dx=30, dy=-9), _affine(dx=-8, dy=5, scale=1.015)]
+        views = [_view(base, G) for G in Gs]
+        rgb = np.stack([v[0] for v in views])
+        w = np.stack([v[1] for v in views])
+        w[0] *= 1.5
+        _, _, Ts, _ = register_views(rgb, w, W / PPM, H / PPM)
+        for i in (1, 2):
+            self.assertLess(_residual(Ts[i], Gs[i]), 1.5)
+
+    @mock.patch.dict(os.environ, {"V2_REG_REJECT": "hard"})
+    def test_unrelated_view_hard_reject_needs_four_views(self):
+        base = _wall()
+        rng = np.random.default_rng(5)
+        junk = cv2.GaussianBlur(rng.random((H, W)).astype(np.float32), (0, 0), 2.0)
+        junk = np.repeat((junk * 255 / junk.max()).astype(np.uint8)[..., None], 3, axis=2)
+        vs = [_view(base, G) for G in (np.eye(3), _affine(dx=12, dy=3), _affine(dx=-9, dy=6))]
+        rgb = np.stack([v[0] for v in vs] + [junk])
+        w = np.stack([vs[0][1] * 1.5, vs[1][1], vs[2][1], np.ones((H, W), np.float32)])
+        _, out_w, _, info = register_views(rgb, w, W / PPM, H / PPM)
+        self.assertTrue(info["views"][3]["rejected"])
+        self.assertEqual(float(out_w[3].max()), 0.0)
+
     def test_unrelated_view_is_rejected_and_anchor_untouched(self):
         base = _wall()
         rng = np.random.default_rng(11)
@@ -79,8 +106,9 @@ class RegistrationTests(unittest.TestCase):
         rgb = np.stack([a[0], b[0], junk])
         w = np.stack([a[1] * 1.5, b[1], np.ones((H, W), np.float32)])
         out_rgb, out_w, Ts, info = register_views(rgb, w, W / PPM, H / PPM)
-        self.assertTrue(info["views"][2]["rejected"])
-        self.assertEqual(float(out_w[2].max()), 0.0)
+        self.assertFalse(info["views"][2]["rejected"])  # conservative: only 3 views, never deleted
+        self.assertLess(info["views"][2]["downweight"], 1.0)
+        self.assertLess(float(out_w[2].max()), 1.0)
         self.assertFalse(info["views"][1]["rejected"])
         self.assertTrue(np.array_equal(out_rgb[info["anchor"]], rgb[info["anchor"]]))
 
