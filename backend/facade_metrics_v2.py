@@ -162,7 +162,7 @@ def refine_volume_heights(building, cameras, building_masks=None, steps=(2.0, 1.
                               max(32, int(params["height"] * scale))), interpolation=cv2.INTER_NEAREST) > 0
         else:
             from .config import MASKS_DIR
-            m = cv2.imread(str(MASKS_DIR / f"{cid}.png"), cv2.IMREAD_GRAYSCALE)
+            m = cv2.imread(str(MASKS_DIR / f"{cid}_mask.png"), cv2.IMREAD_GRAYSCALE)
             if m is None:
                 continue
             mask = cv2.resize(m, (max(32, int(params["width"] * scale)), max(32, int(params["height"] * scale))),
@@ -197,3 +197,22 @@ def refine_volume_heights(building, cameras, building_masks=None, steps=(2.0, 1.
     for v, t in zip(vols, best_tops):
         v.top_m = round(t, 3)
     return float(start), float(best)
+
+
+def volume_silhouette_score(building, cameras, scale=0.4):
+    """Mean IoU of the v2 volume union against building masks, gated like refine_volume_heights."""
+    from .config import MASKS_DIR
+    scores = []
+    for cid in building.observing_camera_ids:
+        cam = cameras.get(cid)
+        m = cv2.imread(str(MASKS_DIR / f"{cid}_mask.png"), cv2.IMREAD_GRAYSCALE) if cam else None
+        if m is None or not building.v2_volumes:
+            continue
+        params = effective_camera_params(cam)
+        size = (max(32, int(params["width"] * scale)), max(32, int(params["height"] * scale)))
+        mask = cv2.resize(m, size, interpolation=cv2.INTER_NEAREST) > 127
+        tall = [max(v.top_m for v in building.v2_volumes) + 6.0] * len(building.v2_volumes)
+        region = cv2.dilate(volumes_silhouette(building, params, scale, tall).astype(np.uint8),
+                            np.ones((9, 9), np.uint8)) > 0
+        scores.append(silhouette_iou(volumes_silhouette(building, params, scale), mask & region))
+    return float(np.mean(scores)) if scores else float("nan")
