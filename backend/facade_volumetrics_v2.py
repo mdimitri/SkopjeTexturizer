@@ -232,10 +232,10 @@ def estimate_volumetric_relief_v2(
     """Estimate 2D (u, v) volumetric facade relief sections from stereo + monocular depth.
 
     Detects:
-    - Vertical projecting risalits / balcony towers & recessed stairwells (Novo Lisice, Kenef, Zeleni)
-    - Cantilevered upper-floor projecting towers / wings (Asnom Kuli)
-    - Stepped horizontal pyramid setbacks across floor tiers (Vlae Piramidi)
-    - Recessed ground-floor arcades / colonnades (Vlae Piramidi, Zeleni)
+    - Vertical projecting risalits / balcony towers & recessed stairwells
+    - Cantilevered upper-floor projecting towers / wings
+    - Stepped horizontal pyramid setbacks across floor tiers
+    - Recessed ground-floor arcades / colonnades
     Returns a clean, non-overlapping list of `FacadeReliefSection` objects (empty if wall is truly flat).
     """
     H, W = vis_mask.shape

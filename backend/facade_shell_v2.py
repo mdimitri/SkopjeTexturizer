@@ -88,7 +88,7 @@ def reconstruct_building_volumes(b, ortho=True):
     """Decompose a single OSM footprint into multi-height 2D BuildingVolume sub-prisms.
 
     Combines orthogonal skyline bands (primary + perpendicular facades) with PolyFit-style
-    storey-plane snapping so stepped pyramids (Vlae), twin-wing towers (Asnom), and L-blocks
+    storey-plane snapping so stepped pyramids, twin-wing towers, and L-blocks
     produce distinct intersecting 3D volumes with exposed horizontal terrace decks.
     """
     from .models import BuildingVolume
