@@ -2377,6 +2377,45 @@ def _transfer_unobserved_facades(
                 if sc > best_score:
                     best_score, donor, mirror_u = sc, cand, False
 
+        if donor is None and target.coverage < 0.14 and observed_faces:
+            # Scale-invariant fallback: tile the best-observed face's physical bay module across a hidden
+            # wall of any length or orientation, keeping window widths in metres. Marked inferred.
+            cand = max(observed_faces, key=lambda c: (sum(o.observed for o in wall_fits[c.index].openings)
+                                                      + 20.0 * float(c.normal[0] * target.normal[0]
+                                                                     + c.normal[1] * target.normal[1] < 0)))
+            d_fit = wall_fits[cand.index]
+            dh, dw = d_fit.shape
+            tw = max(8, int(round(dw * target.length / max(cand.length, 0.5))))
+            tiled: list[_Opening] = []
+            for k in range(int(math.ceil(tw / float(dw)))):
+                for op in d_fit.openings:
+                    x0, x1 = op.x0 + k * dw, op.x1 + k * dw
+                    if x1 > tw - 1:
+                        continue
+                    tiled.append(_Opening(
+                        floor_idx=op.floor_idx, x0=float(x0), y0=op.y0, x1=float(x1), y1=op.y1,
+                        kind=op.kind, panes=op.panes, glass_rgb=op.glass_rgb.copy(),
+                        frame_rgb=op.frame_rgb.copy(), observed=False, confidence=0.28,
+                        parapet_rgb=op.parapet_rgb.copy() if op.parapet_rgb is not None else None,
+                    ))
+            if tiled:
+                building.facade_elements = [
+                    e for e in building.facade_elements
+                    if e.facade_index != target.index or e.source == "manual" or e.mount != "facade"
+                ]
+                wall_col = consensus_wall if consensus_wall is not None else d_fit.baseline_rgb
+                target.main_color_rgb = _clamp_color(wall_col)
+                target.floor_edges_v = list(cand.floor_edges_v)
+                target.pieces = [FacadePiece(u0=0.0, u1=1.0, v0=0.0, v1=1.0, offset_m=0.0,
+                                             color_rgb=_clamp_color(wall_col), coverage=target.coverage)]
+                seq = len(building.facade_elements)
+                for op in tiled:
+                    elems = _emit_opening_elements(building.id, target, height_m, (dh, tw), op, seq)
+                    building.facade_elements.extend(elems)
+                    seq += len(elems)
+                transferred += len(tiled)
+            continue
+
         if donor is None:
             # Even without layout transfer, harmonize wall color if heavily occluded.
             if t_fit and consensus_wall is not None and target.coverage < 0.30:
