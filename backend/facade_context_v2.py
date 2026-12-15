@@ -85,7 +85,7 @@ def _extract_dna(b) -> _BuildingDNA:
     bal_cols = [
         np.asarray(e.color_rgb, dtype=np.float32)
         for e in (b.facade_elements or [])
-        if e.family == "projection" and e.source == "fitted" and float(np.ptp(e.color_rgb)) >= 20.0
+        if "-balparapet" in e.id and e.source_camera_ids and float(np.ptp(e.color_rgb)) >= 20.0
     ]
     parapet_rgb = np.clip(np.rint(np.median(bal_cols, axis=0)), 0, 255).astype(int).tolist() if bal_cols else None
 
@@ -294,6 +294,20 @@ def _transplant_face(
     return added
 
 
+def _consensus(siblings, attribute):
+    votes = [(getattr(s,attribute),max(.05,s.mean_coverage)) for s in siblings
+             if getattr(s,attribute) is not None]
+    if not votes:
+        return None
+    colors,weights = zip(*votes)
+    rgb = np.asarray(colors,float)
+    center = np.median(rgb,axis=0)
+    good = np.linalg.norm(rgb-center,axis=1) <= 45
+    if not good.any():
+        return None
+    return np.rint(np.average(rgb[good],axis=0,weights=np.asarray(weights)[good])).astype(int)
+
+
 def enrich_neighborhood_v2(buildings: list, target_ids: set[str] | None = None) -> list:
     """Run all 5 cross-building sibling context recovery passes across a v2 building scene.
 
@@ -328,7 +342,9 @@ def enrich_neighborhood_v2(buildings: list, target_ids: set[str] | None = None) 
             continue
         sibs.sort(key=lambda item: -item[0])
         top_sibs = [c for _, c in sibs[:4]]
-        best_sib = top_sibs[0]
+        wall = _consensus(top_sibs,"wall_rgb")
+        corner = _consensus(top_sibs,"corner_rgb")
+        panel = _consensus(top_sibs,"parapet_rgb")
 
         modified = False
 
@@ -426,7 +442,7 @@ def enrich_neighborhood_v2(buildings: list, target_ids: set[str] | None = None) 
         if dna.crown is None:
             sib_crowns = [s.crown for s in top_sibs if s.crown is not None]
             if sib_crowns:
-                ref_v0, ref_rgb = sib_crowns[0]
+                ref_v0, ref_rgb = np.median([x[0] for x in sib_crowns]), np.median([x[1] for x in sib_crowns],axis=0).astype(int).tolist()
                 for face in b.facades:
                     if not face.pieces:
                         continue
@@ -444,17 +460,23 @@ def enrich_neighborhood_v2(buildings: list, target_ids: set[str] | None = None) 
                         face.pieces = new_pcs
                         modified = True
 
-        if dna.corner_rgb is None and best_sib.corner_rgb is not None:
+        if dna.corner_rgb is None and corner is not None:
             for e in b.facade_elements:
                 if "-cornerpil-" in e.id and float(np.ptp(e.color_rgb)) < 20.0:
-                    e.color_rgb = list(best_sib.corner_rgb)
+                    e.color_rgb = corner.tolist()
+                    modified = True
+
+        if panel is not None and dna.mean_coverage < .45:
+            for e in b.facade_elements:
+                if "-balparapet" in e.id and e.source != "manual" and np.ptp(e.color_rgb) < 16:
+                    e.color_rgb = panel.tolist()
                     modified = True
 
         # --- Pass 5: Sunlit Sibling Palette Harmonization for Heavily Shadowed Buildings ---
-        if dna.mean_coverage < 0.38 and dna.wall_rgb is not None and best_sib.wall_rgb is not None:
-            diff = float(np.linalg.norm(dna.wall_rgb - best_sib.wall_rgb))
+        if dna.mean_coverage < 0.38 and dna.wall_rgb is not None and wall is not None:
+            diff = float(np.linalg.norm(dna.wall_rgb - wall))
             if 14.0 <= diff <= 55.0:
-                blended = np.clip(np.rint(0.55 * best_sib.wall_rgb + 0.45 * dna.wall_rgb), 0, 255).astype(int).tolist()
+                blended = np.clip(np.rint(0.55 * wall + 0.45 * dna.wall_rgb), 0, 255).astype(int).tolist()
                 for face in b.facades:
                     if (face.coverage or 0.0) < 0.40 and face.main_color_rgb:
                         old_c = np.asarray(face.main_color_rgb, dtype=np.float32)

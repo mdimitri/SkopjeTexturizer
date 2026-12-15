@@ -75,3 +75,8 @@ class Features(unittest.TestCase):
         self.assertEqual(_fill_gaps(b,f,donor,df,True),2)
         self.assertEqual(_fill_gaps(b,f,donor,df,True),0)
         self.assertEqual([x.width for x in b.facade_elements],[2,2])
+
+    def test_palette(self):
+        from backend.facade_context_v2 import _consensus
+        voters = [SimpleNamespace(rgb=[v]*3,mean_coverage=.8) for v in (190,200,40)]
+        self.assertEqual(_consensus(voters,"rgb").tolist(),[195]*3)
