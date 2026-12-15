@@ -2745,13 +2745,25 @@ def reconstruct_building_facades_v2(
                 floor_bounds, facade.length, height, wall_levels, contributors,
             )
             blank_cnt, inf_cnt = 0, 0
-        else:
+            use_irregular = bool(all_openings)
+        if not use_irregular:
             bays = _regularize_bays_symmetry_and_rhythm(bays, activity, vis_mask, facade.length)
             bays = _apply_bilateral_symmetry_for_occluded_half(bays, vis_mask, facade.length)
             all_openings, blank_cnt, inf_cnt = _instantiate_bay_openings(
                 bays, fused_rgb, gray, activity, vis_mask, floor_bounds,
                 facade.length, height, wall_levels, contributors,
             )
+
+        # A weak rhythm can leave a well-observed wall without any accepted
+        # stacks. Recover only independently segmented, edge-supported openings.
+        if not all_openings and sem is not None and not use_irregular and vis_mask.mean() > .35:
+            all_openings = _detect_irregular_semantic_openings(
+                sem, fused_rgb, gray, abs_gx, signed_gy, vis_mask,
+                floor_bounds, facade.length, height, wall_levels, contributors,
+            )
+            if all_openings:
+                use_irregular = True
+                blank_cnt = inf_cnt = 0
 
         # 2-Pass Residual Opening Rescue:
         # Capture genuine semantic openings in distinct upper crowns (e.g. Asnom blue crown) or
