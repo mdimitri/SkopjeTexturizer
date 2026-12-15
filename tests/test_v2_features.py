@@ -324,3 +324,41 @@ class MassingRobustnessTests(unittest.TestCase):
         except Exception as exc:  # camera param naming differs; the silhouette API must still accept depths
             self.skipTest(str(exc))
         self.assertGreaterEqual(c, a)
+
+class ColourContext(unittest.TestCase):
+    def test_shadow_split_keeps_one_material(self):
+        rng = np.random.default_rng(0)
+        lit = np.float32([190, 186, 176]) + rng.normal(0, 2, (300, 3))
+        shade = np.float32([140, 137, 129]) + rng.normal(0, 2, (150, 3))
+        sel, frac = fit._illumination_split(np.vstack([lit, shade]))
+        self.assertAlmostEqual(frac, 150 / 450, delta=.05)
+        self.assertTrue(sel[:300].mean() > .95 and not sel[300:].any())
+
+    def test_material_change_is_not_shadow(self):
+        brick = np.float32([170, 90, 70]) + np.zeros((200, 3))
+        concrete = np.float32([150, 150, 150]) + np.zeros((200, 3))
+        self.assertIsNone(fit._illumination_split(np.vstack([brick, concrete])))
+        self.assertIsNone(fit._illumination_split(np.full((200, 3), 180.)))
+
+    def test_city_prior_only_for_blank_buildings(self):
+        from backend import facade_context_v2 as ctx
+        from backend.models import FacadePiece
+        lab = ctx._rgb_to_lab(np.float32([200, 195, 185]))
+        dnas = [SimpleNamespace(wall_lab=lab, mean_coverage=.6) for _ in range(3)]
+        prior = ctx.city_wall_prior(dnas)
+        self.assertLess(np.abs(prior - [200, 195, 185]).max(), 4)
+        blank = SimpleNamespace(facades=[SimpleNamespace(coverage=0, pieces=[], main_color_rgb=None)])
+        seen = SimpleNamespace(facades=[SimpleNamespace(coverage=.5, pieces=[], main_color_rgb=[1, 2, 3])])
+        self.assertTrue(ctx.apply_city_prior(blank, prior))
+        self.assertEqual(blank.facades[0].main_color_rgb, prior.tolist())
+        self.assertFalse(ctx.apply_city_prior(seen, prior))
+        self.assertIsNone(ctx.city_wall_prior(dnas[:1]))
+
+    def test_inherit_horizontal_bands_tiles_v_range(self):
+        from backend.models import FacadePiece
+        crown = FacadePiece(u0=0, u1=1, v0=.9, v1=1, offset_m=.3, color_rgb=[50, 60, 120], coverage=1)
+        wing = FacadePiece(u0=0, u1=.3, v0=0, v1=.9, offset_m=0, color_rgb=[200, 0, 0], coverage=1)
+        pieces = fit._inherit_horizontal_bands(SimpleNamespace(pieces=[wing, crown]), np.float32([180, 180, 170]), 0.)
+        self.assertEqual([(round(p.v0, 2), round(p.v1, 2)) for p in pieces], [(0, .9), (.9, 1)])
+        self.assertEqual(pieces[1].color_rgb, [50, 60, 120])
+        self.assertEqual(pieces[0].color_rgb, [180, 180, 170])

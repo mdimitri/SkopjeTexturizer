@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import math
+import os
 
 import cv2
 import numpy as np
@@ -689,6 +690,37 @@ def _extract_lsd_profiles(
     return lsd_vert, lsd_horiz
 
 
+SHADE_BLEND = float(os.environ.get("V2_SHADE_BLEND", "0.0"))
+
+
+def _illumination_split(px: np.ndarray, min_sep: float = 14.0, min_frac: float = 0.12):
+    """Split wall pixels into sunlit and shaded clusters of one material.
+
+    Returns (lit_mask, shade_frac) or None. A split counts as illumination only when the two
+    clusters differ mostly in lightness (near-equal chromaticity); real material changes are kept.
+    """
+    if len(px) < 64:
+        return None
+    lab = cv2.cvtColor(np.clip(px, 0, 255).astype(np.uint8)[None], cv2.COLOR_RGB2LAB)[0].astype(np.float32)
+    lum = lab[:, 0]
+    lo, hi = np.percentile(lum, [5, 95])
+    if hi - lo < min_sep:
+        return None
+    c0, c1 = lo, hi
+    for _ in range(8):
+        sel = np.abs(lum - c1) < np.abs(lum - c0)
+        if sel.all() or not sel.any():
+            return None
+        c0, c1 = lum[~sel].mean(), lum[sel].mean()
+    frac = float(sel.mean())
+    if c1 - c0 < min_sep or not (min_frac <= frac <= 1.0 - min_frac):
+        return None
+    dab = float(np.linalg.norm(np.median(lab[sel, 1:], axis=0) - np.median(lab[~sel, 1:], axis=0)))
+    if dab > 0.35 * (c1 - c0) + 3.0:
+        return None  # chromatic change: a different material, not a shadow
+    return sel, 1.0 - frac
+
+
 def _fit_clean_wall_materials(
     fused_rgb: np.ndarray,
     clean_wall: np.ndarray,
@@ -741,6 +773,10 @@ def _fit_clean_wall_materials(
         body_zone = clean_wall
 
     b_px = fused_rgb[body_zone]
+    b_all_med = np.median(b_px, axis=0)
+    shade = _illumination_split(b_px) if os.environ.get("V2_SHADE") else None
+    if shade is not None:
+        b_px = b_px[shade[0]]  # sample unshadowed wall only
     b_lum = b_px.mean(axis=1)
     # Reject only deep cast shadows (< p18) and blown sky glare (> p92), keeping true brick/plaster body.
     lo_b, hi_b = np.percentile(b_lum, [18, 92])
@@ -756,6 +792,8 @@ def _fit_clean_wall_materials(
             body_col = np.percentile(b_mid[neutral], 68, axis=0).astype(np.float32)
         else:
             body_col = _boost_lab_chroma(np.median(b_mid, axis=0), 1.08)
+    if shade is not None and SHADE_BLEND > 0:
+        body_col = (1 - SHADE_BLEND) * body_col + SHADE_BLEND * b_all_med
 
     # 2. Check for a clean horizontal crown/attic band in the top 1..3 floors (e.g. Asnom blue crown).
     #    Require >= 26% clean wall coverage, reject bright sky/glare washout, and require real
@@ -2322,6 +2360,27 @@ def _render_wall_preview(
     return img
 
 
+def _inherit_horizontal_bands(donor, wall_col, coverage: float) -> list[FacadePiece]:
+    """Flat wall pieces for an unobserved face, keeping the donor's full-width horizontal bands
+    (crown, ground-floor base) that are independent of bay layout; gaps get the body colour."""
+    bands = sorted((p for p in (donor.pieces or []) if p.u0 <= 0.01 and p.u1 >= 0.99
+                    and p.v1 - p.v0 < 0.6 and (p.v0 <= 0.01 or p.v1 >= 0.99)), key=lambda p: p.v0)
+    pieces, cursor = [], 0.0
+    for b in bands:
+        if b.v0 > cursor + 1e-3:
+            pieces.append(FacadePiece(u0=0.0, u1=1.0, v0=cursor, v1=b.v0, offset_m=0.0,
+                                      color_rgb=_clamp_color(wall_col), coverage=coverage))
+        v0 = max(b.v0, cursor)
+        if b.v1 > v0 + 1e-3:
+            pieces.append(FacadePiece(u0=0.0, u1=1.0, v0=v0, v1=b.v1, offset_m=b.offset_m,
+                                      color_rgb=list(b.color_rgb), coverage=coverage))
+        cursor = max(cursor, b.v1)
+    if cursor < 1.0 - 1e-3:
+        pieces.append(FacadePiece(u0=0.0, u1=1.0, v0=cursor, v1=1.0, offset_m=0.0,
+                                  color_rgb=_clamp_color(wall_col), coverage=coverage))
+    return pieces
+
+
 def _transfer_unobserved_facades(
     building,
     wall_fits: dict[int, _WallFit],
@@ -2406,8 +2465,7 @@ def _transfer_unobserved_facades(
                 wall_col = consensus_wall if consensus_wall is not None else d_fit.baseline_rgb
                 target.main_color_rgb = _clamp_color(wall_col)
                 target.floor_edges_v = list(cand.floor_edges_v)
-                target.pieces = [FacadePiece(u0=0.0, u1=1.0, v0=0.0, v1=1.0, offset_m=0.0,
-                                             color_rgb=_clamp_color(wall_col), coverage=target.coverage)]
+                target.pieces = _inherit_horizontal_bands(cand, wall_col, target.coverage)
                 seq = len(building.facade_elements)
                 for op in tiled:
                     elems = _emit_opening_elements(building.id, target, height_m, (dh, tw), op, seq)

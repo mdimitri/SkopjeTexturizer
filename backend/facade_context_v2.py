@@ -230,7 +230,7 @@ def _transplant_face(
         e.source == "manual" and e.facade_index == target_face.index for e in target_b.facade_elements
     ):
         added = _fill_gaps(target_b,target_face,donor_b,donor_face,full=True)
-        if added and not target_face.pieces:
+        if added and (not target_face.pieces or not target_face.coverage):
             target_face.main_color_rgb = donor_face.main_color_rgb
             target_face.pieces = [FacadePiece(u0=0,u1=1,v0=0,v1=1,offset_m=0,
                 color_rgb=donor_face.main_color_rgb or [205,200,192],coverage=0)]
@@ -308,6 +308,31 @@ def _consensus(siblings, attribute):
     return np.rint(np.average(rgb[good],axis=0,weights=np.asarray(weights)[good])).astype(int)
 
 
+def city_wall_prior(dnas) -> np.ndarray | None:
+    """City-wide prior: coverage-weighted Lab-median wall colour of well observed buildings."""
+    votes = [(d.wall_lab, d.mean_coverage) for d in dnas if d.wall_lab is not None and d.mean_coverage >= .25]
+    if len(votes) < 2:
+        return None
+    labs = np.asarray([v[0] for v in votes])
+    med = np.median(labs, axis=0)
+    good = np.linalg.norm(labs - med, axis=1) <= 30
+    if good.sum() < 2:
+        return None
+    lab = np.average(labs[good], axis=0, weights=[max(.05, v[1]) for v, g in zip(votes, good) if g])
+    rgb = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8).reshape(1, 1, 3), cv2.COLOR_LAB2RGB)[0, 0]
+    return rgb.astype(int)
+
+
+def apply_city_prior(b, prior) -> bool:
+    """Give a never-observed, colourless building the city prior wall colour (inferred, flat)."""
+    if prior is None or not b.facades or any(f.coverage or f.pieces or f.main_color_rgb for f in b.facades):
+        return False
+    for f in b.facades:
+        f.main_color_rgb = prior.tolist()
+        f.pieces = [FacadePiece(u0=0, u1=1, v0=0, v1=1, offset_m=0, color_rgb=prior.tolist(), coverage=0)]
+    return True
+
+
 def enrich_neighborhood_v2(buildings: list, target_ids: set[str] | None = None) -> list:
     """Run all 5 cross-building sibling context recovery passes across a v2 building scene.
 
@@ -318,10 +343,13 @@ def enrich_neighborhood_v2(buildings: list, target_ids: set[str] | None = None) 
 
     dnas = {b.id: _extract_dna(b) for b in buildings}
     donors = [d for d in dnas.values() if d.fitted_count >= 4 and len(d.obs_faces) >= 1]
-    if not donors:
-        return []
-
+    prior = city_wall_prior(list(dnas.values()))
     updated_ids: set[str] = set()
+    for b in buildings:
+        if (target_ids is None or b.id in target_ids) and apply_city_prior(b, prior):
+            updated_ids.add(b.id)
+    if not donors:
+        return [b for b in buildings if b.id in updated_ids]
 
     for b in buildings:
         if target_ids is not None and b.id not in target_ids:
