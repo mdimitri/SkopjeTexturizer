@@ -12,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 
 EPS = 1e-3          # minimum overlap (m) in every axis for two boxes to count as clipping
-GAP = 2e-3          # clearance left between separated boxes (m)
+GAP = 1.2e-2         # clearance left between separated boxes (m); larger than depth-buffer resolution at street distances
 KEEP = 0.40         # smallest fraction of the face a cut-back rectangle may keep
 _RANK = {"door": 3, "window": 3, "projection": 3}
 

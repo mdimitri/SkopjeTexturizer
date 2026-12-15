@@ -44,6 +44,7 @@ export class Viewer3D {
       canvas: this.canvas,
       antialias: true,
       powerPreference: "high-performance",
+      logarithmicDepthBuffer: true, // keeps thin coplanar layers (frames, glass, doors) from z-fighting at distance
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
