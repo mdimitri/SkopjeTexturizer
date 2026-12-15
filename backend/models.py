@@ -186,6 +186,8 @@ class Terrace(BaseModel):
     ceiling_m: float
     front_depth_m: float = 0.90
     back_depth_m: float = -0.55
+    slab_thickness_m: float = 0.18
+    soffit_m: Optional[float] = None  # height of slab underside above ground (floor_m - slab_thickness_m)
     parapet_height_m: float = 1.05
     parapet_thickness_m: float = 0.14
     parapet_rgb: List[int] = Field(default_factory=lambda: [186, 182, 174])

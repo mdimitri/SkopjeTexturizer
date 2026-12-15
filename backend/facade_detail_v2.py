@@ -343,6 +343,8 @@ def extract_terraces_and_voids(openings, face, shape, wall_height_m, offset_at):
                 floor_m=round(floor_m, 3), ceiling_m=round(ceil_m, 3),
                 front_depth_m=round(off + proj, 3),
                 back_depth_m=round(off - recess, 3),
+                slab_thickness_m=0.18,
+                soffit_m=round(max(0.0, floor_m - 0.18), 3),
                 parapet_height_m=round(p_frac * h_m, 3),
                 parapet_thickness_m=0.14,
                 parapet_rgb=np.clip(np.rint(p_rgb), 0, 255).astype(int).tolist(),

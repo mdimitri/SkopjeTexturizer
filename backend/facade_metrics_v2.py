@@ -113,7 +113,7 @@ def balcony_classification_stats(building):
                 projections=sum(e.family == "projection" for e in building.facade_elements))
 
 
-def volumes_silhouette(building, params, scale=0.5, tops=None):
+def volumes_silhouette(building, params, scale=0.5, tops=None, terrace_depths=None):
     """Rasterise the union of v2 volume prisms (side walls + roof) into camera pixels."""
     w, h = max(32, int(params["width"] * scale)), max(32, int(params["height"] * scale))
     p = dict(params, width=float(w), height=float(h))
@@ -135,6 +135,25 @@ def volumes_silhouette(building, params, scale=0.5, tops=None):
                 continue
             uv, _ = project_points(np.stack(clipped), p)
             cv2.fillPoly(canvas, [np.round(uv).astype(np.int32)], 255)
+    if terrace_depths is not None:
+        faces = {f.index: f for f in building.facades}
+        for t, depth in zip(building.v2_terraces, terrace_depths):
+            f = faces.get(t.facade_index)
+            if f is None or depth <= 0.05:
+                continue
+            p0, al, nrm = np.asarray(f.p0, float), np.subtract(f.p1, f.p0), np.asarray(f.normal, float)
+            a, c = p0 + al * t.u0, p0 + al * t.u1
+            lo, hi = t.floor_m - t.slab_thickness_m, t.floor_m + t.parapet_height_m
+            quad = [a, c, c + nrm * depth, a + nrm * depth]
+            polys = [[[q[0], hi, q[1]] for q in quad]]
+            for k in range(4):
+                q0, q1 = quad[k], quad[(k + 1) % 4]
+                polys.append([[q0[0], lo, q0[1]], [q1[0], lo, q1[1]], [q1[0], hi, q1[1]], [q0[0], hi, q0[1]]])
+            for poly in polys:
+                clipped = clip_polygon_near_plane([np.array(q, float) for q in poly], pos, forward, near=0.3)
+                if len(clipped) >= 3:
+                    uv, _ = project_points(np.stack(clipped), p)
+                    cv2.fillPoly(canvas, [np.round(uv).astype(np.int32)], 255)
     return canvas > 0
 
 
@@ -216,3 +235,106 @@ def volume_silhouette_score(building, cameras, scale=0.4):
                             np.ones((9, 9), np.uint8)) > 0
         scores.append(silhouette_iou(volumes_silhouette(building, params, scale), mask & region))
     return float(np.mean(scores)) if scores else float("nan")
+
+
+def select_massing(building, cameras, camera_ids=None, penalty=0.0015):
+    """Pick the volume decomposition (flat / skyline-only / skyline x orthogonal) whose
+    silhouette best matches the photos; extra volumes must earn their keep.
+
+    Skyline bands measured on end faces are noisy, so the orthogonal split is only kept
+    when it improves mean IoU by more than a per-volume penalty. Returns (name, score).
+    """
+    from .facade_shell_v2 import massing_candidates
+    ids = list(camera_ids) if camera_ids is not None else None
+    saved = building.observing_camera_ids
+    best = None
+    try:
+        if ids is not None:
+            building.observing_camera_ids = ids
+        for name, vols in massing_candidates(building):
+            if not vols:
+                continue
+            building.v2_volumes = vols
+            sc = volume_skyline_score(building, cameras)
+            if not np.isfinite(sc):
+                continue
+            adj = sc - penalty * (len(vols) - 1)
+            if best is None or adj > best[0]:
+                best = (adj, name, vols, sc)
+    finally:
+        building.observing_camera_ids = saved
+    if best is None:
+        return None, float("nan")
+    building.v2_volumes = best[2]
+    return best[1], best[3]
+
+
+def volume_skyline_score(building, cameras, scale=0.4):
+    """1 - mean top-edge row error (fraction of image height) between volume union and building mask.
+
+    Occlusion by trees/cars only affects the lower silhouette, so the roof line is a much
+    more selective signal for height and step decisions than whole-silhouette IoU.
+    """
+    from .config import MASKS_DIR
+    errs = []
+    for cid in building.observing_camera_ids:
+        cam = cameras.get(cid)
+        m = cv2.imread(str(MASKS_DIR / f"{cid}_mask.png"), cv2.IMREAD_GRAYSCALE) if cam else None
+        if m is None or not building.v2_volumes:
+            continue
+        params = effective_camera_params(cam)
+        size = (max(32, int(params["width"] * scale)), max(32, int(params["height"] * scale)))
+        mask = cv2.resize(m, size, interpolation=cv2.INTER_NEAREST) > 127
+        pred = volumes_silhouette(building, params, scale)
+        cols = pred.any(0) & mask.any(0)
+        if cols.sum() < 8:
+            continue
+        top_p = pred.argmax(0)[cols].astype(float)
+        top_m = mask.argmax(0)[cols].astype(float)
+        errs.append(float(np.mean(np.minimum(np.abs(top_p - top_m), 0.25 * size[1])) / size[1]))
+    return 1.0 - float(np.mean(errs)) if errs else float("nan")
+
+
+def refine_terrace_depths(building, cameras, steps=(0.5, 0.25), limit_m=1.0, scale=0.4):
+    """Render-and-refine terrace/balcony projection against building silhouettes.
+
+    Coordinate descent on each terrace front_depth (relative to the wall plane offset it was
+    measured from); an edit is kept only when mean silhouette IoU improves. Returns (before, after).
+    """
+    ts = building.v2_terraces
+    if not ts or not building.v2_volumes:
+        return 0.0, 0.0
+    from .config import MASKS_DIR
+    views = []
+    for cid in building.observing_camera_ids:
+        cam = cameras.get(cid)
+        m = cv2.imread(str(MASKS_DIR / f"{cid}_mask.png"), cv2.IMREAD_GRAYSCALE) if cam else None
+        if m is None:
+            continue
+        params = effective_camera_params(cam)
+        size = (max(32, int(params["width"] * scale)), max(32, int(params["height"] * scale)))
+        mask = cv2.resize(m, size, interpolation=cv2.INTER_NEAREST) > 127
+        tall = [max(v.top_m for v in building.v2_volumes) + 6.0] * len(building.v2_volumes)
+        region = cv2.dilate(volumes_silhouette(building, params, scale, tall,
+                            [t.front_depth_m + 1.5 for t in ts]).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+        views.append((params, mask & region))
+    if not views:
+        return 0.0, 0.0
+
+    def score(depths):
+        return float(np.mean([silhouette_iou(volumes_silhouette(building, p, scale, None, depths), m)
+                              for p, m in views]))
+    base = [t.front_depth_m for t in ts]
+    best_d, best = list(base), score(base)
+    start = best
+    for step in steps:
+        for i in range(len(ts)):
+            for delta in (-step, step):
+                trial = list(best_d)
+                trial[i] = float(np.clip(trial[i] + delta, max(0.1, base[i] - limit_m), base[i] + limit_m))
+                s = score(trial)
+                if s > best + 1e-4:
+                    best, best_d = s, trial
+    for t, d in zip(ts, best_d):
+        t.front_depth_m = round(d, 3)
+    return start, best

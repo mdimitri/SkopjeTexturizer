@@ -30,28 +30,45 @@ def triangles(poly):
         yield list(t.exterior.coords)[:3]
 
 
+def _merge_bands(raw, tol, min_width):
+    """Robust 1D skyline: absorb narrow bands and bands within `tol` m of a neighbour.
+
+    Heights are width-weighted means (never snapped to storey multiples, which created
+    spurious alternating tops). Repeats until every band is wide and distinct.
+    """
+    bands = [list(r) for r in sorted(raw, key=lambda x: x[0])]
+    while len(bands) > 1:
+        widths = [max(b[1] - b[0], 1e-6) for b in bands]
+        gaps = [abs(a[2] - c[2]) for a, c in zip(bands, bands[1:])]
+        i = int(np.argmin(gaps))
+        narrow = int(np.argmin(widths))
+        if gaps[i] <= tol:
+            j = i
+        elif widths[narrow] < min_width:
+            j = narrow if narrow == 0 else (narrow - 1 if narrow == len(bands) - 1 or
+                                            gaps[narrow - 1] <= gaps[narrow] else narrow)
+        else:
+            break
+        a, c = bands[j], bands[j + 1]
+        wa, wc = max(a[1] - a[0], 1e-6), max(c[1] - c[0], 1e-6)
+        bands[j:j + 2] = [[min(a[0], c[0]), max(a[1], c[1]), (a[2] * wa + c[2] * wc) / (wa + wc)]]
+    return [[lo, hi, round(h, 1)] for lo, hi, h in bands]
+
+
 def _axis_bands_for_face(f, b, axis):
-    """Extract PolyFit-regularized floor-step height bands along `axis` from facade `f`."""
+    """Extract robust skyline height bands along `axis` from facade `f`."""
     origin = float(np.dot(f.p0, axis))
     direction = float(np.dot(np.subtract(f.p1, f.p0), axis))
     step = b.height / max(1, b.levels or round(b.height / 3.1))
     raw = []
     for span in f.roof_spans:
         avg_h = 0.5 * (span.left_m + span.right_m)
-        # Snap to dominant architectural storey planes (complexity penalty suppresses <0.75 floor jitter).
-        top = float(np.clip(b.height + round((avg_h - b.height) / step) * step, step, b.height + 2.5 * step))
+        top = float(np.clip(avg_h, step, b.height + 2.5 * step))
         a = origin + span.u0 * direction
         c = origin + span.u1 * direction
         lo, hi = (a, c) if a <= c else (c, a)
         raw.append([lo, hi, top])
-    raw.sort(key=lambda x: x[0])
-    bands = []
-    for lo, hi, top in raw:
-        if bands and abs(bands[-1][2] - top) < 0.25:
-            bands[-1][1] = max(bands[-1][1], hi)
-        else:
-            bands.append([lo, hi, top])
-    return bands
+    return _merge_bands(raw, tol=max(1.2, 0.5 * step), min_width=max(4.0, 0.06 * abs(direction)))
 
 
 def roof_bands(b):
@@ -67,7 +84,7 @@ def roof_bands(b):
     return axis, bands
 
 
-def reconstruct_building_volumes(b):
+def reconstruct_building_volumes(b, ortho=True):
     """Decompose a single OSM footprint into multi-height 2D BuildingVolume sub-prisms.
 
     Combines orthogonal skyline bands (primary + perpendicular facades) with PolyFit-style
@@ -108,7 +125,7 @@ def reconstruct_building_volumes(b):
         if f.index != f_u.index
         and abs(float(np.dot(np.subtract(f.p1, f.p0) / max(f.length, 1e-4), axis_u))) < 0.28
     ]
-    if orth_cands:
+    if orth_cands and ortho:
         f_v = max(orth_cands, key=lambda x: x.length * x.coverage)
         v_bands = _axis_bands_for_face(f_v, b, axis_v)
         if len(v_bands) >= 2:
@@ -145,6 +162,19 @@ def reconstruct_building_volumes(b):
                         source_camera_ids=cam_ids,
                     ))
     return volumes
+
+
+def massing_candidates(b):
+    """Alternative volume decompositions to be ranked against photo silhouettes."""
+    out = [("u", reconstruct_building_volumes(b, ortho=False)),
+           ("uv", reconstruct_building_volumes(b, ortho=True))]
+    flat = reconstruct_building_volumes(b, ortho=False)
+    if flat:
+        from .models import BuildingVolume
+        out.append(("flat", [BuildingVolume(footprint_local=[list(p) for p in
+                   (b.fitted_footprint_local or b.footprint_local)], bottom_m=0.0,
+                   top_m=round(float(b.height), 3), confidence=0.5, source_camera_ids=[])]))
+    return out
 
 
 def build_shell(b, volumes=None):

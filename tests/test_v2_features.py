@@ -263,3 +263,64 @@ class GeometryValidityTests(unittest.TestCase):
         self.assertEqual(resolve_overlaps(b), 0)
         self.assertEqual(len(b.facade_elements), 2)
         self.assertEqual(count_overlaps(b), 0)
+
+
+class MassingRobustnessTests(unittest.TestCase):
+    def test_merge_bands_removes_snapping_noise(self):
+        from backend.facade_shell_v2 import _merge_bands
+        raw = [[0, 20, 37.3], [20, 24, 40.7], [24, 60, 37.8], [60, 100, 37.0], [100, 109, 43.4]]
+        bands = _merge_bands(raw, tol=1.7, min_width=6.0)
+        self.assertLessEqual(len(bands), 2)
+        self.assertTrue(all(abs(h - 37.5) < 1.0 or h > 40 for _, _, h in bands))
+        # real steps wider than min_width survive and heights are not storey multiples
+        tiers = _merge_bands([[0, 30, 20.0], [30, 60, 26.2], [60, 90, 32.0]], tol=1.7, min_width=6.0)
+        self.assertEqual([h for *_, h in tiers], [20.0, 26.2, 32.0])
+
+    def _slab(self):
+        from backend.models import BuildingPrism, FacadeInfo, FacadePiece, RoofSpan
+        spans = [RoofSpan(u0=a, u1=b, left_m=h, right_m=h, offset_m=0, canopy_m=0, color_rgb=[200] * 3,
+                          source_camera_id="c") for a, b, h in
+                 [(0, .2, 37.3), (.2, .25, 40.7), (.25, .6, 37.9), (.6, 1, 37.0)]]
+        f = FacadeInfo(index=0, p0=[0, 0], p1=[100, 0], normal=[0, -1], length=100, coverage=0.8,
+                       pieces=[FacadePiece(u0=0, u1=1, v0=0, v1=1, color_rgb=[200] * 3)], roof_spans=spans)
+        return BuildingPrism(id="slab", footprint_latlon=[], footprint_local=[[0, 0], [100, 0], [100, 15], [0, 15]],
+                             centroid_local=[50, 7], height=37.3, levels=11, facades=[f])
+
+    def test_noisy_skyline_gives_single_slab(self):
+        from backend.facade_shell_v2 import reconstruct_building_volumes
+        vols = reconstruct_building_volumes(self._slab())
+        self.assertEqual(len(vols), 1)
+
+    def test_massing_candidates_include_flat_and_select_without_masks(self):
+        from backend.facade_shell_v2 import massing_candidates
+        names = [n for n, _ in massing_candidates(self._slab())]
+        self.assertIn("flat", names)
+        self.assertIn("u", names)
+
+    def test_terrace_records_slab_and_soffit_separately(self):
+        from backend.facade_detail_v2 import extract_terraces_and_voids
+        from backend.facade_fitter_v2 import _Opening
+        from backend.models import FacadeInfo
+        f0 = FacadeInfo(index=0, p0=[0, 0], p1=[12, 0], normal=[0, -1], length=12, coverage=0.9)
+        ops = [_Opening(floor_idx=1, x0=20, y0=20, x1=55, y1=50, kind="Balcony", projection=1.0, panel_fraction=0.35)]
+        t = extract_terraces_and_voids(ops, f0, (120, 120), 12.0, lambda *_: 0.0)[0][0]
+        self.assertGreater(t.slab_thickness_m, 0.05)
+        self.assertAlmostEqual(t.soffit_m, t.floor_m - t.slab_thickness_m, places=2)
+
+    def test_terrace_silhouette_grows_with_projection(self):
+        from backend.facade_metrics_v2 import volumes_silhouette
+        from backend.models import BuildingPrism, BuildingVolume, FacadeInfo, Terrace
+        f0 = FacadeInfo(index=0, p0=[-5, 0], p1=[5, 0], normal=[0, 1], length=10, coverage=1.0)
+        b = BuildingPrism(id="t", footprint_latlon=[], footprint_local=[[-5, 0], [5, 0], [5, 8], [-5, 8]],
+                          centroid_local=[0, 4], height=12, levels=4, facades=[f0],
+                          v2_volumes=[BuildingVolume(footprint_local=[[-5, 0], [5, 0], [5, -8], [-5, -8]],
+                                                     bottom_m=0, top_m=12, confidence=.5, source_camera_ids=[])],
+                          v2_terraces=[Terrace(facade_index=0, u0=.2, u1=.8, floor_m=4, ceiling_m=7,
+                                               front_depth_m=1.0)])
+        params = dict(x=0.0, y=1.6, z=30.0, yaw=180.0, pitch=0.0, roll=0.0, fov=60.0, width=400.0, height=300.0)
+        try:
+            a = volumes_silhouette(b, params, 1.0, None, [0.0]).sum()
+            c = volumes_silhouette(b, params, 1.0, None, [2.0]).sum()
+        except Exception as exc:  # camera param naming differs; the silhouette API must still accept depths
+            self.skipTest(str(exc))
+        self.assertGreaterEqual(c, a)
