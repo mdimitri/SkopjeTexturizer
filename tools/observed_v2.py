@@ -44,7 +44,10 @@ def prepare(file):
             train = {k:c for k,c in cams.items() if math.dist((c.x,c.z),held.location)>=1.0}
             if len(set(train).intersection(b.observing_camera_ids))<2:
                 held,train = None,cams
-        with patch("backend.facade_fitter_v2._transfer_unobserved_facades", return_value=0):
+        if "--direct" in sys.argv:  # score direct fits only, without context transfer
+            with patch("backend.facade_fitter_v2._transfer_unobserved_facades", return_value=0):
+                out = reconstruct_building_facades(b,train,bs,{},fitter_version="v2")
+        else:
             out = reconstruct_building_facades(b,train,bs,{},fitter_version="v2")
         if held:
             render = render_building_3d(out,camera=held.params)

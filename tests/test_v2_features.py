@@ -226,3 +226,40 @@ def cv2_resize(mask, params):
     import cv2, numpy as np
     return cv2.resize(mask.astype(np.uint8), (int(params["width"]), int(params["height"])),
                       interpolation=cv2.INTER_NEAREST) > 0
+
+
+class GeometryValidityTests(unittest.TestCase):
+    def _building(self, elements):
+        from backend.models import BuildingPrism, FacadeInfo
+        b = BuildingPrism(id="b", footprint_latlon=[], centroid_local=[0, 0],
+                          footprint_local=[[0, 0], [10, 0], [10, 8], [0, 8]], height=20)
+        b.facades = [FacadeInfo(index=0, p0=[0, 0], p1=[10, 0], normal=[0, -1], length=10.0)]
+        b.facade_elements = elements
+        return b
+
+    def _el(self, i, u, v, w, h, depth=0.1, off=0.0, family="trim", conf=0.5):
+        from backend.models import FacadeElementPlacement
+        return FacadeElementPlacement(id=i, facade_index=0, u=u, v=v, width=w, height=h, depth=depth,
+                                      surface_offset_m=off, category="Trim", family=family,
+                                      model_id="grid-Trim", rectangular=True, color_rgb=[1, 2, 3],
+                                      source="fitted", fit_confidence=conf)
+
+    def test_overlaps_are_detected_and_resolved(self):
+        from backend.facade_validity_v2 import count_overlaps, resolve_overlaps
+        b = self._building([
+            self._el("a", .5, .5, 4, 2, family="window", conf=.9),
+            self._el("dup", .5, .5, 4, 2),                      # coplanar duplicate, fully hidden
+            self._el("edge", .72, .5, 4, 2),                    # partly overlaps window in the wall plane
+            self._el("deep", .5, .5, 1, 1, depth=.5, off=-.2),  # pierces the window in depth
+        ])
+        self.assertGreater(count_overlaps(b), 0)
+        resolve_overlaps(b)
+        self.assertEqual(count_overlaps(b), 0)
+        self.assertIn("a", [e.id for e in b.facade_elements])
+
+    def test_valid_layout_is_untouched(self):
+        from backend.facade_validity_v2 import count_overlaps, resolve_overlaps
+        b = self._building([self._el("a", .25, .5, 2, 2), self._el("b", .75, .5, 2, 2)])
+        self.assertEqual(resolve_overlaps(b), 0)
+        self.assertEqual(len(b.facade_elements), 2)
+        self.assertEqual(count_overlaps(b), 0)

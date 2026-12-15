@@ -302,3 +302,5 @@ def build_shell(b, volumes=None):
                 add([point(*a,p.offset_m),point(*d,p.offset_m),point(*d,z),point(*a,z)],
                     np.array(p.color_rgb)*.82,f.index)
     b.facade_elements = [e for e in b.facade_elements if e.mount!="facade"]+keep
+    from .facade_validity_v2 import resolve_overlaps
+    resolve_overlaps(b)
