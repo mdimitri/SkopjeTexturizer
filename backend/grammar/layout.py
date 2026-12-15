@@ -136,11 +136,16 @@ def slack(node: Node, total: float) -> float:
     return total - sum(copies * size for _, copies, size in split(node.children, axis, total))
 
 
+def margins(inset: Any) -> Tuple[float, float]:
+    return (inset[0], inset[1]) if isinstance(inset, (list, tuple)) else (inset, inset)
+
+
 def _place(node: Node, axis: int, total: float) -> Tuple[float, float]:
     """Start and size of a layered child on one axis."""
     anchor, inset, size = node.anchor[axis], node.inset[axis], node.size[axis]
     if anchor == "stretch":
-        return inset, max(0.0, total - 2 * inset)
+        start, end = margins(inset)
+        return start, max(0.0, total - start - end)
     if node.stretch[axis] != "fixed":
         size = max(node.limits(axis)[0], min(size, total - abs(inset)))
     if anchor == "start":

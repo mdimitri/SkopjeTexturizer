@@ -1,7 +1,6 @@
 """One part of a building: anything from the whole volume to a window sill."""
 from __future__ import annotations
 
-import copy
 import json
 from dataclasses import asdict, dataclass, field, fields
 from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
@@ -11,6 +10,15 @@ LAYOUTS = ("layers", "row", "column")  # children overlap, run left to right, or
 STRETCH = ("fixed", "scale", "repeat")
 SOURCES = ("observed", "inferred", "borrowed", "generated")
 FORMAT_VERSION = 1
+
+
+def plain_copy(value: Any) -> Any:
+    """Copy nested lists and dicts; much faster than ``copy.deepcopy`` for plain data."""
+    if isinstance(value, dict):
+        return {key: plain_copy(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [plain_copy(item) for item in value]
+    return value
 
 
 @dataclass
@@ -45,7 +53,8 @@ class Node:
     required: bool = True
     drop_priority: int = 0              # among optional parts, the highest goes first
     anchor: List[str] = field(default_factory=lambda: ["center", "center"])  # start|center|end|stretch
-    inset: List[float] = field(default_factory=lambda: [0.0, 0.0])           # distance from the anchor
+    # Distance from the anchor. For "stretch": the margin on both sides, or a [start, end] pair.
+    inset: List[Any] = field(default_factory=lambda: [0.0, 0.0])
     depth: float = 0.0                  # relative to the parent's plane
     thickness: float = 0.0
     mirrored: bool = False
@@ -101,7 +110,16 @@ class Node:
         return node
 
     def copy(self) -> "Node":
-        return copy.deepcopy(self)
+        clone = Node.__new__(Node)
+        for name, value in self.__dict__.items():
+            if name == "children":
+                value = [child.copy() for child in value]
+            elif name == "provenance":
+                value = Provenance(value.source, list(value.camera_ids), value.confidence, value.note)
+            else:
+                value = plain_copy(value)
+            clone.__dict__[name] = value
+        return clone
 
     def complexity(self) -> int:
         """Description length in parts. A repeated part is paid for once."""
@@ -110,15 +128,14 @@ class Node:
     def to_dict(self) -> Dict[str, Any]:
         """Plain data without default values."""
         out: Dict[str, Any] = {"type": self.type, "level": self.level}
-        blank = Node("", "element")
-        for item in fields(self):
-            value = getattr(self, item.name)
-            if item.name in ("type", "level") or value == getattr(blank, item.name):
+        for name, default in _DEFAULTS.items():
+            value = getattr(self, name)
+            if value == default:
                 continue
-            if item.name == "children":
+            if name == "children":
                 out["children"] = [child.to_dict() for child in value]
             else:
-                out[item.name] = asdict(value) if item.name == "provenance" else copy.deepcopy(value)
+                out[name] = asdict(value) if name == "provenance" else plain_copy(value)
         return out
 
     @classmethod
@@ -128,10 +145,13 @@ class Node:
         if unknown:
             raise ValueError(f"Unknown node fields: {sorted(unknown)}")
         children = [cls.from_dict(child) for child in data.pop("children", [])]
-        data = copy.deepcopy(data)
+        data = plain_copy(data)
         if "provenance" in data:
             data["provenance"] = Provenance(**data["provenance"])
         return cls(**data, children=children)
+
+
+_DEFAULTS = {name: value for name, value in Node("", "element").__dict__.items() if name not in ("type", "level")}
 
 
 def dumps(node: Node, **kwargs: Any) -> str:

@@ -8,7 +8,7 @@ import random
 from collections import Counter
 from typing import Any, Callable, Dict, List, Sequence, Tuple
 
-from .layout import resolve, split
+from .layout import margins, resolve, split
 from .library import Context, Library
 from .node import Node, Provenance
 from .validate import Issue, validate
@@ -214,7 +214,12 @@ def rotate(root, path, quarters=1):
             # A point (x, y) moves to (height - y, x).
             ax, ay = child.anchor
             child.anchor = [{"start": "end", "end": "start"}.get(ay, ay), ax]
-            child.inset = [-child.inset[1] if ay == "center" else child.inset[1], child.inset[0]]
+            across = child.inset[1]
+            if ay == "center":
+                across = -across
+            elif isinstance(across, list):
+                across = across[::-1]
+            child.inset = [across, child.inset[0]]
         node.layout = {"row": "column", "column": "row"}.get(node.layout, node.layout)
         if node.layout == "row":
             node.children.reverse()
@@ -257,7 +262,7 @@ def inset(root, path, by=0.1):
     node = root.at(path)
     for axis in (0, 1):
         if node.anchor[axis] == "stretch":
-            node.inset[axis] += by
+            node.inset[axis] = [value + by for value in margins(node.inset[axis])]
             continue
         size = node.size[axis] - 2 * by
         if size <= 0:
