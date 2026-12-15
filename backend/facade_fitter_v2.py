@@ -2549,6 +2549,9 @@ def reconstruct_building_facades_v2(
     )
 
     result = building.model_copy(deep=True)
+    result.v2_volumes = []
+    result.v2_terraces = []
+    result.v2_voids = []
     result.v2_shell = []
     result.fitted_axes = {}
     cache = depth_cache if depth_cache is not None else {}
@@ -2843,9 +2846,12 @@ def reconstruct_building_facades_v2(
                     ))
                     occ_grid[sy0:sy1, sx0:sx1] = True
 
-        from .facade_detail_v2 import refine, material
+        from .facade_detail_v2 import extract_terraces_and_voids, material, refine
         facade.pieces = []
         refine(all_openings, facade, cams, w_plane, shape, height, sem, _surface_offset_at)
+        f_terraces, f_voids = extract_terraces_and_voids(all_openings, facade, shape, height, _surface_offset_at)
+        result.v2_terraces.extend(f_terraces)
+        result.v2_voids.extend(f_voids)
         obs_openings = [o for o in all_openings if o.observed]
         total_observed += len(obs_openings)
         total_blank += blank_cnt

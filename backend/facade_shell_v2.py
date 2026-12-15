@@ -227,29 +227,54 @@ def build_shell(b):
         outline = unary_union([box(l,0,r,top_at(start+along*((l+r)/2))/b.height)
                                for l,r in zip(cuts,cuts[1:])])
         holes = []
-        elements = [e for e in b.facade_elements if e.mount=="facade" and e.facade_index==f.index]
-        for e in elements:
-            if e.source!="manual" and e.v*b.height>top_at(start+along*e.u):
+        elements = [e for e in b.facade_elements if e.mount == "facade" and e.facade_index == f.index]
+        # 1. Cut explicit ArchitecturalVoid polygons (arched portals, recessed loggias, through-openings).
+        face_voids = [v for v in (getattr(b, "v2_voids", None) or []) if v.facade_index == f.index and len(v.boundary_uv) >= 3]
+        for v_obj in face_voids:
+            shape = Polygon(v_obj.boundary_uv).buffer(0)
+            if not shape.is_valid or shape.is_empty or shape.area < 1e-6 or not outline.covers(shape):
                 continue
-            keep.append(e)
-            if e.source!="fitted" or not (e.outline_uv or e.family=="projection"):
-                continue
-            du,dv = e.width/(2*f.length),e.height/(2*b.height)
-            shape = Polygon(e.outline_uv) if e.outline_uv else box(e.u-du,e.v-dv,e.u+du,e.v+dv)
-            if not shape.is_valid or not outline.covers(shape):
-                continue
-            off = next((p.offset_m for p in f.pieces if p.u0<=e.u<=p.u1 and p.v0<=e.v<=p.v1),0)
-            depth = min(1.6,e.width*.38) if e.outline_uv else min(.85,e.width*.23)
+            cu, cv = shape.representative_point().x, shape.representative_point().y
+            off = next((p.offset_m for p in f.pieces if p.u0 <= cu <= p.u1 and p.v0 <= cv <= p.v1), 0.0)
+            recess = float(np.clip(v_obj.recess_m, 0.25, 2.5))
             holes.append(shape)
             coords = list(shape.exterior.coords)
-            for a,d in zip(coords,coords[1:]):
-                add([point(*a,off),point(*d,off),point(*d,off-depth),point(*a,off-depth)],
-                    np.array(f.main_color_rgb or [180]*3)*.74,f.index)
+            for a, d in zip(coords, coords[1:]):
+                add([point(*a, off), point(*d, off), point(*d, off - recess), point(*a, off - recess)],
+                    np.array(f.main_color_rgb or [180] * 3) * 0.72, f.index)
+            if not v_obj.through:
+                # Close back wall of non-through recess so no sky leaks behind the opening.
+                for tri in triangles(shape):
+                    add([point(u, v, off - recess) for u, v in tri],
+                        np.array(f.main_color_rgb or [180] * 3) * 0.58, f.index)
+
+        for e in elements:
+            if e.source != "manual" and e.v * b.height > top_at(start + along * e.u):
+                continue
+            keep.append(e)
+            if e.source != "fitted" or not (e.outline_uv or e.family == "projection"):
+                continue
+            du, dv = e.width / (2 * f.length), e.height / (2 * b.height)
+            shape = Polygon(e.outline_uv) if e.outline_uv else box(e.u - du, e.v - dv, e.u + du, e.v + dv)
+            if not shape.is_valid or not outline.covers(shape):
+                continue
+            off = next((p.offset_m for p in f.pieces if p.u0 <= e.u <= p.u1 and p.v0 <= e.v <= p.v1), 0.0)
+            depth = min(1.6, e.width * 0.38) if e.outline_uv else min(0.75, e.width * 0.22)
+            if not face_voids:
+                holes.append(shape)
+                coords = list(shape.exterior.coords)
+                for a, d in zip(coords, coords[1:]):
+                    add([point(*a, off), point(*d, off), point(*d, off - depth), point(*a, off - depth)],
+                        np.array(f.main_color_rgb or [180] * 3) * 0.74, f.index)
+            # Recess ONLY the inner glazing/door/mullion parts (depth < 0.20) while keeping projecting
+            # balcony slabs, parapets, side walls, and handrails (depth >= 0.35) protruding FORWARD!
             for part in elements:
-                if part.source=="manual" or abs(part.u-e.u)>du or abs(part.v-e.v)>dv:
+                if part.source == "manual" or abs(part.u - e.u) > du or abs(part.v - e.v) > dv:
                     continue
-                if part is e or (part.family=="trim" and part.width<=e.width*1.1 and part.depth<.16):
-                    part.surface_offset_m = off-depth
+                if part.depth >= 0.35:
+                    part.surface_offset_m = off
+                elif part is e or (part.family == "trim" and part.width <= e.width * 1.1 and part.depth < 0.16):
+                    part.surface_offset_m = off - depth
         wall = outline.difference(unary_union(holes)) if holes else outline
         grid = {(p.u0, p.v0): p for p in f.pieces}
         for p in f.pieces:

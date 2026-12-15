@@ -136,3 +136,26 @@ class Features(unittest.TestCase):
         build_shell(b)
         self.assertEqual(len(b.v2_volumes), len(vols))
         self.assertGreater(len(b.v2_shell), 10)
+
+    def test_terrace_and_void_geometry(self):
+        from backend.facade_detail_v2 import extract_terraces_and_voids
+        from backend.facade_fitter_v2 import _Opening
+        from backend.facade_shell_v2 import build_shell
+        from backend.models import BuildingPrism, FacadeInfo, FacadePiece
+        f0 = FacadeInfo(index=0, p0=[0, 0], p1=[12, 0], normal=[0, -1], length=12, coverage=0.9,
+                        pieces=[FacadePiece(u0=0, u1=1, v0=0, v1=1, color_rgb=[210, 205, 198])])
+        ops = [
+            _Opening(floor_idx=1, x0=20, y0=20, x1=55, y1=50, kind="Balcony", projection=1.15, panel_fraction=0.35),
+            _Opening(floor_idx=2, x0=65, y0=85, x1=105, y1=119, kind="Door", arch_rise=0.32),
+        ]
+        terraces, voids = extract_terraces_and_voids(ops, f0, (120, 120), 12.0, lambda *_: 0.0)
+        self.assertEqual(len(terraces), 1)
+        self.assertAlmostEqual(terraces[0].front_depth_m, 1.15, places=2)
+        self.assertLess(terraces[0].back_depth_m, 0.0)
+        self.assertEqual(len(voids), 2)
+        self.assertTrue(any(v.through for v in voids))
+        b = BuildingPrism(id="tv", footprint_latlon=[], footprint_local=[[0, 0], [12, 0], [12, 10], [0, 10]],
+                          centroid_local=[6, 5], height=12, levels=4, facades=[f0],
+                          v2_terraces=terraces, v2_voids=voids)
+        build_shell(b)
+        self.assertGreater(len(b.v2_shell), 10)

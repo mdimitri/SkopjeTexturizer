@@ -177,6 +177,31 @@ class BuildingVolume(BaseModel):
     source_camera_ids: List[str] = Field(default_factory=list)
 
 
+class Terrace(BaseModel):
+    """Independent 3D terrace/balcony assembly with projecting slab, parapet, and recessed glazing."""
+    facade_index: int
+    u0: float
+    u1: float
+    floor_m: float
+    ceiling_m: float
+    front_depth_m: float = 0.90
+    back_depth_m: float = -0.55
+    parapet_height_m: float = 1.05
+    parapet_thickness_m: float = 0.14
+    parapet_rgb: List[int] = Field(default_factory=lambda: [186, 182, 174])
+    enclosed: bool = False
+    confidence: float = 0.75
+
+
+class ArchitecturalVoid(BaseModel):
+    """A genuine wall cutout (arched portal, recessed loggia, or through-opening)."""
+    facade_index: int
+    boundary_uv: List[List[float]] = Field(default_factory=list)
+    recess_m: float = 1.2
+    through: bool = False
+    confidence: float = 0.75
+
+
 class BuildingPrism(BaseModel):
     id: str
     osm_id: Optional[str] = None
@@ -186,6 +211,8 @@ class BuildingPrism(BaseModel):
     footprint_local: List[List[float]]        # [[x, z], ...] CCW in East-North plane
     osm_footprint_local: List[List[float]] = Field(default_factory=list)  # Original OSM base before alignment
     v2_volumes: List[BuildingVolume] = Field(default_factory=list)
+    v2_terraces: List[Terrace] = Field(default_factory=list)
+    v2_voids: List[ArchitecturalVoid] = Field(default_factory=list)
     v2_shell: List[Dict[str, Any]] = Field(default_factory=list)
     fitted_axes: Dict[int, FittedAxis] = Field(default_factory=dict)
     fitted_footprint_local: List[List[float]] = Field(default_factory=list)

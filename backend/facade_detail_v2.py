@@ -145,3 +145,69 @@ def optimize_glazing(rgb, op):
                     best,glass,inset = loss,candidate,fraction
     op.glass_rgb = glass
     op.inset = inset
+
+
+def extract_terraces_and_voids(openings, face, shape, wall_height_m, offset_at):
+    """Build explicit Terrace and ArchitecturalVoid records from refined openings."""
+    from .models import ArchitecturalVoid, Terrace
+
+    h, w = shape
+    terraces = []
+    voids = []
+    for op in openings:
+        u0 = float(np.clip(op.x0 / max(w, 1), 0.0, 1.0))
+        u1 = float(np.clip(op.x1 / max(w, 1), 0.0, 1.0))
+        v0 = float(np.clip(1.0 - op.y1 / max(h, 1), 0.0, 1.0))
+        v1 = float(np.clip(1.0 - op.y0 / max(h, 1), 0.0, 1.0))
+        if u1 <= u0 + 1e-4 or v1 <= v0 + 1e-4:
+            continue
+        floor_m = v0 * wall_height_m
+        ceil_m = v1 * wall_height_m
+        h_m = max(0.3, ceil_m - floor_m)
+        w_m = (u1 - u0) * face.length
+        off = float(offset_at(face, 0.5 * (u0 + u1), 0.5 * (v0 + v1)))
+
+        if op.kind == "Balcony":
+            proj = float(np.clip(getattr(op, "projection", 0.90), 0.55, 1.85))
+            recess = float(np.clip(min(0.85, 0.25 * w_m), 0.35, 0.85))
+            p_frac = float(np.clip(getattr(op, "panel_fraction", 0.34), 0.22, 0.52))
+            p_rgb = op.parapet_rgb if op.parapet_rgb is not None else np.array([186, 182, 174], dtype=np.float32)
+            terraces.append(Terrace(
+                facade_index=face.index,
+                u0=round(u0, 4), u1=round(u1, 4),
+                floor_m=round(floor_m, 3), ceiling_m=round(ceil_m, 3),
+                front_depth_m=round(off + proj, 3),
+                back_depth_m=round(off - recess, 3),
+                parapet_height_m=round(p_frac * h_m, 3),
+                parapet_thickness_m=0.14,
+                parapet_rgb=np.clip(np.rint(p_rgb), 0, 255).astype(int).tolist(),
+                enclosed=bool(getattr(op, "is_enclosed_loggia", False)),
+                confidence=round(float(op.confidence), 3),
+            ))
+            voids.append(ArchitecturalVoid(
+                facade_index=face.index,
+                boundary_uv=[[round(u0, 4), round(v0, 4)], [round(u1, 4), round(v0, 4)],
+                             [round(u1, 4), round(v1, 4)], [round(u0, 4), round(v1, 4)]],
+                recess_m=round(recess, 3),
+                through=False,
+                confidence=round(float(op.confidence), 3),
+            ))
+        elif getattr(op, "arch_rise", 0.0) > 0.0:
+            # Arched ground-floor portal / arcade void (e.g. Vlae Piramidi ground arches).
+            rise_v = min(0.45 * (v1 - v0), float(op.arch_rise) * (v1 - v0))
+            spring_v = v1 - rise_v
+            pts = [[round(u0, 4), round(v0, 4)], [round(u1, 4), round(v0, 4)], [round(u1, 4), round(spring_v, 4)]]
+            um, rx = 0.5 * (u0 + u1), 0.5 * (u1 - u0)
+            for k in range(1, 8):
+                ang = np.pi * k / 8.0
+                pts.append([round(um + rx * float(np.cos(ang)), 4), round(spring_v + rise_v * float(np.sin(ang)), 4)])
+            pts.append([round(u0, 4), round(spring_v, 4)])
+            is_ground = v0 < 0.08
+            voids.append(ArchitecturalVoid(
+                facade_index=face.index,
+                boundary_uv=pts,
+                recess_m=round(min(2.2, max(0.85, 0.42 * w_m)), 3),
+                through=bool(is_ground and w_m >= 2.2),
+                confidence=round(float(op.confidence), 3),
+            ))
+    return terraces, voids
