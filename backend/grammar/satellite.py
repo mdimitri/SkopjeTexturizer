@@ -18,13 +18,17 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import cv2
 import numpy as np
 
-from .. import satellite_tiles as tiles
+try:
+    from .. import satellite_tiles as tiles
+except ImportError:  # no satellite image on this machine: every lookup then says that it found nothing
+    tiles = None
 from ..config import CACHE_DIR
 
 CONFIG = Path(__file__).with_name("data") / "50_satellite.json"
 STEP = 0.45       # metres between tried positions
 REACH = 14.0      # metres a roof may appear away from its footprint
 SMALLEST = 60.0   # square metres
+EARTH_RADIUS_M = 6378137.0
 
 
 @dataclass
@@ -49,13 +53,15 @@ def outline(latlon: Sequence[Sequence[float]]) -> Tuple[Tuple[float, float], np.
     if len(points) > 1 and np.abs(points[0] - points[-1]).max() < 1e-7:
         points = points[:-1]
     lat, lon = points.mean(0)
-    north = (points[:, 0] - lat) * math.radians(1) * tiles.EARTH_RADIUS_M
-    east = (points[:, 1] - lon) * math.radians(1) * tiles.EARTH_RADIUS_M * math.cos(math.radians(lat))
+    north = (points[:, 0] - lat) * math.radians(1) * EARTH_RADIUS_M
+    east = (points[:, 1] - lon) * math.radians(1) * EARTH_RADIUS_M * math.cos(math.radians(lat))
     return (float(lat), float(lon)), np.stack([east, north], 1)
 
 
 def window(origin: Tuple[float, float], radius: float) -> Optional[Window]:
     """Square cut of the mosaic, or None when it would leave the mosaic."""
+    if tiles is None:
+        return None
     x, y = tiles.latlon_to_px(*origin)
     info = tiles.load_index()["levels"][0]
     metres = info["px_to_meters"][0] * math.cos(math.radians(origin[0]))

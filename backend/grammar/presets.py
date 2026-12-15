@@ -84,7 +84,9 @@ def typical(node: Node) -> Node:
 def simplify_colors(cells: List[Node], kinds: int = 5) -> None:
     """Reduce each kind of colour on a wall to its few main ones, weighted by how often they occur."""
     for base in {k.split("#")[0] for c in cells for k in c.palette} - {"glass"}:
-        uses = [(c, k) for c in cells for k in c.palette if k.split("#")[0] == base and c.palette[k]]
+        uses = [(c, k) for c in cells for k in c.palette if k.split("#")[0] == base and isinstance(c.palette[k], (list, tuple))]
+        if not uses:
+            continue
         colors = np.array([c.palette[k] for c, k in uses], float)
         centers = colors[:1]
         while len(centers) < kinds:  # farthest-point start, then a few k-means rounds

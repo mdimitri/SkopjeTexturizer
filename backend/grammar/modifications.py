@@ -47,7 +47,7 @@ def unroll(node: Node, width: float, height: float) -> Node:
     out.children = [unroll(c, c.size[0] if across else width, height if across else c.size[1])
                     for c in expanded(node, width if across else height)]
     for child in out.children:
-        child.min_size = child.max_size = None
+        child.min_size, child.max_size = [0.0, 0.0], None  # already laid out, so nothing may refuse its own size
         child.stretch = ["scale", "scale"]
     return out
 
