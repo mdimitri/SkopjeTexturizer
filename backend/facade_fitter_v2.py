@@ -382,11 +382,11 @@ def _facade_semantics(facade, height, shape, cams, edges, choices, w_plane, alig
         probs = _view_semantics_rectified(facade, height, shape, cams[i], edges, choices, w_plane[i] > 0)
         if probs is None:
             continue
-        M = transforms[i] if i < len(transforms) else None
-        if M is not None and (M[0, 2] != 0.0 or M[1, 2] != 0.0):
+        T = transforms[i] if i < len(transforms) else None
+        if T is not None and not np.allclose(T, np.eye(3), atol=1e-6):
             h, w = shape
-            probs = np.stack([cv2.warpAffine(p, M, (w, h), flags=cv2.INTER_LINEAR,
-                                             borderMode=cv2.BORDER_CONSTANT, borderValue=0) for p in probs])
+            probs = np.stack([cv2.warpPerspective(p, np.asarray(T, np.float64), (w, h), flags=cv2.INTER_LINEAR,
+                                                  borderMode=cv2.BORDER_CONSTANT, borderValue=0) for p in probs])
         per_view.append(probs)
         per_w.append(aligned_w[i])
     sem = fuse_view_semantics(per_view, np.stack(per_w), vis_mask) if per_view else None
@@ -406,12 +406,12 @@ def _align_and_fuse_views(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Shift-align secondary views to anchor, harmonize exposure, and fuse cleanly.
 
-    When `transforms_out` is given it receives one 2x3 affine matrix per view (the alignment that was
+    When `transforms_out` is given it receives one 3x3 forward transform per view (source px to aligned px) (the alignment that was
     applied), so per-view maps such as segmentation probabilities can be warped identically.
     """
     n_views, h, w, _ = rgb_stack.shape
     if transforms_out is not None:
-        transforms_out[:] = [np.array([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]], dtype=np.float32) for _ in range(n_views)]
+        transforms_out[:] = [np.eye(3, dtype=np.float64) for _ in range(n_views)]
     aligned_rgb = rgb_stack.copy()
     aligned_w = weight_stack.copy()
 
@@ -428,7 +428,9 @@ def _align_and_fuse_views(
 
         if os.environ.get("V2_REG", "1") != "0":
             from .facade_registration_v2 import register_views
-            aligned_rgb, aligned_w, _, _ = register_views(aligned_rgb, aligned_w, wall_width_m, wall_height_m)
+            aligned_rgb, aligned_w, reg_T, _ = register_views(aligned_rgb, aligned_w, wall_width_m, wall_height_m)
+            if transforms_out is not None:
+                transforms_out[:] = [np.asarray(t, dtype=np.float64) for t in reg_T]
             anchor_mask = aligned_w[anchor_idx] > 0
         for i in range(n_views):
             if i == anchor_idx or os.environ.get("V2_REG", "1") != "0":
@@ -441,7 +443,7 @@ def _align_and_fuse_views(
             if dx != 0 or dy != 0:
                 M = np.array([[1.0, 0.0, float(dx)], [0.0, 1.0, float(dy)]], dtype=np.float32)
                 if transforms_out is not None:
-                    transforms_out[i] = M
+                    transforms_out[i] = np.vstack([M.astype(np.float64), [0.0, 0.0, 1.0]])
                 aligned_rgb[i] = cv2.warpAffine(
                     aligned_rgb[i], M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0,
                 )
