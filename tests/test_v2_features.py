@@ -31,3 +31,15 @@ class Features(unittest.TestCase):
         self.assertFalse(self.relief(depth))
         depth[:,80:160] = .8
         self.assertTrue(any(r.offset_m >= 1.5 for r in self.relief(depth)))
+
+    def test_skyline(self):
+        from unittest.mock import patch
+        face = SimpleNamespace(pieces=[],relief_sections=[])
+        mask = np.zeros((378,280), bool)
+        mask[90:] = True
+        mask[:125,90:190] = False
+        rgb = np.repeat(np.where(mask,100,230)[:,:,None],3,axis=2)
+        with patch("backend.facade_reconstructor._extended_walls",return_value=[(1,SimpleNamespace(id="cam"),rgb,mask)]):
+            spans = fit._skyline_spans(face,[],20,None,[180]*3)
+            self.assertGreaterEqual(len(spans),3)
+            self.assertGreater(spans[0].left_m,spans[1].left_m)

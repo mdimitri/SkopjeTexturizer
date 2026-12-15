@@ -2462,6 +2462,37 @@ def _transfer_unobserved_facades(
 # Main v2 Entry Point
 # ---------------------------------------------------------------------------
 
+def _skyline_spans(face, views, height, sem, color):
+    from .facade_mass import compose_views, skyline, roof_lines, SCALE
+    from .facade_reconstructor import _extended_walls
+    from .models import RoofSpan
+
+    samples = list(_extended_walls(face, views, height))
+    if not samples:
+        return []
+    (_, view, rgb, mask), _ = compose_views(samples)
+    mask = mask.astype(bool).copy()
+    h = round(height*SCALE)
+    w = mask.shape[1]
+    if sem is not None:
+        mask[-h:] &= cv2.resize(sem.bg_prob, (w,h)) < .8
+    fit = skyline(cv2.cvtColor(rgb.astype(np.float32), cv2.COLOR_RGB2GRAY), mask, rgb)
+    if not fit or fit[2] < .48:
+        return []
+    y, pts, _ = fit
+    lines = roof_lines(pts,w,h)
+    if not lines or np.ptp([.5*(l+r) for _,_,l,r in lines]) < .85:
+        return []
+    if not any(abs(y[x+SCALE]-y[x]) >= SCALE for x in range(w-SCALE)):
+        return []
+    result = []
+    for a,b,l,r in lines:
+        off = _surface_offset_at(face,(a+b)/(2*w),.999)
+        result.append(RoofSpan(u0=a/w,u1=b/w,left_m=l,right_m=r,offset_m=off,
+            canopy_m=off+.45,color_rgb=_clamp_color(color),source_camera_id=view.id))
+    return result
+
+
 def reconstruct_building_facades_v2(
     building,
     cameras_by_id,
@@ -2796,6 +2827,8 @@ def reconstruct_building_facades_v2(
         seq = len(result.facade_elements)
         # Improvement 12: Full 3D Perimeter Roof Parapet Wall + Coping Cap split cleanly across depth steps.
         crown_top_col = floor_colors[0] if floor_colors else baseline
+        if wall_levels >= 4 and facade.length >= 9 and facade.coverage >= .32:
+            facade.roof_spans = _skyline_spans(facade, cams, height, sem, crown_top_col)
         parapet_wall_col = np.clip(crown_top_col * 0.95, 45, 235)
         coping_col = np.clip(crown_top_col * 0.82 + 22.0, 52, 240)
         p_elems = _emit_split_horizontal_trim(
