@@ -360,7 +360,7 @@ def extract_terraces_and_voids(openings, face, shape, wall_height_m, offset_at):
                 confidence=round(float(op.confidence), 3),
             ))
         elif getattr(op, "arch_rise", 0.0) > 0.0:
-            # Arched ground-floor portal / arcade void (e.g. Vlae Piramidi ground arches).
+            # Arched ground-floor portal / arcade void (arched ground-floor arcade openings).
             rise_v = min(0.45 * (v1 - v0), float(op.arch_rise) * (v1 - v0))
             spring_v = v1 - rise_v
             pts = [[round(u0, 4), round(v0, 4)], [round(u1, 4), round(v0, 4)], [round(u1, 4), round(spring_v, 4)]]

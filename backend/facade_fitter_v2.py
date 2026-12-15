@@ -795,7 +795,7 @@ def _fit_clean_wall_materials(
     if shade is not None and SHADE_BLEND > 0:
         body_col = (1 - SHADE_BLEND) * body_col + SHADE_BLEND * b_all_med
 
-    # 2. Check for a clean horizontal crown/attic band in the top 1..3 floors (e.g. Asnom blue crown).
+    # 2. Check for a clean horizontal crown/attic band in the top 1..3 floors (a contrasting crown colour).
     #    Require >= 26% clean wall coverage, reject bright sky/glare washout, and require real
     #    architectural material contrast (saturated metal/terracotta crown or clearly darker attic).
     crown_floor_end = 0
@@ -1225,7 +1225,7 @@ def _discover_vertical_bays(
         return []
 
     # Adaptive wall-baseline hysteresis segmentation: anchor to p12 (wall piers), NOT p25,
-    # so high-density facades (65-85% window/balcony coverage like Biser/Tri Biseri/Kenef/Jane)
+    # so high-density facades (65-85% window/balcony coverage like dense balcony-and-window curtain walls)
     # don't push the threshold inside the openings and clip off half the bays!
     p12, p85 = np.percentile(valid_vals, [12, 85])
     if sem is not None:
@@ -1970,7 +1970,7 @@ def _regularize_bays_symmetry_and_rhythm(
             bays[i + 1].x0 = min(bays[i + 1].x1 - 3.0, mid_cut + 0.5 * min_pier_q)
 
     # 4. Multi-Gap Periodic Lattice Completion (1x, 2x, 3x missing bays — Müller 2007 / Cohen 2014).
-    #    Fills 1-bay, 2-bay, or 3-bay occluded/shadowed holes (like Kenef front-right!) on rhythmic facades.
+    #    Fills 1-bay, 2-bay, or 3-bay occluded/shadowed holes (for example a shadowed corner bay) on rhythmic facades.
     bays = sorted(bays, key=lambda b: b.x0)
     if len(bays) >= 3:
         gaps = np.diff([b.cx for b in bays])
@@ -2024,7 +2024,7 @@ def _apply_bilateral_symmetry_for_occluded_half(
     min_pier = max(2.0, 0.20 * px_x)
 
     # Mirror ANY bay whose mirrored slot is empty and occluded (< 45% visible) whenever
-    # there is asymmetric visibility or half-occlusion (fixes Biser f0 tree-covered left 35%!).
+    # there is asymmetric visibility or half-occlusion (for example a tree-covered side of the wall).
     mirrored = list(bays)
     changed = False
     for b in bays:
@@ -2539,7 +2539,7 @@ def _transfer_unobserved_facades(
         transferred += len(cloned_ops)
 
     # Partial cross-face missing-bay rescue on 4-sided symmetric towers/blocks:
-    # If an observed face (e.g. Asnom Front-3/4) has far fewer bays (< 65%) than its parallel
+    # If an observed face (for example an oblique face) has far fewer bays (< 65%) than its parallel
     # opposite face of matching length due to trees/shadows, inject ONLY the non-overlapping
     # missing bays from the fuller opposite face!
     for target in building.facades:
@@ -2819,7 +2819,7 @@ def reconstruct_building_facades_v2(
         )
         facade.relief_sections = vol_sections
 
-        # Detect if this facade has a stepped-pyramid horizontal setback profile (e.g. Vlae Piramidi).
+        # Detect if this facade has a stepped-pyramid horizontal setback profile (setbacks stepping back monotonically with height).
         is_stepped_terrace = (
             len(vol_sections) >= 1
             and all(s.u0 <= 0.02 and s.u1 >= 0.98 and s.v0 > 0.05 and s.offset_m <= -0.5 for s in vol_sections)
@@ -2872,7 +2872,7 @@ def reconstruct_building_facades_v2(
                 blank_cnt = inf_cnt = 0
 
         # 2-Pass Residual Opening Rescue:
-        # Capture genuine semantic openings in distinct upper crowns (e.g. Asnom blue crown) or
+        # Capture genuine semantic openings in distinct upper crowns (a contrasting crown colour) or
         # unplaced stairwell/corner zones where the 1D full-height body profile diluted them out.
         if not use_irregular and sem is not None and wall_levels >= 3 and len(all_openings) >= 2:
             px_x = cols / max(facade.length, 0.5)
@@ -3094,7 +3094,7 @@ def reconstruct_building_facades_v2(
             if op.spandrel_rgb is not None and float(np.linalg.norm(op.spandrel_rgb - baseline)) < 18.0:
                 op.spandrel_rgb = None
 
-        # Detect contrasting concrete OR vivid chromatic corner cladding (e.g. Asnom blue corners, Tri Biseri concrete).
+        # Detect contrasting concrete OR vivid chromatic corner cladding (coloured or concrete corner cladding).
         concrete_accent = np.clip(0.45 * baseline + 0.55 * np.array([210.0, 207.0, 200.0], dtype=np.float32), 160, 234)
         is_dark_or_warm_wall = (float(baseline.mean()) < 168.0) or (float(baseline[0] - baseline[2]) >= 18.0)
         if not use_irregular and wall_levels >= 4 and facade.length >= 6.0 and len(all_openings) >= 4:
@@ -3103,7 +3103,7 @@ def reconstruct_building_facades_v2(
             edge_m[:, edge_w_px : max(edge_w_px, cols - edge_w_px)] = False
             if int(edge_m.sum()) >= 24:
                 e_px = fused_rgb[edge_m]
-                # Check if corners have vivid chromatic cladding (like Asnom's blue metal corners!).
+                # Check if corners have vivid chromatic cladding (for example blue metal corner panels).
                 blue_c = (e_px[:, 2] - e_px[:, 0] >= 18.0) & (e_px.mean(axis=1) <= 170.0)
                 if float(blue_c.mean()) >= 0.24:
                     e_col = _boost_lab_chroma(np.median(e_px[blue_c], axis=0), 1.16)
@@ -3327,7 +3327,7 @@ def reconstruct_building_facades_v2(
     transferred = _transfer_unobserved_facades(result, wall_fits, height)
     total_inferred += transferred
 
-    # Propagate distinct architectural crown band (e.g. Asnom vivid blue corrugated crown) & vivid
+    # Propagate distinct architectural crown band (a vivid corrugated crown) & vivid
     # corner pilasters from well-lit faces onto shadowed/backlit faces of the SAME building so the
     # building wraps cleanly in 3D from all 360 degrees.
     crown_donors = []
@@ -3356,7 +3356,7 @@ def reconstruct_building_facades_v2(
                         new_pcs.append(p.model_copy(update={"v0": ref_v0, "color_rgb": crown_rgb}))
                 f.pieces = new_pcs
 
-    # Propagate vivid chromatic corner pilasters (e.g. Asnom blue corners) across all faces of the building.
+    # Propagate vivid chromatic corner pilasters (vividly coloured corners) across all faces of the building.
     vivid_corner_cols = [
         np.asarray(e.color_rgb, dtype=np.float32)
         for e in result.facade_elements

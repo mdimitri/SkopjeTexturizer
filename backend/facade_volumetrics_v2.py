@@ -344,7 +344,7 @@ def estimate_volumetric_relief_v2(
             mono_bias_m = 0.0
 
     # 5. Detect 2D Volumetric Architectural Archetypes:
-    #    (A) Stepped Horizontal Pyramid Setbacks (e.g. Vlae Piramidi: upper floors step monotonically back!)
+    #    (A) Stepped Horizontal Pyramid Setbacks (upper floors step monotonically back)
     sections: list[FacadeReliefSection] = []
     is_stepped_pyramid = False
     # Detrending removes a staircase's overall slope. Require repeated discrete
@@ -412,7 +412,7 @@ def estimate_volumetric_relief_v2(
                         fi = fj
 
     #    (B) Vertical Volumetric Risalits / Projecting Wings / Recessed Stairwells
-    #        + Upper-Floor Cantilevered Towers (e.g. Asnom Kuli, Novo Lisice, Kenef, Zeleni).
+    #        + Upper-Floor Cantilevered Towers (upper wings projecting beyond the lower wall).
     if not is_stepped_pyramid:
         # Compute metric depth per vertical zone by fusing stereo + calibrated monocular depth.
         zone_offsets: list[tuple[int, int, float, float]] = []  # (a, b, full_off_m, upper_extra_m)
@@ -440,7 +440,7 @@ def estimate_volumetric_relief_v2(
         cum_w = np.cumsum(zone_ws[order_z])
         base_z = float(raw_z[order_z[int(np.searchsorted(cum_w, 0.5 * cum_w[-1]))]]) if raw_z else 0.0
 
-        # Check upper-vs-lower cantilever inside each vertical zone (catches Asnom's cantilevered upper wings!).
+        # Check upper-vs-lower cantilever inside each vertical zone (catches cantilevered upper wings).
         y_split = floor_bounds[min(max(2, wall_levels // 3), max(1, wall_levels - 2))] if wall_levels >= 5 else 0
         for (a, b), z_m in zip(zip(v_cuts, v_cuts[1:]), raw_z):
             rel_z = z_m - base_z
@@ -490,7 +490,7 @@ def estimate_volumetric_relief_v2(
                     offset_m=round(fo + ue, 2), source_camera_ids=cams_list[:3],
                 ))
 
-    #    (C) Recessed Ground-Floor Arcade / Commercial Colonnade (e.g. Vlae Piramidi, Zeleni):
+    #    (C) Recessed Ground-Floor Arcade / Commercial Colonnade (arcades with recessed ground floors):
     #        If ground floor is clearly deeper than floor above AND has dark arched/storefront bays,
     #        recess the ground floor by -0.60m..-1.0m to create genuine colonnade depth!
     if mono_res is not None and mono_scale_m > 0 and wall_levels >= 3 and not is_stepped_pyramid:
