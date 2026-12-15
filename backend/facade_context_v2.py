@@ -169,24 +169,47 @@ def _hidden(face, u, v, width, height):
 def _fill_gaps(b, face, donor, df, full=False):
     occupied = [e for e in b.facade_elements if e.facade_index == face.index and e.mount == "facade"
                 and (e.family in OPENINGS or e.source == "manual")]
+    details = {}
+    parent = None
+    for part in donor.facade_elements:
+        if part.family in OPENINGS:
+            parent = part
+        elif (parent and part.source == "inferred" and part.family == "trim"
+              and part.facade_index == df.index and part.mount == "facade"
+              and abs(part.u-parent.u)*df.length <= .6*parent.width
+              and abs(part.v-parent.v)*donor.height <= .75*parent.height):
+            details.setdefault(parent.id, []).append(part)
     count = 0
     for e in donor.facade_elements:
         if e.facade_index != df.index or e.mount != "facade" or e.source != "fitted" or e.family not in OPENINGS:
             continue
-        u = e.u
-        width = e.width * face.length / df.length
-        height = e.height * b.height / donor.height
-        if not full and not _hidden(face,u,e.v,width/face.length,height/b.height):
-            continue
-        if any(abs(u-o.u)*face.length < (width+o.width)/2+.08 and
-               abs(e.v-o.v)*b.height < (height+o.height)/2+.05 for o in occupied):
-            continue
-        item = e.model_copy(update=dict(id=f"{b.id}-gap-{face.index}-{len(b.facade_elements)}",
-            facade_index=face.index,u=u,width=width,height=height,source="inferred",
-            source_camera_ids=[],fit_confidence=.35,surface_offset_m=_offset_at_pieces(face.pieces,u,e.v)))
-        b.facade_elements.append(item)
-        occupied.append(item)
-        count += 1
+        # Repeat the observed sequence at physical scale and crop at end piers.
+        ratio = face.length / df.length
+        scale = ratio if .72 <= ratio <= 1.38 else 1.
+        for tile in range(math.ceil(ratio/scale)):
+            u = (tile+e.u)*scale/ratio
+            width = e.width*scale
+            height = e.height*b.height/donor.height
+            if u+width/(2*face.length) > 1 or u-width/(2*face.length) < 0:
+                continue
+            if not full and not _hidden(face,u,e.v,width/face.length,height/b.height):
+                continue
+            if any(abs(u-o.u)*face.length < (width+o.width)/2+.08 and
+                   abs(e.v-o.v)*b.height < (height+o.height)/2+.05 for o in occupied):
+                continue
+            for part in [e, *details.get(e.id, [])]:
+                pu = (tile+part.u)*scale/ratio
+                if not 0 <= pu <= 1:
+                    continue
+                item = part.model_copy(update=dict(id=f"{b.id}-gap-{face.index}-{len(b.facade_elements)}",
+                    facade_index=face.index,u=pu,width=part.width*scale,height=part.height*b.height/donor.height,
+                    outline_uv=[[(tile+x)*scale/ratio,y] for x,y in part.outline_uv],
+                    source="inferred",source_camera_ids=[],fit_confidence=.35,
+                    surface_offset_m=_offset_at_pieces(face.pieces,pu,part.v)))
+                b.facade_elements.append(item)
+                if part is e:
+                    occupied.append(item)
+            count += 1
     return count
 
 
@@ -202,6 +225,16 @@ def _transplant_face(
     d_h = max(2.0, float(donor_b.height))
     len_ratio = target_face.length / max(donor_face.length, 0.5)
     h_ratio = t_h / d_h
+
+    if not .72 <= len_ratio <= 1.38 or any(
+        e.source == "manual" and e.facade_index == target_face.index for e in target_b.facade_elements
+    ):
+        added = _fill_gaps(target_b,target_face,donor_b,donor_face,full=True)
+        if added and not target_face.pieces:
+            target_face.main_color_rgb = donor_face.main_color_rgb
+            target_face.pieces = [FacadePiece(u0=0,u1=1,v0=0,v1=1,offset_m=0,
+                color_rgb=donor_face.main_color_rgb or [205,200,192],coverage=0)]
+        return added
 
     # Remove old non-manual elements on target_face.
     target_b.facade_elements = [
@@ -343,7 +376,7 @@ def enrich_neighborhood_v2(buildings: list, target_ids: set[str] | None = None) 
             for s in top_sibs:
                 for df in s.obs_faces:
                     ratio = face.length / max(df.length, 0.5)
-                    if not (0.72 <= ratio <= 1.38):
+                    if not (.35 <= ratio <= 3):
                         continue
                     fsc = 100.0 * float(df.coverage or 0.0) - 45.0 * abs(1.0 - ratio)
                     if df.relief_sections:

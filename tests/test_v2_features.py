@@ -62,3 +62,16 @@ class Features(unittest.TestCase):
         f = SimpleNamespace(_visibility_v2=np.indices((40,40))[0]<24)
         self.assertTrue(_hidden(f,.5,.15,.1,.1))
         self.assertFalse(_hidden(f,.5,.8,.1,.1))
+
+    def test_module(self):
+        from backend.facade_context_v2 import _fill_gaps
+        from backend.models import FacadeElementPlacement
+        e = FacadeElementPlacement(id="a",model_id="grid-Window",category="Window",family="window",
+            facade_index=0,u=.25,v=.6,width=2,height=2,depth=.1,color_rgb=[120]*3,source="fitted")
+        b = SimpleNamespace(id="b",facade_elements=[],height=10)
+        f = SimpleNamespace(length=40,index=0,pieces=[])
+        donor = SimpleNamespace(facade_elements=[e],height=10)
+        df = SimpleNamespace(length=20,index=0)
+        self.assertEqual(_fill_gaps(b,f,donor,df,True),2)
+        self.assertEqual(_fill_gaps(b,f,donor,df,True),0)
+        self.assertEqual([x.width for x in b.facade_elements],[2,2])
