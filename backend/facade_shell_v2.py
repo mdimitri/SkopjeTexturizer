@@ -9,7 +9,7 @@ def triangles(poly):
     if poly.is_empty:
         return
     if poly.geom_type != "Polygon":
-        for part in getattr(poly,"geoms",()):
+        for part in getattr(poly, "geoms", ()):
             yield from triangles(part)
         return
     try:
@@ -18,8 +18,16 @@ def triangles(poly):
     except ImportError:
         faces = triangulate(poly)
     for t in faces:
-        if t.area>1e-10 and poly.covers(t.representative_point()):
-            yield list(t.exterior.coords)[:3]
+        if t.area <= 1e-10:
+            continue
+        pt = t.representative_point()
+        if not poly.contains(pt):
+            continue
+        # Reject degenerate sliver/bridging triangles that leak outside concave/holed polygons.
+        shrunk = t.buffer(-1e-5)
+        if not shrunk.is_empty and not poly.covers(shrunk):
+            continue
+        yield list(t.exterior.coords)[:3]
 
 
 def roof_bands(b):
@@ -126,11 +134,21 @@ def build_shell(b):
                 if part is e or (part.family=="trim" and part.width<=e.width*1.1 and part.depth<.16):
                     part.surface_offset_m = off-depth
         wall = outline.difference(unary_union(holes)) if holes else outline
-        grid = {(p.u0,p.v0):p for p in f.pieces}
+        grid = {(p.u0, p.v0): p for p in f.pieces}
         for p in f.pieces:
-            region = wall.intersection(box(p.u0,p.v0,p.u1,p.v1 if p.v1<1 else 2))
-            for tri in triangles(region):
-                add([point(u,v,p.offset_m) for u,v in tri],p.color_rgb,f.index)
+            v_hi = p.v1 if p.v1 < 1 else 2.0
+            # Subdivide large wall pieces into bounded (~6m x 4m) cells before triangulation so
+            # no giant diagonal triangle ever bridges across openings or causes painter's-sort artifacts.
+            nu = max(1, int(np.ceil((p.u1 - p.u0) * f.length / 6.0)))
+            nv = max(1, int(np.ceil((min(1.0, p.v1) - p.v0) * b.height / 4.0)))
+            u_steps = np.linspace(p.u0, p.u1, nu + 1)
+            v_steps = np.linspace(p.v0, p.v1, nv + 1)
+            for ua, ub in zip(u_steps, u_steps[1:]):
+                for va, vb in zip(v_steps, v_steps[1:]):
+                    vb_clip = v_hi if vb >= 0.999 else float(vb)
+                    region = wall.intersection(box(float(ua), float(va), float(ub), vb_clip))
+                    for tri in triangles(region):
+                        add([point(u, v, p.offset_m) for u, v in tri], p.color_rgb, f.index)
             for a,d,key in [((p.u1,p.v0),(p.u1,p.v1),(p.u1,p.v0)),
                             ((p.u0,p.v1),(p.u1,p.v1),(p.u0,p.v1))]:
                 other = grid.get(key)

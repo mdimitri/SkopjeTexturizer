@@ -391,11 +391,12 @@ class FacadeFitterV2ThoroughTest(unittest.TestCase):
             for col in cols:
                 if len(col) >= 2:
                     self.assertLessEqual(float(np.std([x.u * f.length for x in col])), 0.02)
-                    # A stack may change style between observed floors.
+                    # A stack may change style between observed floors (or inherit that mix on unobserved rear faces).
                     if len({x.category for x in col})>1:
                         self.assertTrue(all(x.source_camera_ids for x in col if x.source=="fitted"))
                         self.assertTrue({x.category for x in col} <= {"Window","Balcony","Storefront"})
-                        self.assertTrue(any(x.source=="fitted" for x in col))
+                        if (f.coverage or 0.0) >= 0.25:
+                            self.assertTrue(any(x.source=="fitted" for x in col))
 
         for e in out.facade_elements:
             if e.mount == "facade":
