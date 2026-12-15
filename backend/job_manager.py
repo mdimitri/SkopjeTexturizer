@@ -669,11 +669,12 @@ class PipelineJobManager:
         stage.current = 0
         await self.emit_log(
             "info",
-            f"Fitting floor colors and rectangular facade details for {len(b_ids)} buildings...",
+            f"Fitting floor colors and facade details ({req.fitter_version}) for {len(b_ids)} buildings...",
         )
         if req.optimize_camera and "calibrate" not in req.stages:
             await self._refine_facade_poses(stage, req, loop)
         self.state.meta["facade_max_distance_m"] = req.facade_max_distance_m
+        self.state.meta["fitter_version"] = req.fitter_version
 
         colored_walls = 0
         fitted_elements = 0
@@ -684,7 +685,7 @@ class PipelineJobManager:
             if await self._check_pause_or_stop():
                 return
             b = self.state.buildings[bid]
-            stage.message = f"Fitting facade colors & elements: {b.name or b.id} ({idx + 1}/{len(b_ids)})"
+            stage.message = f"Fitting facade colors & elements ({req.fitter_version}): {b.name or b.id} ({idx + 1}/{len(b_ids)})"
             await self._broadcast_status()
             b = await loop.run_in_executor(
                 self.executor,
@@ -694,6 +695,7 @@ class PipelineJobManager:
                 scene,
                 depth_cache,
                 req.facade_max_distance_m,
+                req.fitter_version,
             )
             self.state.buildings[bid] = b
             building_colors = sum(f.main_color_rgb is not None for f in b.facades)
@@ -710,8 +712,11 @@ class PipelineJobManager:
             await self._broadcast_status()
 
         from .facade_neighbors import complete_neighbors
+        from .facade_fitter_v2 import complete_neighbors_v2
+        from .facade_roof import reconstruct_roof_details
+        neighbor_fn = complete_neighbors_v2 if req.fitter_version == "v2" else complete_neighbors
         completed = await loop.run_in_executor(
-            self.executor, complete_neighbors, list(self.state.buildings.values()), set(b_ids),
+            self.executor, neighbor_fn, list(self.state.buildings.values()), set(b_ids),
         )
         for building in completed:
             self.state.bump()

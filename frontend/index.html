@@ -232,6 +232,13 @@
               <span>OSM Padding (m)</span>
               <input id="input-osm-pad" type="number" min="20" max="500" step="10" value="80" />
             </label>
+            <label class="field" title="Select v1 (legacy typology fitter) or v2 (generic bottom-up fitter for unseen buildings)">
+              <span>Facade Fitter</span>
+              <select id="select-fitter-version">
+                <option value="v1">v1 (Typology + Legacy)</option>
+                <option value="v2">v2 (Generic Bottom-Up)</option>
+              </select>
+            </label>
           </div>
           <label class="field" title="Maximum horizontal distance from a camera to the visible facade">
             <span>Facade view distance <output id="facade-max-distance-value" for="facade-max-distance">100 m</output></span>

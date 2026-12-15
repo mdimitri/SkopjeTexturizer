@@ -14,6 +14,45 @@ def color(value):
     return np.clip(np.round(value), 0, 255).astype(int).tolist()
 
 
+def enhance_detection_gray(gray: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Normalize luminance for edge/rhythm detection on hazy or distant low-pixel facades.
+
+    - Crisp close-up views (p92 - p8 >= 90) and genuinely blank flat walls (span <= 24)
+      are returned unchanged so close-up behavior and flat-wall false-positive rejection stay intact.
+    - Distant/hazy views (24 < span < 90) receive gentle blur-aware unsharp masking and
+      bounded robust contrast restoration without altering RGB wall/opening colors.
+    """
+    g = np.asarray(gray, dtype=np.float32)
+    valid = np.asarray(mask, dtype=bool)
+    if int(valid.sum()) < 24:
+        return g
+    vals = g[valid]
+    lo, med, hi = np.percentile(vals, [8, 50, 92])
+    span = float(hi - lo)
+    if span >= 90.0 or span <= 24.0:
+        return g
+
+    ramp = float(np.clip((span - 24.0) / 10.0, 0.0, 1.0))
+    out = g.copy()
+
+    # Detect upsampling/distance softness: low fine-vs-coarse gradient ratio triggers gentle unsharp.
+    if g.shape[0] >= 7 and g.shape[1] >= 7:
+        v_fine = valid[:, 2:] & valid[:, :-2]
+        v_coarse = valid[:, 6:] & valid[:, :-6]
+        if int(v_fine.sum()) >= 16 and int(v_coarse.sum()) >= 16:
+            fine_e = float(np.mean(np.abs(g[:, 2:] - g[:, :-2])[v_fine]))
+            coarse_e = float(np.mean(np.abs(g[:, 6:] - g[:, :-6])[v_coarse]))
+            sharp_ratio = fine_e / max(coarse_e, 1e-4)
+            if sharp_ratio < 0.72:
+                amount = float(np.clip(0.60 * (0.72 - sharp_ratio) / 0.72, 0.0, 0.45)) * ramp
+                blurred = cv2.GaussianBlur(out, (0, 0), 1.4)
+                out = out + amount * (out - blurred)
+
+    gain = 1.0 + ramp * (min(1.85, 90.0 / max(span, 1.0)) - 1.0)
+    out = np.clip(med + (out - med) * gain, 0.0, 255.0)
+    return out.astype(np.float32)
+
+
 class Wall:
     def __init__(self, building, face, levels, sample):
         _, self.view, rgb, weights = sample

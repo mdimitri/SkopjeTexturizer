@@ -687,9 +687,14 @@ def _estate_plan(building, cameras, scene, cache, distance):
 
 
 def reconstruct_building_facades(
-    building, cameras_by_id, scene=None, depth_cache=None, max_distance=100.0,
+    building, cameras_by_id, scene=None, depth_cache=None, max_distance=100.0, fitter_version="v1",
 ):
     """Rebuild the fitted model from camera evidence, keeping manually placed elements."""
+    if fitter_version == "v2":
+        from .facade_fitter_v2 import reconstruct_building_facades_v2
+        return reconstruct_building_facades_v2(
+            building, cameras_by_id, scene=scene, depth_cache=depth_cache, max_distance=max_distance,
+        )
     result = building.model_copy(deep=True)
     result.fitted_axes = {}
     cache = depth_cache if depth_cache is not None else {}

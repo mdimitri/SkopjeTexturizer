@@ -251,6 +251,7 @@ class PipelineRunRequest(BaseModel):
     capture_pause_max_seconds: float = Field(default=5.0, ge=0.0, le=300.0)
     recapture_saved: bool = False
     facade_max_distance_m: float = Field(default=100.0, ge=5.0, le=100.0)
+    fitter_version: Literal["v1", "v2"] = "v1"
     stages: List[str] = Field(
         default_factory=lambda: ["osm", "segment", "calibrate", "reconstruct"]
     )
