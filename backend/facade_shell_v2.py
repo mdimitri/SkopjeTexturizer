@@ -227,10 +227,12 @@ def build_shell(b, volumes=None):
                     lo_h, hi_h = min(ha, hb), max(ha, hb)
                     add([[x0, lo_h, z0], [x1, lo_h, z1], [x1, hi_h, z1], [x0, hi_h, z0]], [155, 153, 148])
 
+    vol_buffered = [(vp.buffer(0.15), hv) for vp, hv in vol_polys]
+
     def top_at(point):
         from shapely.geometry import Point as _Pt
         pt = _Pt(float(point[0]), float(point[1]))
-        hits = [hv for vp, hv in vol_polys if vp.buffer(0.15).contains(pt)]
+        hits = [hv for vp, hv in vol_buffered if vp.contains(pt)]
         if hits:
             return max(hits)
         x = np.dot(point, axis)

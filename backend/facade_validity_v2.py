@@ -15,6 +15,7 @@ EPS = 1e-3          # minimum overlap (m) in every axis for two boxes to count a
 GAP = 1.2e-2         # clearance left between separated boxes (m); larger than depth-buffer resolution at street distances
 KEEP = 0.40         # smallest fraction of the face a cut-back rectangle may keep
 _RANK = {"door": 3, "window": 3, "projection": 3}
+_OPENINGS = frozenset(_RANK)
 
 
 def _priority(e):
@@ -31,15 +32,25 @@ def _boxes(elements, length, height):
 
 
 def _pairs(boxes):
+    """Clipping pairs, found by a sweep along the wall so large facades stay fast."""
     n = len(boxes)
     if n < 2:
         return []
-    lo, hi = boxes[:, 0::2], boxes[:, 1::2]
-    ov = (np.minimum(hi[:, None, :], hi[None, :, :]) - np.maximum(lo[:, None, :], lo[None, :, :]))
-    hit = (ov > EPS).all(axis=2)
-    np.fill_diagonal(hit, False)
-    i, j = np.nonzero(np.triu(hit))
-    return list(zip(i.tolist(), j.tolist()))
+    order = np.argsort(boxes[:, 0], kind="stable")
+    b = boxes[order]
+    x0, x1 = b[:, 0], b[:, 1]
+    reach = np.searchsorted(x0, x1 - EPS, side="left")   # first j whose x0 starts beyond i's right edge
+    out = []
+    for i in range(n - 1):
+        j1 = int(reach[i])
+        if j1 <= i + 1:
+            continue
+        c = b[i + 1:j1]
+        ov = np.minimum(b[i, 1::2], c[:, 1::2]) - np.maximum(b[i, 0::2], c[:, 0::2])
+        for k in np.flatnonzero((ov > EPS).all(axis=1)):
+            a_, c_ = int(order[i]), int(order[i + 1 + k])
+            out.append((a_, c_) if a_ < c_ else (c_, a_))
+    return sorted(out)
 
 
 def count_overlaps(building):
@@ -72,10 +83,20 @@ def _resolve_pair(a, b, length, height):
         options = [(bx0, ax0, by0, by1), (ax1, bx1, by0, by1), (bx0, bx1, by0, ay0), (bx0, bx1, ay1, by1)]
         rects = [(x0, x1, y0, y1) for x0, x1, y0, y1 in options if x1 - x0 > 0.02 and y1 - y0 > 0.02]
         if rects:
-            x0, x1, y0, y1 = max(rects, key=lambda r: (r[1] - r[0]) * (r[3] - r[2]))
-            if (x1 - x0) * (y1 - y0) >= KEEP * face:
-                _set_rect(b, x0, x1, y0, y1, length, height)
-                return False
+            if b.family in _OPENINGS:
+                # Openings keep their column centre so aligned stacks stay aligned: cut back symmetrically.
+                mid = 0.5 * (bx0 + bx1)
+                sym = []
+                for x0, x1, y0, y1 in rects:
+                    if x0 <= mid <= x1:
+                        half = min(mid - x0, x1 - mid)
+                        sym.append((mid - half, mid + half, y0, y1))
+                rects = [r for r in sym if r[1] - r[0] > 0.02]
+            if rects:
+                x0, x1, y0, y1 = max(rects, key=lambda r: (r[1] - r[0]) * (r[3] - r[2]))
+                if (x1 - x0) * (y1 - y0) >= KEEP * face:
+                    _set_rect(b, x0, x1, y0, y1, length, height)
+                    return False
     a_front = ba[5]
     if bb[4] >= ba[4]:
         b.surface_offset_m = a_front + GAP

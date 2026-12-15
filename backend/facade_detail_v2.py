@@ -163,8 +163,73 @@ def patch(face,cam,op,shape,height,offset):
     return cv2.warpPerspective(cam.rgb,M,(int(a),int(b)))
 
 
+TIGHTEN_MIN_FILL = 0.18      # glazing evidence must fill at least this share of the box to be trusted
+TIGHTEN_LINE_SHARE = 0.30    # a row/column counts as glazing if it holds this share of the peak evidence
+TIGHTEN_MIN_KEEP = 0.45      # never shrink a side of the box below this share of the original
+
+
+def _glazing_keep(op, sem, shape):
+    """Share of a Window box (width, height) that the glazing evidence occupies, or None if untrusted."""
+    if sem is None or op.kind != "Window" or not op.observed:
+        return None
+    h, w = shape
+    x0, x1 = max(0, int(op.x0)), min(w, int(np.ceil(op.x1)))
+    y0, y1 = max(0, int(op.y0)), min(h, int(np.ceil(op.y1)))
+    if x1 - x0 < 6 or y1 - y0 < 6:
+        return None
+    glass = (sem.window_prob[y0:y1, x0:x1] + sem.door_prob[y0:y1, x0:x1]) >= 0.5
+    if glass.mean() < TIGHTEN_MIN_FILL:
+        return None
+    cols, rows = glass.mean(axis=0), glass.mean(axis=1)
+    cx = np.flatnonzero(cols >= TIGHTEN_LINE_SHARE * cols.max())
+    cy = np.flatnonzero(rows >= TIGHTEN_LINE_SHARE * rows.max())
+    keep_w, keep_h = (cx[-1] - cx[0] + 1) / (x1 - x0), (cy[-1] - cy[0] + 1) / (y1 - y0)
+    return float(np.clip(keep_w, TIGHTEN_MIN_KEEP, 1.0)), float(np.clip(keep_h, TIGHTEN_MIN_KEEP, 1.0))
+
+
+def tighten_openings(openings, sem, shape):
+    """Shrink Window boxes to the glazing the photo shows, leaving exposed wall around them.
+
+    Bays are discovered from column statistics, so boxes tend to span the whole bay. The ratio is the
+    median over a structural column (same centre) for width and over a floor row for height, applied
+    about each box centre, so aligned columns, lintels and sills stay aligned.
+    """
+    keeps = [(op, _glazing_keep(op, sem, shape)) for op in openings]
+    keeps = [(op, k) for op, k in keeps if k is not None]
+    if not keeps:
+        return 0
+    cols = []
+    for op, (kw, kh) in sorted(keeps, key=lambda t: t[0].cx):
+        if cols and abs(op.cx - cols[-1][-1][0].cx) <= max(2.0, 0.35 * op.w):
+            cols[-1].append((op, kw, kh))
+        else:
+            cols.append([(op, kw, kh)])
+    ratio_w = {}
+    for col in cols:
+        m = float(np.median([kw for _, kw, _ in col]))
+        for op, _, _ in col:
+            ratio_w[id(op)] = m
+    rows = {}
+    for op, (kw, kh) in keeps:
+        rows.setdefault(op.floor_idx, []).append(kh)
+    changed = 0
+    for op, _ in keeps:
+        rw = ratio_w[id(op)]
+        rh = float(np.median(rows[op.floor_idx]))
+        if rw > 0.97 and rh > 0.97:
+            continue
+        cx, cy = 0.5 * (op.x0 + op.x1), 0.5 * (op.y0 + op.y1)
+        hw, hh = 0.5 * (op.x1 - op.x0) * rw, 0.5 * (op.y1 - op.y0) * rh
+        op.x0, op.x1, op.y0, op.y1 = cx - hw, cx + hw, cy - hh, cy + hh
+        changed += 1
+    return changed
+
+
 def refine(openings,face,cams,weights,shape,height,sem,offset_at):
     h,w = shape
+    import os
+    if os.environ.get("V2_TIGHTEN","1") == "1":
+        tighten_openings(openings, sem, shape)
     # First run DP (Viterbi) per-floor style solver along every vertical structural stack!
     solve_vertical_styles_dp(openings, face, shape, sem)
     for op in openings:
