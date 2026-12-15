@@ -226,6 +226,7 @@ def estimate_volumetric_relief_v2(
     coarse_edges: list[int] | None = None,
     coarse_choices: list[int] | None = None,
     contributors: list[str] | None = None,
+    bays=(),
 ) -> list[FacadeReliefSection]:
     """Estimate 2D (u, v) volumetric facade relief sections from stereo + monocular depth.
 
@@ -272,6 +273,16 @@ def estimate_volumetric_relief_v2(
     if len(v_cuts) <= 2 and facade.length >= 24.0:
         n_zones = max(3, min(10, int(round(facade.length / 7.0))))
         v_cuts = [int(round(x)) for x in np.linspace(0, W, n_zones + 1)]
+
+    if len(bays) >= 3:
+        piers = [round((a.x1+b.x0)/2) for a,b in zip(bays,bays[1:])]
+        cuts = {min(piers, key=lambda x: abs(x-edge)) for edge in v_cuts[1:-1]}
+        cuts.update(x for x,a,b in zip(piers,bays,bays[1:]) if a.kind != b.kind)
+        v_cuts = [0]
+        for x in sorted(cuts):
+            if min(x-v_cuts[-1], W-x) >= 1.8*px_x:
+                v_cuts.append(x)
+        v_cuts.append(W)
 
     # 3. Multi-View Projective Plane-Sweep Stereo (`measure_bay_depths`) on candidate vertical zones!
     stereo_bays = [(a, b) for a, b in zip(v_cuts, v_cuts[1:]) if b - a >= max(12, int(round(2.0 * px_x)))]
@@ -450,7 +461,7 @@ def estimate_volumetric_relief_v2(
             u1 = round(b / float(W), 4)
             if fo != 0.0:
                 sections.append(FacadeReliefSection(
-                    u0=u0, u1=u1, v0=0.0, v1=1.0,
+                    u0=u0, u1=u1, v0=0.0, v1=round(1-y_split/H,4) if ue else 1.0,
                     offset_m=fo, source_camera_ids=cams_list[:3],
                 ))
             if ue != 0.0 and y_split > 0:
@@ -475,6 +486,8 @@ def estimate_volumetric_relief_v2(
                 gf_off = _quantize_offset_m(max(-1.25, d_gf - d_up), step_m=0.25, max_abs_m=1.25)
                 if gf_off <= -0.50:
                     v_gf_top = round(1.0 - gf_y0 / float(H), 4)
+                    for section in sections:
+                        section.v0 = max(section.v0, v_gf_top)
                     sections.append(FacadeReliefSection(
                         u0=0.0, u1=1.0, v0=0.0, v1=v_gf_top,
                         offset_m=gf_off, source_camera_ids=cams_list[:3],

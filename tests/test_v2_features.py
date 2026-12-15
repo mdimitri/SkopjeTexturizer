@@ -16,3 +16,18 @@ class Features(unittest.TestCase):
     def test_terracotta(self):
         col = fit._sample_vivid_parapet_color(np.float32([[200]*3]*80 + [[165,85,58]]*20))
         self.assertGreater(col[0]-col[2], 90)
+
+    def relief(self, depth):
+        from unittest.mock import patch
+        from backend import facade_volumetrics_v2 as vol
+        h,w = depth.shape
+        with patch.object(vol._DEPTH_ESTIMATOR,"predict",return_value=depth):
+            return vol.estimate_volumetric_relief_v2(SimpleNamespace(length=24), [], [],
+                np.full((h,w,3),170), np.ones((h,w),bool), list(range(0,h+1,30)),
+                np.zeros(w),np.zeros(h),18,6)
+
+    def test_depth(self):
+        depth = np.zeros((180,240),np.float32)
+        self.assertFalse(self.relief(depth))
+        depth[:,80:160] = .8
+        self.assertTrue(any(r.offset_m >= 1.5 for r in self.relief(depth)))

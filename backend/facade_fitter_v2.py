@@ -2616,6 +2616,11 @@ def reconstruct_building_facades_v2(
         if lsd_vert.max() > 0:
             abs_gx = abs_gx + (lsd_vert[None, :] * 18.0) * vis_mask
 
+        bays = _discover_vertical_bays(
+            fused_rgb, gray, activity, abs_gx, signed_gy, vis_mask,
+            floor_bounds, edges, choices, facade.length, height, wall_levels, sem=sem,
+        )
+
         # Hybrid 2D (u, v) Volumetric Relief: Multi-View Projective Plane-Sweep Stereo
         # + Depth-Anything-V2-Small (CUDA) + IRLS plane detrending (risalits, recessed stairwells,
         # cantilevered upper towers, stepped pyramid terraces, & recessed ground arcades).
@@ -2636,6 +2641,7 @@ def reconstruct_building_facades_v2(
             wall_height_m=height,
             wall_levels=wall_levels,
             sem=sem,
+            bays=bays,
             coarse_edges=edges,
             coarse_choices=choices,
             contributors=contributors,
@@ -2649,11 +2655,6 @@ def reconstruct_building_facades_v2(
         )
 
         # Decide between structured vertical-bay grammar vs. irregular SAM2+LSD edge-snapped openings.
-        bays = _discover_vertical_bays(
-            fused_rgb, gray, activity, abs_gx, signed_gy, vis_mask,
-            floor_bounds, edges, choices, facade.length, height, wall_levels, sem=sem,
-        )
-
         use_irregular = False
         if sem is not None and (wall_levels <= 4 or (is_stepped_terrace and wall_levels <= 10)):
             sem_bin = (sem.opening_prob >= 0.38) & vis_mask
