@@ -227,6 +227,7 @@ def estimate_volumetric_relief_v2(
     coarse_choices: list[int] | None = None,
     contributors: list[str] | None = None,
     bays=(),
+    camera_cache=None,
 ) -> list[FacadeReliefSection]:
     """Estimate 2D (u, v) volumetric facade relief sections from stereo + monocular depth.
 
@@ -258,6 +259,11 @@ def estimate_volumetric_relief_v2(
     # 1. Run Depth-Anything-V2-Small on CUDA (works even with 1 single photo!).
     mono_raw = _DEPTH_ESTIMATOR.predict(fused_rgb, vis_mask)
     mono_res = _detrend_depth_plane(mono_raw, struct_mask) if mono_raw is not None else None
+
+    if camera_cache is not None:
+        prior = camera_prior(facade,samples_for_depth,wall_height_m,(H,W),camera_cache)
+        if prior is not None:
+            mono_res = prior if mono_res is None else .6*mono_res+.4*prior
 
     # 2. Build candidate vertical zones from monocular depth steps + structural width.
     if mono_res is not None:
@@ -519,4 +525,142 @@ def estimate_volumetric_relief_v2(
                     source_camera_ids=cams_list[:3],
                 ))
 
+    if camera_cache is not None and len(samples_for_depth)>=2:
+        local = local_sweep(facade,samples_for_depth,wall_height_m,floor_bounds,v_cuts)
+        return joint_sections(sections,local,v_cuts,floor_bounds,cams_list)
     return sections
+
+
+def camera_prior(face, samples, height, shape, cache):
+    """Reuse perspective depth across walls. Reject unreliable edge-on views."""
+    from .facade_reconstructor import _wall_points
+    from .geometry import project_points
+    if not samples:
+        return None
+    points = _wall_points(face,height,shape).reshape(-1,3)
+    num = np.zeros(shape,np.float32)
+    den = np.zeros_like(num)
+    for _,view,_,valid in samples[:3]:
+        key = ("v2-depth",view.id)
+        if key not in cache:
+            cache[key] = _DEPTH_ESTIMATOR.predict(view.rgb,np.ones(view.rgb.shape[:2],bool))
+            old = [k for k in cache if isinstance(k,tuple) and k[0]=="v2-depth"]
+            if len(old)>12:
+                del cache[old[0]]
+        depth = cache[key]
+        if depth is None:
+            continue
+        uv,z = project_points(points,view.params)
+        x,y = uv.T.astype(np.float32).reshape(2,*shape)
+        d = cv2.remap(depth,x,y,cv2.INTER_LINEAR)
+        m = valid & (z.reshape(shape)>1) & (d>0)
+        if m.sum()<96:
+            continue
+        residual = _detrend_depth_plane(d,m)
+        scale = np.percentile(abs(residual[m]),90)
+        if scale<.012:
+            continue
+        num[m] += np.clip(residual[m]*min(4,.25/scale),-.6,.6)
+        den[m] += 1
+    return num/np.maximum(den,1) if den.any() else None
+
+
+def local_sweep(face,samples,height,bounds,cuts):
+    """Robust local stereo costs at floor and pier intersections."""
+    from .facade_depth import _camera, _warp_to_plane
+    views = []
+    for _,view,rgb,mask in samples[:5]:
+        cam = _camera(view,face,height)
+        if cam[2]<7:
+            continue
+        gray = cv2.cvtColor(rgb,cv2.COLOR_RGB2GRAY).astype(np.float32)
+        views.append((gray-cv2.GaussianBlur(gray,(0,0),2),mask,cam))
+    if len(views)<2:
+        return {}
+    h,w = views[0][1].shape
+    stride = max(1,round(w/320))
+    y,x = np.mgrid[:h:stride,:w:stride].astype(np.float32)
+    idx = np.searchsorted(bounds[1:],y,side="right")*(len(cuts)-1)+np.searchsorted(cuts[1:],x,side="right")
+    n = (len(bounds)-1)*(len(cuts)-1)
+    def sums(arr):
+        return np.bincount(idx.ravel(),weights=arr.ravel(),minlength=n)
+    offsets = np.arange(-8.,5.01,.5)
+    costs = []
+    gpu = _batch_warps(views,x,y,offsets)
+    for k,z in enumerate(offsets):
+        warped = ([(a[k,0],a[k,1]>.99) for a in gpu] if gpu is not None else
+                  [_warp_to_plane(im,m,cam,z,x,y) for im,m,cam in views])
+        score = np.zeros(n)
+        count = np.zeros(n)
+        for i,(a,ma) in enumerate(warped):
+            if a is None:
+                continue
+            for j,(b,mb) in enumerate(warped[:i]):
+                if b is None:
+                    continue
+                ca,cb = views[i][2],views[j][2]
+                if abs(math.atan2((ca[0]-.5)*face.length,ca[2])-math.atan2((cb[0]-.5)*face.length,cb[2]))<.09:
+                    continue
+                m = ma & mb
+                den = np.sqrt(sums(m*a*a)*sums(m*b*b))
+                valid = (sums(m)>=40)&(den>800)
+                score += valid*sums(m*a*b)/np.maximum(den,1)
+                count += valid
+        costs.append(np.where(count>0,score/np.maximum(count,1),-1))
+    result = {}
+    for k,row in enumerate(np.array(costs).T):
+        best = row.argmax()
+        if best==0 or best==len(row)-1 or row[best]<.48:
+            continue
+        if row[best]-max(row[abs(offsets-offsets[best])>1])<.1:
+            continue
+        l,m,r = row[best-1:best+2]
+        delta = np.clip(.25*(r-l)/max(1e-5,2*m-l-r),-.25,.25)
+        result[divmod(k,len(cuts)-1)] = round(float(offsets[best]+delta)*4)/4
+    return result
+
+
+def joint_sections(sections, local, cuts, bounds, contributors):
+    """Keep contiguous stereo-supported patches and preserve other macro planes."""
+    if not local:
+        return sections
+    out = []
+    w,h = cuts[-1],bounds[-1]
+    for i,(a,b) in enumerate(zip(bounds,bounds[1:])):
+        for j,(l,r) in enumerate(zip(cuts,cuts[1:])):
+            u,v = (l+r)/(2*w),1-(a+b)/(2*h)
+            z = next((s.offset_m for s in sections if s.u0<=u<s.u1 and s.v0<=v<s.v1),0)
+            d = local.get((i,j))
+            if d is not None and any(abs(local.get(t,100)-d)<=.5 for t in
+                    [(i-1,j),(i+1,j),(i,j-1),(i,j+1)]):
+                z = d
+            if z:
+                out.append(FacadeReliefSection(u0=l/w,u1=r/w,v0=1-b/h,v1=1-a/h,
+                    offset_m=z,source_camera_ids=contributors[:3]))
+    return out
+
+
+def _batch_warps(views,x,y,offsets):
+    # Bound device allocations on long slabs. Smaller batches are faster on CPU.
+    if x.size<16000 or x.size>120000 or any(cam[2]<=max(offsets)+2 for _,_,cam in views):
+        return None
+    try:
+        import torch
+        if not torch.cuda.is_available():
+            return None
+        result = []
+        with torch.inference_mode():
+            points = torch.as_tensor(np.stack([x,y],-1),device="cuda")
+            z = torch.as_tensor(offsets,dtype=torch.float32,device="cuda")[:,None,None,None]
+            for im,m,(u,v,d) in views:
+                h,w = im.shape
+                center = points.new_tensor([u*w,(1-v)*h])
+                grid = center+(points-center)*(float(d)/(float(d)-z))
+                grid = grid*points.new_tensor([2/(w-1),2/(h-1)])-1
+                src = torch.as_tensor(np.stack([im,m]),device="cuda",dtype=torch.float32)
+                result.append(torch.nn.functional.grid_sample(
+                    src.expand(len(offsets),-1,-1,-1),grid,align_corners=True).cpu().numpy())
+        return result
+    except (ImportError,RuntimeError) as exc:
+        logger.debug("Using CPU stereo warp: %s",exc)
+        return None

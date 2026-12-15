@@ -98,6 +98,11 @@ class _Opening:
     confidence: float = 0.75
     has_shutter: bool = False
     shutter_rgb: np.ndarray | None = None
+    dividers: tuple = ()
+    transom: float | None = None
+    panel_fraction: float = .31
+    projection: float = .86
+    inset: float = .06
     arch_rise: float = 0.
     has_transom: bool = False
     is_enclosed_loggia: bool = False
@@ -2186,13 +2191,15 @@ def _emit_opening_elements(
     # Dark inner shadow-reveal pocket creates genuine 3D recessed window depth from every angle.
     reveal_col = np.clip(glass * 0.62, 16, 58)
     add_box(cx, cy, w * 0.92, h * 0.90, reveal_col, 0.088)
-    add_box(cx, cy, w * 0.88, h * 0.86, glass, 0.095)
+    add_box(cx, cy, w * (1-2*opening.inset), h * (1-2*opening.inset), glass, 0.095)
 
-    for i in range(1, max(1, opening.panes)):
-        mx = cx + w * (i / float(opening.panes) - 0.5)
-        add_box(mx, cy, max(1.1, w * 0.042), h * 0.91, frame, 0.115)
+    for fraction in opening.dividers:
+        add_box(cx+w*(fraction-.5), cy, max(.6, w*.032), h*.91, frame, .115)
+    if opening.transom is not None:
+        add_box(cx, cy+h*(opening.transom-.5), w*.9, max(.6,h*.03), frame, .115)
 
     if opening.kind == "Balcony":
+        start = len(out)
         # Unified, crisp European modernist 3D loggia/balcony assembly:
         # cantilevered concrete floor slab, ceiling soffit, side privacy walls,
         # vivid solid parapet wall, crisp top handrail cap, & recessed multi-pane balcony doors.
@@ -2202,12 +2209,14 @@ def _emit_opening_elements(
         for side in (-1, 1):
             add_box(cx + side * w * 0.48, cy + h * 0.02, max(1.4, w * 0.058), h * 0.96, slab_col * 0.94, 0.82)
         # Solid vivid parapet wall + crisp top handrail cap right along parapet top
-        add_box(cx, cy + h * 0.31, w * 1.01, h * 0.31, parapet_col, 0.86)
+        add_box(cx, cy + h * (.47-opening.panel_fraction/2), w * 1.01, h * opening.panel_fraction, parapet_col, 0.86)
         out[-1].id += "-balparapet"
-        add_box(cx, cy + h * 0.13, w * 1.02, max(1.2, h * 0.036), rail_col, 0.90)
+        add_box(cx, cy + h * (.45-opening.panel_fraction), w * 1.02, max(1.2, h * 0.036), rail_col, 0.90)
         # Thick projecting cantilevered concrete floor slab & top ceiling soffit
         add_box(cx, cy + h * 0.48, w * 1.08, max(1.6, h * 0.088), slab_col, 0.92)
         add_box(cx, cy - h * 0.47, w * 1.05, max(1.3, h * 0.066), slab_col * 0.94, 0.86)
+        for part in out[start:]:
+            part.depth *= opening.projection/.86
     elif opening.kind == "Door":
         # Architectural entrance portal: transom bar, deep 1.15m concrete canopy, & side cheek trim.
         add_box(cx, cy - h * 0.24, w * 0.92, max(1.1, h * 0.042), frame * 0.90, 0.115)
@@ -2223,11 +2232,6 @@ def _emit_opening_elements(
         add_box(cx, cy + h * 0.48, w * 1.10, max(1.3, h * 0.085), frame * 0.96, 0.18)
         add_box(cx, cy + h * 0.54, w * 1.06, max(0.8, h * 0.036), reveal_col, 0.10)
         add_box(cx, cy - h * 0.48, w * 1.06, max(1.1, h * 0.062), frame * 0.98, 0.13)
-        if opening.has_transom or h_m >= 1.45:
-            add_box(cx, cy - h * 0.18, w * 0.90, max(1.0, h * 0.038), frame, 0.115)
-        if h_m >= 1.95:
-            # French-balcony safety rail across tall floor-to-ceiling windows.
-            add_box(cx, cy + h * 0.22, w * 0.96, max(1.0, h * 0.032), np.clip(glass * 0.68, 28, 86), 0.17)
         if opening.has_shutter:
             s_col = opening.shutter_rgb if opening.shutter_rgb is not None else (frame * 0.96)
             add_box(cx, cy - h * 0.21, w * 0.88, h * 0.42, s_col, 0.12)
@@ -2545,6 +2549,7 @@ def reconstruct_building_facades_v2(
     )
 
     result = building.model_copy(deep=True)
+    result.v2_shell = []
     result.fitted_axes = {}
     cache = depth_cache if depth_cache is not None else {}
     views = _load_views(result, cameras_by_id, scene, cache, max_distance)
@@ -2690,7 +2695,7 @@ def reconstruct_building_facades_v2(
         # + Depth-Anything-V2-Small (CUDA) + IRLS plane detrending (risalits, recessed stairwells,
         # cantilevered upper towers, stepped pyramid terraces, & recessed ground arcades).
         samples_for_depth = [
-            (1.0, cam, aligned_rgb[vi], aligned_w[vi] > 0.08)
+            (1.0, cam, plane_rgb[0][vi], plane_w[0][vi] > 0)
             for vi, cam in enumerate(cams)
             if np.any(aligned_w[vi] > 0.08)
         ]
@@ -2706,7 +2711,7 @@ def reconstruct_building_facades_v2(
             wall_height_m=height,
             wall_levels=wall_levels,
             sem=sem,
-            bays=bays,
+            bays=bays, camera_cache=cache,
             coarse_edges=edges,
             coarse_choices=choices,
             contributors=contributors,
@@ -2838,6 +2843,9 @@ def reconstruct_building_facades_v2(
                     ))
                     occ_grid[sy0:sy1, sx0:sx1] = True
 
+        from .facade_detail_v2 import refine, material
+        facade.pieces = []
+        refine(all_openings, facade, cams, w_plane, shape, height, sem, _surface_offset_at)
         obs_openings = [o for o in all_openings if o.observed]
         total_observed += len(obs_openings)
         total_blank += blank_cnt
@@ -2861,6 +2869,15 @@ def reconstruct_building_facades_v2(
             lsd_vert, lsd_horiz, facade.length, wall_levels,
         )
 
+        body = clean_wall.copy()
+        body[:rows//4] = False
+        tone = material(fused_rgb, body, rgb_plane, w_plane)
+        if tone is not None and np.linalg.norm(tone-baseline)<65:
+            corrected = .25*baseline+.75*tone
+            for piece in pieces:
+                if np.linalg.norm(np.asarray(piece.color_rgb)-baseline)<12:
+                    piece.color_rgb = _clamp_color(corrected)
+            baseline = corrected
         wall_colors.append(baseline)
         facade.main_color_rgb = _clamp_color(baseline)
         # Transient visibility for the immediately following neighborhood pass.
@@ -2896,6 +2913,21 @@ def reconstruct_building_facades_v2(
         result.facade_elements.extend(c_elems)
         seq += len(c_elems)
 
+        if not is_stepped_terrace:
+            for tier in vol_sections:
+                if tier.offset_m > -.75 or tier.v0<.08 or (tier.u1-tier.u0)*facade.length<3:
+                    continue
+                u = (tier.u0+tier.u1)/2
+                lower = _surface_offset_at(facade,u,tier.v0-.002)
+                if lower-tier.offset_m<.8:
+                    continue
+                result.facade_elements.append(FacadeElementPlacement(
+                    id=f"{result.id}-v2-{facade.index}-terrace-{seq}", facade_index=facade.index,
+                    u=u,v=tier.v0+.26/height,width=(tier.u1-tier.u0)*facade.length,
+                    height=.52,depth=.16,surface_offset_m=lower,category="Trim",family="trim",
+                    model_id="grid-Trim",rectangular=True,color_rgb=_clamp_color(baseline),
+                    source="inferred",fit_confidence=.45))
+                seq += 1
         if is_stepped_terrace:
             for tier in vol_sections:
                 ledge = _emit_split_horizontal_trim(
@@ -3112,7 +3144,7 @@ def reconstruct_building_facades_v2(
             baseline_rgb=baseline,
         )
 
-        # Honest evaluation: compare rendered wall against held-out aligned views when 2+ views exist.
+        # In-sample preview only. The audit excludes entire camera locations before fitting.
         preview_obs = _render_wall_preview(shape, floor_bounds, floor_colors, obs_openings)
         preview_all = _render_wall_preview(shape, floor_bounds, floor_colors, all_openings)
         if len(aligned_rgb) >= 2:
@@ -3251,6 +3283,8 @@ def reconstruct_building_facades_v2(
             add_equipment(result, face, view, image, eq_w)
 
     reconstruct_roof_details(result, cameras_by_id)
+    from .facade_shell_v2 import build_shell
+    build_shell(result)
 
     result.facade_completion = FacadeCompletion(
         bays=total_observed + total_blank + total_inferred,
@@ -3437,4 +3471,7 @@ def complete_neighbors_v2(buildings: list, target_ids: set[str]) -> list:
 
         b.status = "reconstructed"
         updated.append(b)
+    from .facade_shell_v2 import build_shell
+    for item in updated:
+        build_shell(item)
     return updated

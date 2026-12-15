@@ -80,3 +80,34 @@ class Features(unittest.TestCase):
         from backend.facade_context_v2 import _consensus
         voters = [SimpleNamespace(rgb=[v]*3,mean_coverage=.8) for v in (190,200,40)]
         self.assertEqual(_consensus(voters,"rgb").tolist(),[195]*3)
+
+    def test_panes_need_photographic_evidence(self):
+        from backend.facade_detail_v2 import divisions
+        gray = np.full((40,80),70,np.uint8)
+        self.assertEqual(divisions(gray),())
+        gray[:,25:27] = 220
+        gray[:,54:56] = 210
+        self.assertEqual(len(divisions(gray)),2)
+        gray[:30] = 70
+        self.assertEqual(divisions(gray),())
+
+    def test_joint_depth(self):
+        from backend.facade_volumetrics_v2 import joint_sections
+        local = {(0,0):-2,(0,1):-2,(1,0):1,(2,0):1,(2,1):4}
+        sections = joint_sections([],local,[0,20,40],[0,20,40,60],[])
+        self.assertEqual([x.offset_m for x in sections],[-2,-2,1,1])
+        self.assertAlmostEqual(sum((x.u1-x.u0)*(x.v1-x.v0) for x in sections),2/3)
+
+    def test_polygon_hole(self):
+        from backend.facade_shell_v2 import triangles
+        from shapely.geometry import Polygon,box
+        wall = box(0,0,10,10).difference(box(3,3,7,7))
+        self.assertAlmostEqual(sum(Polygon(t).area for t in triangles(wall)),84)
+
+    def test_roof_bands(self):
+        from backend.facade_shell_v2 import roof_bands
+        spans = [SimpleNamespace(u0=i/3,u1=(i+1)/3,left_m=h,right_m=h)
+                 for i,h in enumerate([9,15,9])]
+        face = SimpleNamespace(roof_spans=spans,coverage=.8,length=30,p0=[0,0],p1=[30,0])
+        _,bands = roof_bands(SimpleNamespace(facades=[face],height=15,levels=5))
+        self.assertEqual([b[2] for b in bands],[9,15,9])

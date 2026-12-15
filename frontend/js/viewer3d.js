@@ -257,10 +257,31 @@ export class Viewer3D {
     }
     const footprint = showFit && b.fitted_footprint_local?.length ? b.fitted_footprint_local : b.footprint_local;
     const height = Math.max(2.0, Number(showFit ? b.height : b.osm_height) || 12.0);
-    const spans = showFit ? (b.facades || []).flatMap(f => f.roof_spans || []) : [];
+    const shell = showFit && b.v2_shell?.length ? b.v2_shell : null;
+    if (shell) {
+      const positions = [], colors = [];
+      for (const {points,rgb} of shell) {
+        const color = new THREE.Color((rgb[0]<<16)|(rgb[1]<<8)|rgb[2]);
+        for (let i=1; i+1<points.length; i++) {
+          for (const [x,y,z] of [points[0],points[i],points[i+1]]) {
+            positions.push(x,y,-z);
+            colors.push(color.r,color.g,color.b);
+          }
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+      geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+      const mesh = new THREE.Mesh(geo,new THREE.MeshBasicMaterial({
+        vertexColors:true,side:THREE.DoubleSide,toneMapped:false,wireframe:this.showWireframe
+      }));
+      mesh.userData.buildingId = b.id;
+      group.add(mesh);
+    }
+    const spans = showFit && !shell ? (b.facades || []).flatMap(f => f.roof_spans || []) : [];
     const h = Math.min(height, ...spans.map(s => Math.min(s.left_m, s.right_m) - 0.4));
 
-    for (const facade of b.facades || []) {
+    for (const facade of shell ? [] : b.facades || []) {
       group.add(this._createFacadeWall(b.id, facade, h, showFit));
       if (showFit && facade.roof_spans?.length && facade.depth_donor_face == null) {
         const rear = b.facades.find(f => f.depth_donor_face === facade.index && f.roof_spans?.length);
@@ -269,7 +290,7 @@ export class Viewer3D {
     }
 
     // 2. Roof polygon cap
-    if (footprint?.length >= 3) {
+    if (!shell && footprint?.length >= 3) {
       const shape = new THREE.Shape();
       footprint.forEach((p, idx) => {
         // Shape is in XY; rotateX(-PI/2) maps (x, y) -> (x, 0, -y) which matches ENU (X, Z) -> Three (X, -Z)!

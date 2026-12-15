@@ -47,7 +47,7 @@ def _box_quads(center, tangent, up, normal, w, h, d, rgb):
     ]
 
 
-def render_building_3d(building: BuildingPrism, azim_deg: float = 38.0, elev_deg: float = 24.0, img_size=(520, 440)):
+def render_building_3d(building: BuildingPrism, azim_deg: float = 38.0, elev_deg: float = 24.0, img_size=(520, 440), camera=None):
     """Render a BuildingPrism in shaded 3D perspective with walls, roof, and 3D facade elements."""
     W, H = img_size
     height = max(2.0, float(building.height))
@@ -75,6 +75,12 @@ def render_building_3d(building: BuildingPrism, azim_deg: float = 38.0, elev_deg
     fov_rad = math.radians(42.0)
     focal = 0.5 * W / math.tan(0.5 * fov_rad)
 
+    if camera is not None:
+        from backend.geometry import camera_basis, focal_length_px
+        W,H = camera["width"],camera["height"]
+        cam_pos = np.array([camera[k] for k in ("x","y","z")])
+        fwd,right,cam_up = camera_basis(camera["yaw"],camera["pitch"],camera["roll"])
+        focal = focal_length_px(W,camera["fov"])
     sun_dir = np.array([0.55, 0.72, 0.42])
     sun_dir /= np.linalg.norm(sun_dir)
 
@@ -92,6 +98,13 @@ def render_building_3d(building: BuildingPrism, azim_deg: float = 38.0, elev_deg
 
     spans = [s for face in building.facades for s in face.roof_spans]
     deck = min([height]+[min(s.left_m,s.right_m)-.4 for s in spans])
+    for surface in building.v2_shell:
+        pts = np.asarray(surface["points"])
+        nrm = np.cross(pts[1]-pts[0],pts[2]-pts[0])
+        nrm /= max(1e-8,np.linalg.norm(nrm))
+        if nrm @ (cam_pos-pts[0])<0:
+            nrm *= -1
+        quads.append((pts,nrm,np.array(surface["rgb"]),-.15))
     # 2. Facade wall pieces (with relief offsets!)
     for f in building.facades:
         p0 = np.array([f.p0[0], 0.0, f.p0[1]], dtype=np.float64)
@@ -105,7 +118,9 @@ def render_building_3d(building: BuildingPrism, azim_deg: float = 38.0, elev_deg
         u_vec = np.array([0.0, 1.0, 0.0])
 
         pieces = f.pieces or []
-        if not pieces:
+        if building.v2_shell:
+            pass
+        elif not pieces:
             col = np.array(f.main_color_rgb or [200, 196, 188], dtype=np.float64)
             pts = np.array([p0, p1, p1 + [0, height, 0], p0 + [0, height, 0]])
             quads.append((pts, n, col, 0.0))
@@ -153,7 +168,7 @@ def render_building_3d(building: BuildingPrism, azim_deg: float = 38.0, elev_deg
                 if p.v0 <= 1e-4 and abs(p.offset_m) >= 0.02:
                     _add_ret(p.u0, p.v0, p.u1, p.v0, p.offset_m, 0.0, -u_vec)
 
-        for span in f.roof_spans:
+        for span in ([] if building.v2_shell else f.roof_spans):
             a = p0+(p1-p0)*span.u0+n*span.offset_m
             b = p0+(p1-p0)*span.u1+n*span.offset_m
             l,r = a+u_vec*span.left_m,b+u_vec*span.right_m
@@ -181,7 +196,7 @@ def render_building_3d(building: BuildingPrism, azim_deg: float = 38.0, elev_deg
 
     # 4. Roof cap polygon
     roof_fp = np.asarray(building.fitted_footprint_local or building.footprint_local, dtype=np.float64)
-    if len(roof_fp) >= 3:
+    if not building.v2_shell and len(roof_fp) >= 3:
         r_pts = np.column_stack([roof_fp[:, 0], np.full(len(roof_fp), height + 0.02), roof_fp[:, 1]])
         quads.append((r_pts, np.array([0.0, 1.0, 0.0]), np.array([152.0, 150.0, 146.0]), 0.02))
 
@@ -198,7 +213,7 @@ def render_building_3d(building: BuildingPrism, azim_deg: float = 38.0, elev_deg
             rx,rz = axis*(u0+du*e.u)+other*(v0+dv*e.v)
             lift = float(e.surface_offset_m or 0.0)
             rh = max(0.2, float(e.height))
-            rcenter = np.array([rx, deck + lift + 0.5 * rh, rz])
+            rcenter = np.array([rx, (height if building.v2_shell else deck) + lift + 0.5 * rh, rz])
             for qpts, qn, qcol in _box_quads(
                 rcenter, ax_u, np.array([0.0, 1.0, 0.0]), ax_v,
                 e.width, rh, max(0.3, e.depth), np.asarray(e.color_rgb, dtype=np.float64),
@@ -213,8 +228,12 @@ def render_building_3d(building: BuildingPrism, azim_deg: float = 38.0, elev_deg
     t_bg = np.linspace(0.0, 1.0, H)[:, None, None]
     canvas[:] = np.clip((1.0 - t_bg) * sky_top + t_bg * sky_bot, 0, 255).astype(np.uint8)
 
+    if camera is not None:
+        canvas[:] = 0
     draw_list = []
     for pts, normal, col, bias in quads:
+        if camera is not None and bias < -100:
+            continue
         rel = pts - cam_pos[None, :]
         z = rel @ fwd
         if np.any(z <= 0.3):
@@ -232,13 +251,13 @@ def render_building_3d(building: BuildingPrism, azim_deg: float = 38.0, elev_deg
         ndotl = max(0.0, float(np.dot(normal, sun_dir)))
         hemi = 0.5 + 0.5 * float(normal[1])
         shade = 0.48 + 0.42 * ndotl + 0.14 * hemi
-        shaded_col = np.clip(col * shade, 0, 255).astype(int).tolist()
+        shaded_col = np.clip(col * (1 if camera is not None else shade), 0, 255).astype(int).tolist()
         draw_list.append((depth_key, poly2d, shaded_col, bias))
 
     draw_list.sort(key=lambda item: -item[0])
     for _, poly2d, shaded_col, bias in draw_list:
         cv2.fillPoly(canvas, [poly2d], shaded_col)
-        if bias > 0.12:
+        if camera is None and bias > 0.12:
             edge_col = [max(0, int(c * 0.72)) for c in shaded_col]
             cv2.polylines(canvas, [poly2d], True, edge_col, 1, cv2.LINE_AA)
 

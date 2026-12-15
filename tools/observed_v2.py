@@ -8,7 +8,7 @@ from unittest.mock import patch
 import math
 import time
 
-ROOT = Path("exports/clear")
+ROOT = Path("exports/observed-upgrade")
 ROOT.mkdir(parents=True,exist_ok=True)
 
 
@@ -34,8 +34,28 @@ def prepare(file):
         if path.exists() and "--refresh" not in sys.argv:
             continue
         start = time.monotonic()
+        # Reserve a complete panorama location, including alternate crops.
+        views = _load_views(b,cams,bs,{},100.)
+        candidates = [(score,cam) for f in b.facades for score,cam,_,_ in
+                      _wall_samples(f,views,b.height,(96,112)) if f.length>5]
+        held = max(candidates,key=lambda x:x[0])[1] if candidates else None
+        train = cams
+        if held:
+            train = {k:c for k,c in cams.items() if math.dist((c.x,c.z),held.location)>=1.0}
+            if len(set(train).intersection(b.observing_camera_ids))<2:
+                held,train = None,cams
         with patch("backend.facade_fitter_v2._transfer_unobserved_facades", return_value=0):
-            out = reconstruct_building_facades(b,cams,bs,{},fitter_version="v2")
+            out = reconstruct_building_facades(b,train,bs,{},fitter_version="v2")
+        if held:
+            render = render_building_3d(out,camera=held.params)
+            mask = (held.support>1.5)&(render.max(2)>0)
+            if mask.any():
+                err = np.abs(render.astype(float)-held.rgb)
+                diff = np.where(mask[:,:,None],err,0).astype(np.uint8)
+                panel = np.hstack([held.rgb,render,diff])
+                cv2.imwrite(str(path.with_suffix(".holdout.jpg")),panel[:,:,::-1])
+                print("Independent location",b.id,held.id,"overlap RGB MAE",round(err[mask].mean(),2),
+                      "pixels",int(mask.sum()),flush=True)
         print(file.stem,b.id,round(time.monotonic()-start,1),[(g.index,round(g.coverage,2),sum(e.facade_index==g.index and e.family in ("window","door","projection") and e.source=="fitted" for e in out.facade_elements)) for g in out.facades],flush=True)
         path.write_text(out.model_dump_json(), encoding="utf8")
 

@@ -696,6 +696,7 @@ def reconstruct_building_facades(
             building, cameras_by_id, scene=scene, depth_cache=depth_cache, max_distance=max_distance,
         )
     result = building.model_copy(deep=True)
+    result.v2_shell = []
     result.fitted_axes = {}
     cache = depth_cache if depth_cache is not None else {}
     estate = _estate_plan(result, cameras_by_id, scene, cache, max_distance)

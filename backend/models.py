@@ -175,6 +175,7 @@ class BuildingPrism(BaseModel):
     address: Optional[str] = None
     footprint_latlon: List[List[float]]       # [[lat, lon], ...]
     footprint_local: List[List[float]]        # [[x, z], ...] CCW in East-North plane
+    v2_shell: List[Dict[str, Any]] = Field(default_factory=list)
     fitted_axes: Dict[int, FittedAxis] = Field(default_factory=dict)
     fitted_footprint_local: List[List[float]] = Field(default_factory=list)
     centroid_local: List[float]               # [x, z]
