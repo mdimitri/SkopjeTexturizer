@@ -58,7 +58,7 @@ def render_building_3d(building: BuildingPrism, azim_deg: float = 38.0, elev_deg
 
     az = math.radians(azim_deg)
     el = math.radians(elev_deg)
-    dist = radius * 3.1
+    dist = radius * 4.4
     cam_pos = np.array([
         cx + dist * math.cos(el) * math.sin(az),
         cy + dist * math.sin(el),
@@ -90,6 +90,8 @@ def render_building_3d(building: BuildingPrism, azim_deg: float = 38.0, elev_deg
     ])
     quads.append((g_pts, np.array([0.0, 1.0, 0.0]), np.array([172.0, 176.0, 170.0]), -1e6))
 
+    spans = [s for face in building.facades for s in face.roof_spans]
+    deck = min([height]+[min(s.left_m,s.right_m)-.4 for s in spans])
     # 2. Facade wall pieces (with relief offsets!)
     for f in building.facades:
         p0 = np.array([f.p0[0], 0.0, f.p0[1]], dtype=np.float64)
@@ -151,6 +153,13 @@ def render_building_3d(building: BuildingPrism, azim_deg: float = 38.0, elev_deg
                 if p.v0 <= 1e-4 and abs(p.offset_m) >= 0.02:
                     _add_ret(p.u0, p.v0, p.u1, p.v0, p.offset_m, 0.0, -u_vec)
 
+        for span in f.roof_spans:
+            a = p0+(p1-p0)*span.u0+n*span.offset_m
+            b = p0+(p1-p0)*span.u1+n*span.offset_m
+            l,r = a+u_vec*span.left_m,b+u_vec*span.right_m
+            color = np.asarray(span.color_rgb,float)
+            quads.append((np.array([a+u_vec*deck,b+u_vec*deck,r,l]),n,color,.01))
+            quads.append((np.array([l,r,r-n*1.5,l-n*1.5]),u_vec,color,.03))
         # 3. 3D Facade Elements on this face
         for e in building.facade_elements:
             if e.mount != "facade" or e.facade_index != f.index:
@@ -163,6 +172,10 @@ def render_building_3d(building: BuildingPrism, azim_deg: float = 38.0, elev_deg
             col = np.asarray(e.color_rgb, dtype=np.float64)
             # Small priority bias so foreground elements sort cleanly in front of walls
             bias = 0.08 + float(e.depth) * 0.25
+            if e.outline_uv:
+                points = [p0+(p1-p0)*u+u_vec*v*height+n*(off+e.depth) for u,v in e.outline_uv]
+                quads.append((np.asarray(points),n,col,bias))
+                continue
             for qpts, qn, qcol in _box_quads(center, t, u_vec, n, e.width, e.height, max(0.04, e.depth), col):
                 quads.append((qpts, qn, qcol, bias))
 
@@ -173,20 +186,19 @@ def render_building_3d(building: BuildingPrism, azim_deg: float = 38.0, elev_deg
         quads.append((r_pts, np.array([0.0, 1.0, 0.0]), np.array([152.0, 150.0, 146.0]), 0.02))
 
     # 5. Roof penthouses / equipment (`mount="roof"`)
-    if len(fp) >= 2:
-        # Match viewer3d local roof axes
-        e0 = fp[1] - fp[0]
-        el0 = max(np.linalg.norm(e0), 1e-4)
-        ax_u = np.array([e0[0] / el0, 0.0, e0[1] / el0])
-        ax_v = np.array([-ax_u[2], 0.0, ax_u[0]])
+    from backend.facade_roof import _footprint_axes
+    axes = _footprint_axes(building)
+    if axes:
+        u0,_,v0,_,du,dv,axis,other = axes
+        ax_u = np.array([axis[0],0.,axis[1]])
+        ax_v = np.array([other[0],0.,other[1]])
         for e in building.facade_elements:
             if e.mount != "roof":
                 continue
-            rx = cx + e.u * ax_u[0] + e.v * ax_v[0]
-            rz = cz + e.u * ax_u[2] + e.v * ax_v[2]
+            rx,rz = axis*(u0+du*e.u)+other*(v0+dv*e.v)
             lift = float(e.surface_offset_m or 0.0)
             rh = max(0.2, float(e.height))
-            rcenter = np.array([rx, height + lift + 0.5 * rh, rz])
+            rcenter = np.array([rx, deck + lift + 0.5 * rh, rz])
             for qpts, qn, qcol in _box_quads(
                 rcenter, ax_u, np.array([0.0, 1.0, 0.0]), ax_v,
                 e.width, rh, max(0.3, e.depth), np.asarray(e.color_rgb, dtype=np.float64),
