@@ -3132,6 +3132,9 @@ def reconstruct_building_facades_v2(
         from .facade_detail_v2 import align_columns, dedupe_openings
         dedupe_openings(all_openings)
         align_columns(all_openings, shape, facade.length)
+        if os.environ.get("V2_STEER", "0") == "1":
+            from .facade_edge_steer_v2 import steer_openings, steering_views
+            steer_openings(all_openings, facade, shape, height, steering_views(cams, aligned_w), _surface_offset_at)
         f_terraces, f_voids = extract_terraces_and_voids(all_openings, facade, shape, height, _surface_offset_at)
         result.v2_terraces.extend(f_terraces)
         result.v2_voids.extend(f_voids)
