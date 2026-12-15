@@ -98,6 +98,7 @@ class _Opening:
     confidence: float = 0.75
     has_shutter: bool = False
     shutter_rgb: np.ndarray | None = None
+    arch_rise: float = 0.
     has_transom: bool = False
     is_enclosed_loggia: bool = False
     parapet_rgb: np.ndarray | None = None
@@ -2094,6 +2095,29 @@ def _emit_split_horizontal_trim(
     return out
 
 
+def _arch_rise(gray, visible):
+    """Fit the upper contour of a dark portal to a half ellipse."""
+    h,w = gray.shape
+    if min(h,w) < 10 or visible.mean() < .75:
+        return 0.
+    lo,hi = np.percentile(gray[visible],[20,90])
+    if hi-lo < 30:
+        return 0.
+    dark = (gray < (lo+hi)/2) & visible
+    if dark[h//2:].mean() < .55:
+        return 0.
+    x = np.linspace(-1,1,w)
+    keep = dark.any(0) & (abs(x)<.98)
+    if keep.mean() < .8:
+        return 0.
+    curve = 1-np.sqrt(1-x[keep]**2)
+    top = dark.argmax(0)[keep]
+    rise,base = np.polyfit(curve,top,1)
+    if .2*h <= rise <= .85*h and np.mean(abs(top-base-rise*curve)) < .07*h:
+        return float(rise/h)
+    return 0.
+
+
 def _emit_opening_elements(
     building_id: str,
     facade,
@@ -2150,6 +2174,15 @@ def _emit_opening_elements(
 
     # Outer architectural casing, dark shadow reveal pocket, & crisp glazing.
     add_box(cx, cy, w, h, frame, 0.075, opening.kind, opening.observed)
+    if opening.arch_rise and out:
+        add_box(cx, cy, w*.88, h*.94, glass, .105)
+        for e in out:
+            du,dv = e.width/(2*facade.length), e.height/(2*wall_height_m)
+            e.rectangular = False
+            e.outline_uv = [[e.u-du,e.v-dv],[e.u+du,e.v-dv]] + [
+                [e.u+du*math.cos(t), e.v+dv-2*dv*opening.arch_rise*(1-math.sin(t))]
+                for t in np.linspace(0,math.pi,19)]
+        return out
     # Dark inner shadow-reveal pocket creates genuine 3D recessed window depth from every angle.
     reveal_col = np.clip(glass * 0.62, 16, 58)
     add_box(cx, cy, w * 0.92, h * 0.90, reveal_col, 0.088)
@@ -3037,6 +3070,9 @@ def reconstruct_building_facades_v2(
                 seq += 1
 
         for op in all_openings:
+            if op.observed and op.floor_idx == wall_levels-1 and op.w*facade.length/cols >= 1.8:
+                region = np.s_[max(0,int(op.y0)):int(op.y1),max(0,int(op.x0)):int(op.x1)]
+                op.arch_rise = _arch_rise(gray[region],vis_mask[region])
             elems = _emit_opening_elements(result.id, facade, height, shape, op, seq)
             result.facade_elements.extend(elems)
             seq += len(elems)

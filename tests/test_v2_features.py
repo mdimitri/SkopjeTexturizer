@@ -50,3 +50,9 @@ class Features(unittest.TestCase):
         self.assertEqual(len(tiers),2)
         self.assertLess(tiers[0].offset_m,tiers[1].offset_m)
         self.assertEqual(tiers[0].v0,tiers[1].v1)
+
+    def test_arch(self):
+        y,x = np.indices((50,80))
+        im = np.where(y<28*(1-np.sqrt(1-(x/39.5-1)**2)),220,45)
+        self.assertGreater(fit._arch_rise(im,im>0),.4)
+        self.assertFalse(fit._arch_rise(np.where(y<10,220,45),im>0))
