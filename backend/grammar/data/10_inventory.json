@@ -1,0 +1,5375 @@
+{
+ "types": {
+  "volume.core": {
+   "level": "volume",
+   "title": "Core",
+   "section": "1.4"
+  },
+  "volume.wing": {
+   "level": "volume",
+   "title": "Wing",
+   "section": "1.4"
+  },
+  "volume.link": {
+   "level": "volume",
+   "title": "Link (lower connector)",
+   "section": "1.4"
+  },
+  "volume.endwing": {
+   "level": "volume",
+   "title": "EndWing (stepped lower end)",
+   "section": "1.4"
+  },
+  "volume.podium": {
+   "level": "volume",
+   "title": "Podium",
+   "section": "1.4"
+  },
+  "volume.plinth": {
+   "level": "volume",
+   "title": "Plinth",
+   "section": "1.4"
+  },
+  "volume.crown_volume": {
+   "level": "volume",
+   "title": "Crown volume",
+   "section": "1.4"
+  },
+  "volume.setback_penthouse_floor": {
+   "level": "volume",
+   "title": "Setback penthouse floor",
+   "section": "1.4"
+  },
+  "volume.rooftop_add_on_floor": {
+   "level": "volume",
+   "title": "Rooftop add-on floor (informal)",
+   "section": "1.4"
+  },
+  "volume.stair_lift_bulkhead": {
+   "level": "volume",
+   "title": "Stair/lift bulkhead",
+   "section": "1.4"
+  },
+  "volume.projecting_stair_tower": {
+   "level": "volume",
+   "title": "Projecting stair tower",
+   "section": "1.4"
+  },
+  "volume.lift_shaft": {
+   "level": "volume",
+   "title": "Lift shaft (external)",
+   "section": "1.4"
+  },
+  "volume.bay_window_volume": {
+   "level": "volume",
+   "title": "Bay window volume (vertical stack)",
+   "section": "1.4"
+  },
+  "volume.cantilevered_upper_volume": {
+   "level": "volume",
+   "title": "Cantilevered upper volume (overhang)",
+   "section": "1.4"
+  },
+  "volume.pilotis_undercroft": {
+   "level": "volume",
+   "title": "Pilotis/undercroft (open ground on columns)",
+   "section": "1.4"
+  },
+  "volume.arcade_volume": {
+   "level": "volume",
+   "title": "Arcade volume",
+   "section": "1.4"
+  },
+  "volume.courtyard_void": {
+   "level": "volume",
+   "title": "Courtyard void",
+   "section": "1.4"
+  },
+  "volume.through_passage_void": {
+   "level": "volume",
+   "title": "Through-passage void (gateway at ground)",
+   "section": "1.4"
+  },
+  "volume.canopy_volume": {
+   "level": "volume",
+   "title": "Canopy volume",
+   "section": "1.4"
+  },
+  "volume.corner_tower": {
+   "level": "volume",
+   "title": "Corner tower",
+   "section": "1.4"
+  },
+  "volume.dome": {
+   "level": "volume",
+   "title": "Dome",
+   "section": "1.4"
+  },
+  "volume.minaret_bell_tower": {
+   "level": "volume",
+   "title": "Minaret / bell tower",
+   "section": "1.4"
+  },
+  "volume.attic_storey": {
+   "level": "volume",
+   "title": "Attic storey (under pitched roof)",
+   "section": "1.4"
+  },
+  "volume.basement_light_well": {
+   "level": "volume",
+   "title": "Basement light-well",
+   "section": "1.4",
+   "origin": [
+    "city",
+    "v1"
+   ]
+  },
+  "roof.flat_parapet_coping": {
+   "level": "roof",
+   "title": "flat + parapet coping",
+   "section": "2.1"
+  },
+  "roof.flat_metal_fascia": {
+   "level": "roof",
+   "title": "flat + metal fascia",
+   "section": "2.1"
+  },
+  "roof.flat_with_thin_overhang_slab": {
+   "level": "roof",
+   "title": "flat with thin overhang slab",
+   "section": "2.1"
+  },
+  "roof.flat_terrace_with_railing": {
+   "level": "roof",
+   "title": "flat terrace with railing (roof terrace)",
+   "section": "2.1"
+  },
+  "roof.green_roof": {
+   "level": "roof",
+   "title": "green roof (planted)",
+   "section": "2.1"
+  },
+  "roof.monopitch": {
+   "level": "roof",
+   "title": "monopitch",
+   "section": "2.1"
+  },
+  "roof.symmetric_gable": {
+   "level": "roof",
+   "title": "symmetric gable",
+   "section": "2.1"
+  },
+  "roof.asymmetric_gable": {
+   "level": "roof",
+   "title": "asymmetric gable",
+   "section": "2.1"
+  },
+  "roof.hip": {
+   "level": "roof",
+   "title": "hip",
+   "section": "2.1"
+  },
+  "roof.half_hip": {
+   "level": "roof",
+   "title": "half-hip",
+   "section": "2.1"
+  },
+  "roof.pyramid": {
+   "level": "roof",
+   "title": "pyramid (point tower)",
+   "section": "2.1"
+  },
+  "roof.mansard": {
+   "level": "roof",
+   "title": "mansard",
+   "section": "2.1"
+  },
+  "roof.gambrel": {
+   "level": "roof",
+   "title": "gambrel",
+   "section": "2.1"
+  },
+  "roof.butterfly_inward_v": {
+   "level": "roof",
+   "title": "butterfly / inward V",
+   "section": "2.1"
+  },
+  "roof.diagonal_inward_slopes": {
+   "level": "roof",
+   "title": "diagonal inward slopes (high corners)",
+   "section": "2.1",
+   "origin": [
+    "v1"
+   ]
+  },
+  "roof.outward_slanted_fascia": {
+   "level": "roof",
+   "title": "outward-slanted fascia",
+   "section": "2.1",
+   "origin": [
+    "v1"
+   ]
+  },
+  "roof.sawtooth": {
+   "level": "roof",
+   "title": "sawtooth (industrial)",
+   "section": "2.1"
+  },
+  "roof.barrel_vault": {
+   "level": "roof",
+   "title": "barrel vault",
+   "section": "2.1"
+  },
+  "roof.shed_series_per_bay": {
+   "level": "roof",
+   "title": "shed series per bay",
+   "section": "2.1",
+   "origin": [
+    "v1"
+   ]
+  },
+  "roof.stepped_per_bay_spans": {
+   "level": "roof",
+   "title": "stepped per-bay spans",
+   "section": "2.1",
+   "origin": [
+    "v1"
+   ]
+  },
+  "roof.sloped_metal_crown_roof": {
+   "level": "roof",
+   "title": "sloped metal crown roof",
+   "section": "2.1",
+   "origin": [
+    "v1"
+   ]
+  },
+  "roof.terraced_setback_roof": {
+   "level": "roof",
+   "title": "terraced setback roof",
+   "section": "2.1",
+   "origin": [
+    "v1"
+   ]
+  },
+  "roof.cross_roof_over_wings": {
+   "level": "roof",
+   "title": "cross-roof over wings",
+   "section": "2.1",
+   "origin": [
+    "v1"
+   ]
+  },
+  "roof.ottoman_wide_eave_tile_hip": {
+   "level": "roof",
+   "title": "Ottoman wide-eave tile hip",
+   "section": "2.1"
+  },
+  "roof.dome": {
+   "level": "roof",
+   "title": "dome (single)",
+   "section": "2.1"
+  },
+  "roof.dome_cluster": {
+   "level": "roof",
+   "title": "dome cluster",
+   "section": "2.1"
+  },
+  "roof.dome_drum": {
+   "level": "roof",
+   "title": "dome + drum",
+   "section": "2.1"
+  },
+  "roof.minaret_cap": {
+   "level": "roof",
+   "title": "minaret cap",
+   "section": "2.1"
+  },
+  "roof.lantern_skylight_ridge": {
+   "level": "roof",
+   "title": "lantern / skylight ridge",
+   "section": "2.1"
+  },
+  "roof.glazed_atrium_roof": {
+   "level": "roof",
+   "title": "glazed atrium roof",
+   "section": "2.1"
+  },
+  "roof.sloped_retrofit_roof_on_flat_block": {
+   "level": "roof",
+   "title": "sloped retrofit roof on flat block (informal)",
+   "section": "2.1"
+  },
+  "roof.folded_plate_concrete": {
+   "level": "roof",
+   "title": "folded plate concrete",
+   "section": "2.1"
+  },
+  "roof.hyperbolic_shell": {
+   "level": "roof",
+   "title": "hyperbolic / shell (civic)",
+   "section": "2.1"
+  },
+  "roof.pergola_covered_roof_terrace": {
+   "level": "roof",
+   "title": "pergola-covered roof terrace",
+   "section": "2.1"
+  },
+  "rooftop.stair_lift_penthouse": {
+   "level": "element",
+   "title": "stair/lift penthouse (1–5)",
+   "section": "2.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "rooftop.chimney": {
+   "level": "element",
+   "title": "chimney (single / pair / row)",
+   "section": "2.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "rooftop.ventilation_stack": {
+   "level": "element",
+   "title": "ventilation stack",
+   "section": "2.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "rooftop.hvac_unit": {
+   "level": "element",
+   "title": "HVAC unit",
+   "section": "2.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "rooftop.cooling_tower": {
+   "level": "element",
+   "title": "cooling tower",
+   "section": "2.3"
+  },
+  "rooftop.water_tank": {
+   "level": "element",
+   "title": "water tank",
+   "section": "2.3"
+  },
+  "rooftop.solar_thermal_panels": {
+   "level": "element",
+   "title": "solar thermal panels",
+   "section": "2.3"
+  },
+  "rooftop.pv_array": {
+   "level": "element",
+   "title": "PV array",
+   "section": "2.3"
+  },
+  "rooftop.satellite_dish_cluster": {
+   "level": "element",
+   "title": "satellite dish cluster",
+   "section": "2.3"
+  },
+  "rooftop.antenna_mast": {
+   "level": "element",
+   "title": "antenna mast",
+   "section": "2.3"
+  },
+  "rooftop.telecom_mast": {
+   "level": "element",
+   "title": "telecom mast",
+   "section": "2.3"
+  },
+  "rooftop.rooftop_signage_letters": {
+   "level": "element",
+   "title": "rooftop signage / letters",
+   "section": "2.3"
+  },
+  "rooftop.lift_motor_room": {
+   "level": "element",
+   "title": "lift motor room",
+   "section": "2.3"
+  },
+  "rooftop.roof_hatch": {
+   "level": "element",
+   "title": "roof hatch",
+   "section": "2.3"
+  },
+  "rooftop.skylight": {
+   "level": "element",
+   "title": "skylight",
+   "section": "2.3"
+  },
+  "rooftop.dormer": {
+   "level": "element",
+   "title": "dormer (gable / shed / eyebrow)",
+   "section": "2.3"
+  },
+  "rooftop.roof_railing": {
+   "level": "element",
+   "title": "roof railing",
+   "section": "2.3"
+  },
+  "rooftop.pergola": {
+   "level": "element",
+   "title": "pergola",
+   "section": "2.3"
+  },
+  "rooftop.rooftop_add_on_room": {
+   "level": "element",
+   "title": "rooftop add-on room (informal)",
+   "section": "2.3"
+  },
+  "rooftop.parapet_coping": {
+   "level": "element",
+   "title": "parapet coping",
+   "section": "2.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "rooftop.lightning_rod": {
+   "level": "element",
+   "title": "lightning rod",
+   "section": "2.3"
+  },
+  "rooftop.flagpole": {
+   "level": "element",
+   "title": "flagpole",
+   "section": "2.3"
+  },
+  "rooftop.bell_clock_turret": {
+   "level": "element",
+   "title": "bell / clock turret",
+   "section": "2.3"
+  },
+  "rooftop.statue": {
+   "level": "element",
+   "title": "statue (Skopje 2014)",
+   "section": "2.3"
+  },
+  "row.ground.residential_entrance_windows": {
+   "level": "row",
+   "title": "residential entrance + windows",
+   "section": "3.3"
+  },
+  "row.ground.raised_entrance_with_steps": {
+   "level": "row",
+   "title": "raised entrance with steps",
+   "section": "3.3"
+  },
+  "row.ground.storefront_row": {
+   "level": "row",
+   "title": "storefront row",
+   "section": "3.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "row.ground.storefront_with_fascia_sign_band": {
+   "level": "row",
+   "title": "storefront with fascia sign band",
+   "section": "3.3"
+  },
+  "row.ground.storefront_with_awnings": {
+   "level": "row",
+   "title": "storefront with awnings",
+   "section": "3.3"
+  },
+  "row.ground.roller_shutter_shops": {
+   "level": "row",
+   "title": "roller-shutter shops",
+   "section": "3.3"
+  },
+  "row.ground.lobby_with_canopy_portal": {
+   "level": "row",
+   "title": "lobby with canopy portal",
+   "section": "3.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "row.ground.arcade_of_arches": {
+   "level": "row",
+   "title": "arcade of arches",
+   "section": "3.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "row.ground.colonnade": {
+   "level": "row",
+   "title": "colonnade (square columns)",
+   "section": "3.3"
+  },
+  "row.ground.pilotis_open_ground": {
+   "level": "row",
+   "title": "pilotis open ground",
+   "section": "3.3"
+  },
+  "row.ground.recessed_ground": {
+   "level": "row",
+   "title": "recessed ground (shops under overhang)",
+   "section": "3.3"
+  },
+  "row.ground.glazed_showroom": {
+   "level": "row",
+   "title": "glazed showroom",
+   "section": "3.3"
+  },
+  "row.ground.bank_office_entrance_with_portal": {
+   "level": "row",
+   "title": "bank/office entrance with portal",
+   "section": "3.3"
+  },
+  "row.ground.garage_doors_row": {
+   "level": "row",
+   "title": "garage doors row",
+   "section": "3.3"
+  },
+  "row.ground.loading_docks": {
+   "level": "row",
+   "title": "loading docks",
+   "section": "3.3"
+  },
+  "row.ground.blind_service_wall": {
+   "level": "row",
+   "title": "blind service wall",
+   "section": "3.3"
+  },
+  "row.ground.mosaic_relief_wall_panel": {
+   "level": "row",
+   "title": "mosaic/relief wall panel",
+   "section": "3.3"
+  },
+  "row.ground.rusticated_stone_base": {
+   "level": "row",
+   "title": "rusticated stone base",
+   "section": "3.3"
+  },
+  "row.ground.ottoman_stone_shop_base_with_timber_shutters": {
+   "level": "row",
+   "title": "Ottoman stone shop base with timber shutters",
+   "section": "3.3"
+  },
+  "row.ground.cafe_terrace_frontage": {
+   "level": "row",
+   "title": "café terrace frontage",
+   "section": "3.3"
+  },
+  "row.ground.kiosk_inserted_in_ground": {
+   "level": "row",
+   "title": "kiosk inserted in ground",
+   "section": "3.3"
+  },
+  "row.ground.through_passage_gateway": {
+   "level": "row",
+   "title": "through-passage gateway",
+   "section": "3.3"
+  },
+  "row.ground.basement_light_well_windows": {
+   "level": "row",
+   "title": "basement light-well windows",
+   "section": "3.3"
+  },
+  "row.ground.ramp_stair_entrance": {
+   "level": "row",
+   "title": "ramp + stair entrance",
+   "section": "3.3"
+  },
+  "row.ground.double_height_entrance_hall": {
+   "level": "row",
+   "title": "double-height entrance hall",
+   "section": "3.3"
+  },
+  "row.ground.skopje_2014_colonnade_with_pedestals": {
+   "level": "row",
+   "title": "Skopje 2014 colonnade with pedestals",
+   "section": "3.3"
+  },
+  "row.body.uniform_floors": {
+   "level": "row",
+   "title": "uniform floors",
+   "section": "3.3"
+  },
+  "row.body.alternating_a_b_floors": {
+   "level": "row",
+   "title": "alternating A/B floors",
+   "section": "3.3"
+  },
+  "row.body.every_nth_floor_different": {
+   "level": "row",
+   "title": "every-Nth floor different (service/refuge)",
+   "section": "3.3"
+  },
+  "row.body.lower_third_upper_third_material_change": {
+   "level": "row",
+   "title": "lower-third/upper-third material change",
+   "section": "3.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "row.body.split_level_stair_rhythm": {
+   "level": "row",
+   "title": "split-level stair rhythm",
+   "section": "3.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "row.crown.none": {
+   "level": "row",
+   "title": "none",
+   "section": "3.3"
+  },
+  "row.crown.metal_clad_crown_floors": {
+   "level": "row",
+   "title": "metal-clad crown floors",
+   "section": "3.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "row.crown.un_extruded_setback_floors": {
+   "level": "row",
+   "title": "un-extruded setback floors",
+   "section": "3.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "row.crown.extra_terrace_column": {
+   "level": "row",
+   "title": "extra terrace column",
+   "section": "3.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "row.crown.recessed_top_floor_with_continuous_terrace": {
+   "level": "row",
+   "title": "recessed top floor with continuous terrace",
+   "section": "3.3"
+  },
+  "row.crown.penthouse_glass_box": {
+   "level": "row",
+   "title": "penthouse glass box",
+   "section": "3.3"
+  },
+  "row.crown.attic_under_pitched_roof": {
+   "level": "row",
+   "title": "attic under pitched roof",
+   "section": "3.3"
+  },
+  "row.crown.dormer_row": {
+   "level": "row",
+   "title": "dormer row",
+   "section": "3.3"
+  },
+  "row.crown.deep_cornice": {
+   "level": "row",
+   "title": "deep cornice",
+   "section": "3.3"
+  },
+  "row.crown.art_deco_stepped_parapet": {
+   "level": "row",
+   "title": "Art Deco stepped parapet",
+   "section": "3.3"
+  },
+  "row.crown.pediment": {
+   "level": "row",
+   "title": "pediment",
+   "section": "3.3"
+  },
+  "row.crown.balustrade_with_urns": {
+   "level": "row",
+   "title": "balustrade with urns",
+   "section": "3.3"
+  },
+  "row.crown.frieze_band": {
+   "level": "row",
+   "title": "frieze band",
+   "section": "3.3"
+  },
+  "row.crown.ribbon_window_crown_band": {
+   "level": "row",
+   "title": "ribbon window crown band",
+   "section": "3.3"
+  },
+  "row.crown.brise_soleil_crown": {
+   "level": "row",
+   "title": "brise-soleil crown",
+   "section": "3.3"
+  },
+  "row.crown.signage_crown": {
+   "level": "row",
+   "title": "signage crown",
+   "section": "3.3"
+  },
+  "row.crown.informal_add_on_floor": {
+   "level": "row",
+   "title": "informal add-on floor (different material)",
+   "section": "3.3"
+  },
+  "row.crown.roof_garden_railing": {
+   "level": "row",
+   "title": "roof garden railing",
+   "section": "3.3"
+  },
+  "strip.corner_pier": {
+   "level": "strip",
+   "title": "corner pier",
+   "section": "3.5",
+   "group": "structure_solid"
+  },
+  "strip.inner_pier": {
+   "level": "strip",
+   "title": "inner pier",
+   "section": "3.5",
+   "group": "structure_solid"
+  },
+  "strip.pilaster": {
+   "level": "strip",
+   "title": "pilaster",
+   "section": "3.5",
+   "group": "structure_solid"
+  },
+  "strip.engaged_column": {
+   "level": "strip",
+   "title": "engaged column",
+   "section": "3.5",
+   "group": "structure_solid"
+  },
+  "strip.divider_fin": {
+   "level": "strip",
+   "title": "divider fin (30–35 cm)",
+   "section": "3.5",
+   "origin": [
+    "v1"
+   ],
+   "group": "structure_solid"
+  },
+  "strip.deep_fin": {
+   "level": "strip",
+   "title": "deep fin (brise-soleil)",
+   "section": "3.5",
+   "group": "structure_solid"
+  },
+  "strip.solid_outer_strip": {
+   "level": "strip",
+   "title": "solid outer strip",
+   "section": "3.5",
+   "origin": [
+    "v1"
+   ],
+   "group": "structure_solid"
+  },
+  "strip.blind_wall_strip": {
+   "level": "strip",
+   "title": "blind wall strip",
+   "section": "3.5",
+   "group": "structure_solid"
+  },
+  "strip.panel_joint_strip": {
+   "level": "strip",
+   "title": "panel-joint strip",
+   "section": "3.5",
+   "group": "structure_solid"
+  },
+  "strip.rusticated_strip": {
+   "level": "strip",
+   "title": "rusticated strip",
+   "section": "3.5",
+   "group": "structure_solid"
+  },
+  "strip.quoin_strip": {
+   "level": "strip",
+   "title": "quoin strip",
+   "section": "3.5",
+   "group": "structure_solid"
+  },
+  "strip.window_wing": {
+   "level": "strip",
+   "title": "window wing (1–3 columns)",
+   "section": "3.5",
+   "origin": [
+    "v1"
+   ],
+   "group": "openings"
+  },
+  "strip.ribbon_window_strip": {
+   "level": "strip",
+   "title": "ribbon window strip",
+   "section": "3.5",
+   "group": "openings"
+  },
+  "strip.tall_narrow_window_strip": {
+   "level": "strip",
+   "title": "tall narrow window strip",
+   "section": "3.5",
+   "origin": [
+    "v1"
+   ],
+   "group": "openings"
+  },
+  "strip.stair_core_strip": {
+   "level": "strip",
+   "title": "stair core strip (split-level windows)",
+   "section": "3.5",
+   "origin": [
+    "v1"
+   ],
+   "group": "openings"
+  },
+  "strip.curtain_wall_strip": {
+   "level": "strip",
+   "title": "curtain-wall strip",
+   "section": "3.5",
+   "group": "openings"
+  },
+  "strip.glass_block_strip": {
+   "level": "strip",
+   "title": "glass-block strip",
+   "section": "3.5",
+   "group": "openings"
+  },
+  "strip.storefront_strip": {
+   "level": "strip",
+   "title": "storefront strip",
+   "section": "3.5",
+   "group": "openings"
+  },
+  "strip.corner_window_strip": {
+   "level": "strip",
+   "title": "corner window strip",
+   "section": "3.5",
+   "group": "openings"
+  },
+  "strip.corner_terrace_strip": {
+   "level": "strip",
+   "title": "corner terrace strip",
+   "section": "3.5",
+   "origin": [
+    "v1"
+   ],
+   "group": "outdoor_space"
+  },
+  "strip.recessed_terrace_loggia_strip": {
+   "level": "strip",
+   "title": "recessed terrace/loggia strip",
+   "section": "3.5",
+   "origin": [
+    "v1"
+   ],
+   "group": "outdoor_space"
+  },
+  "strip.cantilever_balcony_strip": {
+   "level": "strip",
+   "title": "cantilever balcony strip",
+   "section": "3.5",
+   "group": "outdoor_space"
+  },
+  "strip.continuous_balcony_band_strip": {
+   "level": "strip",
+   "title": "continuous balcony band strip",
+   "section": "3.5",
+   "group": "outdoor_space"
+  },
+  "strip.staggered_balcony_strip": {
+   "level": "strip",
+   "title": "staggered balcony strip",
+   "section": "3.5",
+   "group": "outdoor_space"
+  },
+  "strip.enclosed_balcony_strip": {
+   "level": "strip",
+   "title": "enclosed-balcony strip (informal)",
+   "section": "3.5",
+   "group": "outdoor_space"
+  },
+  "strip.planter_terrace_strip": {
+   "level": "strip",
+   "title": "planter-terrace strip",
+   "section": "3.5",
+   "origin": [
+    "photo"
+   ],
+   "group": "outdoor_space"
+  },
+  "strip.gallery_access_deck_strip": {
+   "level": "strip",
+   "title": "gallery/access-deck strip",
+   "section": "3.5",
+   "group": "outdoor_space"
+  },
+  "strip.bay_window_stack_strip": {
+   "level": "strip",
+   "title": "bay-window stack strip",
+   "section": "3.5",
+   "group": "outdoor_space"
+  },
+  "strip.oriel_doksat_strip": {
+   "level": "strip",
+   "title": "oriel/doksat strip",
+   "section": "3.5",
+   "group": "outdoor_space"
+  },
+  "strip.extruded_core": {
+   "level": "strip",
+   "title": "extruded core",
+   "section": "3.5",
+   "origin": [
+    "v1"
+   ],
+   "group": "depth"
+  },
+  "strip.recessed_core": {
+   "level": "strip",
+   "title": "recessed core",
+   "section": "3.5",
+   "origin": [
+    "v1"
+   ],
+   "group": "depth"
+  },
+  "strip.canyon": {
+   "level": "strip",
+   "title": "canyon",
+   "section": "3.5",
+   "origin": [
+    "v1"
+   ],
+   "group": "depth"
+  },
+  "strip.extruded_coloured_end_bay": {
+   "level": "strip",
+   "title": "extruded coloured end bay",
+   "section": "3.5",
+   "origin": [
+    "v1"
+   ],
+   "group": "depth"
+  },
+  "strip.projecting_risalit": {
+   "level": "strip",
+   "title": "projecting risalit (classical)",
+   "section": "3.5",
+   "group": "depth"
+  },
+  "strip.sawtooth_angled_bay": {
+   "level": "strip",
+   "title": "sawtooth angled bay",
+   "section": "3.5",
+   "group": "depth"
+  },
+  "strip.stepped_depth_strip": {
+   "level": "strip",
+   "title": "stepped-depth strip",
+   "section": "3.5",
+   "group": "depth"
+  },
+  "strip.cantilevered_overhang_strip": {
+   "level": "strip",
+   "title": "cantilevered overhang strip",
+   "section": "3.5",
+   "group": "depth"
+  },
+  "strip.brick_strip_with_slab_lines": {
+   "level": "strip",
+   "title": "brick strip with slab lines",
+   "section": "3.5",
+   "origin": [
+    "v1"
+   ],
+   "group": "material_finish"
+  },
+  "strip.plaster_strip": {
+   "level": "strip",
+   "title": "plaster strip",
+   "section": "3.5",
+   "group": "material_finish"
+  },
+  "strip.stone_clad_strip": {
+   "level": "strip",
+   "title": "stone-clad strip",
+   "section": "3.5",
+   "group": "material_finish"
+  },
+  "strip.metal_clad_strip": {
+   "level": "strip",
+   "title": "metal-clad strip",
+   "section": "3.5",
+   "group": "material_finish"
+  },
+  "strip.hpl_composite_panel_strip": {
+   "level": "strip",
+   "title": "HPL/composite panel strip",
+   "section": "3.5",
+   "group": "material_finish"
+  },
+  "strip.mosaic_ceramic_tile_strip": {
+   "level": "strip",
+   "title": "mosaic/ceramic tile strip",
+   "section": "3.5",
+   "group": "material_finish"
+  },
+  "strip.floating_dark_panel_band": {
+   "level": "strip",
+   "title": "floating dark panel band",
+   "section": "3.5",
+   "origin": [
+    "v1"
+   ],
+   "group": "material_finish"
+  },
+  "strip.mural_strip": {
+   "level": "strip",
+   "title": "mural strip",
+   "section": "3.5",
+   "group": "material_finish"
+  },
+  "strip.exterior_stair_strip": {
+   "level": "strip",
+   "title": "exterior stair strip",
+   "section": "3.5",
+   "origin": [
+    "photo"
+   ],
+   "group": "services"
+  },
+  "strip.external_lift_strip": {
+   "level": "strip",
+   "title": "external lift strip",
+   "section": "3.5",
+   "group": "services"
+  },
+  "strip.drainpipe_service_riser_strip": {
+   "level": "strip",
+   "title": "drainpipe/service riser strip",
+   "section": "3.5",
+   "group": "services"
+  },
+  "strip.ventilation_louvre_strip": {
+   "level": "strip",
+   "title": "ventilation louvre strip",
+   "section": "3.5",
+   "group": "services"
+  },
+  "window.single": {
+   "level": "cell",
+   "title": "single",
+   "section": "4.1"
+  },
+  "window.twin": {
+   "level": "cell",
+   "title": "twin",
+   "section": "4.1"
+  },
+  "window.triple": {
+   "level": "cell",
+   "title": "triple",
+   "section": "4.1"
+  },
+  "window.quad": {
+   "level": "cell",
+   "title": "quad",
+   "section": "4.1"
+  },
+  "window.tall_narrow": {
+   "level": "cell",
+   "title": "tall narrow",
+   "section": "4.1"
+  },
+  "window.ribbon_segment": {
+   "level": "cell",
+   "title": "ribbon segment",
+   "section": "4.1"
+  },
+  "window.corner_turn": {
+   "level": "cell",
+   "title": "corner-turn",
+   "section": "4.1"
+  },
+  "window.french_window": {
+   "level": "cell",
+   "title": "French window",
+   "section": "4.1"
+  },
+  "window.window_with_juliet_rail": {
+   "level": "cell",
+   "title": "window with Juliet rail",
+   "section": "4.1"
+  },
+  "window.window_with_brick_spandrel": {
+   "level": "cell",
+   "title": "window with brick spandrel",
+   "section": "4.1",
+   "origin": [
+    "v1"
+   ]
+  },
+  "window.window_with_coloured_spandrel_panel": {
+   "level": "cell",
+   "title": "window with coloured spandrel panel",
+   "section": "4.1"
+  },
+  "window.window_with_shutter_box": {
+   "level": "cell",
+   "title": "window with shutter box",
+   "section": "4.1"
+  },
+  "window.window_with_external_roller_blind": {
+   "level": "cell",
+   "title": "window with external roller blind",
+   "section": "4.1"
+  },
+  "window.window_with_timber_louvred_shutters": {
+   "level": "cell",
+   "title": "window with timber louvred shutters",
+   "section": "4.1"
+  },
+  "window.window_with_security_bars": {
+   "level": "cell",
+   "title": "window with security bars",
+   "section": "4.1"
+  },
+  "window.arched_window": {
+   "level": "cell",
+   "title": "arched window",
+   "section": "4.1",
+   "origin": [
+    "v1"
+   ]
+  },
+  "window.segmental_arch_window": {
+   "level": "cell",
+   "title": "segmental-arch window",
+   "section": "4.1"
+  },
+  "window.round_oculus": {
+   "level": "cell",
+   "title": "round/oculus",
+   "section": "4.1"
+  },
+  "window.bay_window": {
+   "level": "cell",
+   "title": "bay window",
+   "section": "4.1"
+  },
+  "window.oriel": {
+   "level": "cell",
+   "title": "oriel",
+   "section": "4.1"
+  },
+  "window.stair_landing_window": {
+   "level": "cell",
+   "title": "stair landing window (half-floor)",
+   "section": "4.1",
+   "origin": [
+    "v1"
+   ]
+  },
+  "window.glass_block_panel": {
+   "level": "cell",
+   "title": "glass-block panel",
+   "section": "4.1"
+  },
+  "balcony.closed_terrace": {
+   "level": "cell",
+   "title": "closed (glazed-in) terrace",
+   "section": "4.2",
+   "origin": [
+    "v1"
+   ]
+  },
+  "balcony.open_loggia": {
+   "level": "cell",
+   "title": "open loggia",
+   "section": "4.2",
+   "origin": [
+    "v1"
+   ]
+  },
+  "balcony.cantilever_balcony_slab_glass_balustrade": {
+   "level": "cell",
+   "title": "cantilever balcony slab + glass balustrade",
+   "section": "4.2",
+   "origin": [
+    "v1"
+   ]
+  },
+  "balcony.cantilever_with_concrete_parapet": {
+   "level": "cell",
+   "title": "cantilever with concrete parapet",
+   "section": "4.2"
+  },
+  "balcony.cantilever_with_metal_bar_rail": {
+   "level": "cell",
+   "title": "cantilever with metal bar rail",
+   "section": "4.2",
+   "origin": [
+    "photo"
+   ]
+  },
+  "balcony.cantilever_with_perforated_patterned_panel": {
+   "level": "cell",
+   "title": "cantilever with perforated/patterned panel",
+   "section": "4.2"
+  },
+  "balcony.wraparound_corner_balcony": {
+   "level": "cell",
+   "title": "wraparound corner balcony",
+   "section": "4.2",
+   "origin": [
+    "v1"
+   ]
+  },
+  "balcony.triangular_corner_balcony": {
+   "level": "cell",
+   "title": "triangular corner balcony",
+   "section": "4.2"
+  },
+  "balcony.curved_balcony": {
+   "level": "cell",
+   "title": "curved balcony",
+   "section": "4.2"
+  },
+  "balcony.continuous_balcony_band_segment": {
+   "level": "cell",
+   "title": "continuous balcony band segment",
+   "section": "4.2"
+  },
+  "balcony.staggered_balcony": {
+   "level": "cell",
+   "title": "staggered balcony (alternating sides)",
+   "section": "4.2"
+  },
+  "balcony.recessed_balcony_with_side_cheeks": {
+   "level": "cell",
+   "title": "recessed balcony with side cheeks",
+   "section": "4.2"
+  },
+  "balcony.balcony_with_privacy_screen": {
+   "level": "cell",
+   "title": "balcony with privacy screen",
+   "section": "4.2"
+  },
+  "balcony.laundry_service_balcony": {
+   "level": "cell",
+   "title": "laundry/service balcony",
+   "section": "4.2"
+  },
+  "balcony.planter_parapet_terrace": {
+   "level": "cell",
+   "title": "planter-parapet terrace",
+   "section": "4.2",
+   "origin": [
+    "photo"
+   ]
+  },
+  "balcony.roof_terrace_setback": {
+   "level": "cell",
+   "title": "roof-terrace setback",
+   "section": "4.2"
+  },
+  "balcony.informal_enclosed_balcony": {
+   "level": "cell",
+   "title": "informal enclosed balcony (PVC/aluminium, mixed panels)",
+   "section": "4.2"
+  },
+  "balcony.enclosed_with_brick_infill": {
+   "level": "cell",
+   "title": "enclosed with brick infill",
+   "section": "4.2"
+  },
+  "balcony.enclosed_with_corrugated_sheet": {
+   "level": "cell",
+   "title": "enclosed with corrugated sheet",
+   "section": "4.2"
+  },
+  "balcony.glass_balcony": {
+   "level": "cell",
+   "title": "glass balcony (contemporary frameless)",
+   "section": "4.2"
+  },
+  "balcony.french_balcony": {
+   "level": "cell",
+   "title": "French balcony",
+   "section": "4.2"
+  },
+  "balcony.gallery_access_deck_segment": {
+   "level": "cell",
+   "title": "gallery/access deck segment",
+   "section": "4.2"
+  },
+  "balcony.ottoman_cardak": {
+   "level": "cell",
+   "title": "Ottoman čardak (open timber gallery)",
+   "section": "4.2"
+  },
+  "balcony.doksat": {
+   "level": "cell",
+   "title": "doksat (projecting timber room)",
+   "section": "4.2"
+  },
+  "door.apartment_entrance_door": {
+   "level": "cell",
+   "title": "apartment entrance door",
+   "section": "4.3"
+  },
+  "door.entrance_with_canopy_slab": {
+   "level": "cell",
+   "title": "entrance with canopy slab",
+   "section": "4.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "door.entrance_portal_with_flanking_pillars": {
+   "level": "cell",
+   "title": "entrance portal with flanking pillars",
+   "section": "4.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "door.glazed_double_door": {
+   "level": "cell",
+   "title": "glazed double door",
+   "section": "4.3"
+  },
+  "door.revolving_door": {
+   "level": "cell",
+   "title": "revolving door",
+   "section": "4.3"
+  },
+  "door.shop_door": {
+   "level": "cell",
+   "title": "shop door",
+   "section": "4.3",
+   "origin": [
+    "v1"
+   ]
+  },
+  "door.garage_door": {
+   "level": "cell",
+   "title": "garage door",
+   "section": "4.3"
+  },
+  "door.roller_shutter_door": {
+   "level": "cell",
+   "title": "roller-shutter door",
+   "section": "4.3"
+  },
+  "door.service_door": {
+   "level": "cell",
+   "title": "service door",
+   "section": "4.3"
+  },
+  "door.loading_dock": {
+   "level": "cell",
+   "title": "loading dock",
+   "section": "4.3"
+  },
+  "door.arched_portal": {
+   "level": "cell",
+   "title": "arched portal",
+   "section": "4.3"
+  },
+  "door.classical_portal_with_pediment": {
+   "level": "cell",
+   "title": "classical portal with pediment",
+   "section": "4.3"
+  },
+  "shop.storefront_bay": {
+   "level": "cell",
+   "title": "storefront bay",
+   "section": "4.4",
+   "origin": [
+    "v1"
+   ]
+  },
+  "shop.storefront_with_sign_fascia": {
+   "level": "cell",
+   "title": "storefront with sign fascia",
+   "section": "4.4"
+  },
+  "shop.with_fabric_awning": {
+   "level": "cell",
+   "title": "with fabric awning",
+   "section": "4.4"
+  },
+  "shop.with_metal_canopy": {
+   "level": "cell",
+   "title": "with metal canopy",
+   "section": "4.4"
+  },
+  "shop.roller_shutter_shop": {
+   "level": "cell",
+   "title": "roller-shutter shop",
+   "section": "4.4"
+  },
+  "shop.kiosk_insert": {
+   "level": "cell",
+   "title": "kiosk insert",
+   "section": "4.4"
+  },
+  "shop.cafe_terrace_with_umbrellas": {
+   "level": "cell",
+   "title": "café terrace with umbrellas",
+   "section": "4.4"
+  },
+  "shop.display_showroom": {
+   "level": "cell",
+   "title": "display showroom (full glass)",
+   "section": "4.4"
+  },
+  "shop.ottoman_timber_shop": {
+   "level": "cell",
+   "title": "Ottoman timber shop (folding shutters)",
+   "section": "4.4"
+  },
+  "shop.atm_vending_niche": {
+   "level": "cell",
+   "title": "ATM/vending niche",
+   "section": "4.4"
+  },
+  "solid.blind_wall": {
+   "level": "cell",
+   "title": "blind wall (default when evidence is weak)",
+   "section": "4.5"
+  },
+  "solid.panel_with_joint_lines": {
+   "level": "cell",
+   "title": "panel with joint lines",
+   "section": "4.5"
+  },
+  "solid.recessed_panel": {
+   "level": "cell",
+   "title": "recessed panel",
+   "section": "4.5"
+  },
+  "solid.niche": {
+   "level": "cell",
+   "title": "niche",
+   "section": "4.5"
+  },
+  "solid.statuary_niche": {
+   "level": "cell",
+   "title": "statuary niche (Skopje 2014)",
+   "section": "4.5"
+  },
+  "solid.relief_mural_panel": {
+   "level": "cell",
+   "title": "relief/mural panel",
+   "section": "4.5"
+  },
+  "solid.mosaic_panel": {
+   "level": "cell",
+   "title": "mosaic panel",
+   "section": "4.5"
+  },
+  "solid.vent_grille": {
+   "level": "cell",
+   "title": "vent grille",
+   "section": "4.5"
+  },
+  "solid.louvre_panel": {
+   "level": "cell",
+   "title": "louvre panel",
+   "section": "4.5"
+  },
+  "solid.glass_block_field": {
+   "level": "cell",
+   "title": "glass-block field",
+   "section": "4.5"
+  },
+  "solid.perforated_concrete_screen": {
+   "level": "cell",
+   "title": "perforated concrete screen",
+   "section": "4.5"
+  },
+  "solid.brise_soleil_fin_cell": {
+   "level": "cell",
+   "title": "brise-soleil fin cell",
+   "section": "4.5"
+  },
+  "solid.decorative_cornice_bracket_cell": {
+   "level": "cell",
+   "title": "decorative cornice bracket cell",
+   "section": "4.5"
+  },
+  "solid.balustrade_cell": {
+   "level": "cell",
+   "title": "balustrade cell",
+   "section": "4.5"
+  },
+  "solid.pilaster_capital_cell": {
+   "level": "cell",
+   "title": "pilaster capital cell",
+   "section": "4.5"
+  },
+  "solid.rustication_cell": {
+   "level": "cell",
+   "title": "rustication cell",
+   "section": "4.5"
+  },
+  "element.window_parts.frame": {
+   "level": "element",
+   "title": "frame",
+   "section": "5"
+  },
+  "element.window_parts.sash": {
+   "level": "element",
+   "title": "sash",
+   "section": "5"
+  },
+  "element.window_parts.glass_pane": {
+   "level": "element",
+   "title": "glass pane",
+   "section": "5"
+  },
+  "element.window_parts.mullion": {
+   "level": "element",
+   "title": "mullion",
+   "section": "5"
+  },
+  "element.window_parts.transom": {
+   "level": "element",
+   "title": "transom",
+   "section": "5"
+  },
+  "element.window_parts.sill": {
+   "level": "element",
+   "title": "sill",
+   "section": "5"
+  },
+  "element.window_parts.head_lintel": {
+   "level": "element",
+   "title": "head/lintel",
+   "section": "5"
+  },
+  "element.window_parts.reveal": {
+   "level": "element",
+   "title": "reveal",
+   "section": "5"
+  },
+  "element.window_parts.roller_shutter": {
+   "level": "element",
+   "title": "roller shutter",
+   "section": "5"
+  },
+  "element.window_parts.shutter_box": {
+   "level": "element",
+   "title": "shutter box",
+   "section": "5"
+  },
+  "element.window_parts.louvred_shutter_leaf": {
+   "level": "element",
+   "title": "louvred shutter leaf",
+   "section": "5"
+  },
+  "element.window_parts.external_blind": {
+   "level": "element",
+   "title": "external blind",
+   "section": "5"
+  },
+  "element.window_parts.security_bar_grille": {
+   "level": "element",
+   "title": "security bar grille",
+   "section": "5"
+  },
+  "element.window_parts.fanlight": {
+   "level": "element",
+   "title": "fanlight",
+   "section": "5"
+  },
+  "element.window_parts.arch_head": {
+   "level": "element",
+   "title": "arch head",
+   "section": "5"
+  },
+  "element.window_parts.keystone": {
+   "level": "element",
+   "title": "keystone",
+   "section": "5"
+  },
+  "element.door_parts.leaf": {
+   "level": "element",
+   "title": "leaf",
+   "section": "5"
+  },
+  "element.door_parts.frame": {
+   "level": "element",
+   "title": "frame",
+   "section": "5"
+  },
+  "element.door_parts.glazing": {
+   "level": "element",
+   "title": "glazing",
+   "section": "5"
+  },
+  "element.door_parts.transom_light": {
+   "level": "element",
+   "title": "transom light",
+   "section": "5"
+  },
+  "element.door_parts.canopy": {
+   "level": "element",
+   "title": "canopy",
+   "section": "5"
+  },
+  "element.door_parts.threshold_step": {
+   "level": "element",
+   "title": "threshold step",
+   "section": "5"
+  },
+  "element.door_parts.intercom_panel": {
+   "level": "element",
+   "title": "intercom panel",
+   "section": "5"
+  },
+  "element.door_parts.house_number_plate": {
+   "level": "element",
+   "title": "house number plate",
+   "section": "5"
+  },
+  "element.balcony_parts.slab": {
+   "level": "element",
+   "title": "slab",
+   "section": "5"
+  },
+  "element.balcony_parts.slab_edge": {
+   "level": "element",
+   "title": "slab edge",
+   "section": "5"
+  },
+  "element.balcony_parts.soffit": {
+   "level": "element",
+   "title": "soffit",
+   "section": "5"
+  },
+  "element.balcony_parts.parapet_panel": {
+   "level": "element",
+   "title": "parapet panel",
+   "section": "5"
+  },
+  "element.balcony_parts.glass_balustrade": {
+   "level": "element",
+   "title": "glass balustrade",
+   "section": "5"
+  },
+  "element.balcony_parts.metal_bar_rail": {
+   "level": "element",
+   "title": "metal bar rail",
+   "section": "5"
+  },
+  "element.balcony_parts.handrail": {
+   "level": "element",
+   "title": "handrail",
+   "section": "5"
+  },
+  "element.balcony_parts.perforated_panel": {
+   "level": "element",
+   "title": "perforated panel",
+   "section": "5"
+  },
+  "element.balcony_parts.side_cheek": {
+   "level": "element",
+   "title": "side cheek",
+   "section": "5"
+  },
+  "element.balcony_parts.end_cap": {
+   "level": "element",
+   "title": "end cap",
+   "section": "5"
+  },
+  "element.balcony_parts.privacy_screen": {
+   "level": "element",
+   "title": "privacy screen",
+   "section": "5"
+  },
+  "element.balcony_parts.planter_trough": {
+   "level": "element",
+   "title": "planter trough",
+   "section": "5"
+  },
+  "element.balcony_parts.drain_spout": {
+   "level": "element",
+   "title": "drain spout",
+   "section": "5"
+  },
+  "element.balcony_parts.enclosure_frame": {
+   "level": "element",
+   "title": "enclosure frame",
+   "section": "5"
+  },
+  "element.balcony_parts.enclosure_panel": {
+   "level": "element",
+   "title": "enclosure panel",
+   "section": "5"
+  },
+  "element.balcony_parts.enclosure_glass": {
+   "level": "element",
+   "title": "enclosure glass",
+   "section": "5"
+  },
+  "element.structure.pier": {
+   "level": "element",
+   "title": "pier",
+   "section": "5"
+  },
+  "element.structure.column": {
+   "level": "element",
+   "title": "column (square, round)",
+   "section": "5"
+  },
+  "element.structure.pilaster": {
+   "level": "element",
+   "title": "pilaster",
+   "section": "5"
+  },
+  "element.structure.fin": {
+   "level": "element",
+   "title": "fin",
+   "section": "5"
+  },
+  "element.structure.beam": {
+   "level": "element",
+   "title": "beam",
+   "section": "5"
+  },
+  "element.structure.slab_line": {
+   "level": "element",
+   "title": "slab line",
+   "section": "5"
+  },
+  "element.structure.frame_member": {
+   "level": "element",
+   "title": "frame member",
+   "section": "5"
+  },
+  "element.structure.corbel_bracket": {
+   "level": "element",
+   "title": "corbel/bracket",
+   "section": "5"
+  },
+  "element.structure.pilotis_column": {
+   "level": "element",
+   "title": "pilotis column",
+   "section": "5"
+  },
+  "element.structure.arch": {
+   "level": "element",
+   "title": "arch",
+   "section": "5"
+  },
+  "element.structure.vault": {
+   "level": "element",
+   "title": "vault",
+   "section": "5"
+  },
+  "element.structure.cantilever_beam": {
+   "level": "element",
+   "title": "cantilever beam",
+   "section": "5"
+  },
+  "element.structure.panel_joint": {
+   "level": "element",
+   "title": "panel joint",
+   "section": "5"
+  },
+  "element.structure.expansion_joint": {
+   "level": "element",
+   "title": "expansion joint",
+   "section": "5"
+  },
+  "element.classical.cornice": {
+   "level": "element",
+   "title": "cornice",
+   "section": "5"
+  },
+  "element.classical.string_course": {
+   "level": "element",
+   "title": "string course",
+   "section": "5"
+  },
+  "element.classical.frieze": {
+   "level": "element",
+   "title": "frieze",
+   "section": "5"
+  },
+  "element.classical.architrave": {
+   "level": "element",
+   "title": "architrave",
+   "section": "5"
+  },
+  "element.classical.dentils": {
+   "level": "element",
+   "title": "dentils",
+   "section": "5"
+  },
+  "element.classical.modillion": {
+   "level": "element",
+   "title": "modillion",
+   "section": "5"
+  },
+  "element.classical.pediment": {
+   "level": "element",
+   "title": "pediment (triangular, segmental)",
+   "section": "5"
+  },
+  "element.classical.balustrade": {
+   "level": "element",
+   "title": "balustrade",
+   "section": "5"
+  },
+  "element.classical.baluster": {
+   "level": "element",
+   "title": "baluster",
+   "section": "5"
+  },
+  "element.classical.urn": {
+   "level": "element",
+   "title": "urn",
+   "section": "5"
+  },
+  "element.classical.capital": {
+   "level": "element",
+   "title": "capital (Doric/Ionic/Corinthian)",
+   "section": "5"
+  },
+  "element.classical.base": {
+   "level": "element",
+   "title": "base",
+   "section": "5"
+  },
+  "element.classical.rustication_block": {
+   "level": "element",
+   "title": "rustication block",
+   "section": "5"
+  },
+  "element.classical.quoin": {
+   "level": "element",
+   "title": "quoin",
+   "section": "5"
+  },
+  "element.classical.keystone": {
+   "level": "element",
+   "title": "keystone",
+   "section": "5"
+  },
+  "element.classical.medallion": {
+   "level": "element",
+   "title": "medallion",
+   "section": "5"
+  },
+  "element.classical.garland_relief": {
+   "level": "element",
+   "title": "garland relief",
+   "section": "5"
+  },
+  "element.classical.statue": {
+   "level": "element",
+   "title": "statue",
+   "section": "5"
+  },
+  "element.ottoman.timber_post": {
+   "level": "element",
+   "title": "timber post",
+   "section": "5"
+  },
+  "element.ottoman.timber_bracket": {
+   "level": "element",
+   "title": "timber bracket",
+   "section": "5"
+  },
+  "element.ottoman.eave_rafter": {
+   "level": "element",
+   "title": "eave rafter",
+   "section": "5"
+  },
+  "element.ottoman.lath_and_plaster_panel": {
+   "level": "element",
+   "title": "lath-and-plaster panel",
+   "section": "5"
+  },
+  "element.ottoman.timber_shutter": {
+   "level": "element",
+   "title": "timber shutter",
+   "section": "5"
+  },
+  "element.ottoman.doksat_bracket": {
+   "level": "element",
+   "title": "doksat bracket",
+   "section": "5"
+  },
+  "element.ottoman.stone_base_course": {
+   "level": "element",
+   "title": "stone base course",
+   "section": "5"
+  },
+  "element.ottoman.tile_eave": {
+   "level": "element",
+   "title": "tile eave",
+   "section": "5"
+  },
+  "element.modernist.board_marked_concrete_panel": {
+   "level": "element",
+   "title": "board-marked concrete panel",
+   "section": "5"
+  },
+  "element.modernist.brise_soleil_louvre": {
+   "level": "element",
+   "title": "brise-soleil louvre",
+   "section": "5"
+  },
+  "element.modernist.egg_crate_grid": {
+   "level": "element",
+   "title": "egg-crate grid",
+   "section": "5"
+  },
+  "element.modernist.sculpted_fin": {
+   "level": "element",
+   "title": "sculpted fin",
+   "section": "5"
+  },
+  "element.modernist.cantilever_trough": {
+   "level": "element",
+   "title": "cantilever trough",
+   "section": "5"
+  },
+  "element.modernist.ribbed_panel": {
+   "level": "element",
+   "title": "ribbed panel",
+   "section": "5"
+  },
+  "element.modernist.corrugation_rib": {
+   "level": "element",
+   "title": "corrugation rib",
+   "section": "5",
+   "origin": [
+    "v1"
+   ]
+  },
+  "element.modernist.precast_panel": {
+   "level": "element",
+   "title": "precast panel",
+   "section": "5"
+  },
+  "element.modernist.mosaic_panel": {
+   "level": "element",
+   "title": "mosaic panel",
+   "section": "5"
+  },
+  "element.modernist.glass_block": {
+   "level": "element",
+   "title": "glass block",
+   "section": "5"
+  },
+  "element.modernist.perforated_screen": {
+   "level": "element",
+   "title": "perforated screen",
+   "section": "5"
+  },
+  "element.modernist.raw_concrete_canopy": {
+   "level": "element",
+   "title": "raw concrete canopy",
+   "section": "5"
+  },
+  "element.contemporary.curtain_wall_mullion": {
+   "level": "element",
+   "title": "curtain-wall mullion",
+   "section": "5"
+  },
+  "element.contemporary.spandrel_glass": {
+   "level": "element",
+   "title": "spandrel glass",
+   "section": "5"
+  },
+  "element.contemporary.hpl_panel": {
+   "level": "element",
+   "title": "HPL panel",
+   "section": "5"
+  },
+  "element.contemporary.composite_metal_panel": {
+   "level": "element",
+   "title": "composite metal panel",
+   "section": "5"
+  },
+  "element.contemporary.etics_render_panel": {
+   "level": "element",
+   "title": "ETICS render panel",
+   "section": "5"
+  },
+  "element.contemporary.frameless_glass_balustrade": {
+   "level": "element",
+   "title": "frameless glass balustrade",
+   "section": "5"
+  },
+  "element.contemporary.led_strip": {
+   "level": "element",
+   "title": "LED strip",
+   "section": "5"
+  },
+  "element.contemporary.perforated_metal_screen": {
+   "level": "element",
+   "title": "perforated metal screen",
+   "section": "5"
+  },
+  "element.contemporary.timber_look_slat": {
+   "level": "element",
+   "title": "timber-look slat",
+   "section": "5"
+  },
+  "element.contemporary.green_wall_module": {
+   "level": "element",
+   "title": "green-wall module",
+   "section": "5"
+  },
+  "element.services_and_clutter.ac_unit": {
+   "level": "element",
+   "title": "AC unit",
+   "section": "5"
+  },
+  "element.services_and_clutter.satellite_dish": {
+   "level": "element",
+   "title": "satellite dish",
+   "section": "5"
+  },
+  "element.services_and_clutter.antenna": {
+   "level": "element",
+   "title": "antenna",
+   "section": "5"
+  },
+  "element.services_and_clutter.drainpipe": {
+   "level": "element",
+   "title": "drainpipe",
+   "section": "5"
+  },
+  "element.services_and_clutter.gutter": {
+   "level": "element",
+   "title": "gutter",
+   "section": "5"
+  },
+  "element.services_and_clutter.vent_grille": {
+   "level": "element",
+   "title": "vent grille",
+   "section": "5"
+  },
+  "element.services_and_clutter.gas_pipe": {
+   "level": "element",
+   "title": "gas pipe",
+   "section": "5"
+  },
+  "element.services_and_clutter.electric_box": {
+   "level": "element",
+   "title": "electric box",
+   "section": "5"
+  },
+  "element.services_and_clutter.light_fixture": {
+   "level": "element",
+   "title": "light fixture",
+   "section": "5"
+  },
+  "element.services_and_clutter.sign_board": {
+   "level": "element",
+   "title": "sign board",
+   "section": "5"
+  },
+  "element.services_and_clutter.neon_letters": {
+   "level": "element",
+   "title": "neon letters",
+   "section": "5"
+  },
+  "element.services_and_clutter.awning": {
+   "level": "element",
+   "title": "awning",
+   "section": "5"
+  },
+  "element.services_and_clutter.umbrella": {
+   "level": "element",
+   "title": "umbrella",
+   "section": "5"
+  },
+  "element.services_and_clutter.laundry_rack": {
+   "level": "element",
+   "title": "laundry rack",
+   "section": "5"
+  },
+  "element.services_and_clutter.flower_pot": {
+   "level": "element",
+   "title": "flower pot",
+   "section": "5"
+  },
+  "element.services_and_clutter.security_camera": {
+   "level": "element",
+   "title": "security camera",
+   "section": "5"
+  },
+  "around.access.entrance_steps": {
+   "level": "surroundings",
+   "title": "entrance steps (straight, splayed, wraparound)",
+   "section": "15.1"
+  },
+  "around.access.stoop_with_cheek_walls": {
+   "level": "surroundings",
+   "title": "stoop with cheek walls",
+   "section": "15.1"
+  },
+  "around.access.landing_platform": {
+   "level": "surroundings",
+   "title": "landing platform",
+   "section": "15.1"
+  },
+  "around.access.ramp": {
+   "level": "surroundings",
+   "title": "ramp (straight, switchback)",
+   "section": "15.1"
+  },
+  "around.access.step_ramp_combination": {
+   "level": "surroundings",
+   "title": "step + ramp combination",
+   "section": "15.1"
+  },
+  "around.access.handrails": {
+   "level": "surroundings",
+   "title": "handrails (steel bar, tube, timber)",
+   "section": "15.1"
+  },
+  "around.access.entrance_canopy_posts": {
+   "level": "surroundings",
+   "title": "entrance canopy posts",
+   "section": "15.1"
+  },
+  "around.access.basement_areaway_stair": {
+   "level": "surroundings",
+   "title": "basement areaway stair",
+   "section": "15.1"
+  },
+  "around.access.side_entry_stair_to_an_upper_flat": {
+   "level": "surroundings",
+   "title": "side-entry stair to an upper flat",
+   "section": "15.1"
+  },
+  "around.access.stair_to_a_raised_podium": {
+   "level": "surroundings",
+   "title": "stair to a raised podium",
+   "section": "15.1"
+  },
+  "around.access.stair_through_a_passage": {
+   "level": "surroundings",
+   "title": "stair through a passage",
+   "section": "15.1"
+  },
+  "around.access.shop_threshold_step": {
+   "level": "surroundings",
+   "title": "shop threshold step",
+   "section": "15.1"
+  },
+  "around.boundaries.metal_bar_fence": {
+   "level": "surroundings",
+   "title": "metal bar fence",
+   "section": "15.2"
+  },
+  "around.boundaries.decorative_wrought_iron_fence": {
+   "level": "surroundings",
+   "title": "decorative wrought-iron fence",
+   "section": "15.2"
+  },
+  "around.boundaries.chain_link_fence": {
+   "level": "surroundings",
+   "title": "chain-link fence",
+   "section": "15.2"
+  },
+  "around.boundaries.welded_mesh_panel_fence": {
+   "level": "surroundings",
+   "title": "welded mesh panel fence",
+   "section": "15.2"
+  },
+  "around.boundaries.concrete_post_and_panel_fence": {
+   "level": "surroundings",
+   "title": "concrete post-and-panel fence",
+   "section": "15.2"
+  },
+  "around.boundaries.solid_concrete_wall": {
+   "level": "surroundings",
+   "title": "solid concrete wall",
+   "section": "15.2"
+  },
+  "around.boundaries.brick_wall": {
+   "level": "surroundings",
+   "title": "brick wall",
+   "section": "15.2"
+  },
+  "around.boundaries.rendered_wall_with_coping": {
+   "level": "surroundings",
+   "title": "rendered wall with coping",
+   "section": "15.2"
+  },
+  "around.boundaries.stone_wall": {
+   "level": "surroundings",
+   "title": "stone wall",
+   "section": "15.2"
+  },
+  "around.boundaries.low_plinth_wall_fence_on_top": {
+   "level": "surroundings",
+   "title": "low plinth wall + fence on top",
+   "section": "15.2"
+  },
+  "around.boundaries.hedge": {
+   "level": "surroundings",
+   "title": "hedge",
+   "section": "15.2"
+  },
+  "around.boundaries.timber_fence": {
+   "level": "surroundings",
+   "title": "timber fence",
+   "section": "15.2"
+  },
+  "around.boundaries.gate": {
+   "level": "surroundings",
+   "title": "gate (pedestrian, vehicle, sliding, swing)",
+   "section": "15.2"
+  },
+  "around.boundaries.gate_pillars_with_caps": {
+   "level": "surroundings",
+   "title": "gate pillars with caps",
+   "section": "15.2"
+  },
+  "around.terrain.retaining_wall": {
+   "level": "surroundings",
+   "title": "retaining wall (concrete, stone, gabion, brick)",
+   "section": "15.3"
+  },
+  "around.terrain.terraced_retaining_steps_with_planting": {
+   "level": "surroundings",
+   "title": "terraced retaining steps with planting",
+   "section": "15.3"
+  },
+  "around.terrain.sloped_plinth_strip": {
+   "level": "surroundings",
+   "title": "sloped plinth strip",
+   "section": "15.3"
+  },
+  "around.terrain.light_well_basement_window_well": {
+   "level": "surroundings",
+   "title": "light well / basement window well",
+   "section": "15.3"
+  },
+  "around.terrain.perimeter_paving_strip": {
+   "level": "surroundings",
+   "title": "perimeter paving strip",
+   "section": "15.3"
+  },
+  "around.terrain.curb_edge": {
+   "level": "surroundings",
+   "title": "curb edge",
+   "section": "15.3"
+  },
+  "around.terrain.raised_cafe_deck": {
+   "level": "surroundings",
+   "title": "raised café deck",
+   "section": "15.3"
+  },
+  "around.terrain.ground_floor_terrace_platform": {
+   "level": "surroundings",
+   "title": "ground-floor terrace platform",
+   "section": "15.3"
+  },
+  "around.terrain.drainage_channel": {
+   "level": "surroundings",
+   "title": "drainage channel",
+   "section": "15.3"
+  },
+  "around.terrain.grass_verge_strip": {
+   "level": "surroundings",
+   "title": "grass verge strip",
+   "section": "15.3"
+  },
+  "around.passages.through_passage": {
+   "level": "surroundings",
+   "title": "through-passage (gateway to courtyard)",
+   "section": "15.4"
+  },
+  "around.passages.underpass_below_a_slab": {
+   "level": "surroundings",
+   "title": "underpass below a slab",
+   "section": "15.4"
+  },
+  "around.passages.pilotis_undercroft_floor": {
+   "level": "surroundings",
+   "title": "pilotis undercroft floor",
+   "section": "15.4"
+  },
+  "around.passages.arcade_walkway": {
+   "level": "surroundings",
+   "title": "arcade walkway",
+   "section": "15.4"
+  },
+  "around.passages.covered_walkway_between_buildings": {
+   "level": "surroundings",
+   "title": "covered walkway between buildings",
+   "section": "15.4"
+  },
+  "around.passages.bridge_link_at_upper_floor": {
+   "level": "surroundings",
+   "title": "bridge link at upper floor",
+   "section": "15.4"
+  },
+  "around.small.garage_row": {
+   "level": "surroundings",
+   "title": "garage row",
+   "section": "15.5"
+  },
+  "around.small.courtyard_shed": {
+   "level": "surroundings",
+   "title": "courtyard shed",
+   "section": "15.5"
+  },
+  "around.small.bin_enclosure": {
+   "level": "surroundings",
+   "title": "bin enclosure",
+   "section": "15.5"
+  },
+  "around.small.transformer_kiosk": {
+   "level": "surroundings",
+   "title": "transformer kiosk",
+   "section": "15.5"
+  },
+  "around.small.utility_cabinet": {
+   "level": "surroundings",
+   "title": "utility cabinet",
+   "section": "15.5"
+  },
+  "around.small.carport": {
+   "level": "surroundings",
+   "title": "carport",
+   "section": "15.5"
+  },
+  "around.small.bike_shelter": {
+   "level": "surroundings",
+   "title": "bike shelter",
+   "section": "15.5"
+  },
+  "around.small.bus_stop_shelter_against_the_facade": {
+   "level": "surroundings",
+   "title": "bus stop shelter against the facade",
+   "section": "15.5"
+  },
+  "around.small.kiosk": {
+   "level": "surroundings",
+   "title": "kiosk",
+   "section": "15.5"
+  },
+  "around.small.pergola": {
+   "level": "surroundings",
+   "title": "pergola",
+   "section": "15.5"
+  },
+  "around.small.planter_boxes": {
+   "level": "surroundings",
+   "title": "planter boxes",
+   "section": "15.5"
+  },
+  "around.small.bollards": {
+   "level": "surroundings",
+   "title": "bollards",
+   "section": "15.5"
+  },
+  "around.small.bike_rack": {
+   "level": "surroundings",
+   "title": "bike rack",
+   "section": "15.5"
+  },
+  "around.small.post_boxes": {
+   "level": "surroundings",
+   "title": "post boxes",
+   "section": "15.5"
+  }
+ },
+ "lists": {
+  "eras": [
+   {
+    "id": "ottoman_old_bazaar",
+    "title": "Ottoman / Old Bazaar (pre-1912)"
+   },
+   {
+    "id": "late_ottoman_early_serbian_eclectic",
+    "title": "Late Ottoman / early Serbian eclectic (1890–1918)"
+   },
+   {
+    "id": "interwar_yugoslav",
+    "title": "Interwar Yugoslav (1918–41)"
+   },
+   {
+    "id": "socialist_realism_early_postwar",
+    "title": "Socialist realism / early postwar (1945–63)"
+   },
+   {
+    "id": "post_earthquake_modernism",
+    "title": "Post-earthquake modernism (1963–75)"
+   },
+   {
+    "id": "late_socialist",
+    "title": "Late socialist (1975–91)"
+   },
+   {
+    "id": "transition_informal",
+    "title": "Transition / informal (1991–2005)"
+   },
+   {
+    "id": "skopje_2014",
+    "title": "Skopje 2014 (2010–18)"
+   },
+   {
+    "id": "contemporary",
+    "title": "Contemporary (2005–now)"
+   }
+  ],
+  "uses": [
+   {
+    "id": "residential",
+    "title": "residential"
+   },
+   {
+    "id": "mixed",
+    "title": "mixed (shops + flats)"
+   },
+   {
+    "id": "commercial_retail",
+    "title": "commercial retail"
+   },
+   {
+    "id": "shopping_centre",
+    "title": "shopping centre"
+   },
+   {
+    "id": "office",
+    "title": "office"
+   },
+   {
+    "id": "hotel",
+    "title": "hotel"
+   },
+   {
+    "id": "school_faculty",
+    "title": "school/faculty"
+   },
+   {
+    "id": "hospital_clinic",
+    "title": "hospital/clinic"
+   },
+   {
+    "id": "civic_government",
+    "title": "civic/government"
+   },
+   {
+    "id": "cultural",
+    "title": "cultural (theatre, museum)"
+   },
+   {
+    "id": "religious",
+    "title": "religious (church, mosque)"
+   },
+   {
+    "id": "industrial_warehouse",
+    "title": "industrial/warehouse"
+   },
+   {
+    "id": "garage_parking",
+    "title": "garage/parking"
+   },
+   {
+    "id": "kiosk_pavilion",
+    "title": "kiosk/pavilion"
+   }
+  ],
+  "classes": [
+   {
+    "id": "point_tower",
+    "title": "Point tower – square/cross plan, 8–20 floors",
+    "origin": [
+     "v1"
+    ],
+    "subclasses": [
+     {
+      "id": "blue_crown_stepped",
+      "title": "blue-crown stepped"
+     },
+     {
+      "id": "brick_concrete_recessed_wing",
+      "title": "brick-concrete recessed wing"
+     },
+     {
+      "id": "brick_concrete_gable",
+      "title": "brick-concrete gable"
+     },
+     {
+      "id": "brown_loggia",
+      "title": "brown loggia"
+     },
+     {
+      "id": "diagonal_brick_corner",
+      "title": "diagonal brick corner"
+     },
+     {
+      "id": "split_recess_green",
+      "title": "split-recess green"
+     },
+     {
+      "id": "paired_terrace_brick_core",
+      "title": "paired-terrace brick core"
+     },
+     {
+      "id": "paired_terrace_stair_core",
+      "title": "paired-terrace stair core"
+     },
+     {
+      "id": "generic_symmetric",
+      "title": "generic symmetric"
+     }
+    ]
+   },
+   {
+    "id": "slender_slab_tower",
+    "title": "Slender slab tower – long thin high-rise (>12 floors, aspect > 2.5)",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "long_slab_block",
+    "title": "Long slab block – 5–10 floors, stair modules ×k (e.g. Karposh, Aerodrom)",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "mega_slab_city_wall_type",
+    "title": "Mega-slab / City-Wall type – continuous long curved or kinked block with podium shops",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "multi_wing_block",
+    "title": "Multi-wing block – L, U, H, Y, cross",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "zigzag_sawtooth_block",
+    "title": "Zigzag / sawtooth block",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "stepped_section_block",
+    "title": "Stepped-section block – floors step back (terraced housing on slopes)",
+    "origin": [
+     "city",
+     "photo"
+    ]
+   },
+   {
+    "id": "stepped_wing_block",
+    "title": "Stepped-wing block – wings at different heights",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "twin_block_link",
+    "title": "Twin-block + link",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "compact_walk_up",
+    "title": "Compact walk-up – 2–6 floors, small footprint",
+    "origin": [
+     "photo",
+     "v1"
+    ]
+   },
+   {
+    "id": "prefab_panel_block",
+    "title": "Prefab panel block – visible panel joints (IMS / large-panel)",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "perimeter_urban_block",
+    "title": "Perimeter urban block – street-wall infill, shared party walls, courtyard",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "corner_building",
+    "title": "Corner building – wedge or rounded corner plot, corner tower/bay",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "detached_house",
+    "title": "Detached house (family) – 1–3 floors + attic, often with later added floor",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "row_semi_detached_house",
+    "title": "Row / semi-detached house",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "villa",
+    "title": "Villa (interwar / postwar)",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "ottoman_bazaar_house_shop",
+    "title": "Ottoman bazaar house / shop – timber upper, stone base, overhang (čardak, doksat)",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "low_rise_pavilion",
+    "title": "Low-rise pavilion – 1–2 floors, arcade or arches",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "terraced_shopping_centre_mall",
+    "title": "Terraced shopping centre / mall",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "big_box_retail_warehouse",
+    "title": "Big-box retail / warehouse – blank cladding, logo band, loading doors",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "office_institutional_slab",
+    "title": "Office / institutional slab – ribbon windows or curtain wall, brise-soleil",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "brutalist_civic_megastructure",
+    "title": "Brutalist civic megastructure – exposed concrete, cantilevers, fins, sculptural massing",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "school_hospital",
+    "title": "School / hospital – long corridor wings, repeated classroom bays",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "hotel",
+    "title": "Hotel – repeated room bays, balconies per room, roof signage",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "skopje_2014_neoclassical_facade",
+    "title": "Skopje 2014 neoclassical façade – colonnade, pediment, pilasters, balustrade, dome",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "contemporary_residential",
+    "title": "Contemporary residential – ETICS render, colour-blocked panels, glass balconies, setback penthouse",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "curtain_wall_commercial",
+    "title": "Curtain-wall commercial – full glazing, spandrel panels, fins",
+    "origin": [
+     "city"
+    ]
+   },
+   {
+    "id": "religious",
+    "title": "Religious – church (dome, apse, arcades), mosque (dome, minaret, portico)",
+    "origin": [
+     "city"
+    ]
+   }
+  ],
+  "footprints": [
+   {
+    "id": "rectangle",
+    "title": "rectangle"
+   },
+   {
+    "id": "square",
+    "title": "square"
+   },
+   {
+    "id": "long_bar",
+    "title": "long bar"
+   },
+   {
+    "id": "bent_bar",
+    "title": "bent bar (kink)"
+   },
+   {
+    "id": "curved_bar",
+    "title": "curved bar"
+   },
+   {
+    "id": "l",
+    "title": "L"
+   },
+   {
+    "id": "u",
+    "title": "U"
+   },
+   {
+    "id": "h",
+    "title": "H"
+   },
+   {
+    "id": "t",
+    "title": "T"
+   },
+   {
+    "id": "cross",
+    "title": "cross"
+   },
+   {
+    "id": "y_tri_wing",
+    "title": "Y / tri-wing"
+   },
+   {
+    "id": "z_zigzag",
+    "title": "Z / zigzag"
+   },
+   {
+    "id": "sawtooth",
+    "title": "sawtooth"
+   },
+   {
+    "id": "stepped_plan",
+    "title": "stepped plan (staggered units)"
+   },
+   {
+    "id": "courtyard_ring",
+    "title": "courtyard ring"
+   },
+   {
+    "id": "perimeter_block_corner",
+    "title": "perimeter-block corner"
+   },
+   {
+    "id": "wedge_trapezoid_corner_plot",
+    "title": "wedge / trapezoid corner plot"
+   },
+   {
+    "id": "rounded_corner",
+    "title": "rounded corner"
+   },
+   {
+    "id": "chamfered_corner",
+    "title": "chamfered corner"
+   },
+   {
+    "id": "polygon",
+    "title": "polygon (≥ 6 sides)"
+   },
+   {
+    "id": "irregular_infill",
+    "title": "irregular infill"
+   },
+   {
+    "id": "cluster",
+    "title": "cluster (several touching volumes)",
+    "origin": [
+     "city",
+     "v1"
+    ]
+   }
+  ],
+  "corners": [
+   {
+    "id": "sharp",
+    "title": "sharp"
+   },
+   {
+    "id": "chamfer",
+    "title": "chamfer"
+   },
+   {
+    "id": "rounded",
+    "title": "rounded"
+   },
+   {
+    "id": "recessed_corner_terrace",
+    "title": "recessed corner terrace"
+   },
+   {
+    "id": "wraparound_balcony_corner",
+    "title": "wraparound balcony corner"
+   },
+   {
+    "id": "corner_window",
+    "title": "corner window (glass turning the corner)"
+   },
+   {
+    "id": "corner_pier",
+    "title": "corner pier (solid accent)"
+   },
+   {
+    "id": "diagonal_brick_corner",
+    "title": "diagonal brick corner"
+   },
+   {
+    "id": "stepped_in_corner",
+    "title": "stepped-in corner (re-entrant notch)"
+   },
+   {
+    "id": "cantilevered_corner_bay",
+    "title": "cantilevered corner bay"
+   },
+   {
+    "id": "corner_tower",
+    "title": "corner tower (higher)"
+   },
+   {
+    "id": "corner_oriel_doksat",
+    "title": "corner oriel / doksat"
+   },
+   {
+    "id": "corner_entrance_cut_out_at_ground",
+    "title": "corner entrance cut-out at ground"
+   },
+   {
+    "id": "rusticated_quoins",
+    "title": "rusticated quoins"
+   },
+   {
+    "id": "colonnade_turning_the_corner",
+    "title": "colonnade turning the corner",
+    "origin": [
+     "city",
+     "v1"
+    ]
+   }
+  ],
+  "massing_operations": [
+   {
+    "id": "extrude",
+    "title": "extrude"
+   },
+   {
+    "id": "setback_top_n_floors",
+    "title": "setback top N floors"
+   },
+   {
+    "id": "step_down_end",
+    "title": "step down end"
+   },
+   {
+    "id": "terrace_each_floor",
+    "title": "terrace each floor (step back per floor)"
+   },
+   {
+    "id": "cantilever_upper_floors",
+    "title": "cantilever upper floors"
+   },
+   {
+    "id": "undercut_ground",
+    "title": "undercut ground (pilotis)"
+   },
+   {
+    "id": "split_into_tiers",
+    "title": "split into tiers"
+   },
+   {
+    "id": "mirror_wing_pair",
+    "title": "mirror wing pair"
+   },
+   {
+    "id": "rotate_wing",
+    "title": "rotate wing"
+   },
+   {
+    "id": "repeat_module_along_length",
+    "title": "repeat module along length"
+   },
+   {
+    "id": "insert_link",
+    "title": "insert link"
+   },
+   {
+    "id": "notch_corner",
+    "title": "notch corner"
+   },
+   {
+    "id": "chamfer_corner",
+    "title": "chamfer corner"
+   },
+   {
+    "id": "round_corner",
+    "title": "round corner"
+   },
+   {
+    "id": "add_bulkhead",
+    "title": "add bulkhead"
+   },
+   {
+    "id": "add_informal_rooftop_floor",
+    "title": "add informal rooftop floor"
+   },
+   {
+    "id": "add_enclosed_balcony_volume",
+    "title": "add enclosed-balcony volume (retrofit)"
+   },
+   {
+    "id": "join_stepped_ends",
+    "title": "join stepped ends",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "cap_depth_to_building_thickness",
+    "title": "cap depth to building thickness",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "subtract_courtyard_passage",
+    "title": "subtract courtyard/passage"
+   }
+  ],
+  "face_roles": [
+   {
+    "id": "main_street_front",
+    "title": "main street front"
+   },
+   {
+    "id": "rear_courtyard",
+    "title": "rear/courtyard"
+   },
+   {
+    "id": "side_end",
+    "title": "side/end"
+   },
+   {
+    "id": "return_wall",
+    "title": "return wall (in a step)"
+   },
+   {
+    "id": "blind_party_wall",
+    "title": "blind party wall"
+   },
+   {
+    "id": "exposed_party_wall",
+    "title": "exposed party wall (neighbour demolished, painted/mural)"
+   },
+   {
+    "id": "inner_canyon_wall",
+    "title": "inner canyon wall",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "courtyard_ring_face",
+    "title": "courtyard ring face"
+   },
+   {
+    "id": "gable_end",
+    "title": "gable end (triangular top)"
+   },
+   {
+    "id": "podium_face",
+    "title": "podium face"
+   },
+   {
+    "id": "crown_face",
+    "title": "crown face"
+   },
+   {
+    "id": "corner_face",
+    "title": "corner face (chamfer/rounded)"
+   }
+  ],
+  "patterns": [
+   {
+    "id": "symmetric_about_central_axis",
+    "title": "symmetric about central axis",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "symmetric_with_central_fin",
+    "title": "symmetric with central fin",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "symmetric_with_extruded_core",
+    "title": "symmetric with extruded core",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "symmetric_with_recessed_core",
+    "title": "symmetric with recessed core",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "symmetric_with_deep_canyon",
+    "title": "symmetric with deep canyon",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "symmetric_with_central_stair_core_column",
+    "title": "symmetric with central stair-core column",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "repeated_stair_module",
+    "title": "repeated stair module ×k (two mirrored flats per stair)",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "repeated_room_bay",
+    "title": "repeated room bay ×k (hotel, school, office)"
+   },
+   {
+    "id": "free_periodic_bays_with_shared_floor_frequency",
+    "title": "free periodic bays with shared floor frequency",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "aba_abba_abcba_ababa_rhythms",
+    "title": "ABA · ABBA · ABCBA · ABABA rhythms"
+   },
+   {
+    "id": "zigzag_long_short_return",
+    "title": "zigzag long / short return",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "sawtooth",
+    "title": "sawtooth (angled bays)"
+   },
+   {
+    "id": "staggered_columns",
+    "title": "staggered columns (shift by half bay every floor, checkerboard)"
+   },
+   {
+    "id": "asymmetric_with_one_end_tower_bay",
+    "title": "asymmetric with one end tower/bay"
+   },
+   {
+    "id": "corner_anchored",
+    "title": "corner-anchored (pattern grows from corner)"
+   },
+   {
+    "id": "grid_frame",
+    "title": "grid frame (exposed structural frame with infill)"
+   },
+   {
+    "id": "ribbon",
+    "title": "ribbon (continuous horizontal bands, no columns)"
+   },
+   {
+    "id": "curtain_wall_mullion_grid",
+    "title": "curtain wall mullion grid"
+   },
+   {
+    "id": "classical_order",
+    "title": "classical order (pilaster rhythm, central risalit)"
+   },
+   {
+    "id": "ottoman_rhythm",
+    "title": "Ottoman rhythm (irregular upper bays over shop units)"
+   },
+   {
+    "id": "random_informal",
+    "title": "random-informal (each flat's balcony altered differently)"
+   },
+   {
+    "id": "panel_joint_grid",
+    "title": "panel-joint grid (prefab panel module)"
+   }
+  ],
+  "cell_states": [
+   {
+    "id": "open_closed",
+    "title": "open | closed (glazed)"
+   },
+   {
+    "id": "shutter_none_partial_full_roller_box_only",
+    "title": "shutter none / partial / full / roller box only"
+   },
+   {
+    "id": "blinds_colour",
+    "title": "blinds colour"
+   },
+   {
+    "id": "curtain_no_curtain",
+    "title": "curtain/no curtain"
+   },
+   {
+    "id": "ac_unit_none_one_two_position",
+    "title": "AC unit none / one / two, position (below sill, side, on balcony)"
+   },
+   {
+    "id": "satellite_dish",
+    "title": "satellite dish"
+   },
+   {
+    "id": "laundry_rack",
+    "title": "laundry rack"
+   },
+   {
+    "id": "plants_on_balcony",
+    "title": "plants on balcony"
+   },
+   {
+    "id": "signage_advertising",
+    "title": "signage/advertising"
+   },
+   {
+    "id": "graffiti",
+    "title": "graffiti (ground only)"
+   },
+   {
+    "id": "drainpipe",
+    "title": "drainpipe"
+   },
+   {
+    "id": "light_fixture",
+    "title": "light fixture"
+   },
+   {
+    "id": "broken_boarded",
+    "title": "broken/boarded"
+   },
+   {
+    "id": "later_retrofit_window_colour",
+    "title": "later-retrofit window colour (white/brown/anthracite PVC)",
+    "origin": [
+     "v1"
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "id": "white_concrete",
+    "title": "white concrete",
+    "group": "concrete"
+   },
+   {
+    "id": "beige_concrete",
+    "title": "beige concrete",
+    "group": "concrete"
+   },
+   {
+    "id": "grey_board_marked_concrete",
+    "title": "grey board-marked concrete",
+    "group": "concrete"
+   },
+   {
+    "id": "exposed_aggregate",
+    "title": "exposed aggregate",
+    "group": "concrete"
+   },
+   {
+    "id": "precast_panel",
+    "title": "precast panel",
+    "group": "concrete"
+   },
+   {
+    "id": "pebble_dash_render",
+    "title": "pebble-dash render",
+    "group": "concrete"
+   },
+   {
+    "id": "red_brick",
+    "title": "red brick",
+    "group": "masonry"
+   },
+   {
+    "id": "yellow_brick",
+    "title": "yellow brick",
+    "group": "masonry"
+   },
+   {
+    "id": "brown_brick",
+    "title": "brown brick",
+    "group": "masonry"
+   },
+   {
+    "id": "clinker",
+    "title": "clinker",
+    "group": "masonry"
+   },
+   {
+    "id": "brick_with_concrete_slab_lines",
+    "title": "brick with concrete slab lines",
+    "origin": [
+     "v1"
+    ],
+    "group": "masonry"
+   },
+   {
+    "id": "stone_ashlar",
+    "title": "stone ashlar",
+    "group": "masonry"
+   },
+   {
+    "id": "rubble_stone",
+    "title": "rubble stone",
+    "group": "masonry"
+   },
+   {
+    "id": "travertine",
+    "title": "travertine",
+    "group": "masonry"
+   },
+   {
+    "id": "marble_cladding",
+    "title": "marble cladding",
+    "group": "masonry"
+   },
+   {
+    "id": "rusticated_stone",
+    "title": "rusticated stone",
+    "group": "masonry"
+   },
+   {
+    "id": "white_plaster",
+    "title": "white plaster",
+    "group": "render_paint"
+   },
+   {
+    "id": "cream_plaster",
+    "title": "cream plaster",
+    "group": "render_paint"
+   },
+   {
+    "id": "ochre_yellow_plaster",
+    "title": "ochre/yellow plaster",
+    "origin": [
+     "v1"
+    ],
+    "group": "render_paint"
+   },
+   {
+    "id": "salmon_pink_plaster",
+    "title": "salmon/pink plaster",
+    "group": "render_paint"
+   },
+   {
+    "id": "brown_plaster",
+    "title": "brown plaster",
+    "origin": [
+     "v1"
+    ],
+    "group": "render_paint"
+   },
+   {
+    "id": "terracotta_plaster",
+    "title": "terracotta plaster",
+    "group": "render_paint"
+   },
+   {
+    "id": "pastel_blue",
+    "title": "pastel blue",
+    "group": "render_paint"
+   },
+   {
+    "id": "pastel_green",
+    "title": "pastel green",
+    "group": "render_paint"
+   },
+   {
+    "id": "grey_render",
+    "title": "grey render",
+    "group": "render_paint"
+   },
+   {
+    "id": "etics_colour_panels",
+    "title": "ETICS colour panels",
+    "group": "render_paint"
+   },
+   {
+    "id": "blue_corrugated_metal",
+    "title": "blue corrugated metal",
+    "origin": [
+     "v1"
+    ],
+    "group": "metal"
+   },
+   {
+    "id": "olive_green_cladding",
+    "title": "olive-green cladding",
+    "origin": [
+     "v1"
+    ],
+    "group": "metal"
+   },
+   {
+    "id": "grey_metal_panel",
+    "title": "grey metal panel",
+    "group": "metal"
+   },
+   {
+    "id": "anodised_aluminium",
+    "title": "anodised aluminium",
+    "group": "metal"
+   },
+   {
+    "id": "copper_patina",
+    "title": "copper/patina",
+    "group": "metal"
+   },
+   {
+    "id": "rusted_steel",
+    "title": "rusted steel",
+    "group": "metal"
+   },
+   {
+    "id": "corrugated_sheet",
+    "title": "corrugated sheet (informal)",
+    "group": "metal"
+   },
+   {
+    "id": "clear",
+    "title": "clear",
+    "group": "glass"
+   },
+   {
+    "id": "tinted_blue",
+    "title": "tinted blue",
+    "group": "glass"
+   },
+   {
+    "id": "tinted_green",
+    "title": "tinted green",
+    "group": "glass"
+   },
+   {
+    "id": "reflective",
+    "title": "reflective",
+    "group": "glass"
+   },
+   {
+    "id": "frosted",
+    "title": "frosted",
+    "group": "glass"
+   },
+   {
+    "id": "glass_block",
+    "title": "glass block",
+    "group": "glass"
+   },
+   {
+    "id": "timber",
+    "title": "timber",
+    "group": "other"
+   },
+   {
+    "id": "timber_slats",
+    "title": "timber slats",
+    "group": "other"
+   },
+   {
+    "id": "ceramic_tile",
+    "title": "ceramic tile",
+    "group": "other"
+   },
+   {
+    "id": "mosaic",
+    "title": "mosaic",
+    "group": "other"
+   },
+   {
+    "id": "hpl_panel",
+    "title": "HPL panel",
+    "group": "other"
+   },
+   {
+    "id": "green_wall",
+    "title": "green wall",
+    "group": "other"
+   }
+  ],
+  "palette_slots": [
+   {
+    "id": "wall",
+    "title": "wall"
+   },
+   {
+    "id": "wall_secondary",
+    "title": "wall-secondary"
+   },
+   {
+    "id": "trim",
+    "title": "trim"
+   },
+   {
+    "id": "accent",
+    "title": "accent"
+   },
+   {
+    "id": "masonry",
+    "title": "masonry"
+   },
+   {
+    "id": "crown",
+    "title": "crown"
+   },
+   {
+    "id": "plinth",
+    "title": "plinth"
+   },
+   {
+    "id": "roof",
+    "title": "roof"
+   },
+   {
+    "id": "fascia",
+    "title": "fascia"
+   },
+   {
+    "id": "soffit",
+    "title": "soffit"
+   },
+   {
+    "id": "glass",
+    "title": "glass"
+   },
+   {
+    "id": "frame",
+    "title": "frame"
+   },
+   {
+    "id": "rail",
+    "title": "rail"
+   },
+   {
+    "id": "parapet",
+    "title": "parapet"
+   },
+   {
+    "id": "balcony_enclosure",
+    "title": "balcony-enclosure"
+   },
+   {
+    "id": "shutter",
+    "title": "shutter"
+   },
+   {
+    "id": "blind",
+    "title": "blind"
+   },
+   {
+    "id": "door",
+    "title": "door"
+   },
+   {
+    "id": "storefront",
+    "title": "storefront"
+   },
+   {
+    "id": "sign",
+    "title": "sign"
+   },
+   {
+    "id": "ornament",
+    "title": "ornament"
+   },
+   {
+    "id": "mural",
+    "title": "mural"
+   },
+   {
+    "id": "rooftop_item",
+    "title": "rooftop-item"
+   },
+   {
+    "id": "weathering_stain",
+    "title": "weathering-stain"
+   }
+  ],
+  "pattern_rules": [
+   {
+    "id": "solid",
+    "title": "solid"
+   },
+   {
+    "id": "horizontal_bands_per_floor",
+    "title": "horizontal bands per floor"
+   },
+   {
+    "id": "brick_between_slab_lines",
+    "title": "brick between slab lines",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "alternating_plaster_brick_per_floor",
+    "title": "alternating plaster/brick per floor",
+    "origin": [
+     "photo"
+    ]
+   },
+   {
+    "id": "vertical_strips_per_strip",
+    "title": "vertical strips per strip",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "checkerboard_per_cell",
+    "title": "checkerboard per cell"
+   },
+   {
+    "id": "staggered_offset_bands",
+    "title": "staggered offset bands"
+   },
+   {
+    "id": "gradient_bottom_to_top",
+    "title": "gradient bottom-to-top"
+   },
+   {
+    "id": "crown_override",
+    "title": "crown override (top N floors)",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "podium_override",
+    "title": "podium override"
+   },
+   {
+    "id": "per_module_colour",
+    "title": "per-module colour (each stair module different)"
+   },
+   {
+    "id": "per_flat_variation",
+    "title": "per-flat variation (enclosed balconies in random colours)"
+   },
+   {
+    "id": "random_per_cell_shutter_state",
+    "title": "random per-cell shutter state"
+   },
+   {
+    "id": "random_per_cell_ac_placement",
+    "title": "random per-cell AC placement"
+   },
+   {
+    "id": "colour_blocked_panels",
+    "title": "colour-blocked panels (contemporary)"
+   },
+   {
+    "id": "pixel_mosaic_random_panels",
+    "title": "pixel/mosaic random panels"
+   },
+   {
+    "id": "rhythm_accent",
+    "title": "rhythm accent (every Nth bay)"
+   },
+   {
+    "id": "symmetric_accent",
+    "title": "symmetric accent (mirror)"
+   },
+   {
+    "id": "corner_accent",
+    "title": "corner accent"
+   },
+   {
+    "id": "spandrel_accent",
+    "title": "spandrel accent"
+   },
+   {
+    "id": "rustication_courses",
+    "title": "rustication courses"
+   },
+   {
+    "id": "panel_joint_grid_lines",
+    "title": "panel-joint grid lines"
+   },
+   {
+    "id": "corrugation_ribs",
+    "title": "corrugation ribs",
+    "origin": [
+     "v1"
+    ]
+   },
+   {
+    "id": "board_mark_texture",
+    "title": "board-mark texture"
+   },
+   {
+    "id": "stone_coursing",
+    "title": "stone coursing"
+   },
+   {
+    "id": "tile_grid",
+    "title": "tile grid"
+   },
+   {
+    "id": "mural",
+    "title": "mural (single image)"
+   },
+   {
+    "id": "graffiti_band",
+    "title": "graffiti band (ground)"
+   },
+   {
+    "id": "water_staining_under_sills",
+    "title": "water staining under sills"
+   },
+   {
+    "id": "soot_weathering_gradient",
+    "title": "soot/weathering gradient",
+    "origin": [
+     "v1"
+    ]
+   }
+  ],
+  "operations": [
+   {
+    "id": "repeat",
+    "title": "repeat"
+   },
+   {
+    "id": "stretch_by_repeats",
+    "title": "stretch by repeats"
+   },
+   {
+    "id": "scale_within_limits",
+    "title": "scale within limits"
+   },
+   {
+    "id": "distribute",
+    "title": "distribute"
+   },
+   {
+    "id": "justify",
+    "title": "justify"
+   },
+   {
+    "id": "mirror",
+    "title": "mirror"
+   },
+   {
+    "id": "flip",
+    "title": "flip"
+   },
+   {
+    "id": "rotate",
+    "title": "rotate"
+   },
+   {
+    "id": "cut",
+    "title": "cut"
+   },
+   {
+    "id": "clip",
+    "title": "clip"
+   },
+   {
+    "id": "merge",
+    "title": "merge"
+   },
+   {
+    "id": "splice",
+    "title": "splice"
+   },
+   {
+    "id": "replace",
+    "title": "replace"
+   },
+   {
+    "id": "substitute_by_era",
+    "title": "substitute by era"
+   },
+   {
+    "id": "skew_bend",
+    "title": "skew / bend"
+   },
+   {
+    "id": "curve",
+    "title": "curve"
+   },
+   {
+    "id": "offset",
+    "title": "offset"
+   },
+   {
+    "id": "inset_outset",
+    "title": "inset / outset"
+   },
+   {
+    "id": "snap_to_floor_grid",
+    "title": "snap to floor grid"
+   },
+   {
+    "id": "snap_to_edges",
+    "title": "snap to edges"
+   },
+   {
+    "id": "snap_to_corners",
+    "title": "snap to corners"
+   },
+   {
+    "id": "align_across_faces",
+    "title": "align across faces"
+   },
+   {
+    "id": "wrap",
+    "title": "wrap"
+   },
+   {
+    "id": "stack",
+    "title": "stack"
+   },
+   {
+    "id": "alternate",
+    "title": "alternate"
+   },
+   {
+    "id": "stagger",
+    "title": "stagger"
+   },
+   {
+    "id": "randomise",
+    "title": "randomise"
+   },
+   {
+    "id": "occlude_fill",
+    "title": "occlude-fill"
+   },
+   {
+    "id": "degrade_modify",
+    "title": "degrade / modify"
+   },
+   {
+    "id": "bind",
+    "title": "bind"
+   }
+  ],
+  "presets": [
+   {
+    "number": 1,
+    "group": "from_v1",
+    "id": "blue_metal_crown_tower",
+    "title": "blue-metal crown tower (Asnom 38–42)"
+   },
+   {
+    "number": 2,
+    "group": "from_v1",
+    "id": "brick_concrete_recessed_wing_tower",
+    "title": "brick-concrete recessed-wing tower (Asnom 72)"
+   },
+   {
+    "number": 3,
+    "group": "from_v1",
+    "id": "brick_concrete_gable_tower",
+    "title": "brick-concrete gable tower (Asnom 68/70)"
+   },
+   {
+    "number": 4,
+    "group": "from_v1",
+    "id": "beige_brown_loggia_tower",
+    "title": "beige + brown loggia tower (Biser)"
+   },
+   {
+    "number": 5,
+    "group": "from_v1",
+    "id": "diagonal_brick_corner_twin",
+    "title": "diagonal brick-corner twin (Sandanski 7)"
+   },
+   {
+    "number": 6,
+    "group": "from_v1",
+    "id": "split_recess_green_tower_11_and_6_floors",
+    "title": "split-recess green tower, 11 and 6 floors (Sandanski 45–53)"
+   },
+   {
+    "number": 7,
+    "group": "from_v1",
+    "id": "paired_terrace_tower_brick_core_stair_core",
+    "title": "paired-terrace tower, brick core / stair core (Bato)"
+   },
+   {
+    "number": 8,
+    "group": "from_v1",
+    "id": "blue_clad_end_bays_on_paired_wings",
+    "title": "blue-clad end bays on paired wings (Asnom 14–18)"
+   },
+   {
+    "number": 9,
+    "group": "from_v1",
+    "id": "stepped_yellow_ochre_wings",
+    "title": "stepped yellow-ochre wings (Asnom 2/4)"
+   },
+   {
+    "number": 10,
+    "group": "from_v1",
+    "id": "generic_symmetric_tower",
+    "title": "generic symmetric tower"
+   },
+   {
+    "number": 11,
+    "group": "from_v1",
+    "id": "brick_estate_row",
+    "title": "brick estate row (Jane Sandanski)"
+   },
+   {
+    "number": 12,
+    "group": "from_v1",
+    "id": "compact_paired_bays_ribbed_cross_face",
+    "title": "compact paired bays + ribbed cross face"
+   },
+   {
+    "number": 13,
+    "group": "from_v1",
+    "id": "terraced_mall",
+    "title": "terraced mall (Tri Biseri)"
+   },
+   {
+    "number": 14,
+    "group": "from_v1",
+    "id": "arched_pavilion",
+    "title": "arched pavilion (Sandanski 9A)"
+   },
+   {
+    "number": 15,
+    "group": "from_v1",
+    "id": "twin_block_link",
+    "title": "twin block + link (Jane Sandanski 9)"
+   },
+   {
+    "number": 16,
+    "group": "from_v1",
+    "id": "zigzag_brick_block",
+    "title": "zigzag brick block (Sandanski 5)"
+   },
+   {
+    "number": 17,
+    "group": "from_v1",
+    "id": "green_extrusion_wing_block",
+    "title": "green-extrusion wing block (Sandanski 15–19)"
+   },
+   {
+    "number": 18,
+    "group": "from_v1",
+    "id": "brutalist_planter_terrace_block",
+    "title": "brutalist planter-terrace block (Vlae)",
+    "origin": [
+     "photo"
+    ]
+   },
+   {
+    "number": 19,
+    "group": "from_v1",
+    "id": "banded_brick_plaster_walk_up",
+    "title": "banded brick/plaster walk-up (Karposh)",
+    "origin": [
+     "photo"
+    ]
+   },
+   {
+    "number": 20,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "long_slab_continuous_balcony_bands",
+    "title": "long slab, continuous balcony bands"
+   },
+   {
+    "number": 21,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "long_slab_staggered_balconies",
+    "title": "long slab, staggered balconies"
+   },
+   {
+    "number": 22,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "long_slab_recessed_loggia_per_flat",
+    "title": "long slab, recessed loggia per flat"
+   },
+   {
+    "number": 23,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "slab_with_gallery_access_decks",
+    "title": "slab with gallery access decks"
+   },
+   {
+    "number": 24,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "prefab_large_panel_slab_visible_joints",
+    "title": "prefab large-panel slab, visible joints"
+   },
+   {
+    "number": 25,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "prefab_panel_point_tower",
+    "title": "prefab panel point tower"
+   },
+   {
+    "number": 26,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "cross_plan_tower_corner_loggias",
+    "title": "cross-plan tower, corner loggias"
+   },
+   {
+    "number": 27,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "y_plan_tower",
+    "title": "Y-plan tower"
+   },
+   {
+    "number": 28,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "tower_with_central_lift_shaft_expressed",
+    "title": "tower with central lift shaft expressed"
+   },
+   {
+    "number": 29,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "slender_slab_tower",
+    "title": "slender slab tower"
+   },
+   {
+    "number": 30,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "curved_city_wall_mega_slab_with_podium_shops",
+    "title": "curved City-Wall mega-slab with podium shops"
+   },
+   {
+    "number": 31,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "kinked_slab_with_shops_underneath",
+    "title": "kinked slab with shops underneath"
+   },
+   {
+    "number": 32,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "pilotis_slab",
+    "title": "pilotis slab (open ground)"
+   },
+   {
+    "number": 33,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "stepped_hillside_terrace_housing",
+    "title": "stepped hillside terrace housing"
+   },
+   {
+    "number": 34,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "sawtooth_plan_block",
+    "title": "sawtooth-plan block (angled balconies)"
+   },
+   {
+    "number": 35,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "brick_panel_walk_up_with_timber_balconies",
+    "title": "brick-panel walk-up with timber balconies"
+   },
+   {
+    "number": 36,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "walk_up_with_corner_balconies",
+    "title": "walk-up with corner balconies"
+   },
+   {
+    "number": 37,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "walk_up_with_projecting_bay_windows",
+    "title": "walk-up with projecting bay windows"
+   },
+   {
+    "number": 38,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "courtyard_ring_block",
+    "title": "courtyard ring block"
+   },
+   {
+    "number": 39,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "l_block_with_corner_tower",
+    "title": "L block with corner tower"
+   },
+   {
+    "number": 40,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "h_block_twin_towers_low_link",
+    "title": "H block, twin towers + low link"
+   },
+   {
+    "number": 41,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "point_tower_with_ochre_loggias",
+    "title": "point tower with ochre loggias"
+   },
+   {
+    "number": 42,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "tower_with_chequerboard_balconies",
+    "title": "tower with chequerboard balconies"
+   },
+   {
+    "number": 43,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "tower_with_brick_spandrels_and_white_slabs",
+    "title": "tower with brick spandrels and white slabs"
+   },
+   {
+    "number": 44,
+    "group": "post_earthquake_and_late_socialist_housing",
+    "id": "tower_with_ribbed_concrete_crown",
+    "title": "tower with ribbed concrete crown"
+   },
+   {
+    "number": 45,
+    "group": "older_city",
+    "id": "ottoman_bazaar_shop_row",
+    "title": "Ottoman bazaar shop row (stone base, timber shutters, tile eaves)"
+   },
+   {
+    "number": 46,
+    "group": "older_city",
+    "id": "ottoman_two_storey_house_with_doksat",
+    "title": "Ottoman two-storey house with doksat"
+   },
+   {
+    "number": 47,
+    "group": "older_city",
+    "id": "cardak_courtyard_house",
+    "title": "čardak courtyard house"
+   },
+   {
+    "number": 48,
+    "group": "older_city",
+    "id": "eclectic_townhouse_with_cornice_and_shuttered_windows",
+    "title": "eclectic townhouse with cornice and shuttered windows"
+   },
+   {
+    "number": 49,
+    "group": "older_city",
+    "id": "interwar_art_deco_corner_building",
+    "title": "interwar Art Deco corner building"
+   },
+   {
+    "number": 50,
+    "group": "older_city",
+    "id": "interwar_modernist_villa",
+    "title": "interwar modernist villa"
+   },
+   {
+    "number": 51,
+    "group": "older_city",
+    "id": "interwar_apartment_house_with_rounded_corner",
+    "title": "interwar apartment house with rounded corner"
+   },
+   {
+    "number": 52,
+    "group": "older_city",
+    "id": "socialist_realism_block_with_pilasters",
+    "title": "socialist-realism block with pilasters"
+   },
+   {
+    "number": 53,
+    "group": "older_city",
+    "id": "early_postwar_rendered_walk_up",
+    "title": "early postwar rendered walk-up"
+   },
+   {
+    "number": 54,
+    "group": "older_city",
+    "id": "perimeter_block_street_wall_infill",
+    "title": "perimeter-block street wall infill"
+   },
+   {
+    "number": 55,
+    "group": "older_city",
+    "id": "passage_through_building",
+    "title": "passage-through building (gateway)"
+   },
+   {
+    "number": 56,
+    "group": "older_city",
+    "id": "church",
+    "title": "church (dome, apse, arcade)"
+   },
+   {
+    "number": 57,
+    "group": "older_city",
+    "id": "mosque",
+    "title": "mosque (dome, portico, minaret)"
+   },
+   {
+    "number": 58,
+    "group": "civic_commercial_institutional",
+    "id": "brutalist_civic_megastructure",
+    "title": "brutalist civic megastructure (sculptural cantilevers)"
+   },
+   {
+    "number": 59,
+    "group": "civic_commercial_institutional",
+    "id": "brutalist_slab_with_board_marked_fins",
+    "title": "brutalist slab with board-marked fins"
+   },
+   {
+    "number": 60,
+    "group": "civic_commercial_institutional",
+    "id": "post_office_type",
+    "title": "post office type (radial/round volume)"
+   },
+   {
+    "number": 61,
+    "group": "civic_commercial_institutional",
+    "id": "office_slab_with_ribbon_windows",
+    "title": "office slab with ribbon windows"
+   },
+   {
+    "number": 62,
+    "group": "civic_commercial_institutional",
+    "id": "office_with_brise_soleil_grid",
+    "title": "office with brise-soleil grid"
+   },
+   {
+    "number": 63,
+    "group": "civic_commercial_institutional",
+    "id": "curtain_wall_tower",
+    "title": "curtain-wall tower"
+   },
+   {
+    "number": 64,
+    "group": "civic_commercial_institutional",
+    "id": "shopping_centre_with_blank_cladding_and_signage",
+    "title": "shopping centre with blank cladding and signage"
+   },
+   {
+    "number": 65,
+    "group": "civic_commercial_institutional",
+    "id": "department_store_with_egg_crate_facade",
+    "title": "department store with egg-crate facade"
+   },
+   {
+    "number": 66,
+    "group": "civic_commercial_institutional",
+    "id": "hotel_slab",
+    "title": "hotel slab (room balconies ×k)"
+   },
+   {
+    "number": 67,
+    "group": "civic_commercial_institutional",
+    "id": "hotel_tower_with_crown_signage",
+    "title": "hotel tower with crown signage"
+   },
+   {
+    "number": 68,
+    "group": "civic_commercial_institutional",
+    "id": "school_corridor_wing",
+    "title": "school corridor wing"
+   },
+   {
+    "number": 69,
+    "group": "civic_commercial_institutional",
+    "id": "hospital_block_with_repeated_wards",
+    "title": "hospital block with repeated wards"
+   },
+   {
+    "number": 70,
+    "group": "civic_commercial_institutional",
+    "id": "faculty_block_with_stair_towers",
+    "title": "faculty block with stair towers"
+   },
+   {
+    "number": 71,
+    "group": "civic_commercial_institutional",
+    "id": "sports_hall_big_shed",
+    "title": "sports hall / big shed"
+   },
+   {
+    "number": 72,
+    "group": "civic_commercial_institutional",
+    "id": "warehouse_industrial_shed",
+    "title": "warehouse / industrial shed"
+   },
+   {
+    "number": 73,
+    "group": "civic_commercial_institutional",
+    "id": "garage_block",
+    "title": "garage block"
+   },
+   {
+    "number": 74,
+    "group": "civic_commercial_institutional",
+    "id": "parking_structure",
+    "title": "parking structure"
+   },
+   {
+    "number": 75,
+    "group": "civic_commercial_institutional",
+    "id": "kiosk_pavilion",
+    "title": "kiosk / pavilion"
+   },
+   {
+    "number": 76,
+    "group": "civic_commercial_institutional",
+    "id": "petrol_station_canopy",
+    "title": "petrol station canopy"
+   },
+   {
+    "number": 77,
+    "group": "civic_commercial_institutional",
+    "id": "market_hall",
+    "title": "market hall"
+   },
+   {
+    "number": 78,
+    "group": "skopje_2014_and_contemporary",
+    "id": "neoclassical_re_cladding_of_a_modernist_block",
+    "title": "neoclassical re-cladding of a modernist block"
+   },
+   {
+    "number": 79,
+    "group": "skopje_2014_and_contemporary",
+    "id": "baroque_government_palace",
+    "title": "baroque government palace (colonnade, pediment, dome)"
+   },
+   {
+    "number": 80,
+    "group": "skopje_2014_and_contemporary",
+    "id": "skopje_2014_museum_with_giant_order",
+    "title": "Skopje 2014 museum with giant order"
+   },
+   {
+    "number": 81,
+    "group": "skopje_2014_and_contemporary",
+    "id": "colonnaded_riverfront_building",
+    "title": "colonnaded riverfront building"
+   },
+   {
+    "number": 82,
+    "group": "skopje_2014_and_contemporary",
+    "id": "contemporary_etics_block_colour_blocked_panels",
+    "title": "contemporary ETICS block, colour-blocked panels"
+   },
+   {
+    "number": 83,
+    "group": "skopje_2014_and_contemporary",
+    "id": "contemporary_block_with_frameless_glass_balconies",
+    "title": "contemporary block with frameless glass balconies"
+   },
+   {
+    "number": 84,
+    "group": "skopje_2014_and_contemporary",
+    "id": "contemporary_block_setback_glass_penthouse",
+    "title": "contemporary block, setback glass penthouse"
+   },
+   {
+    "number": 85,
+    "group": "skopje_2014_and_contemporary",
+    "id": "contemporary_block_hpl_panel_cladding",
+    "title": "contemporary block, HPL panel cladding"
+   },
+   {
+    "number": 86,
+    "group": "skopje_2014_and_contemporary",
+    "id": "mixed_use_tower_with_podium",
+    "title": "mixed-use tower with podium"
+   },
+   {
+    "number": 87,
+    "group": "skopje_2014_and_contemporary",
+    "id": "glass_office_cube",
+    "title": "glass office cube"
+   },
+   {
+    "number": 88,
+    "group": "skopje_2014_and_contemporary",
+    "id": "residential_tower_with_wraparound_balconies",
+    "title": "residential tower with wraparound balconies"
+   },
+   {
+    "number": 89,
+    "group": "skopje_2014_and_contemporary",
+    "id": "townhouse_row",
+    "title": "townhouse row (contemporary)"
+   },
+   {
+    "number": 90,
+    "group": "skopje_2014_and_contemporary",
+    "id": "infill_tower_between_old_houses",
+    "title": "infill tower between old houses"
+   },
+   {
+    "number": 91,
+    "group": "skopje_2014_and_contemporary",
+    "id": "green_wall_planted_facade_block",
+    "title": "green-wall / planted facade block"
+   },
+   {
+    "number": 92,
+    "group": "houses_and_informal",
+    "id": "detached_family_house",
+    "title": "detached family house (pitched roof, 1–2 floors)"
+   },
+   {
+    "number": 93,
+    "group": "houses_and_informal",
+    "id": "family_house_with_added_third_floor",
+    "title": "family house with added third floor (different material)"
+   },
+   {
+    "number": 94,
+    "group": "houses_and_informal",
+    "id": "semi_detached_pair",
+    "title": "semi-detached pair"
+   },
+   {
+    "number": 95,
+    "group": "houses_and_informal",
+    "id": "villa_with_terrace_and_pergola",
+    "title": "villa with terrace and pergola"
+   },
+   {
+    "number": 96,
+    "group": "houses_and_informal",
+    "id": "informal_multi_storey_house",
+    "title": "informal multi-storey house (unfinished brick upper floor, rebar on roof)"
+   }
+  ],
+  "modifications": [
+   {
+    "id": "white_pvc",
+    "title": "white PVC",
+    "part": "frame_material",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "brown_pvc",
+    "title": "brown PVC",
+    "part": "frame_material",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "wood_effect_pvc",
+    "title": "wood-effect PVC",
+    "part": "frame_material",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "anthracite_pvc",
+    "title": "anthracite PVC",
+    "part": "frame_material",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "silver_aluminium",
+    "title": "silver aluminium",
+    "part": "frame_material",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "bronze_aluminium",
+    "title": "bronze aluminium",
+    "part": "frame_material",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "white_painted_steel",
+    "title": "white-painted steel",
+    "part": "frame_material",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "rusted_steel",
+    "title": "rusted steel",
+    "part": "frame_material",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "timber",
+    "title": "timber",
+    "part": "frame_material",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "full_height_glazing",
+    "title": "full-height glazing",
+    "part": "infill",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "glazing_over_the_original_parapet",
+    "title": "glazing over the original parapet",
+    "part": "infill",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "glazing_over_a_new_brick_parapet",
+    "title": "glazing over a new brick parapet",
+    "part": "infill",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "frosted_lower_panels",
+    "title": "frosted lower panels",
+    "part": "infill",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "coloured_opaque_panels",
+    "title": "coloured opaque panels",
+    "part": "infill",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "corrugated_sheet",
+    "title": "corrugated sheet (metal or polycarbonate)",
+    "part": "infill",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "polycarbonate_twin_wall",
+    "title": "polycarbonate twin-wall",
+    "part": "infill",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "plywood",
+    "title": "plywood",
+    "part": "infill",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "mixed_patchwork",
+    "title": "mixed patchwork",
+    "part": "infill",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "flush_with_balcony_edge",
+    "title": "flush with balcony edge",
+    "part": "form",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "cantilevered_past_the_slab",
+    "title": "cantilevered past the slab",
+    "part": "form",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "enclosure_plus_extra_box_hung_outside",
+    "title": "enclosure plus extra box hung outside",
+    "part": "form",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "half_enclosed",
+    "title": "half-enclosed",
+    "part": "form",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "enclosed_and_bricked_with_a_small_window",
+    "title": "enclosed and bricked, with a small window",
+    "part": "form",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "enclosed_and_rendered_to_match_the_wall",
+    "title": "enclosed and rendered to match the wall",
+    "part": "form",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "enclosed_and_rendered_in_a_different_colour",
+    "title": "enclosed and rendered in a different colour",
+    "part": "form",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "enclosed_with_a_pitched_mini_roof",
+    "title": "enclosed with a pitched mini-roof",
+    "part": "form",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "enclosed_over_two_floors",
+    "title": "enclosed over two floors (duplex)",
+    "part": "form",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "corner_wraparound_enclosure",
+    "title": "corner wraparound enclosure",
+    "part": "form",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "sliding",
+    "title": "sliding",
+    "part": "opening_pattern",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "casement",
+    "title": "casement",
+    "part": "opening_pattern",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "tilt_turn",
+    "title": "tilt-turn",
+    "part": "opening_pattern",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "fixed_one_vent",
+    "title": "fixed + one vent",
+    "part": "opening_pattern",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "roller_shutter_added_on_the_outside",
+    "title": "roller shutter added on the outside",
+    "part": "opening_pattern",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "awning_on_top",
+    "title": "awning on top",
+    "part": "opening_pattern",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "ac_unit_mounted_on_the_enclosure",
+    "title": "AC unit mounted on the enclosure",
+    "part": "opening_pattern",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "laundry_rack_outside_the_glass",
+    "title": "laundry rack outside the glass",
+    "part": "opening_pattern",
+    "group": "balcony_and_loggia_enclosures",
+    "section": "10.2"
+   },
+   {
+    "id": "white_pvc",
+    "title": "white PVC",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "anthracite_pvc",
+    "title": "anthracite PVC",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "wood_effect_pvc",
+    "title": "wood-effect PVC",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "aluminium",
+    "title": "aluminium",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "different_pane_split",
+    "title": "different pane split (2→1, 1→3)",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "larger_opening_cut_into_the_wall",
+    "title": "larger opening cut into the wall",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "window_bricked_up_or_reduced",
+    "title": "window bricked up or reduced",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "window_turned_into_a_balcony_door",
+    "title": "window turned into a balcony door",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "new_roller_shutter_with_surface_mounted_box",
+    "title": "new roller shutter with surface-mounted box",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "external_venetian_blind",
+    "title": "external venetian blind",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "security_bars_added",
+    "title": "security bars added (ground and first floor)",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "decorative_grilles",
+    "title": "decorative grilles",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "reflective_film_or_tinted_glass",
+    "title": "reflective film or tinted glass",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "stained_glass_sticker_or_film",
+    "title": "stained-glass sticker or film",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "shop_window_turned_into_a_door",
+    "title": "shop window turned into a door",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "door_turned_into_a_shop_window",
+    "title": "door turned into a shop window",
+    "group": "window_and_door_replacement",
+    "section": "10.3"
+   },
+   {
+    "id": "extra_floor_on_a_flat_roof",
+    "title": "extra floor on a flat roof (brick, block, render, timber, metal)",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "pitched_roof_over_a_flat_roof",
+    "title": "pitched roof over a flat roof",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "mansard_add_on",
+    "title": "mansard add-on",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "rooftop_room_shed",
+    "title": "rooftop room / shed",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "rooftop_glazed_conservatory",
+    "title": "rooftop glazed conservatory",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "penthouse_on_part_of_the_roof_only",
+    "title": "penthouse on part of the roof only",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "extension_of_a_flat_outward",
+    "title": "extension of a flat outward (cantilevered box)",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "ground_floor_extension_into_the_street",
+    "title": "ground-floor extension into the street (shop or café box)",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "enclosed_ground_floor_porch",
+    "title": "enclosed ground-floor porch",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "new_external_stair_to_an_upper_flat",
+    "title": "new external stair to an upper flat",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "external_lift_shaft",
+    "title": "external lift shaft (renovation)",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "garage_built_against_the_side_wall",
+    "title": "garage built against the side wall",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "carport",
+    "title": "carport",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "conservatory_on_a_terrace",
+    "title": "conservatory on a terrace",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "pergola_or_awning_frame_on_a_roof_terrace",
+    "title": "pergola or awning frame on a roof terrace",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "second_floor_bridge_to_a_neighbour",
+    "title": "second-floor bridge to a neighbour",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "infill_of_a_pilotis_undercroft",
+    "title": "infill of a pilotis undercroft (shops, storage)",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "infill_of_a_through_passage",
+    "title": "infill of a through-passage",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "bricked_up_arcade_bay",
+    "title": "bricked-up arcade bay",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "loggia_merged_into_a_room",
+    "title": "loggia merged into a room (wall moved out)",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "unfinished_floor",
+    "title": "unfinished floor (bare brick, rebar sticking up)",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "scaffolding_left_in_place",
+    "title": "scaffolding left in place",
+    "group": "additions_to_the_volume",
+    "section": "10.4"
+   },
+   {
+    "id": "etics_insulation_in_a_new_colour",
+    "title": "ETICS insulation in a new colour (whole building)",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "etics_on_some_flats_only",
+    "title": "ETICS on some flats only (patchwork squares)",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "etics_on_one_stair_module",
+    "title": "ETICS on one stair module",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "two_tone_or_colour_blocked_render",
+    "title": "two-tone or colour-blocked render",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "vertical_colour_stripes",
+    "title": "vertical colour stripes",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "bold_accent_colour_on_one_bay",
+    "title": "bold accent colour on one bay",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "imitation_stone_or_brick_cladding",
+    "title": "imitation stone or brick cladding (ground only, or one flat)",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "ceramic_tile_on_the_ground_floor",
+    "title": "ceramic tile on the ground floor",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "hpl_or_composite_panels_on_the_ground_floor",
+    "title": "HPL or composite panels on the ground floor",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "metal_panels_on_the_crown",
+    "title": "metal panels on the crown",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "skopje_2014_neoclassical_front_applied_to_a_modernist_block",
+    "title": "Skopje 2014 neoclassical front (columns, pilasters, cornices, pediments, balustrades) applied to a modernist block",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "baroque_dome_or_tower_added_on_the_roof",
+    "title": "baroque dome or tower added on the roof",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "painted_cornice_and_window_surrounds",
+    "title": "painted cornice and window surrounds (trompe-l'œil)",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "mural_on_a_blind_wall",
+    "title": "mural on a blind wall",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "large_advertising_banner_or_billboard_on_a_blind_wall",
+    "title": "large advertising banner or billboard on a blind wall",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "graffiti",
+    "title": "graffiti (ground band)",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "patched_render",
+    "title": "patched render (unpainted repairs)",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "exposed_insulation_boards",
+    "title": "exposed insulation boards (unfinished renovation)",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "damp_and_water_stains",
+    "title": "damp and water stains",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "soot_and_weathering_streaks",
+    "title": "soot and weathering streaks",
+    "group": "wall_finishes_and_re_cladding",
+    "section": "10.5"
+   },
+   {
+    "id": "ac_outdoor_unit",
+    "title": "AC outdoor unit (below window, on the balcony, on the enclosure, stacked on the wall, on the roof)",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "ac_condensate_pipes_and_stains",
+    "title": "AC condensate pipes and stains",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "satellite_dish",
+    "title": "satellite dish (one per flat, clustered on the roof, on the balcony rail)",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "tv_antenna",
+    "title": "TV antenna",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "telecom_box_and_cables_along_the_facade",
+    "title": "telecom box and cables along the facade",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "gas_pipe_running_along_the_wall",
+    "title": "gas pipe running along the wall",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "electric_meter_box",
+    "title": "electric meter box",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "external_chimney_flue_from_a_stove",
+    "title": "external chimney flue from a stove",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "solar_water_heater_on_the_roof_or_balcony",
+    "title": "solar water heater on the roof or balcony",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "pv_panels_on_the_balcony_rail",
+    "title": "PV panels on the balcony rail",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "water_tank_on_the_roof",
+    "title": "water tank on the roof",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "surface_drainpipe_added",
+    "title": "surface drainpipe added",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "surveillance_camera",
+    "title": "surveillance camera",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "alarm_box",
+    "title": "alarm box",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "external_light_fixture",
+    "title": "external light fixture",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "flag_holder",
+    "title": "flag holder",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "flower_boxes_on_sills",
+    "title": "flower boxes on sills",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "potted_plants_and_climbing_plants_on_balconies",
+    "title": "potted plants and climbing plants on balconies",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "laundry_lines_between_the_windows",
+    "title": "laundry lines between the windows",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "laundry_racks_outside_the_balconies",
+    "title": "laundry racks outside the balconies",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "bicycles_on_balconies",
+    "title": "bicycles on balconies",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "storage_boxes_on_balconies",
+    "title": "storage boxes on balconies",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "shade_sail_or_fabric_curtain_on_a_balcony",
+    "title": "shade sail or fabric curtain on a balcony",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "reed_or_bamboo_privacy_screen",
+    "title": "reed or bamboo privacy screen",
+    "group": "services_and_clutter",
+    "section": "10.6"
+   },
+   {
+    "id": "fascia_sign_band",
+    "title": "fascia sign band (painted, light box, letters, LED)",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "projecting_sign_blade_sign",
+    "title": "projecting sign / blade sign",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "pharmacy_cross",
+    "title": "pharmacy cross",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "exchange_office_sign",
+    "title": "exchange-office sign",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "fabric_awning",
+    "title": "fabric awning (fixed, retractable, striped)",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "metal_or_glass_canopy",
+    "title": "metal or glass canopy",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "roller_shutter",
+    "title": "roller shutter (full, half, perforated)",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "folding_steel_grille",
+    "title": "folding steel grille",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "cafe_terrace_with_umbrellas_platform_and_glass_screens",
+    "title": "café terrace with umbrellas, platform and glass screens",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "kiosk_stuck_to_the_facade",
+    "title": "kiosk stuck to the facade",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "atm_in_the_wall",
+    "title": "ATM in the wall",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "vending_machine",
+    "title": "vending machine",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "showroom_window_stickers_and_posters",
+    "title": "showroom window stickers and posters",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "neon_or_led_border_lights",
+    "title": "neon or LED border lights",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "stepped_access_ramp_added",
+    "title": "stepped access ramp added",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "steps_cut_into_the_pavement",
+    "title": "steps cut into the pavement",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "shop_painted_in_brand_colours",
+    "title": "shop painted in brand colours",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "temporary_or_abandoned",
+    "title": "temporary or abandoned (shuttered, posters, broken glass)",
+    "group": "ground_floor_commercial_alterations",
+    "section": "10.7"
+   },
+   {
+    "id": "peeling_paint",
+    "title": "peeling paint",
+    "group": "decay_and_abandonment_states",
+    "section": "10.8"
+   },
+   {
+    "id": "spalled_concrete_with_exposed_rebar",
+    "title": "spalled concrete with exposed rebar",
+    "group": "decay_and_abandonment_states",
+    "section": "10.8"
+   },
+   {
+    "id": "cracked_render",
+    "title": "cracked render",
+    "group": "decay_and_abandonment_states",
+    "section": "10.8"
+   },
+   {
+    "id": "missing_tiles",
+    "title": "missing tiles",
+    "group": "decay_and_abandonment_states",
+    "section": "10.8"
+   },
+   {
+    "id": "broken_windows",
+    "title": "broken windows",
+    "group": "decay_and_abandonment_states",
+    "section": "10.8"
+   },
+   {
+    "id": "boarded_openings",
+    "title": "boarded openings",
+    "group": "decay_and_abandonment_states",
+    "section": "10.8"
+   },
+   {
+    "id": "rusted_railings",
+    "title": "rusted railings",
+    "group": "decay_and_abandonment_states",
+    "section": "10.8"
+   },
+   {
+    "id": "vegetation_on_the_roof_or_parapet",
+    "title": "vegetation on the roof or parapet",
+    "group": "decay_and_abandonment_states",
+    "section": "10.8"
+   },
+   {
+    "id": "burnt_or_blackened_flat",
+    "title": "burnt or blackened flat",
+    "group": "decay_and_abandonment_states",
+    "section": "10.8"
+   },
+   {
+    "id": "building_half_renovated",
+    "title": "building half-renovated (new on one side, old on the other)",
+    "group": "decay_and_abandonment_states",
+    "section": "10.8"
+   }
+  ],
+  "flexibility_rules": [
+   {
+    "id": "context_rules",
+    "title": "context rules (street vs courtyard, corner vs middle, orientation: more shading and balconies facing south, touching a neighbour: party walls drop openings)"
+   },
+   {
+    "id": "terrain_following",
+    "title": "terrain following (ground floor and plinth step with the street; upper floors stay level)"
+   },
+   {
+    "id": "graceful_degradation",
+    "title": "graceful degradation (optional parts drop in priority order when space is short: twin window, then single, then blank)"
+   },
+   {
+    "id": "fixed_human_scale",
+    "title": "fixed human scale (doors, rails, steps, sills keep real sizes; only grouping adapts)"
+   },
+   {
+    "id": "blending_presets",
+    "title": "blending presets (mix parameter sets, e.g. 70% Biser, 30% Asnom)"
+   },
+   {
+    "id": "controlled_irregularity",
+    "title": "controlled irregularity (seeded jitter in spacing, colour, alignment within limits the photos support)"
+   },
+   {
+    "id": "near_symmetry",
+    "title": "near-symmetry (symmetric by default, allowed local breaks: odd bay, off-centre entrance)"
+   },
+   {
+    "id": "phase_shift_and_staggering",
+    "title": "phase shift and staggering (offsets between floors or modules: checkerboard balconies, half-floor stairs)"
+   },
+   {
+    "id": "inheritance",
+    "title": "inheritance (a preset is \"like parent, except…\")"
+   },
+   {
+    "id": "recursion",
+    "title": "recursion (a recess or volume can hold a full facade of its own, e.g. canyon walls)"
+   },
+   {
+    "id": "topology_edits",
+    "title": "topology edits (split a node in two, insert a node between two)"
+   },
+   {
+    "id": "coupling_across_levels",
+    "title": "coupling across levels (linked values update together: balcony depth sets the roof overhang above; a slab line moves at the corner on the next face)"
+   },
+   {
+    "id": "lock_and_free",
+    "title": "lock and free (observed parts locked, unseen parts sampled; every node records observed / inferred / borrowed / generated)"
+   },
+   {
+    "id": "several_hypotheses",
+    "title": "several hypotheses (unseen faces keep a few likely versions with probabilities)"
+   },
+   {
+    "id": "global_constraint_solving",
+    "title": "global constraint solving (floor lines, cornices, corners per building at once)"
+   },
+   {
+    "id": "level_of_detail",
+    "title": "level of detail (any sub-tree collapses to a textured box at distance and expands up close)"
+   }
+  ]
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "edges": [
+  {"a": "strip.divider_fin", "kind": "next-to", "b": "strip.recessed_terrace_loggia_strip", "weight": 0.8},
+  {"a": "strip.divider_fin", "kind": "next-to", "b": "strip.window_wing", "weight": 0.7},
+  {"a": "strip.divider_fin", "kind": "next-to", "b": "strip.corner_terrace_strip", "weight": 0.6},
+  {"a": "strip.brick_strip_with_slab_lines", "kind": "next-to", "b": "strip.window_wing", "weight": 0.8},
+  {"a": "strip.brick_strip_with_slab_lines", "kind": "next-to", "b": "strip.corner_pier", "weight": 0.6},
+  {"a": "strip.stair_core_strip", "kind": "next-to", "b": "strip.window_wing", "weight": 0.7},
+  {"a": "strip.recessed_core", "kind": "next-to", "b": "strip.window_wing", "weight": 0.6},
+  {"a": "strip.extruded_core", "kind": "next-to", "b": "strip.recessed_terrace_loggia_strip", "weight": 0.6},
+  {"a": "strip.canyon", "kind": "next-to", "b": "strip.window_wing", "weight": 0.5},
+  {"a": "strip.corner_terrace_strip", "kind": "next-to", "b": "strip.window_wing", "weight": 0.7},
+
+  {"a": "strip.curtain_wall_strip", "kind": "excludes", "b": "strip.rusticated_strip"},
+  {"a": "strip.curtain_wall_strip", "kind": "excludes", "b": "strip.quoin_strip"},
+  {"a": "strip.divider_fin", "kind": "excludes", "b": "strip.divider_fin"},
+  {"a": "strip.corner_pier", "kind": "excludes", "b": "strip.corner_pier"},
+  {"a": "strip.canyon", "kind": "excludes", "b": "strip.canyon"},
+
+  {"a": "element.balcony_parts.enclosure_glass", "kind": "requires", "b": "element.balcony_parts.enclosure_frame"},
+  {"a": "element.window_parts.mullion", "kind": "requires", "b": "element.window_parts.frame"},
+  {"a": "element.classical.urn", "kind": "requires", "b": "element.classical.balustrade"},
+  {"a": "element.classical.modillion", "kind": "requires", "b": "element.classical.cornice"},
+
+  {"a": "balcony.closed_terrace", "kind": "replaces", "b": "balcony.open_loggia", "weight": 0.9},
+  {"a": "balcony.informal_enclosed_balcony", "kind": "replaces", "b": "balcony.open_loggia", "weight": 0.7},
+  {"a": "balcony.informal_enclosed_balcony", "kind": "replaces", "b": "balcony.cantilever_with_concrete_parapet", "weight": 0.6},
+  {"a": "balcony.informal_enclosed_balcony", "kind": "replaces", "b": "balcony.cantilever_with_metal_bar_rail", "weight": 0.5},
+  {"a": "strip.enclosed_balcony_strip", "kind": "replaces", "b": "strip.recessed_terrace_loggia_strip", "weight": 0.6},
+  {"a": "strip.enclosed_balcony_strip", "kind": "replaces", "b": "strip.cantilever_balcony_strip", "weight": 0.6},
+
+  {"a": "balcony.closed_terrace", "kind": "implies", "b": "element.services_and_clutter.ac_unit", "weight": 0.5},
+  {"a": "window.window_with_shutter_box", "kind": "implies", "b": "element.window_parts.roller_shutter", "weight": 0.9},
+
+  {"a": "window.single", "kind": "merges-with", "b": "window.twin", "weight": 0.7},
+  {"a": "window.twin", "kind": "merges-with", "b": "window.triple", "weight": 0.6},
+  {"a": "window.single", "kind": "merges-with", "b": "window.ribbon_segment", "weight": 0.5},
+  {"a": "strip.plaster_strip", "kind": "merges-with", "b": "strip.blind_wall_strip", "weight": 0.8},
+  {"a": "strip.divider_fin", "kind": "splices-into", "b": "strip.recessed_terrace_loggia_strip", "weight": 0.5}
+ ],
+ "choices": {
+  "window": [
+   {"type": "window.single", "weight": 5}, {"type": "window.twin", "weight": 5}, {"type": "window.triple", "weight": 3},
+   {"type": "window.quad", "weight": 1}, {"type": "window.tall_narrow", "weight": 2}, {"type": "window.ribbon_segment", "weight": 1},
+   {"type": "window.french_window", "weight": 1},
+   {"type": "window.arched_window", "weight": 2, "gate": {"era": ["late_ottoman_early_serbian_eclectic", "interwar_yugoslav", "skopje_2014"]}},
+   {"type": "window.window_with_timber_louvred_shutters", "weight": 4, "gate": {"era": ["ottoman_old_bazaar", "late_ottoman_early_serbian_eclectic"]}}
+  ],
+  "balcony": [
+   {"type": "balcony.open_loggia", "weight": 4}, {"type": "balcony.closed_terrace", "weight": 3},
+   {"type": "balcony.cantilever_with_concrete_parapet", "weight": 3}, {"type": "balcony.cantilever_with_metal_bar_rail", "weight": 2},
+   {"type": "balcony.cantilever_balcony_slab_glass_balustrade", "weight": 1, "gate": {"era": ["post_earthquake_modernism", "late_socialist", "contemporary"]}},
+   {"type": "balcony.informal_enclosed_balcony", "weight": 2, "gate": {"era": ["post_earthquake_modernism", "late_socialist", "transition_informal"]}},
+   {"type": "balcony.glass_balcony", "weight": 5}, {"type": "balcony.ottoman_cardak", "weight": 6}, {"type": "balcony.doksat", "weight": 5}
+  ]
+ }
+}

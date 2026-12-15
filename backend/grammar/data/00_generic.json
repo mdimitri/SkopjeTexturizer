@@ -1,0 +1,14 @@
+{
+ "types": {
+  "generic_building": {"level": "building", "title": "Any building"},
+  "generic_volume": {"level": "volume", "title": "Any volume"},
+  "generic_roof": {"level": "roof", "title": "Any roof"},
+  "generic_surrounding": {"level": "surroundings", "title": "Anything beside the building"},
+  "generic_face": {"level": "face", "title": "Any wall", "layout": "column"},
+  "generic_row": {"level": "row", "title": "Any horizontal band", "layout": "row", "size": [3.0, 3.0], "stretch": ["scale", "scale"]},
+  "generic_strip": {"level": "strip", "title": "Any vertical band", "layout": "column", "size": [3.0, 3.0], "stretch": ["scale", "scale"]},
+  "generic_cell": {"level": "cell", "title": "Any bay on one floor", "size": [3.0, 3.0], "stretch": ["scale", "scale"]},
+  "generic_wall": {"level": "cell", "title": "Plain wall", "size": [1.0, 1.0], "min_size": [0.0, 0.0], "stretch": ["scale", "scale"], "paint": "wall"},
+  "generic_element": {"level": "element", "title": "Any rectangle"}
+ }
+}
