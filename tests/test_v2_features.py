@@ -111,3 +111,28 @@ class Features(unittest.TestCase):
         face = SimpleNamespace(roof_spans=spans,coverage=.8,length=30,p0=[0,0],p1=[30,0])
         _,bands = roof_bands(SimpleNamespace(facades=[face],height=15,levels=5))
         self.assertEqual([b[2] for b in bands],[9,15,9])
+
+    def test_2d_multi_volume_pyramid(self):
+        from backend.facade_shell_v2 import build_shell, reconstruct_building_volumes
+        from backend.models import BuildingPrism, FacadeInfo, FacadePiece, RoofSpan
+        f0 = FacadeInfo(index=0, p0=[0, 0], p1=[20, 0], normal=[0, -1], length=20, coverage=0.85,
+                        pieces=[FacadePiece(u0=0, u1=1, v0=0, v1=1, color_rgb=[210, 210, 205])],
+                        roof_spans=[
+                            RoofSpan(u0=0.0, u1=0.25, left_m=9, right_m=9, offset_m=0, canopy_m=0, color_rgb=[200]*3, source_camera_id="c0"),
+                            RoofSpan(u0=0.25, u1=0.75, left_m=18, right_m=18, offset_m=0, canopy_m=0, color_rgb=[200]*3, source_camera_id="c0"),
+                            RoofSpan(u0=0.75, u1=1.0, left_m=9, right_m=9, offset_m=0, canopy_m=0, color_rgb=[200]*3, source_camera_id="c0"),
+                        ])
+        f1 = FacadeInfo(index=1, p0=[20, 0], p1=[20, 16], normal=[1, 0], length=16, coverage=0.80,
+                        pieces=[FacadePiece(u0=0, u1=1, v0=0, v1=1, color_rgb=[210, 210, 205])],
+                        roof_spans=[
+                            RoofSpan(u0=0.0, u1=0.5, left_m=18, right_m=18, offset_m=0, canopy_m=0, color_rgb=[200]*3, source_camera_id="c1"),
+                            RoofSpan(u0=0.5, u1=1.0, left_m=12, right_m=12, offset_m=0, canopy_m=0, color_rgb=[200]*3, source_camera_id="c1"),
+                        ])
+        b = BuildingPrism(id="pyr", footprint_latlon=[], footprint_local=[[0, 0], [20, 0], [20, 16], [0, 16]],
+                          centroid_local=[10, 8], height=18, levels=6, facades=[f0, f1])
+        vols = reconstruct_building_volumes(b)
+        self.assertGreaterEqual(len(vols), 4)
+        self.assertEqual(sorted({round(v.top_m) for v in vols}), [9, 12, 18])
+        build_shell(b)
+        self.assertEqual(len(b.v2_volumes), len(vols))
+        self.assertGreater(len(b.v2_shell), 10)

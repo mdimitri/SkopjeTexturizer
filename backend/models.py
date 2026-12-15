@@ -168,6 +168,15 @@ class FittedAxis(BaseModel):
     length: float
 
 
+class BuildingVolume(BaseModel):
+    """A 3D sub-volume (wing, tower, stepped terrace tier) within a single OSM footprint."""
+    footprint_local: List[List[float]] = Field(default_factory=list)
+    bottom_m: float = 0.0
+    top_m: float = 0.0
+    confidence: float = 0.75
+    source_camera_ids: List[str] = Field(default_factory=list)
+
+
 class BuildingPrism(BaseModel):
     id: str
     osm_id: Optional[str] = None
@@ -175,6 +184,8 @@ class BuildingPrism(BaseModel):
     address: Optional[str] = None
     footprint_latlon: List[List[float]]       # [[lat, lon], ...]
     footprint_local: List[List[float]]        # [[x, z], ...] CCW in East-North plane
+    osm_footprint_local: List[List[float]] = Field(default_factory=list)  # Original OSM base before alignment
+    v2_volumes: List[BuildingVolume] = Field(default_factory=list)
     v2_shell: List[Dict[str, Any]] = Field(default_factory=list)
     fitted_axes: Dict[int, FittedAxis] = Field(default_factory=dict)
     fitted_footprint_local: List[List[float]] = Field(default_factory=list)
@@ -234,7 +245,7 @@ class RegionBoundsRequest(BaseModel):
 
 
 class CapturePlanRequest(BaseModel):
-    views_per_building: int = Field(default=3, ge=1, le=12)
+    views_per_building: int = Field(default=4, ge=1, le=40)
 
 
 class ClearWorkspaceRequest(BaseModel):
@@ -245,7 +256,7 @@ class PipelineRunRequest(BaseModel):
     extra_views_per_facade: Optional[int] = Field(default=None, ge=1, le=12)
     building_ids: Optional[List[str]] = None
     capture_plan_path: Optional[str] = None
-    views_per_building: Optional[int] = Field(default=None, ge=1, le=12)
+    views_per_building: Optional[int] = Field(default=None, ge=1, le=40)
     capture_workers: int = Field(default=1, ge=1, le=12, strict=True)
     capture_wait_seconds: float = Field(default=6.0, ge=0.0, le=60.0)
     capture_pause_min_seconds: float = Field(default=3.0, ge=0.0, le=300.0)

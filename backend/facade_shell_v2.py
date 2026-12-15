@@ -30,62 +30,179 @@ def triangles(poly):
         yield list(t.exterior.coords)[:3]
 
 
+def _axis_bands_for_face(f, b, axis):
+    """Extract PolyFit-regularized floor-step height bands along `axis` from facade `f`."""
+    origin = float(np.dot(f.p0, axis))
+    direction = float(np.dot(np.subtract(f.p1, f.p0), axis))
+    step = b.height / max(1, b.levels or round(b.height / 3.1))
+    raw = []
+    for span in f.roof_spans:
+        avg_h = 0.5 * (span.left_m + span.right_m)
+        # Snap to dominant architectural storey planes (complexity penalty suppresses <0.75 floor jitter).
+        top = float(np.clip(b.height + round((avg_h - b.height) / step) * step, step, b.height + 2.5 * step))
+        a = origin + span.u0 * direction
+        c = origin + span.u1 * direction
+        lo, hi = (a, c) if a <= c else (c, a)
+        raw.append([lo, hi, top])
+    raw.sort(key=lambda x: x[0])
+    bands = []
+    for lo, hi, top in raw:
+        if bands and abs(bands[-1][2] - top) < 0.25:
+            bands[-1][1] = max(bands[-1][1], hi)
+        else:
+            bands.append([lo, hi, top])
+    return bands
+
+
 def roof_bands(b):
-    """Choose one supported skyline axis so opposite walls share one roof."""
-    candidates = [f for f in b.facades if f.roof_spans and f.coverage>.4]
+    """Choose primary (and optional orthogonal) supported skyline axes for 2D stepped massing."""
+    candidates = [f for f in b.facades if f.roof_spans and f.coverage > 0.35]
     if not candidates:
         return None
-    f = max(candidates,key=lambda x:x.length*x.coverage)
-    axis = np.subtract(f.p1,f.p0)/f.length
-    origin = np.dot(f.p0,axis)
-    bands = []
-    step = b.height/max(1,b.levels or round(b.height/3.1))
-    for span in f.roof_spans:
-        top = b.height+round(((span.left_m+span.right_m)/2-b.height)/step)*step
-        if bands and bands[-1][2]==top:
-            bands[-1][1] = origin+span.u1*f.length
-        else:
-            bands.append([origin+span.u0*f.length,origin+span.u1*f.length,top])
-    if len(bands)<2:
+    f = max(candidates, key=lambda x: x.length * x.coverage)
+    axis = np.subtract(f.p1, f.p0) / max(f.length, 1e-4)
+    bands = _axis_bands_for_face(f, b, axis)
+    if len(bands) < 2:
         return None
-    return axis,bands
+    return axis, bands
+
+
+def reconstruct_building_volumes(b):
+    """Decompose a single OSM footprint into multi-height 2D BuildingVolume sub-prisms.
+
+    Combines orthogonal skyline bands (primary + perpendicular facades) with PolyFit-style
+    storey-plane snapping so stepped pyramids (Vlae), twin-wing towers (Asnom), and L-blocks
+    produce distinct intersecting 3D volumes with exposed horizontal terrace decks.
+    """
+    from .models import BuildingVolume
+
+    if not b.facades or len(b.footprint_local) < 3:
+        return []
+    candidates = [f for f in b.facades if f.roof_spans and f.coverage > 0.35]
+    fp_raw = np.array(b.fitted_footprint_local or b.footprint_local, dtype=np.float64)
+    if not candidates:
+        return [BuildingVolume(
+            footprint_local=[[round(float(x), 4), round(float(z), 4)] for x, z in fp_raw],
+            bottom_m=0.0, top_m=round(float(b.height), 3),
+            confidence=0.65, source_camera_ids=[],
+        )]
+
+    f_u = max(candidates, key=lambda x: x.length * x.coverage)
+    axis_u = np.subtract(f_u.p1, f_u.p0) / max(f_u.length, 1e-4)
+    axis_v = np.array([-axis_u[1], axis_u[0]], dtype=np.float64)
+
+    footprint = Polygon(np.column_stack([fp_raw @ axis_u, fp_raw @ axis_v])).buffer(0)
+    if footprint.is_empty:
+        return []
+    left, low, right, high = footprint.bounds
+
+    u_bands = _axis_bands_for_face(f_u, b, axis_u)
+    if not u_bands:
+        u_bands = [[left - 1.0, right + 1.0, float(b.height)]]
+    else:
+        u_bands[0][0], u_bands[-1][1] = left - 1.0, right + 1.0
+
+    # Look for an orthogonal facade with independent skyline steps (2D pyramid / L-step!).
+    orth_cands = [
+        f for f in candidates
+        if f.index != f_u.index
+        and abs(float(np.dot(np.subtract(f.p1, f.p0) / max(f.length, 1e-4), axis_u))) < 0.28
+    ]
+    if orth_cands:
+        f_v = max(orth_cands, key=lambda x: x.length * x.coverage)
+        v_bands = _axis_bands_for_face(f_v, b, axis_v)
+        if len(v_bands) >= 2:
+            v_bands[0][0], v_bands[-1][1] = low - 1.0, high + 1.0
+        else:
+            v_bands = [[low - 1.0, high + 1.0, float(b.height) + 100.0]]
+    else:
+        v_bands = [[low - 1.0, high + 1.0, float(b.height) + 100.0]]
+
+    # Build 2D grid of volume cells; each cell takes min(h_u, h_v) where both axes observe a step.
+    volumes = []
+    cam_ids = sorted({cid for f in candidates for cid in (f.source_camera_ids or [])})[:6]
+    for ul, ur, hu in u_bands:
+        for vl, vr, hv in v_bands:
+            top_h = min(hu, hv)
+            cell = footprint.intersection(box(ul, vl, ur, vr))
+            if cell.is_empty or cell.area < 1.5:
+                continue
+            polys = [cell] if cell.geom_type == "Polygon" else [g for g in getattr(cell, "geoms", ()) if g.geom_type == "Polygon"]
+            for poly in polys:
+                if poly.area < 1.5:
+                    continue
+                coords_world = [
+                    [round(float(axis_u[0] * pu + axis_v[0] * pv), 4),
+                     round(float(axis_u[1] * pu + axis_v[1] * pv), 4)]
+                    for pu, pv in list(poly.exterior.coords)[:-1]
+                ]
+                if len(coords_world) >= 3:
+                    volumes.append(BuildingVolume(
+                        footprint_local=coords_world,
+                        bottom_m=0.0,
+                        top_m=round(float(top_h), 3),
+                        confidence=round(float(min(0.95, 0.55 + 0.40 * f_u.coverage)), 3),
+                        source_camera_ids=cam_ids,
+                    ))
+    return volumes
 
 
 def build_shell(b):
     from .facade_roof import _footprint_axes
     b.v2_shell = []
-    if not b.facades or len(b.footprint_local)<3:
+    b.v2_volumes = reconstruct_building_volumes(b)
+    if not b.facades or len(b.footprint_local) < 3:
         return
     roof = roof_bands(b)
-    axis,bands = roof or (np.array([1.,0.]),[[-1e6,1e6,b.height]])
-    normal = np.array([-axis[1],axis[0]])
+    axis, bands = roof or (np.array([1.0, 0.0]), [[-1e6, 1e6, b.height]])
+    normal = np.array([-axis[1], axis[0]])
     fp = np.array(b.fitted_footprint_local or b.footprint_local)
-    footprint = Polygon(np.column_stack([fp@axis,fp@normal])).buffer(0)
+    footprint = Polygon(np.column_stack([fp @ axis, fp @ normal])).buffer(0)
     if footprint.is_empty:
         return
-    left,low,right,high = footprint.bounds
-    bands[0][0],bands[-1][1] = left-1, right+1
-    def add(points,color,face=-1):
-        b.v2_shell.append(dict(points=np.round(points,5).tolist(),rgb=np.clip(color,0,255).astype(int).tolist(),face=face))
-    def xyz(u,v,h):
-        x,z = axis*u+normal*v
-        return [x,h,z]
-    for i,(l,r,h) in enumerate(bands):
-        region = footprint.intersection(box(l,low-1,r,high+1))
-        for tri in triangles(region):
-            add([xyz(u,v,h) for u,v in tri],[140,145,148])
-        if i:
-            from shapely.geometry import LineString
-            seam = footprint.intersection(LineString([(l,low-1),(l,high+1)]))
-            for line in getattr(seam,"geoms",[seam]):
-                if line.is_empty or line.geom_type!="LineString":
+    left, low, right, high = footprint.bounds
+    bands[0][0], bands[-1][1] = left - 1, right + 1
+
+    def add(points, color, face=-1):
+        b.v2_shell.append(dict(points=np.round(points, 5).tolist(), rgb=np.clip(color, 0, 255).astype(int).tolist(), face=face))
+
+    def xyz(u, v, h):
+        x, z = axis * u + normal * v
+        return [x, h, z]
+
+    # Emit 2D multi-volume roof decks directly from b.v2_volumes (handles both 1D bands & 2D pyramid steps!).
+    vol_polys = []
+    for vol in b.v2_volumes:
+        vp = Polygon(vol.footprint_local).buffer(0)
+        if not vp.is_empty:
+            vol_polys.append((vp, vol.top_m))
+            for tri in triangles(vp):
+                add([[x, vol.top_m, z] for x, z in tri], [140, 145, 148])
+
+    # Emit vertical step-wall bulkheads along shared boundaries between volumes of different heights.
+    for i, (pa, ha) in enumerate(vol_polys):
+        for pb, hb in vol_polys[i + 1 :]:
+            if abs(ha - hb) < 0.25:
+                continue
+            seam = pa.boundary.intersection(pb.boundary)
+            for line in getattr(seam, "geoms", [seam]):
+                if line.is_empty or line.geom_type != "LineString":
                     continue
-                a,d = line.bounds[1::2]
-                last = bands[i-1][2]
-                add([xyz(l,a,last),xyz(l,d,last),xyz(l,d,h),xyz(l,a,h)],[155,153,148])
+                coords = list(line.coords)
+                for (x0, z0), (x1, z1) in zip(coords, coords[1:]):
+                    if np.hypot(x1 - x0, z1 - z0) < 0.15:
+                        continue
+                    lo_h, hi_h = min(ha, hb), max(ha, hb)
+                    add([[x0, lo_h, z0], [x1, lo_h, z1], [x1, hi_h, z1], [x0, hi_h, z0]], [155, 153, 148])
+
     def top_at(point):
-        x = np.dot(point,axis)
-        return next((h for l,r,h in bands if l<=x<=r),b.height)
+        from shapely.geometry import Point as _Pt
+        pt = _Pt(float(point[0]), float(point[1]))
+        hits = [hv for vp, hv in vol_polys if vp.buffer(0.15).contains(pt)]
+        if hits:
+            return max(hits)
+        x = np.dot(point, axis)
+        return next((h for l, r, h in bands if l <= x <= r), b.height)
     axes = _footprint_axes(b)
     if axes:
         u0,_,v0,_,du,dv,u,v = axes
