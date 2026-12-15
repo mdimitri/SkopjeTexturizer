@@ -300,14 +300,118 @@ def _sharpness_boost(rgb_stack, weight_stack, sigma=5.0):
     return weight_stack * boost.astype(np.float32)
 
 
+SEG_MODE = os.environ.get("V2_SEG", "orig")   # orig | canvas | mix
+MAX_VIEW_PX_PER_M = 36.0                       # per-view rectification density ceiling
+SEG_ORIG_SHARE = 0.75                          # share of the original-pixel result in 'mix'
+
+
+def _view_maps(facade, view, height, shape, edges, choices):
+    """Canvas -> source-pixel sampling maps for one view (same planes as the colour samples)."""
+    from .facade_reconstructor import _wall_points
+    from .geometry import project_points
+    xs = ys = None
+    for left, right, ch in zip(edges, edges[1:], choices):
+        pts = _wall_points(facade, height, shape, OFFSETS[ch] if ch else 0.0)
+        uv, _ = project_points(pts.reshape(-1, 3), view.params)
+        x, y = uv.T.astype(np.float32).reshape(2, *shape)
+        if xs is None:
+            xs, ys = x.copy(), y.copy()
+        else:
+            xs[:, left:right], ys[:, left:right] = x[:, left:right], y[:, left:right]
+    return xs, ys
+
+
+def _view_semantics_rectified(facade, height, shape, view, edges, choices, observed):
+    """Rectify ONE view onto the wall at that view's own pixel density (no cross-view blur), segment
+    it there (the segmenter was trained on frontal facades, oblique native crops fail), and return the
+    grouped probabilities resampled onto the shared wall canvas, shape (8, H, W)."""
+    from .facade_semantics import _parser
+    from .facade_semantics_views_v2 import _grouped  # noqa: F401  (kept for symmetry)
+    H, W = shape
+    cx, cy = _view_maps(facade, view, height, shape, edges, choices)
+    xr, xc = np.gradient(cx)
+    yr, yc = np.gradient(cy)
+    area = np.abs(xc * yr - xr * yc)[observed]
+    area = area[np.isfinite(area)]
+    if area.size < 24:
+        return None
+    canvas_ppm = W / max(facade.length, 1.0)
+    view_ppm = canvas_ppm * float(np.sqrt(np.median(area)))
+    ppm = float(np.clip(view_ppm, canvas_ppm, MAX_VIEW_PX_PER_M))
+    scale = ppm / canvas_ppm
+    if scale < 1.15:
+        nshape, nedges, x, y = shape, edges, cx, cy
+    else:
+        nshape = (int(round(H * scale)), int(round(W * scale)))
+        nedges = [int(round(e * scale)) for e in edges]
+        nedges[0], nedges[-1] = 0, nshape[1]
+        x, y = _view_maps(facade, view, height, nshape, nedges, choices)
+    nh, nw = nshape
+    rgb = cv2.remap(view.rgb, x, y, cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    sup = cv2.remap(view.support, x, y, cv2.INTER_LINEAR)
+    inside = (x >= 1) & (y >= 1) & (x < view.params["width"] - 2) & (y < view.params["height"] - 2)
+    obs = cv2.resize(observed.astype(np.uint8), (nw, nh), interpolation=cv2.INTER_NEAREST) > 0
+    vis = obs & inside & (sup >= 1.5)
+    if int(vis.sum()) < 400:
+        return None
+    sem = _parser.parse(np.clip(rgb, 0, 255), vis, facade.length, height)
+    if sem is None:
+        return None
+    chans = [sem.window_prob, sem.balcony_prob, sem.door_prob, sem.shop_prob, sem.wall_prob, sem.bg_prob,
+             sem.pillar_prob if sem.pillar_prob is not None else np.zeros_like(sem.wall_prob),
+             sem.cornice_prob if sem.cornice_prob is not None else np.zeros_like(sem.wall_prob)]
+    interp = cv2.INTER_AREA if (nh, nw) != (H, W) else cv2.INTER_LINEAR
+    return np.stack([cv2.resize(c.astype(np.float32), (W, H), interpolation=interp) for c in chans])
+
+
+def _facade_semantics(facade, height, shape, cams, edges, choices, w_plane, aligned_w, transforms,
+                      fused_rgb, vis_mask):
+    """Segment the best views each at their own pixel density, fuse the probabilities by quality."""
+    canvas_sem = None
+    if SEG_MODE in ("canvas", "mix"):
+        canvas_sem = parse_facade_semantics(fused_rgb, vis_mask, facade.length, height)
+        if SEG_MODE == "canvas":
+            return canvas_sem
+    from .facade_semantics_views_v2 import TOP_VIEWS, blend_semantics, fuse_view_semantics
+    order = np.argsort(-aligned_w.reshape(len(cams), -1).sum(axis=1))[:TOP_VIEWS]
+    per_view, per_w = [], []
+    for i in order:
+        i = int(i)
+        if not np.any(w_plane[i] > 0):
+            continue
+        probs = _view_semantics_rectified(facade, height, shape, cams[i], edges, choices, w_plane[i] > 0)
+        if probs is None:
+            continue
+        M = transforms[i] if i < len(transforms) else None
+        if M is not None and (M[0, 2] != 0.0 or M[1, 2] != 0.0):
+            h, w = shape
+            probs = np.stack([cv2.warpAffine(p, M, (w, h), flags=cv2.INTER_LINEAR,
+                                             borderMode=cv2.BORDER_CONSTANT, borderValue=0) for p in probs])
+        per_view.append(probs)
+        per_w.append(aligned_w[i])
+    sem = fuse_view_semantics(per_view, np.stack(per_w), vis_mask) if per_view else None
+    if sem is None:
+        return canvas_sem if canvas_sem is not None else parse_facade_semantics(fused_rgb, vis_mask, facade.length, height)
+    if SEG_MODE == "mix":
+        return blend_semantics(canvas_sem, sem, SEG_ORIG_SHARE)
+    return sem
+
+
 def _align_and_fuse_views(
     rgb_stack: np.ndarray,
     weight_stack: np.ndarray,
     wall_width_m: float,
     wall_height_m: float,
+    transforms_out: list | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Shift-align secondary views to anchor, harmonize exposure, and fuse cleanly."""
+    """Shift-align secondary views to anchor, harmonize exposure, and fuse cleanly.
+
+    When `transforms_out` is given it receives one 2x3 affine matrix per view (the alignment that was
+    applied), so per-view maps such as segmentation probabilities can be warped identically.
+    """
     n_views, h, w, _ = rgb_stack.shape
+    if transforms_out is not None:
+        transforms_out[:] = [np.array([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]], dtype=np.float32) for _ in range(n_views)]
     aligned_rgb = rgb_stack.copy()
     aligned_w = weight_stack.copy()
 
@@ -332,6 +436,8 @@ def _align_and_fuse_views(
             dx, dy = _estimate_shift_uv(anchor_gray, anchor_mask, other_gray, other_mask, max_dx, max_dy)
             if dx != 0 or dy != 0:
                 M = np.array([[1.0, 0.0, float(dx)], [0.0, 1.0, float(dy)]], dtype=np.float32)
+                if transforms_out is not None:
+                    transforms_out[i] = M
                 aligned_rgb[i] = cv2.warpAffine(
                     aligned_rgb[i], M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0,
                 )
@@ -2828,8 +2934,9 @@ def reconstruct_building_facades_v2(
                 rgb_plane[:, :, left:right] = plane_rgb[ch][:, :, left:right]
                 w_plane[:, :, left:right] = plane_w[ch][:, :, left:right]
 
+        view_transforms: list = []
         aligned_rgb, aligned_w, fused_rgb, fused_w, _ = _align_and_fuse_views(
-            rgb_plane, w_plane, facade.length, height,
+            rgb_plane, w_plane, facade.length, height, transforms_out=view_transforms,
         )
         vis_mask = fused_w > 0.08
         contributors = [c.id for c, w in zip(cams, aligned_w) if np.any(w > 0)]
@@ -2838,7 +2945,10 @@ def reconstruct_building_facades_v2(
         equipment_views[facade.index] = best_view
 
         # Run tiled SegFormer-CMP semantic parser + LSD architectural line detector on this wall.
-        sem = parse_facade_semantics(fused_rgb, vis_mask, facade.length, height)
+        sem = _facade_semantics(
+            facade, height, shape, cams, edges, choices, w_plane, aligned_w, view_transforms,
+            fused_rgb, vis_mask,
+        )
 
         wall_levels = _infer_levels_v2(fused_rgb, fused_w, height, result.levels, sem=sem)
         floor_bounds = _solve_floor_bounds_v2(fused_rgb, fused_w, wall_levels)
