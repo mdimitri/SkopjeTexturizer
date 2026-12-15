@@ -2624,6 +2624,7 @@ def reconstruct_building_facades_v2(
     photo_pairs = 0
 
     for (facade, shape, _), (edges, choices) in zip(observations, layouts):
+        facade._visibility_v2 = None
         facade.color_vote_confidence = 0.0
         facade.texture_url = None
         facade.completion_texture_url = None
@@ -2850,6 +2851,12 @@ def reconstruct_building_facades_v2(
 
         wall_colors.append(baseline)
         facade.main_color_rgb = _clamp_color(baseline)
+        # Transient visibility for the immediately following neighborhood pass.
+        evidence = vis_mask & ~foliage_mask(fused_rgb, sem)
+        if sem is not None:
+            evidence &= sem.bg_prob < .65
+        facade._visibility_v2 = cv2.resize(evidence.astype(np.float32),
+            (max(12, round(facade.length*2)), max(12, round(height*2))), interpolation=cv2.INTER_AREA)
         facade.coverage = round(float(vis_mask.mean()), 4)
         facade.source_camera_ids = contributors
         facade.floor_edges_v = [1.0 - b / float(rows) for b in reversed(floor_bounds[1:])] + [1.0]

@@ -56,3 +56,9 @@ class Features(unittest.TestCase):
         im = np.where(y<28*(1-np.sqrt(1-(x/39.5-1)**2)),220,45)
         self.assertGreater(fit._arch_rise(im,im>0),.4)
         self.assertFalse(fit._arch_rise(np.where(y<10,220,45),im>0))
+
+    def test_hidden(self):
+        from backend.facade_context_v2 import _hidden
+        f = SimpleNamespace(_visibility_v2=np.indices((40,40))[0]<24)
+        self.assertTrue(_hidden(f,.5,.15,.1,.1))
+        self.assertFalse(_hidden(f,.5,.8,.1,.1))

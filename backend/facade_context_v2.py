@@ -153,6 +153,43 @@ def _offset_at_pieces(pieces: list[FacadePiece], u: float, v: float) -> float:
     return 0.0
 
 
+OPENINGS = ("window", "projection", "door")
+
+
+def _hidden(face, u, v, width, height):
+    grid = getattr(face, "_visibility_v2", None)
+    if grid is None:
+        return False
+    h,w = grid.shape
+    sample = grid[max(0,int((1-v-height/2)*h)):math.ceil((1-v+height/2)*h),
+                  max(0,int((u-width/2)*w)):math.ceil((u+width/2)*w)]
+    return bool(sample.size and sample.mean() < .18)
+
+
+def _fill_gaps(b, face, donor, df, full=False):
+    occupied = [e for e in b.facade_elements if e.facade_index == face.index and e.mount == "facade"
+                and (e.family in OPENINGS or e.source == "manual")]
+    count = 0
+    for e in donor.facade_elements:
+        if e.facade_index != df.index or e.mount != "facade" or e.source != "fitted" or e.family not in OPENINGS:
+            continue
+        u = e.u
+        width = e.width * face.length / df.length
+        height = e.height * b.height / donor.height
+        if not full and not _hidden(face,u,e.v,width/face.length,height/b.height):
+            continue
+        if any(abs(u-o.u)*face.length < (width+o.width)/2+.08 and
+               abs(e.v-o.v)*b.height < (height+o.height)/2+.05 for o in occupied):
+            continue
+        item = e.model_copy(update=dict(id=f"{b.id}-gap-{face.index}-{len(b.facade_elements)}",
+            facade_index=face.index,u=u,width=width,height=height,source="inferred",
+            source_camera_ids=[],fit_confidence=.35,surface_offset_m=_offset_at_pieces(face.pieces,u,e.v)))
+        b.facade_elements.append(item)
+        occupied.append(item)
+        count += 1
+    return count
+
+
 def _transplant_face(
     target_b,
     target_face,
@@ -263,7 +300,7 @@ def enrich_neighborhood_v2(buildings: list, target_ids: set[str] | None = None) 
         modified = False
 
         # --- Pass 1: Zero-observation building full sibling synthesis ---
-        if dna.fitted_count == 0:
+        if dna.fitted_count == 0 and not any(f.coverage for f in b.facades):
             for face in b.facades:
                 if face.length < 3.0:
                     continue
@@ -298,7 +335,7 @@ def enrich_neighborhood_v2(buildings: list, target_ids: set[str] | None = None) 
                 if e.facade_index == face.index and e.source == "fitted" and e.family in ("window", "projection", "door")
             )
             # Only transplant onto heavily occluded / sparse faces (never overwrite well-observed faces!).
-            if f_cov >= 0.34 or (f_cov >= 0.18 and f_obs >= 6):
+            if f_cov >= .97:
                 continue
             best_df = None
             best_db = None
@@ -314,7 +351,9 @@ def enrich_neighborhood_v2(buildings: list, target_ids: set[str] | None = None) 
                     if fsc > best_fsc:
                         best_fsc, best_db, best_df = fsc, s.building, df
             if best_df is not None and best_db is not None:
-                if _transplant_face(b, face, best_db, best_df, scale_widths=True) > 0:
+                if f_cov or f_obs or any(e.source=="manual" and e.facade_index==face.index for e in b.facade_elements):
+                    modified |= bool(_fill_gaps(b, face, best_db, best_df))
+                elif _transplant_face(b, face, best_db, best_df, scale_widths=True) > 0:
                     modified = True
 
         # --- Pass 3: Sparse-Photo 3D Volumetric Relief Inheritance ---
@@ -345,7 +384,7 @@ def enrich_neighborhood_v2(buildings: list, target_ids: set[str] | None = None) 
                     if face.pieces:
                         face.pieces = apply_relief_sections(face.pieces, face.relief_sections)
                         for e in b.facade_elements:
-                            if e.mount == "facade" and e.facade_index == face.index:
+                            if e.mount == "facade" and e.facade_index == face.index and e.source != "manual":
                                 e.surface_offset_m = _offset_at_pieces(face.pieces, e.u, e.v)
                     modified = True
                     break
