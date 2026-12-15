@@ -782,7 +782,6 @@ function getPipelineConfig(overrideBuildingIds = null, overrideStages = null) {
     yolo_model: document.getElementById("select-yolo-model").value,
     osm_padding_m: Number(document.getElementById("input-osm-pad").value) || 80,
     facade_max_distance_m: facadeMaxDistance.valueAsNumber,
-    fitter_version: document.getElementById("select-fitter-version")?.value || "v1",
     optimize_camera: true,
     match_height: true,
     views_per_building: stages.includes("capture") ? captureCountInput.valueAsNumber : null,
@@ -801,7 +800,7 @@ async function proceedPipeline(overrideBuildingIds = null, overrideStages = null
   openModal(isPaused ? "Resume workflow?" : "Confirm workflow", `
     <p>${isPaused ? "Resume the paused workflow" : "Run the selected workflow stages"}?</p>
     <p class="region-hint"><strong>${cfg.stages.map((s) => ({ osm: "OSM download", capture: "Street View capture", segment: "Segmentation", calibrate: "Calibration", reconstruct: "Facade reconstruction" }[s] || s)).join(" → ")}</strong></p>
-    <p class="muted">Current scope: ${cfg.building_ids?.length ? `${cfg.building_ids.length} selected buildings` : "all buildings"}${cfg.stages.includes("reconstruct") ? ` · Fitter: <strong>${cfg.fitter_version}</strong>` : ""}.</p>`, [
+    <p class="muted">Current scope: ${cfg.building_ids?.length ? `${cfg.building_ids.length} selected buildings` : "all buildings"}.</p>`, [
     { label: isPaused ? "Resume" : "Start", cls: "btn-primary", onClick: async (close) => { close(); await startPipeline(cfg); } },
     { label: "Cancel", onClick: (close) => close() },
   ]);
@@ -1227,8 +1226,6 @@ document.getElementById("toggle-3d-inferred").onchange = (e) =>
   viewer3d.setDisplayOptions({ showInferred: e.target.checked });
 document.getElementById("toggle-3d-wireframe").onchange = (e) =>
   viewer3d.setDisplayOptions({ showWireframe: e.target.checked });
-document.getElementById("toggle-3d-unlit").onchange = (e) =>
-  viewer3d.setDisplayOptions({ unlitMaterials: e.target.checked });
 document.getElementById("toggle-3d-cameras").onchange = (e) =>
   viewer3d.setDisplayOptions({ showCameras: e.target.checked });
 document.getElementById("toggle-3d-sightlines").onchange = (e) =>
@@ -1332,10 +1329,6 @@ function onFullHydrate(fitCamera = false) {
     captureCountInput.value = state.meta?.views_per_building ?? 3;
     facadeMaxDistance.value = state.meta?.facade_max_distance_m ?? 100;
     facadeDistanceValue.textContent = `${facadeMaxDistance.value} m`;
-    const fitterSel = document.getElementById("select-fitter-version");
-    if (fitterSel && state.meta?.fitter_version) {
-      fitterSel.value = state.meta.fitter_version;
-    }
   } else if (!state.buildings.size) {
     captureRegion = "";
   }

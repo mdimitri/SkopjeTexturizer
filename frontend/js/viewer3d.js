@@ -17,7 +17,6 @@ export class Viewer3D {
     this.buildingView = "fitted";
     this.showInferred = true;
     this.showWireframe = false;
-    this.unlitMaterials = false;
     this.showCameras = true;
     this.showSightlines = true;
     this.sightlineFocus = null;
@@ -44,7 +43,6 @@ export class Viewer3D {
       canvas: this.canvas,
       antialias: true,
       powerPreference: "high-performance",
-      logarithmicDepthBuffer: true, // keeps thin coplanar layers (frames, glass, doors) from z-fighting at distance
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -139,11 +137,10 @@ export class Viewer3D {
     }
   }
 
-  setDisplayOptions({ buildingView, showInferred, showWireframe, unlitMaterials, showCameras, showSightlines }) {
+  setDisplayOptions({ buildingView, showInferred, showWireframe, showCameras, showSightlines }) {
     if (buildingView !== undefined) this.buildingView = buildingView;
     if (showInferred !== undefined) this.showInferred = showInferred;
     if (showWireframe !== undefined) this.showWireframe = showWireframe;
-    if (unlitMaterials !== undefined) this.unlitMaterials = unlitMaterials;
     if (showCameras !== undefined) {
       this.showCameras = showCameras;
       this.camerasRoot.visible = showCameras;
@@ -152,7 +149,7 @@ export class Viewer3D {
       this.showSightlines = showSightlines;
       this.sightlinesRoot.visible = showSightlines;
     }
-    if (buildingView !== undefined || showInferred !== undefined || showWireframe !== undefined || unlitMaterials !== undefined) {
+    if (buildingView !== undefined || showInferred !== undefined || showWireframe !== undefined) {
       this.rebuildAllBuildings();
     }
   }
@@ -260,33 +257,10 @@ export class Viewer3D {
     }
     const footprint = showFit && b.fitted_footprint_local?.length ? b.fitted_footprint_local : b.footprint_local;
     const height = Math.max(2.0, Number(showFit ? b.height : b.osm_height) || 12.0);
-    const shell = showFit && b.v2_shell?.length ? b.v2_shell : null;
-    if (shell) {
-      const positions = [], colors = [];
-      for (const {points,rgb} of shell) {
-        const color = new THREE.Color((rgb[0]<<16)|(rgb[1]<<8)|rgb[2]);
-        for (let i=1; i+1<points.length; i++) {
-          for (const [x,y,z] of [points[0],points[i],points[i+1]]) {
-            positions.push(x,y,-z);
-            colors.push(color.r,color.g,color.b);
-          }
-        }
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
-      geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
-      geo.computeVertexNormals();
-      const shellMat = this.unlitMaterials
-        ? new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false,wireframe:this.showWireframe})
-        : new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:0.86,metalness:0.04,wireframe:this.showWireframe});
-      const mesh = new THREE.Mesh(geo,shellMat);
-      mesh.userData.buildingId = b.id;
-      group.add(mesh);
-    }
-    const spans = showFit && !shell ? (b.facades || []).flatMap(f => f.roof_spans || []) : [];
+    const spans = showFit ? (b.facades || []).flatMap(f => f.roof_spans || []) : [];
     const h = Math.min(height, ...spans.map(s => Math.min(s.left_m, s.right_m) - 0.4));
 
-    for (const facade of shell ? [] : b.facades || []) {
+    for (const facade of b.facades || []) {
       group.add(this._createFacadeWall(b.id, facade, h, showFit));
       if (showFit && facade.roof_spans?.length && facade.depth_donor_face == null) {
         const rear = b.facades.find(f => f.depth_donor_face === facade.index && f.roof_spans?.length);
@@ -295,7 +269,7 @@ export class Viewer3D {
     }
 
     // 2. Roof polygon cap
-    if (!shell && footprint?.length >= 3) {
+    if (footprint?.length >= 3) {
       const shape = new THREE.Shape();
       footprint.forEach((p, idx) => {
         // Shape is in XY; rotateX(-PI/2) maps (x, y) -> (x, 0, -y) which matches ENU (X, Z) -> Three (X, -Z)!

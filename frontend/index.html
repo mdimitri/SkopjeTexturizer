@@ -133,7 +133,6 @@
             <div class="hud-3d-toggles">
               <label class="hud-toggle"><input id="toggle-3d-inferred" type="checkbox" checked /> Inferred details</label>
               <label class="hud-toggle"><input id="toggle-3d-wireframe" type="checkbox" /> Wireframe</label>
-              <label class="hud-toggle"><input id="toggle-3d-unlit" type="checkbox" /> Unlit materials</label>
               <label class="hud-toggle"><input id="toggle-3d-cameras" type="checkbox" checked /> Cameras</label>
               <label class="hud-toggle"><input id="toggle-3d-sightlines" type="checkbox" checked /> Sightlines</label>
             </div>
@@ -232,13 +231,6 @@
             <label class="field">
               <span>OSM Padding (m)</span>
               <input id="input-osm-pad" type="number" min="20" max="500" step="10" value="80" />
-            </label>
-            <label class="field" title="Select v1 (legacy typology fitter) or v2 (generic bottom-up fitter for unseen buildings)">
-              <span>Facade Fitter</span>
-              <select id="select-fitter-version">
-                <option value="v1">v1 (Typology + Legacy)</option>
-                <option value="v2">v2 (Generic Bottom-Up)</option>
-              </select>
             </label>
           </div>
           <label class="field" title="Maximum horizontal distance from a camera to the visible facade">

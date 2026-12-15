@@ -168,42 +168,6 @@ class FittedAxis(BaseModel):
     length: float
 
 
-class BuildingVolume(BaseModel):
-    """A 3D sub-volume (wing, tower, stepped terrace tier) within a single OSM footprint."""
-    footprint_local: List[List[float]] = Field(default_factory=list)
-    bottom_m: float = 0.0
-    top_m: float = 0.0
-    confidence: float = 0.75
-    source_camera_ids: List[str] = Field(default_factory=list)
-
-
-class Terrace(BaseModel):
-    """Independent 3D terrace/balcony assembly with projecting slab, parapet, and recessed glazing."""
-    facade_index: int
-    u0: float
-    u1: float
-    floor_m: float
-    ceiling_m: float
-    front_depth_m: float = 0.90
-    back_depth_m: float = -0.55
-    slab_thickness_m: float = 0.18
-    soffit_m: Optional[float] = None  # height of slab underside above ground (floor_m - slab_thickness_m)
-    parapet_height_m: float = 1.05
-    parapet_thickness_m: float = 0.14
-    parapet_rgb: List[int] = Field(default_factory=lambda: [186, 182, 174])
-    enclosed: bool = False
-    confidence: float = 0.75
-
-
-class ArchitecturalVoid(BaseModel):
-    """A genuine wall cutout (arched portal, recessed loggia, or through-opening)."""
-    facade_index: int
-    boundary_uv: List[List[float]] = Field(default_factory=list)
-    recess_m: float = 1.2
-    through: bool = False
-    confidence: float = 0.75
-
-
 class BuildingPrism(BaseModel):
     id: str
     osm_id: Optional[str] = None
@@ -212,11 +176,6 @@ class BuildingPrism(BaseModel):
     footprint_latlon: List[List[float]]       # [[lat, lon], ...]
     footprint_local: List[List[float]]        # [[x, z], ...] CCW in East-North plane
     osm_footprint_local: List[List[float]] = Field(default_factory=list)  # Original OSM base before alignment
-    v2_volumes: List[BuildingVolume] = Field(default_factory=list)
-    v2_terraces: List[Terrace] = Field(default_factory=list)
-    v2_voids: List[ArchitecturalVoid] = Field(default_factory=list)
-    v2_materials: Dict[str, List[int]] = Field(default_factory=dict)
-    v2_shell: List[Dict[str, Any]] = Field(default_factory=list)
     fitted_axes: Dict[int, FittedAxis] = Field(default_factory=dict)
     fitted_footprint_local: List[List[float]] = Field(default_factory=list)
     centroid_local: List[float]               # [x, z]
@@ -293,7 +252,6 @@ class PipelineRunRequest(BaseModel):
     capture_pause_max_seconds: float = Field(default=5.0, ge=0.0, le=300.0)
     recapture_saved: bool = False
     facade_max_distance_m: float = Field(default=100.0, ge=5.0, le=100.0)
-    fitter_version: Literal["v1", "v2"] = "v1"
     stages: List[str] = Field(
         default_factory=lambda: ["osm", "segment", "calibrate", "reconstruct"]
     )
