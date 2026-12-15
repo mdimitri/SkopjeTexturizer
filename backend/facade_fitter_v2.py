@@ -1025,7 +1025,7 @@ def _detect_irregular_semantic_openings(
             kind = "Storefront"
         elif p_door >= max(p_win, p_bal) * 0.75 or (is_ground and w_m <= 1.7 and h_m >= 1.65):
             kind = "Door"
-        elif p_bal >= p_win * 0.75 or (not is_ground and w_m >= 2.2 and h_m >= 1.40):
+        elif p_bal >= .22 and p_bal >= p_win * .75:
             kind = "Balcony"
         else:
             kind = "Window"
@@ -1453,16 +1453,15 @@ def _analyze_bay_vertical_profile(
         if bm.any():
             p_bal = float(sem.balcony_prob[:u_end, x0:x1][bm].mean())
             p_win = float(sem.window_prob[:u_end, x0:x1][bm].mean())
-            if p_bal >= 0.14 and p_bal >= 0.35 * max(p_win, 0.05):
+            if p_bal >= 0.21 and p_bal >= 0.65 * max(p_win, 0.05):
                 sem_bal_vote = True
 
     # Bay-level architectural classification (consistent across the entire vertical stack!).
     is_balcony = (
         sem_bal_vote
-        or (w_m >= 1.90 and h_m >= 1.40)
-        or (w_m >= 1.70 and w_m / max(h_m, 0.2) >= 1.55)
-        or (has_parapet_step and w_m >= 1.30 and h_m >= 1.25)
-        or (abs(bay_offset) >= 0.35 and w_m >= 1.35 and h_m >= 1.35)
+        or (has_parapet_step and bay_offset >= .5 and w_m >= 1.35 and h_m >= 1.25)
+        or (has_parapet_step and parapet_rgb is not None and np.ptp(parapet_rgb) >= 32
+            and w_m >= 1.65 and h_m >= 1.4 and bay_offset >= 0)
     )
     kind = "Balcony" if is_balcony else "Window"
     if kind == "Balcony":
