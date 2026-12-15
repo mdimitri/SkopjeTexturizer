@@ -548,11 +548,11 @@ def _sample_vivid_parapet_color(p_px: np.ndarray) -> np.ndarray | None:
     if not non_veg.any():
         return None
     clean = p_px[non_veg]
-    chroma = np.ptp(clean, axis=1)
-    if float(np.percentile(chroma, 75)) >= 22.0:
-        hi_c = chroma >= np.percentile(chroma, 55)
-        if int(hi_c.sum()) >= 3:
-            return _boost_lab_chroma(np.median(clean[hi_c], axis=0), 1.15)
+    lab = cv2.cvtColor(clean.astype(np.uint8)[None], cv2.COLOR_RGB2LAB)[0].astype(float)
+    chroma = np.linalg.norm(lab[:,1:] - 128, axis=1)
+    peak = chroma >= max(15, np.percentile(chroma, 80))
+    if peak.sum() >= max(3, .10 * len(clean)):
+        return _boost_lab_chroma(np.median(clean[peak], axis=0), 1.08)
     # Preserve crisp white/light-concrete parapets when bright & neutral.
     lum = clean.mean(axis=1)
     if float(np.percentile(lum, 75)) >= 175.0:
@@ -745,7 +745,11 @@ def _fit_clean_wall_materials(
     if float(warm_mask.mean()) >= 0.28:
         body_col = _boost_lab_chroma(np.median(b_mid[warm_mask], axis=0), 1.12)
     else:
-        body_col = _boost_lab_chroma(np.median(b_mid, axis=0), 1.08)
+        neutral = (np.ptp(b_mid, axis=1) < 15) & (b_mid.mean(axis=1) >= 155)
+        if neutral.mean() > .38 and np.median(b_mid[:,2]-b_mid[:,0]) > 2:
+            body_col = np.percentile(b_mid[neutral], 68, axis=0).astype(np.float32)
+        else:
+            body_col = _boost_lab_chroma(np.median(b_mid, axis=0), 1.08)
 
     # 2. Check for a clean horizontal crown/attic band in the top 1..3 floors (e.g. Asnom blue crown).
     #    Require >= 26% clean wall coverage, reject bright sky/glare washout, and require real
@@ -1064,16 +1068,11 @@ def _detect_irregular_semantic_openings(
             if op.kind == "Balcony":
                 sy0, sy1 = int(round(op.y0)), int(round(op.y1))
                 sx0, sx1 = int(round(op.x0)), int(round(op.x1))
-                sp = sy0 + int(round(0.62 * (sy1 - sy0)))
+                sp = sy0 + int(round(0.65 * (sy1 - sy0)))
                 pm = visible_mask[sp:sy1, sx0:sx1]
                 if pm.any():
                     p_px = fused_rgb[sp:sy1, sx0:sx1][pm]
-                    valid_p = (2.0 * p_px[:, 1] - p_px[:, 0] - p_px[:, 2] < 16.0) & (p_px.mean(axis=1) >= 48.0)
-                    if valid_p.any():
-                        op.parapet_rgb = np.median(p_px[valid_p], axis=0).astype(np.float32)
-            openings.append(op)
-
-    # Align horizontal lintels/centers of same-floor openings within +/- 0.22m for crisp datum lines.
+                    op.parapet_rgb = _sample_vivid_parapet_color(p_px)
     tol_y = 0.22 * px_y
     by_fl: dict[int, list[_Opening]] = {}
     for op in openings:
@@ -1419,7 +1418,7 @@ def _analyze_bay_vertical_profile(
             continue
         sub_rgb = fused_rgb[oy0:oy1, x0:x1]
         rgb_samples.append(np.percentile(sub_rgb[sub_m], 28, axis=0))
-        sp = oy0 + int(round(0.62 * (oy1 - oy0)))
+        sp = oy0 + int(round(0.65 * (oy1 - oy0)))
         if oy1 > sp + 1:
             pm = visible_mask[sp:oy1, x0:x1]
             if pm.any():
@@ -2171,6 +2170,7 @@ def _emit_opening_elements(
             add_box(cx + side * w * 0.48, cy + h * 0.02, max(1.4, w * 0.058), h * 0.96, slab_col * 0.94, 0.82)
         # Solid vivid parapet wall + crisp top handrail cap right along parapet top
         add_box(cx, cy + h * 0.31, w * 1.01, h * 0.31, parapet_col, 0.86)
+        out[-1].id += "-balparapet"
         add_box(cx, cy + h * 0.13, w * 1.02, max(1.2, h * 0.036), rail_col, 0.90)
         # Thick projecting cantilevered concrete floor slab & top ceiling soffit
         add_box(cx, cy + h * 0.48, w * 1.08, max(1.6, h * 0.088), slab_col, 0.92)
@@ -2748,7 +2748,7 @@ def reconstruct_building_facades_v2(
                     r_frame = _sample_frame_color(fused_rgb, vis_mask, sx0, sy0, sx1, sy1, wall_rgb=global_wall)
                     r_parapet = None
                     if r_kind == "Balcony":
-                        sp_y = sy0 + int(round(0.62 * (sy1 - sy0)))
+                        sp_y = sy0 + int(round(0.65 * (sy1 - sy0)))
                         pm = vis_mask[sp_y:sy1, sx0:sx1]
                         if pm.any():
                             r_parapet = _sample_vivid_parapet_color(fused_rgb[sp_y:sy1, sx0:sx1][pm])
@@ -2884,6 +2884,8 @@ def reconstruct_building_facades_v2(
                 if float(np.linalg.norm(e_col - baseline)) >= 16.0 or is_dark_or_warm_wall:
                     pil_col = e_col if float(np.linalg.norm(e_col - baseline)) >= 16.0 else concrete_accent
                     pil_w = min(0.72, max(0.38, 0.036 * facade.length))
+                    if blue_c.mean() >= .24:
+                        pil_w = min(1.3, .09 * facade.length, max(1.1, .05 * facade.length))
                     for corner_u in (0.5 * pil_w / facade.length, 1.0 - 0.5 * pil_w / facade.length):
                         result.facade_elements.append(FacadeElementPlacement(
                             id=f"{result.id}-v2-{facade.index}-cornerpil-{seq}",
