@@ -503,9 +503,19 @@ def to_v1(root: Node, building: BuildingPrism) -> BuildingPrism:
     for facade in out.facades:
         facade.pieces, facade.relief_sections, facade.roof_spans, facade.cross_roof = [], [], [], []
     out.fitted_footprint_local = root.params.get("outline", [])
-    for node in (n for volume in root.children for n in volume.children):
+    for around in (n for n in root.children if n.level == "surroundings"):
+        from .surroundings import render as render_around
+        out.facade_elements += render_around(around, out)
+    for node in (n for volume in root.children if volume.level != "surroundings" for n in volume.children):
         if node.level == "face":
+            if root.palette:  # colours set for the whole building
+                node = node.copy()
+                node.palette = {**root.palette, **node.palette}
             out.facade_elements += render_face(node, out, facades[node.params["index"]])
+        elif node.level == "roof" and "shape" in node.params:
+            from .roofs import render as render_shape
+            above = next(v for v in root.children if any(c is node for c in v.children))
+            out.facade_elements += render_shape(node, out, {**root.palette, **above.palette, **node.palette})
         elif node.level == "roof":
             facade = facades[node.params["face"]]
             facade.roof_spans = render_roof(node, out, facade)

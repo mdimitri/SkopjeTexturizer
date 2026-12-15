@@ -4,12 +4,12 @@
 |---|---|
 | M1 core engine | done: 29 tests |
 | M2 v1 typologies as presets | done: 17 types, 70 of 70 buildings round-trip |
-| M3 generic nodes, photo fallback, unexplained patches | in progress |
-| M4 fitter and hold-out | in progress |
-| M5 satellite cues | |
-| M6 modifications and surroundings | listed as data only |
-| M7 city-wide presets | listed by name only |
-| M8 explorer page | |
+| M3 generic nodes, photo fallback, unexplained patches | done |
+| M4 fitter and hold-out | done: better than v1 on openings, not clearly on edges or colour |
+| M5 satellite cues | done: tilt, sun, shadow heights, terraced volumes for 5 buildings |
+| M6 modifications and surroundings | done: 146 and 56, all placeable |
+| M7 city-wide presets | done: 79 recipes (18-96) |
+| M8 explorer page | in progress |
 
 ## M1 notes
 - `data/10_inventory.json` is generated from `skopje_grammar_inventory.md` by `python -m backend.grammar.import_inventory`.
@@ -29,3 +29,40 @@
   Those presets are starting points for the fitter, not finished answers.
 - Two v1 types (`diagonal_brick_corner_twin`, `compact_paired_bays_ribbed_cross_face`) never fire on the saved
   areas, so their presets come from v1's painter on a blank 22 m square.
+
+## M3 notes
+- `fitter.py` marks what no part explains as a patch with the photo's own colours. `run.py` fits all saved buildings and
+  keeps those patches; `unexplained.py` groups them. First run: 243 patches, 208 groups, only 3 of them on three or more
+  buildings. So the leftovers are mostly one-offs and photo noise, not a missing part that keeps coming back.
+
+## M4 notes
+- Hold-out: one photo per wall is hidden, the wall is fitted from the rest, and the result is compared with the hidden photo
+  (127 photos, 53 buildings). v1 was fitted with all photos, the hidden ones included, so the comparison favours v1.
+
+  | | edges | openings | colour |
+  |---|---|---|---|
+  | random layout (lower bound) | 0.154 | 0.311 | 0.413 |
+  | v1 | 0.187 | 0.329 | 0.505 |
+  | new, read from the photos only | 0.209 | 0.370 | 0.482 |
+  | new, library without the building's own area | 0.210 | 0.366 | 0.490 |
+  | another photo of the same wall (upper bound) | 0.259 | 0.390 | 0.527 |
+
+- Difference from v1 with 95% range: openings +0.041 (+0.007 to +0.073); edges +0.022 (-0.005 to +0.049);
+  colour -0.023 (-0.058 to +0.011). Only the openings result is certain.
+- Worse than v1 on edges in Karposh, Vlae and Ivana (staro maalo).
+- About 87% of the seen wall is read from the photo, 12% comes from library strips, 1% stays a patch. The library adds
+  almost nothing to the score so far; its use is in filling unseen walls and in edits.
+- Storeys counted with the OSM value hidden: exact on 14 of 32, within one on 27.
+
+## M5 notes
+- `data/50_satellite.json`: the image tilts 16.8 degrees at the west edge and about 3 degrees in the east, mostly north. Only
+  about 11 buildings support the far west, so that end is uncertain.
+- Shadow heights against OSM storeys x 3 m: median error -2.6 m, 80% within 6 m. Good enough to find terraces, not to
+  replace storey counts.
+- Terraces are only accepted for five or more slabs that climb to one peak. That holds for the 5 Vlae buildings only.
+
+## M6 and M7 notes
+- Rates, sizes and colours in `25_designs`, `60_modifications`, `70_surroundings` and `80_city_presets` are starting
+  estimates, not counts from Skopje photos.
+- Sampled modifications never touch a cell that a camera saw.
+- There is no terrain model in the app, so surroundings stand on flat ground unless a height function is passed.

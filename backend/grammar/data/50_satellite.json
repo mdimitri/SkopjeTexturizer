@@ -1,0 +1,139 @@
+{
+ "note": "Measured by backend.grammar.satellite from OSM footprints with known heights; rerun it to update.",
+ "significant_lean_west_of": 21.42,
+ "buildings": 165,
+ "lean_line": {
+  "west": 21.36,
+  "east": 21.49,
+  "values": [
+   0.0046,
+   0.0581,
+   0.301,
+   -0.0044
+  ]
+ },
+ "agreement": 0.832,
+ "agreement_if_straight_down": 0.545,
+ "table": [
+  {
+   "lon": 21.36,
+   "lean_east": 0.005,
+   "lean_north": 0.301,
+   "degrees": 16.8,
+   "plus_minus": 0.268,
+   "buildings": 0
+  },
+  {
+   "lon": 21.37,
+   "lean_east": 0.009,
+   "lean_north": 0.278,
+   "degrees": 15.5,
+   "plus_minus": 0.24,
+   "buildings": 3
+  },
+  {
+   "lon": 21.38,
+   "lean_east": 0.013,
+   "lean_north": 0.254,
+   "degrees": 14.3,
+   "plus_minus": 0.212,
+   "buildings": 2
+  },
+  {
+   "lon": 21.39,
+   "lean_east": 0.017,
+   "lean_north": 0.231,
+   "degrees": 13.0,
+   "plus_minus": 0.183,
+   "buildings": 6
+  },
+  {
+   "lon": 21.4,
+   "lean_east": 0.021,
+   "lean_north": 0.207,
+   "degrees": 11.8,
+   "plus_minus": 0.147,
+   "buildings": 0
+  },
+  {
+   "lon": 21.41,
+   "lean_east": 0.025,
+   "lean_north": 0.184,
+   "degrees": 10.5,
+   "plus_minus": 0.109,
+   "buildings": 0
+  },
+  {
+   "lon": 21.42,
+   "lean_east": 0.029,
+   "lean_north": 0.16,
+   "degrees": 9.2,
+   "plus_minus": 0.086,
+   "buildings": 2
+  },
+  {
+   "lon": 21.43,
+   "lean_east": 0.033,
+   "lean_north": 0.137,
+   "degrees": 8.0,
+   "plus_minus": 0.06,
+   "buildings": 16
+  },
+  {
+   "lon": 21.44,
+   "lean_east": 0.038,
+   "lean_north": 0.113,
+   "degrees": 6.8,
+   "plus_minus": 0.057,
+   "buildings": 2
+  },
+  {
+   "lon": 21.45,
+   "lean_east": 0.042,
+   "lean_north": 0.09,
+   "degrees": 5.6,
+   "plus_minus": 0.068,
+   "buildings": 0
+  },
+  {
+   "lon": 21.46,
+   "lean_east": 0.046,
+   "lean_north": 0.066,
+   "degrees": 4.6,
+   "plus_minus": 0.082,
+   "buildings": 30
+  },
+  {
+   "lon": 21.47,
+   "lean_east": 0.05,
+   "lean_north": 0.043,
+   "degrees": 3.8,
+   "plus_minus": 0.094,
+   "buildings": 50
+  },
+  {
+   "lon": 21.48,
+   "lean_east": 0.054,
+   "lean_north": 0.019,
+   "degrees": 3.3,
+   "plus_minus": 0.115,
+   "buildings": 54
+  },
+  {
+   "lon": 21.49,
+   "lean_east": 0.058,
+   "lean_north": -0.004,
+   "degrees": 3.3,
+   "plus_minus": 0.145,
+   "buildings": 0
+  }
+ ],
+ "sun": {
+  "shadow_direction_deg": -22.0,
+  "shadow_per_metre": 1.21,
+  "sun_elevation_deg": 39.6,
+  "score": 0.376,
+  "buildings": 60,
+  "agree": 51
+ }
+}

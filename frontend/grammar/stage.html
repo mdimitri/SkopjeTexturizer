@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Building preview</title>
+  <style>html, body, #host { margin: 0; height: 100%; } canvas { display: block; width: 100%; height: 100%; }</style>
+  <script type="importmap">{"imports": {"three": "/static/vendor/three.module.js", "three/addons/": "/static/vendor/"}}</script>
+</head>
+<body>
+  <div id="host"><canvas></canvas></div>
+  <script type="module">
+    import { Stage } from "./stage.js";
+    window.stage = new Stage(document.querySelector("canvas"));
+  </script>
+</body>
+</html>
