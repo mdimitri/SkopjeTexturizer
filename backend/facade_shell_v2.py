@@ -147,10 +147,12 @@ def reconstruct_building_volumes(b):
     return volumes
 
 
-def build_shell(b):
+def build_shell(b, volumes=None):
     from .facade_roof import _footprint_axes
     b.v2_shell = []
-    b.v2_volumes = reconstruct_building_volumes(b)
+    b.v2_volumes = volumes if volumes is not None else reconstruct_building_volumes(b)
+    from .facade_detail_v2 import extract_material_palette
+    b.v2_materials = extract_material_palette(b)
     if not b.facades or len(b.footprint_local) < 3:
         return
     roof = roof_bands(b)

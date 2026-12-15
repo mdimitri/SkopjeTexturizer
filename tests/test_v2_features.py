@@ -184,3 +184,45 @@ class Features(unittest.TestCase):
         ]
         solve_vertical_styles_dp(ops, f0, (H, W), sem, max_floor_idx=3)
         self.assertEqual([o.kind for o in ops], ["Window", "Balcony", "Balcony", "Storefront"])
+
+
+class MetricsAndPaletteTests(unittest.TestCase):
+    def test_metrics_suite(self):
+        import numpy as np
+        from backend.facade_metrics_v2 import (delta_e2000, silhouette_iou, opening_precision_recall,
+                                               edge_agreement)
+        self.assertAlmostEqual(delta_e2000([120, 90, 60], [120, 90, 60]), 0.0, places=6)
+        self.assertGreater(delta_e2000([250, 250, 250], [20, 40, 160]), 40)
+        a = np.zeros((10, 10), bool); a[:5] = True
+        self.assertAlmostEqual(silhouette_iou(a, a), 1.0)
+        self.assertAlmostEqual(silhouette_iou(a, ~a), 0.0)
+        p, r = opening_precision_recall([(0, 0, 10, 10), (50, 50, 60, 60)], [(1, 1, 10, 10)])
+        self.assertEqual((p, r), (0.5, 1.0))
+        im = np.zeros((40, 40, 3), np.uint8); im[:, 20:] = 255
+        self.assertGreater(edge_agreement(im, im), 0.9)
+
+    def test_volume_height_refinement_prefers_matching_silhouette(self):
+        import numpy as np
+        from backend.facade_metrics_v2 import refine_volume_heights, volumes_silhouette
+        from backend.models import BuildingPrism, BuildingVolume, CameraCapture
+        from backend.geometry import effective_camera_params
+        cam = CameraCapture(id="c", filename="c", image_path="c", lat=0, lon=0, x=0, y=2, z=-40,
+                            yaw=0, pitch=5, fov=70, width=400, height=300)
+        fp = [[-5, 0], [5, 0], [5, 10], [-5, 10]]
+        mk = lambda top: BuildingVolume(footprint_local=fp, bottom_m=0, top_m=top, confidence=.9, source_camera_ids=[])
+        truth = BuildingPrism(id="b", footprint_latlon=[], centroid_local=[0, 5], footprint_local=fp, height=20)
+        truth.v2_volumes = [mk(20.0)]
+        params = effective_camera_params(cam)
+        mask = volumes_silhouette(truth, params, 0.4)
+        b = BuildingPrism(id="b", footprint_latlon=[], centroid_local=[0, 5], footprint_local=fp, height=20, observing_camera_ids=["c"])
+        b.v2_volumes = [mk(17.0), mk(20.0)]
+        b.v2_volumes[1].footprint_local = [[-5, 10.0], [5, 10.0], [5, 10.5], [-5, 10.5]]
+        before, after = refine_volume_heights(b, {"c": cam}, {"c": cv2_resize(mask, params)})
+        self.assertGreaterEqual(after, before)
+        self.assertGreater(b.v2_volumes[0].top_m, 17.0)
+
+
+def cv2_resize(mask, params):
+    import cv2, numpy as np
+    return cv2.resize(mask.astype(np.uint8), (int(params["width"]), int(params["height"])),
+                      interpolation=cv2.INTER_NEAREST) > 0

@@ -2552,6 +2552,7 @@ def reconstruct_building_facades_v2(
     result.v2_volumes = []
     result.v2_terraces = []
     result.v2_voids = []
+    result.v2_materials = {}
     result.v2_shell = []
     result.fitted_axes = {}
     cache = depth_cache if depth_cache is not None else {}
@@ -3291,6 +3292,14 @@ def reconstruct_building_facades_v2(
     reconstruct_roof_details(result, cameras_by_id)
     from .facade_shell_v2 import build_shell
     build_shell(result)
+    if len(result.v2_volumes) >= 2:
+        try:
+            from .facade_metrics_v2 import refine_volume_heights
+            before, after = refine_volume_heights(result, cameras_by_id)
+            if after > before + 1e-4:
+                build_shell(result, volumes=result.v2_volumes)
+        except Exception:
+            pass
 
     result.facade_completion = FacadeCompletion(
         bays=total_observed + total_blank + total_inferred,

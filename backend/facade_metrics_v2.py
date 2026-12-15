@@ -1,0 +1,199 @@
+"""v2 fidelity metrics and 3D render-and-refine of fitted volumes against camera silhouettes."""
+from __future__ import annotations
+
+import cv2
+import numpy as np
+
+from .calibration import _load_semantic_regions
+from .geometry import clip_polygon_near_plane, effective_camera_params, camera_basis, project_points
+
+
+def silhouette_iou(pred, target):
+    pred, target = np.asarray(pred, bool), np.asarray(target, bool)
+    union = (pred | target).sum()
+    return float((pred & target).sum() / union) if union else 1.0
+
+
+def edge_agreement(pred_rgb, ref_rgb, mask=None, tol=2):
+    """F-score of Canny edges of a render against a photograph within a pixel tolerance."""
+    def edges(im):
+        return cv2.Canny(cv2.cvtColor(np.asarray(im, np.uint8), cv2.COLOR_RGB2GRAY), 50, 140) > 0
+    a, b = edges(pred_rgb), edges(ref_rgb)
+    if mask is not None:
+        a, b = a & mask, b & mask
+    k = np.ones((2 * tol + 1, 2 * tol + 1), np.uint8)
+    pa = cv2.dilate(a.astype(np.uint8), k) > 0
+    pb = cv2.dilate(b.astype(np.uint8), k) > 0
+    p = (a & pb).sum() / max(a.sum(), 1)
+    r = (b & pa).sum() / max(b.sum(), 1)
+    return float(2 * p * r / max(p + r, 1e-9))
+
+
+def _lab(rgb):
+    arr = np.asarray(rgb, np.float32).reshape(-1, 1, 3) / 255.0
+    return cv2.cvtColor(arr, cv2.COLOR_RGB2Lab).reshape(-1, 3).astype(np.float64)
+
+
+def delta_e2000(rgb1, rgb2):
+    """CIEDE2000 between two RGB colours (or equal-length arrays of them); returns mean."""
+    l1, l2 = _lab(rgb1), _lab(rgb2)
+    L1, a1, b1 = l1.T
+    L2, a2, b2 = l2.T
+    c1, c2 = np.hypot(a1, b1), np.hypot(a2, b2)
+    cm = 0.5 * (c1 + c2)
+    g = 0.5 * (1 - np.sqrt(cm**7 / (cm**7 + 25.0**7)))
+    ap1, ap2 = (1 + g) * a1, (1 + g) * a2
+    cp1, cp2 = np.hypot(ap1, b1), np.hypot(ap2, b2)
+    hp1 = np.degrees(np.arctan2(b1, ap1)) % 360
+    hp2 = np.degrees(np.arctan2(b2, ap2)) % 360
+    dL, dC = L2 - L1, cp2 - cp1
+    dh = hp2 - hp1
+    dh = np.where(dh > 180, dh - 360, np.where(dh < -180, dh + 360, dh))
+    dh = np.where(cp1 * cp2 == 0, 0, dh)
+    dH = 2 * np.sqrt(cp1 * cp2) * np.sin(np.radians(dh) / 2)
+    Lm, Cm = 0.5 * (L1 + L2), 0.5 * (cp1 + cp2)
+    hs = hp1 + hp2
+    hm = np.where(np.abs(hp1 - hp2) > 180, (hs + 360) / 2, hs / 2)
+    hm = np.where(cp1 * cp2 == 0, hs, hm)
+    T = (1 - 0.17 * np.cos(np.radians(hm - 30)) + 0.24 * np.cos(np.radians(2 * hm))
+         + 0.32 * np.cos(np.radians(3 * hm + 6)) - 0.20 * np.cos(np.radians(4 * hm - 63)))
+    sl = 1 + 0.015 * (Lm - 50) ** 2 / np.sqrt(20 + (Lm - 50) ** 2)
+    sc, sh = 1 + 0.045 * Cm, 1 + 0.015 * Cm * T
+    rt = (-2 * np.sqrt(Cm**7 / (Cm**7 + 25.0**7))
+          * np.sin(np.radians(60 * np.exp(-(((hm - 275) / 25) ** 2)))))
+    de = np.sqrt((dL / sl) ** 2 + (dC / sc) ** 2 + (dH / sh) ** 2 + rt * (dC / sc) * (dH / sh))
+    return float(de.mean())
+
+
+def pane_count_error(building, reference_panes=None):
+    """Mean fitted panes per window; with reference counts {element_id: n}, mean absolute error."""
+    fitted = {e.id: getattr(e, "panes", None) for e in building.facade_elements
+              if e.family == "window" and getattr(e, "panes", None) is not None}
+    if not reference_panes:
+        return float(np.mean(list(fitted.values()))) if fitted else 0.0
+    common = [k for k in fitted if k in reference_panes]
+    return float(np.mean([abs(fitted[k] - reference_panes[k]) for k in common])) if common else 0.0
+
+
+def opening_precision_recall(pred_boxes, true_boxes, iou_min=0.4):
+    """Greedy IoU matching of (x0,y0,x1,y1) boxes; returns (precision, recall)."""
+    def iou(a, b):
+        iw = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+        ih = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+        inter = iw * ih
+        u = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+        return inter / u if u > 0 else 0.0
+    used, tp = set(), 0
+    for p in pred_boxes:
+        best, bi = 0.0, -1
+        for i, t in enumerate(true_boxes):
+            if i in used:
+                continue
+            s = iou(p, t)
+            if s > best:
+                best, bi = s, i
+        if best >= iou_min:
+            used.add(bi)
+            tp += 1
+    return tp / max(len(pred_boxes), 1), tp / max(len(true_boxes), 1)
+
+
+def unsupported_geometry_ratio(building, min_confidence=0.35):
+    """Share of fitted 3D relief records (elements, terraces, voids) lacking photographic support."""
+    items = [float(getattr(e, "fit_confidence", 1.0)) for e in building.facade_elements if e.source == "fitted"]
+    items += [float(t.confidence) for t in building.v2_terraces]
+    items += [float(v.confidence) for v in building.v2_voids]
+    return float(np.mean([c < min_confidence for c in items])) if items else 0.0
+
+
+def balcony_classification_stats(building):
+    """Counts of terrace-class (projecting/recessed) versus plain window records."""
+    return dict(terraces=len(building.v2_terraces), voids=len(building.v2_voids),
+                windows=sum(e.family == "window" for e in building.facade_elements),
+                projections=sum(e.family == "projection" for e in building.facade_elements))
+
+
+def volumes_silhouette(building, params, scale=0.5, tops=None):
+    """Rasterise the union of v2 volume prisms (side walls + roof) into camera pixels."""
+    w, h = max(32, int(params["width"] * scale)), max(32, int(params["height"] * scale))
+    p = dict(params, width=float(w), height=float(h))
+    pos = np.array([p["x"], p["y"], p["z"]], float)
+    forward = camera_basis(p["yaw"], p["pitch"], p["roll"])[0]
+    canvas = np.zeros((h, w), np.uint8)
+    for i, vol in enumerate(building.v2_volumes):
+        top = tops[i] if tops is not None else vol.top_m
+        fp = np.asarray(vol.footprint_local, float)
+        n = len(fp)
+        polys = [[[x, top, z] for x, z in fp]]
+        for k in range(n):
+            a, b = fp[k], fp[(k + 1) % n]
+            polys.append([[a[0], vol.bottom_m, a[1]], [b[0], vol.bottom_m, b[1]],
+                          [b[0], top, b[1]], [a[0], top, a[1]]])
+        for poly in polys:
+            clipped = clip_polygon_near_plane([np.array(q, float) for q in poly], pos, forward, near=0.3)
+            if len(clipped) < 3:
+                continue
+            uv, _ = project_points(np.stack(clipped), p)
+            cv2.fillPoly(canvas, [np.round(uv).astype(np.int32)], 255)
+    return canvas > 0
+
+
+def refine_volume_heights(building, cameras, building_masks=None, steps=(2.0, 1.0, 0.5), limit_m=6.0):
+    """Render-and-refine: coordinate descent on each volume top against building silhouettes.
+
+    The target per camera is the building mask outside sky/occluders within a margin around the
+    projection of the tallest volume, so neighbours cannot pull heights upward. Changes are only
+    kept if they improve mean silhouette IoU, so photographic evidence gates every edit.
+    Returns the mean IoU before and after.
+    """
+    vols = building.v2_volumes
+    if len(vols) < 2 and not building_masks:
+        pass
+    views = []
+    for cid in building.observing_camera_ids:
+        cam = cameras.get(cid)
+        if cam is None:
+            continue
+        params = effective_camera_params(cam)
+        scale = 0.4
+        if building_masks and cid in building_masks:
+            mask = building_masks[cid]
+            mask = cv2.resize(mask.astype(np.uint8), (max(32, int(params["width"] * scale)),
+                              max(32, int(params["height"] * scale))), interpolation=cv2.INTER_NEAREST) > 0
+        else:
+            from .config import MASKS_DIR
+            m = cv2.imread(str(MASKS_DIR / f"{cid}.png"), cv2.IMREAD_GRAYSCALE)
+            if m is None:
+                continue
+            mask = cv2.resize(m, (max(32, int(params["width"] * scale)), max(32, int(params["height"] * scale))),
+                              interpolation=cv2.INTER_NEAREST) > 127
+        views.append((params, scale, mask))
+    if not vols or not views:
+        return 0.0, 0.0
+    base = [v.top_m for v in vols]
+    tall = [max(base) + limit_m] * len(vols)
+    gate = []
+    for params, scale, mask in views:
+        region = cv2.dilate(volumes_silhouette(building, params, scale, tall).astype(np.uint8),
+                            np.ones((9, 9), np.uint8)) > 0
+        gate.append(region)
+
+    def score(tops):
+        total = 0.0
+        for (params, scale, mask), region in zip(views, gate):
+            total += silhouette_iou(volumes_silhouette(building, params, scale, tops), mask & region)
+        return total / len(views)
+
+    best_tops, best = list(base), score(base)
+    start = best
+    for step in steps:
+        for i in range(len(best_tops)):
+            for delta in (-step, step):
+                trial = list(best_tops)
+                trial[i] = float(np.clip(trial[i] + delta, max(2.0, base[i] - limit_m), base[i] + limit_m))
+                s = score(trial)
+                if s > best + 1e-4:
+                    best, best_tops = s, trial
+    for v, t in zip(vols, best_tops):
+        v.top_m = round(t, 3)
+    return float(start), float(best)

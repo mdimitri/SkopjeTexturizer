@@ -1227,6 +1227,8 @@ document.getElementById("toggle-3d-inferred").onchange = (e) =>
   viewer3d.setDisplayOptions({ showInferred: e.target.checked });
 document.getElementById("toggle-3d-wireframe").onchange = (e) =>
   viewer3d.setDisplayOptions({ showWireframe: e.target.checked });
+document.getElementById("toggle-3d-unlit").onchange = (e) =>
+  viewer3d.setDisplayOptions({ unlitMaterials: e.target.checked });
 document.getElementById("toggle-3d-cameras").onchange = (e) =>
   viewer3d.setDisplayOptions({ showCameras: e.target.checked });
 document.getElementById("toggle-3d-sightlines").onchange = (e) =>

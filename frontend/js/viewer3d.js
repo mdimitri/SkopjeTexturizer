@@ -17,6 +17,7 @@ export class Viewer3D {
     this.buildingView = "fitted";
     this.showInferred = true;
     this.showWireframe = false;
+    this.unlitMaterials = false;
     this.showCameras = true;
     this.showSightlines = true;
     this.sightlineFocus = null;
@@ -137,10 +138,11 @@ export class Viewer3D {
     }
   }
 
-  setDisplayOptions({ buildingView, showInferred, showWireframe, showCameras, showSightlines }) {
+  setDisplayOptions({ buildingView, showInferred, showWireframe, unlitMaterials, showCameras, showSightlines }) {
     if (buildingView !== undefined) this.buildingView = buildingView;
     if (showInferred !== undefined) this.showInferred = showInferred;
     if (showWireframe !== undefined) this.showWireframe = showWireframe;
+    if (unlitMaterials !== undefined) this.unlitMaterials = unlitMaterials;
     if (showCameras !== undefined) {
       this.showCameras = showCameras;
       this.camerasRoot.visible = showCameras;
@@ -149,7 +151,7 @@ export class Viewer3D {
       this.showSightlines = showSightlines;
       this.sightlinesRoot.visible = showSightlines;
     }
-    if (buildingView !== undefined || showInferred !== undefined || showWireframe !== undefined) {
+    if (buildingView !== undefined || showInferred !== undefined || showWireframe !== undefined || unlitMaterials !== undefined) {
       this.rebuildAllBuildings();
     }
   }
@@ -272,9 +274,11 @@ export class Viewer3D {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
       geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
-      const mesh = new THREE.Mesh(geo,new THREE.MeshBasicMaterial({
-        vertexColors:true,side:THREE.DoubleSide,toneMapped:false,wireframe:this.showWireframe
-      }));
+      geo.computeVertexNormals();
+      const shellMat = this.unlitMaterials
+        ? new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false,wireframe:this.showWireframe})
+        : new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:0.86,metalness:0.04,wireframe:this.showWireframe});
+      const mesh = new THREE.Mesh(geo,shellMat);
       mesh.userData.buildingId = b.id;
       group.add(mesh);
     }

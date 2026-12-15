@@ -213,6 +213,7 @@ class BuildingPrism(BaseModel):
     v2_volumes: List[BuildingVolume] = Field(default_factory=list)
     v2_terraces: List[Terrace] = Field(default_factory=list)
     v2_voids: List[ArchitecturalVoid] = Field(default_factory=list)
+    v2_materials: Dict[str, List[int]] = Field(default_factory=dict)
     v2_shell: List[Dict[str, Any]] = Field(default_factory=list)
     fitted_axes: Dict[int, FittedAxis] = Field(default_factory=dict)
     fitted_footprint_local: List[List[float]] = Field(default_factory=list)

@@ -54,6 +54,12 @@ def prepare(file):
                 diff = np.where(mask[:,:,None],err,0).astype(np.uint8)
                 panel = np.hstack([held.rgb,render,diff])
                 cv2.imwrite(str(path.with_suffix(".holdout.jpg")),panel[:,:,::-1])
+                from backend.facade_metrics_v2 import (delta_e2000, edge_agreement, unsupported_geometry_ratio,
+                                                       balcony_classification_stats)
+                de = delta_e2000(np.median(held.rgb[mask],axis=0),np.median(render[mask],axis=0))
+                print("Metrics",b.id,"median-colour dE2000",round(de,2),"edge F",
+                      round(edge_agreement(render,held.rgb,mask),3),"unsupported",
+                      round(unsupported_geometry_ratio(out),3),balcony_classification_stats(out),flush=True)
                 print("Independent location",b.id,held.id,"overlap RGB MAE",round(err[mask].mean(),2),
                       "pixels",int(mask.sum()),flush=True)
         print(file.stem,b.id,round(time.monotonic()-start,1),[(g.index,round(g.coverage,2),sum(e.facade_index==g.index and e.family in ("window","door","projection") and e.source=="fitted" for e in out.facade_elements)) for g in out.facades],flush=True)

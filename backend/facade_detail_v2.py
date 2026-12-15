@@ -240,6 +240,51 @@ def material(rgb,mask,original,weights):
     return np.median(colors,axis=0)
 
 
+def extract_material_palette(building):
+    """Build distinct per-building architectural material identities (never mixed into one average)."""
+    palette: dict[str, list[int]] = {}
+    faces = building.facades or []
+    elems = building.facade_elements or []
+
+    w_cols = [np.asarray(f.main_color_rgb, dtype=np.float32) for f in faces if f.main_color_rgb and (f.coverage or 0.0) >= 0.20]
+    if not w_cols:
+        w_cols = [np.asarray(f.main_color_rgb, dtype=np.float32) for f in faces if f.main_color_rgb]
+    if w_cols:
+        body = np.median(w_cols, axis=0)
+        palette["wall_body"] = np.clip(np.rint(body), 0, 255).astype(int).tolist()
+        palette["recessed_wall"] = np.clip(np.rint(body * 0.76), 0, 255).astype(int).tolist()
+
+    crown_cols = []
+    for f in faces:
+        for p in (f.pieces or []):
+            if p.v1 >= 0.99 and 0.58 <= p.v0 <= 0.94 and f.main_color_rgb:
+                c = np.asarray(p.color_rgb, dtype=np.float32)
+                if float(np.linalg.norm(c - np.asarray(f.main_color_rgb, dtype=np.float32))) >= 20.0:
+                    crown_cols.append(c)
+    if crown_cols:
+        palette["crown"] = np.clip(np.rint(np.median(crown_cols, axis=0)), 0, 255).astype(int).tolist()
+
+    cp_cols = [np.asarray(e.color_rgb, dtype=np.float32) for e in elems if "-cornerpil-" in e.id]
+    if cp_cols:
+        palette["corner_cladding"] = np.clip(np.rint(np.median(cp_cols, axis=0)), 0, 255).astype(int).tolist()
+
+    par_cols = [np.asarray(t.parapet_rgb, dtype=np.float32) for t in (getattr(building, "v2_terraces", None) or [])]
+    if not par_cols:
+        par_cols = [np.asarray(e.color_rgb, dtype=np.float32) for e in elems if "-balparapet" in e.id]
+    if par_cols:
+        palette["parapet"] = np.clip(np.rint(np.median(par_cols, axis=0)), 0, 255).astype(int).tolist()
+
+    win_cols = [np.asarray(e.color_rgb, dtype=np.float32) for e in elems if e.family == "window" and e.source == "fitted"]
+    if win_cols:
+        palette["frame"] = np.clip(np.rint(np.median(win_cols, axis=0)), 0, 255).astype(int).tolist()
+
+    gf_cols = [np.asarray(e.color_rgb, dtype=np.float32) for e in elems if "-plinth-" in e.id]
+    if gf_cols:
+        palette["ground_cladding"] = np.clip(np.rint(np.median(gf_cols, axis=0)), 0, 255).astype(int).tolist()
+
+    return palette
+
+
 def optimize_glazing(rgb, op):
     """Coordinate descent on an inset pane rendering with robust color loss."""
     h,w = rgb.shape[:2]
