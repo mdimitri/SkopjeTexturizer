@@ -159,3 +159,28 @@ class Features(unittest.TestCase):
                           v2_terraces=terraces, v2_voids=voids)
         build_shell(b)
         self.assertGreater(len(b.v2_shell), 10)
+
+    def test_dp_vertical_styles_allow_real_transitions(self):
+        from backend.facade_detail_v2 import solve_vertical_styles_dp
+        from backend.facade_fitter_v2 import _Opening
+        from backend.facade_semantics import SemanticFacadeMap
+        from backend.models import FacadeInfo
+        H, W = 120, 60
+        win_p = np.zeros((H, W), np.float32)
+        bal_p = np.zeros((H, W), np.float32)
+        shop_p = np.zeros((H, W), np.float32)
+        door_p = np.zeros((H, W), np.float32)
+        # Floor 0 (top): Window; Floor 1-2: Balcony; Floor 3 (ground): Storefront
+        win_p[5:28, 15:45] = 0.85
+        bal_p[35:88, 15:45] = 0.85
+        shop_p[92:118, 15:45] = 0.88
+        sem = SemanticFacadeMap(win_p, bal_p, door_p, shop_p, np.full((H, W), 0.1, np.float32), np.zeros((H, W), np.float32))
+        f0 = FacadeInfo(index=0, p0=[0, 0], p1=[8, 0], normal=[0, -1], length=8, coverage=0.9)
+        ops = [
+            _Opening(floor_idx=0, x0=15, y0=5, x1=45, y1=28, kind="Balcony"),
+            _Opening(floor_idx=1, x0=15, y0=35, x1=45, y1=58, kind="Window"),
+            _Opening(floor_idx=2, x0=15, y0=65, x1=45, y1=88, kind="Window"),
+            _Opening(floor_idx=3, x0=15, y0=92, x1=45, y1=118, kind="Window"),
+        ]
+        solve_vertical_styles_dp(ops, f0, (H, W), sem, max_floor_idx=3)
+        self.assertEqual([o.kind for o in ops], ["Window", "Balcony", "Balcony", "Storefront"])

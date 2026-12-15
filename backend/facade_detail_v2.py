@@ -1,4 +1,5 @@
 """Photographic refinement on the original camera grids, before decoration."""
+from dataclasses import dataclass, field
 import cv2
 import numpy as np
 from scipy.signal import find_peaks
@@ -6,18 +7,144 @@ from .geometry import project_points
 from .facade_semantics import foliage_mask
 
 
+@dataclass
+class WindowStructure:
+    """Evidence-backed internal opening subdivisions measured from original camera patches."""
+    vertical_divisions: list[float] = field(default_factory=list)
+    horizontal_divisions: list[float] = field(default_factory=list)
+    frame_width_m: float = 0.08
+    frame_rgb: list[int] = field(default_factory=lambda: [215, 212, 206])
+    glazing_rgb: list[int] = field(default_factory=lambda: [52, 62, 74])
+    confidence: float = 0.75
+
+
 def divisions(gray):
-    """Require a narrow, continuous ridge with matching edges on both sides."""
-    h,w = gray.shape
+    """Detect internal mullions/transoms via narrow ridge continuity + LSD line support."""
+    h, w = gray.shape
     if w < 14 or h < 10:
         return ()
-    radius = max(2,round(.055*w))
-    mid = gray[h//6:-h//6].astype(float)
-    a = mid[:,radius:-radius]
-    l,r = a-mid[:,:-2*radius],a-mid[:,2*radius:]
-    score = np.maximum(((l>22)&(r>22)).mean(0),((l<-22)&(r<-22)).mean(0))
-    peaks,_ = find_peaks(score,height=.63,distance=max(4,w*.21))
-    return tuple((x+radius+.5)/w for x in peaks if .18*w<x+radius<.82*w)
+    radius = max(2, round(0.055 * w))
+    mid = gray[h // 6 : -h // 6].astype(float)
+    a = mid[:, radius:-radius]
+    l, r = a - mid[:, : -2 * radius], a - mid[:, 2 * radius :]
+    score = np.maximum(((l > 20) & (r > 20)).mean(0), ((l < -20) & (r < -20)).mean(0))
+
+    # Reinforce with OpenCV LSD straight vertical segments spanning >= 52% of opening height.
+    lsd_boost = np.zeros_like(score)
+    try:
+        lsd = cv2.createLineSegmentDetector(0)
+        segs = lsd.detect(np.clip(gray, 0, 255).astype(np.uint8))[0]
+        if segs is not None:
+            for x0, y0, x1, y1 in np.asarray(segs, dtype=np.float32).reshape(-1, 4):
+                dx, dy = abs(x1 - x0), abs(y1 - y0)
+                if dx <= max(1.5, 0.08 * dy) and dy >= 0.52 * h:
+                    cx = int(round(0.5 * (x0 + x1))) - radius
+                    if 0 <= cx < len(lsd_boost):
+                        lsd_boost[max(0, cx - 1) : min(len(lsd_boost), cx + 2)] = np.maximum(
+                            lsd_boost[max(0, cx - 1) : min(len(lsd_boost), cx + 2)],
+                            min(0.28, 0.28 * (dy / max(h, 1.0))),
+                        )
+    except Exception:
+        pass
+
+    combined = score + lsd_boost
+    peaks, _ = find_peaks(combined, height=0.60, distance=max(4, w * 0.20))
+    return tuple((x + radius + 0.5) / w for x in peaks if 0.17 * w < x + radius < 0.83 * w)
+
+
+def solve_vertical_styles_dp(openings, face, shape, sem, max_floor_idx=None):
+    """Dynamic Programming (Viterbi) per-floor style solver along each vertical structural stack.
+
+    Allows genuine floor-by-floor style transitions (e.g. Storefront -> Balcony -> EnclosedBalcony -> Window)
+    whenever photographic evidence outweighs the modest architectural transition penalty.
+    """
+    if not openings or sem is None:
+        return
+    h, w = shape
+    px_x = w / max(face.length, 0.5)
+    states = ("Window", "Balcony", "EnclosedBalcony", "Storefront", "Door")
+    n_st = len(states)
+    if max_floor_idx is None:
+        max_floor_idx = max((op.floor_idx for op in openings), default=0)
+
+    # Group openings into vertical structural columns.
+    cols: list[list] = []
+    for op in sorted(openings, key=lambda o: o.cx):
+        if cols and abs(op.cx - np.mean([x.cx for x in cols[-1]])) <= max(4.0, 0.40 * px_x):
+            cols[-1].append(op)
+        else:
+            cols.append([op])
+
+    # Transition penalty matrix: modest cost for style changes so clear photo evidence wins.
+    trans = np.full((n_st, n_st), 0.36, dtype=np.float64)
+    np.fill_diagonal(trans, 0.0)
+    trans[1, 2] = trans[2, 1] = 0.20  # Balcony <-> EnclosedBalcony
+    trans[0, 2] = trans[2, 0] = 0.28  # Window <-> EnclosedBalcony
+
+    for col in cols:
+        col.sort(key=lambda o: o.floor_idx)
+        m = len(col)
+        if m == 0:
+            continue
+        dp = np.full((m, n_st), 1e9, dtype=np.float64)
+        back = np.zeros((m, n_st), dtype=int)
+
+        for t, op in enumerate(col):
+            y0, y1 = max(0, int(op.y0)), min(h, int(op.y1))
+            x0, x1 = max(0, int(op.x0)), min(w, int(op.x1))
+            w_m = op.w / px_x
+            is_ground = (op.floor_idx == max_floor_idx and max_floor_idx >= 1)
+            if y1 > y0 and x1 > x0 and op.observed:
+                roi = np.s_[y0:y1, x0:x1]
+                p_win = float(sem.window_prob[roi].mean())
+                p_bal = float(sem.balcony_prob[roi].mean())
+                p_shop = float(sem.shop_prob[roi].mean())
+                p_door = float(sem.door_prob[roi].mean())
+            else:
+                p_win = 0.55 if op.kind == "Window" else 0.20
+                p_bal = 0.55 if op.kind == "Balcony" else 0.15
+                p_shop = 0.60 if op.kind == "Storefront" else 0.05
+                p_door = 0.60 if op.kind == "Door" else 0.05
+
+            has_parapet = op.parapet_rgb is not None and float(np.ptp(op.parapet_rgb)) >= 14.0
+            # Observation + geometry + complexity cost for each architectural state:
+            obs_cost = np.array([
+                # Window
+                (1.0 - p_win) + (0.25 if p_bal > 0.30 else 0.0) + (0.15 if is_ground and p_shop > 0.30 else 0.0),
+                # Balcony (open)
+                (1.0 - p_bal) + (0.60 if w_m < 1.15 else 0.0) + (0.90 if is_ground else 0.0) - (0.18 if has_parapet else 0.0),
+                # EnclosedBalcony
+                (1.0 - 0.55 * p_bal - 0.45 * p_win) + (0.55 if w_m < 1.25 else 0.0) + (0.90 if is_ground else 0.0) + 0.10,
+                # Storefront
+                (1.0 - p_shop) + (0.95 if not is_ground else 0.0) + (0.40 if w_m < 1.5 else 0.0),
+                # Door
+                (1.0 - p_door) + (0.95 if not is_ground else 0.0) + (0.35 if w_m > 2.2 else 0.0),
+            ], dtype=np.float64)
+
+            if t == 0:
+                dp[0] = obs_cost
+            else:
+                for s in range(n_st):
+                    # Lower transition penalty when entering the ground floor.
+                    t_pen = trans[:, s] * (0.35 if is_ground else 1.0)
+                    cand = dp[t - 1] + t_pen + obs_cost[s]
+                    best_prev = int(np.argmin(cand))
+                    dp[t, s] = cand[best_prev]
+                    back[t, s] = best_prev
+
+        path = [int(np.argmin(dp[-1]))]
+        for t in range(m - 1, 0, -1):
+            path.append(int(back[t, path[-1]]))
+        path.reverse()
+
+        for op, st_idx in zip(col, path):
+            st = states[st_idx]
+            if st == "EnclosedBalcony":
+                op.kind = "Balcony"
+                op.is_enclosed_loggia = True
+            else:
+                op.kind = st
+                op.is_enclosed_loggia = False
 
 
 def patch(face,cam,op,shape,height,offset):
@@ -38,6 +165,8 @@ def patch(face,cam,op,shape,height,offset):
 
 def refine(openings,face,cams,weights,shape,height,sem,offset_at):
     h,w = shape
+    # First run DP (Viterbi) per-floor style solver along every vertical structural stack!
+    solve_vertical_styles_dp(openings, face, shape, sem)
     for op in openings:
         op.panes,op.has_transom = 1,False
         if not op.observed:
@@ -67,20 +196,11 @@ def refine(openings,face,cams,weights,shape,height,sem,offset_at):
         neutral = edge[(np.ptp(edge,axis=1)<32)&(edge.mean(1)>75)]
         if len(neutral)>len(edge)*.35:
             op.frame_rgb = np.median(neutral,axis=0)
-        if op.kind not in ("Window","Balcony") or sem is None:
-            continue
-        bal = sem.balcony_prob[roi].mean()
-        win = sem.window_prob[roi].mean()
-        if win>.4 and bal<.12:
-            op.kind = "Window"
-        elif bal>.32 and bal>win and op.w*face.length/w>1.25:
-            op.kind = "Balcony"
         if op.kind == "Balcony":
             near = [r.offset_m for r in face.relief_sections if r.u0<=op.cx/w<=r.u1
                     and min(abs(r.v0-(1-op.cy/h)),abs(r.v1-(1-op.cy/h)))<op.h/h]
             if near:
                 op.projection = float(np.clip(max(near)-off+.45,.45,1.8))
-        if op.kind == "Balcony":
             profile = np.median(gray,axis=1)
             lo,hi = int(.53*len(profile)),int(.83*len(profile))
             edge = lo+int(np.argmax(np.abs(np.gradient(profile))[lo:hi]))
