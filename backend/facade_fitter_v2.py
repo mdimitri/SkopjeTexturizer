@@ -2844,6 +2844,14 @@ def reconstruct_building_facades_v2(
         result.facade_elements.extend(c_elems)
         seq += len(c_elems)
 
+        if is_stepped_terrace:
+            for tier in vol_sections:
+                ledge = _emit_split_horizontal_trim(
+                    result.id, facade, tier.v0-.18/height, .36, .55,
+                    _clamp_color(baseline), "planter", seq, contributors[:1], .65, 1.)
+                result.facade_elements.extend(ledge)
+                seq += len(ledge)
+
         # Improvement 8: Semantic 3D Vertical Pilaster Fins where SegFormer detects structural pillars.
         if sem is not None and sem.pillar_prob is not None and not use_irregular and wall_levels >= 3:
             p_col = np.where(vis_mask.any(axis=0), (sem.pillar_prob * vis_mask).sum(axis=0) / np.maximum(1, vis_mask.sum(axis=0)), 0.0)

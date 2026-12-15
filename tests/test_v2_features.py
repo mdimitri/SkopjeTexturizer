@@ -43,3 +43,10 @@ class Features(unittest.TestCase):
             spans = fit._skyline_spans(face,[],20,None,[180]*3)
             self.assertGreaterEqual(len(spans),3)
             self.assertGreater(spans[0].left_m,spans[1].left_m)
+
+    def test_terraces(self):
+        depth = np.repeat(np.float32([.1,.45,.8]),60)[:,None]*np.ones((1,240),np.float32)
+        tiers = self.relief(depth)
+        self.assertEqual(len(tiers),2)
+        self.assertLess(tiers[0].offset_m,tiers[1].offset_m)
+        self.assertEqual(tiers[0].v0,tiers[1].v1)

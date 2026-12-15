@@ -341,13 +341,26 @@ def estimate_volumetric_relief_v2(
     #    (A) Stepped Horizontal Pyramid Setbacks (e.g. Vlae Piramidi: upper floors step monotonically back!)
     sections: list[FacadeReliefSection] = []
     is_stepped_pyramid = False
-    if mono_res is not None and mono_scale_m > 0.0 and wall_levels >= 3:
+    # Detrending removes a staircase's overall slope. Require repeated discrete
+    # jumps between flat storeys before using the undetrended signal.
+    terrace = mono_res
+    terrace_scale = mono_scale_m
+    if mono_raw is not None and wall_levels >= 4:
+        bands = [mono_raw[a:b][struct_mask[a:b]] for a,b in zip(floor_bounds,floor_bounds[1:])]
+        if all(len(x) >= 36 for x in bands):
+            profile = np.array([np.median(x) for x in bands])
+            steps = np.diff(profile)
+            if (steps > .13).sum() >= 2 and steps.min() > -.06 and np.median(
+                    [np.ptp(np.percentile(x,[20,80])) for x in bands]) < .10:
+                terrace = mono_raw
+                terrace_scale = min(7., 3.5/max(.25,float(np.ptp(profile))))
+    if terrace is not None and terrace_scale > 0 and wall_levels >= 3:
         floor_depths: list[float] = []
         floor_valid_cnt = 0
         for y0, y1 in zip(floor_bounds, floor_bounds[1:]):
             fm = struct_mask[y0:y1]
             if int(fm.sum()) >= 36:
-                floor_depths.append(float(np.median(mono_res[y0:y1][fm])) * mono_scale_m + mono_bias_m)
+                floor_depths.append(float(np.median(terrace[y0:y1][fm])) * terrace_scale + mono_bias_m)
                 floor_valid_cnt += 1
             else:
                 floor_depths.append(np.nan)
@@ -369,7 +382,7 @@ def estimate_volumetric_relief_v2(
                     base_d = float(np.percentile(val_v, 80))
                     tier_offsets = [
                         _quantize_offset_m(
-                            (d - base_d) if np.isfinite(d) else 0.0, step_m=0.5, max_abs_m=3.5,
+                            min(0., d - base_d) if np.isfinite(d) else 0.0, step_m=0.5, max_abs_m=3.5,
                         )
                         for d in floor_depths
                     ]
