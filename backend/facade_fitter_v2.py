@@ -43,7 +43,7 @@ from .facade_relief import (
     outline_from_profiles,
 )
 from .facade_roof import reconstruct_roof_details
-from .facade_semantics import SemanticFacadeMap, parse_facade_semantics, refine_opening_boxes_sam2
+from .facade_semantics import foliage_mask, SemanticFacadeMap, parse_facade_semantics, refine_opening_boxes_sam2
 from .facade_volumetrics_v2 import estimate_volumetric_relief_v2
 from .models import (
     FacadeCompletion,
@@ -298,10 +298,7 @@ def _align_and_fuse_views(
 
         # Improvement 10: Down-weight unmasked excess-green foliage pixels in any camera
         # when another camera sees clean non-green wall at the same (u, v) pixel.
-        r_s = aligned_rgb[..., 0].astype(np.float32)
-        g_s = aligned_rgb[..., 1].astype(np.float32)
-        b_s = aligned_rgb[..., 2].astype(np.float32)
-        is_veg = (2.0 * g_s - r_s - b_s) > 18.0
+        is_veg = np.stack([foliage_mask(im) for im in aligned_rgb])
         has_non_veg = np.any((aligned_w > 0) & (~is_veg), axis=0)
         aligned_w = np.where(is_veg & has_non_veg[None, :, :], aligned_w * 0.05, aligned_w)
 
@@ -500,6 +497,7 @@ def _compute_wall_cue_maps(
     directly by semantic opening probabilities (preventing dark brick, staircases,
     and tree gaps from being mistaken for windows).
     """
+    visible_mask = visible_mask & ~foliage_mask(fused_rgb, sem)
     bg_rgb, global_wall = _estimate_local_wall_background(fused_rgb, visible_mask, wall_width_m)
     raw_gray = cv2.cvtColor(fused_rgb.astype(np.uint8), cv2.COLOR_RGB2GRAY).astype(np.float32)
     # Improvement 11: Gentle CLAHE on deeply shadowed north facades so LSD & edge snapping stay crisp.
@@ -2230,7 +2228,7 @@ def _build_facade_pieces_v2(
     # Exclude excess-green foliage bleed, sky blowout, & deep cast-shadow pixels when sampling wall tones.
     r_ch, g_ch, b_ch = fused_rgb[:, :, 0], fused_rgb[:, :, 1], fused_rgb[:, :, 2]
     lum_ch = (r_ch + g_ch + b_ch) / 3.0
-    non_foliage = (2.0 * g_ch - r_ch - b_ch < 16.0) & (lum_ch >= 52.0) & (lum_ch <= 238.0)
+    non_foliage = ~foliage_mask(fused_rgb) & (lum_ch >= 52.0) & (lum_ch <= 238.0)
     clean_wall_vis = wall_vis & non_foliage
 
     for (top, bot), f_rgb in zip(zip(floor_bounds, floor_bounds[1:]), floor_colors):
@@ -2775,7 +2773,7 @@ def reconstruct_building_facades_v2(
                       max(0, int(op.x0)) : min(cols, int(op.x1))] = False
         r_c, g_c, b_c = fused_rgb[:, :, 0], fused_rgb[:, :, 1], fused_rgb[:, :, 2]
         lum_c = (r_c + g_c + b_c) / 3.0
-        clean_wall = wall_only & (2.0 * g_c - r_c - b_c < 16.0) & (lum_c >= 55.0) & (lum_c <= 238.0)
+        clean_wall = wall_only & ~foliage_mask(fused_rgb, sem) & (lum_c >= 55.0) & (lum_c <= 238.0)
         if sem is not None:
             sem_wall = clean_wall & (sem.wall_prob >= 0.45) & (sem.opening_prob < 0.25)
             if int(sem_wall.sum()) >= 48:
@@ -2872,14 +2870,10 @@ def reconstruct_building_facades_v2(
         is_dark_or_warm_wall = (float(baseline.mean()) < 168.0) or (float(baseline[0] - baseline[2]) >= 18.0)
         if not use_irregular and wall_levels >= 4 and facade.length >= 6.0 and len(all_openings) >= 4:
             edge_w_px = max(3, int(round(0.65 * cols / max(facade.length, 1.0))))
-            edge_m = vis_mask.copy()
+            edge_m = vis_mask & ~foliage_mask(fused_rgb, sem)
             edge_m[:, edge_w_px : max(edge_w_px, cols - edge_w_px)] = False
             if int(edge_m.sum()) >= 24:
                 e_px = fused_rgb[edge_m]
-                # Exclude green foliage bleed on corners
-                e_non_fol = (2.0 * e_px[:, 1] - e_px[:, 0] - e_px[:, 2]) < 15.0
-                if int(e_non_fol.sum()) >= 16:
-                    e_px = e_px[e_non_fol]
                 # Check if corners have vivid chromatic cladding (like Asnom's blue metal corners!).
                 blue_c = (e_px[:, 2] - e_px[:, 0] >= 18.0) & (e_px.mean(axis=1) <= 170.0)
                 if float(blue_c.mean()) >= 0.24:

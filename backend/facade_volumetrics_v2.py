@@ -26,6 +26,7 @@ import threading
 import cv2
 import numpy as np
 
+from .facade_semantics import foliage_mask
 from .facade_depth import measure_bay_depths
 from .models import FacadeReliefSection
 
@@ -244,7 +245,7 @@ def estimate_volumetric_relief_v2(
 
     # Exclude obvious foliage & sky background when analyzing wall depth so trees don't masquerade as risalits!
     r_c, g_c, b_c = fused_rgb[:, :, 0], fused_rgb[:, :, 1], fused_rgb[:, :, 2]
-    non_foliage = (2.0 * g_c - r_c - b_c) < 16.0
+    non_foliage = ~foliage_mask(fused_rgb, sem)
     struct_mask = vis_mask & non_foliage
     if sem is not None:
         struct_mask = struct_mask & (sem.bg_prob < 0.45)

@@ -291,3 +291,16 @@ def refine_opening_boxes_sam2(
 ) -> list[tuple[int, int, int, int]]:
     """Snap coarse semantic boxes to exact SAM 2.1 object boundaries."""
     return _sam_refiner.refine_boxes(rgb, boxes_xyxy)
+
+
+def foliage_mask(rgb, sem=None):
+    """Separate green paint from textured leaves on a rectified image."""
+    r, g, b = np.moveaxis(rgb.astype(np.float32), -1, 0)
+    y = (r + 2*g + b) / 4
+    residual = y - cv2.GaussianBlur(y, (5, 5), 1.2)
+    rough = cv2.blur(residual**2, (7, 7)) - cv2.blur(residual, (7, 7))**2 >= 18**2
+    reject = rough | ((g-r >= 24) & (g-b >= 30))
+    if sem is not None:
+        reject |= sem.bg_prob >= .35
+        reject &= rough | (sem.wall_prob < .35)
+    return (2*g-r-b >= 16) & reject
