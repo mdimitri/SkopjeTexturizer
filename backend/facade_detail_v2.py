@@ -225,9 +225,122 @@ def tighten_openings(openings, sem, shape):
     return changed
 
 
+PRUNE_EVIDENCE = 0.05   # mean window/door/balcony probability under which a box has no glazing evidence
+PRUNE_WALL = 0.75       # mean wall probability above which the box area is plain wall
+PRUNE_VISIBLE = 0.60    # share of the box that must be seen by at least one camera
+PRUNE_COLOR = 24.0      # max RGB distance between the box mean and the plain wall colour
+PRUNE_TEXTURE = 16.0    # max grey-level spread inside the box (a window has frame/glass contrast)
+
+
+def prune_unsupported(openings, weights, shape, sem, rgb=None):
+    """Drop Window boxes that sit on visible, plain wall: negative evidence beats lattice completion.
+
+    A box is removed only when it is well observed, the segmentation finds no glazing in it and finds
+    wall instead. Hidden or occluded boxes are never touched here, so context fill still works.
+    """
+    if sem is None or weights is None or len(openings) == 0:
+        return 0
+    h, w = shape
+    seen = weights.sum(axis=0) > 0
+    glaze = sem.window_prob + sem.door_prob + sem.balcony_prob
+    wall_rgb = gray = None
+    if rgb is not None:
+        sure = (sem.wall_prob > 0.85) & seen
+        if int(sure.sum()) > 200:
+            wall_rgb = np.median(rgb[sure].astype(np.float32), axis=0)
+            gray = cv2.cvtColor(np.clip(rgb, 0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY).astype(np.float32)
+    keep = []
+    for op in openings:
+        if op.kind == "Window":
+            x0, x1 = max(0, int(op.x0)), min(w, int(np.ceil(op.x1)))
+            y0, y1 = max(0, int(op.y0)), min(h, int(np.ceil(op.y1)))
+            if x1 - x0 >= 4 and y1 - y0 >= 4:
+                if (seen[y0:y1, x0:x1].mean() >= PRUNE_VISIBLE and glaze[y0:y1, x0:x1].mean() < PRUNE_EVIDENCE
+                        and sem.wall_prob[y0:y1, x0:x1].mean() > PRUNE_WALL):
+                    if wall_rgb is None:
+                        continue
+                    box = rgb[y0:y1, x0:x1].astype(np.float32)
+                    vis = seen[y0:y1, x0:x1]
+                    if (np.linalg.norm(box[vis].mean(axis=0) - wall_rgb) < PRUNE_COLOR
+                            and float(gray[y0:y1, x0:x1][vis].std()) < PRUNE_TEXTURE):
+                        continue
+        keep.append(op)
+    removed = len(openings) - len(keep)
+    openings[:] = keep
+    return removed
+
+
+DEDUP_OVERLAP = 0.45   # share of the smaller opening covered by another one before one is dropped
+
+
+def dedupe_openings(openings):
+    """Drop an opening that mostly lies on top of a better-supported one (observed, then confident, then larger)."""
+    order = sorted(range(len(openings)), key=lambda i: (
+        not openings[i].observed, -float(getattr(openings[i], "confidence", 0.0) or 0.0),
+        -(openings[i].x1 - openings[i].x0) * (openings[i].y1 - openings[i].y0)))
+    kept = []
+    drop = set()
+    for i in order:
+        a = openings[i]
+        dup = False
+        for j in kept:
+            b = openings[j]
+            ix = min(a.x1, b.x1) - max(a.x0, b.x0)
+            iy = min(a.y1, b.y1) - max(a.y0, b.y0)
+            if ix <= 0 or iy <= 0:
+                continue
+            small = min((a.x1 - a.x0) * (a.y1 - a.y0), (b.x1 - b.x0) * (b.y1 - b.y0))
+            if small > 0 and ix * iy / small > DEDUP_OVERLAP:
+                dup = True
+                break
+        if dup:
+            drop.add(i)
+        else:
+            kept.append(i)
+    if drop:
+        openings[:] = [o for k, o in enumerate(openings) if k not in drop]
+    return len(drop)
+
+
+COLUMN_TOL_M = 0.35   # openings whose centres lie within this distance share one vertical axis
+
+
+def align_columns(openings, shape, length):
+    """Give stacked openings of one column a common centre line (storeys stack on one axis).
+
+    Per-box edge snapping on a sharper canvas lets stacked windows drift sideways by a few
+    centimetres; the median centre of the column is the structural truth, widths stay untouched.
+    """
+    h, w = shape
+    px_m = w / max(length, 1.0)
+    tol = COLUMN_TOL_M * px_m
+    ops = sorted((o for o in openings if o.kind in ("Window", "Balcony")), key=lambda o: (o.x0 + o.x1) / 2)
+    cols = []
+    for o in ops:
+        c = (o.x0 + o.x1) / 2
+        if cols and abs(c - float(np.mean([(q.x0 + q.x1) / 2 for q in cols[-1]]))) < tol:
+            cols[-1].append(o)
+        else:
+            cols.append([o])
+    moved = 0
+    for col in cols:
+        if len(col) < 2:
+            continue
+        med = float(np.median([(q.x0 + q.x1) / 2 for q in col]))
+        for q in col:
+            shift = med - (q.x0 + q.x1) / 2
+            if abs(shift) > 1e-6:
+                q.x0 += shift
+                q.x1 += shift
+                moved += 1
+    return moved
+
+
 def refine(openings,face,cams,weights,shape,height,sem,offset_at):
     h,w = shape
     import os
+    if os.environ.get("V2_PRUNE","1") == "1":
+        prune_unsupported(openings, weights, shape, sem, rgb=getattr(sem, "fused_rgb", None))
     if os.environ.get("V2_TIGHTEN","1") == "1":
         tighten_openings(openings, sem, shape)
     # First run DP (Viterbi) per-floor style solver along every vertical structural stack!

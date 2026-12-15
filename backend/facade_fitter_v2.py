@@ -56,6 +56,10 @@ from .models import (
 
 # Physical target sampling resolution in rectified wall coordinates (px / meter).
 TARGET_PX_PER_M = 10.0
+HIRES = os.environ.get("V2_HIRES", "1") == "1"
+MAX_PX_PER_M = 20.0        # ceiling for the adaptive wall canvas
+SRC_TRUST = 0.75           # canvas resolution as a share of the best view's own pixels per metre
+SHARP_POWER = 2.0          # how strongly the sharpest view dominates the fusion where views overlap
 
 
 @dataclass
@@ -245,6 +249,57 @@ def _estimate_shift_uv(
     return best_dx, best_dy
 
 
+def _source_px_per_m(facade, views, height):
+    """Pixels per metre the best nearby camera really delivers on this wall (1 m probe grid)."""
+    from .facade_reconstructor import _front_views, _wall_points
+    from .geometry import project_points
+    rows, cols = max(3, int(round(height))), max(3, int(round(facade.length)))
+    pts = _wall_points(facade, height, (rows, cols))
+    best = 0.0
+    for view, inc in _front_views(facade, views):
+        if inc < 0.3:
+            continue
+        uv, dep = project_points(pts.reshape(-1, 3), view.params)
+        x, y = uv.T.astype(np.float32).reshape(2, rows, cols)
+        ok = ((dep.reshape(rows, cols) > 0.5) & (x >= 1) & (y >= 1)
+              & (x < view.params["width"] - 2) & (y < view.params["height"] - 2))
+        if int(ok.sum()) < 12:
+            continue
+        xr, xc = np.gradient(x)
+        yr, yc = np.gradient(y)
+        area = np.abs(xc * yr - xr * yc)[ok]
+        area = area[np.isfinite(area)]
+        if area.size >= 12:
+            best = max(best, float(np.sqrt(np.median(area))))
+    return best
+
+
+def _canvas_px_per_m(facade, views, height):
+    if not HIRES:
+        return TARGET_PX_PER_M
+    src = _source_px_per_m(facade, views, height)
+    return float(np.clip(SRC_TRUST * src, TARGET_PX_PER_M, MAX_PX_PER_M))
+
+
+def _sharpness_boost(rgb_stack, weight_stack, sigma=5.0):
+    """Let the locally sharpest view dominate where several views overlap (v2 only)."""
+    n = rgb_stack.shape[0]
+    if n < 2 or not HIRES:
+        return weight_stack
+    energy = np.zeros(weight_stack.shape, dtype=np.float32)
+    for i in range(n):
+        g = cv2.cvtColor(rgb_stack[i], cv2.COLOR_RGB2GRAY).astype(np.float32)
+        lap = cv2.Laplacian(cv2.GaussianBlur(g, (0, 0), 0.8), cv2.CV_32F)
+        energy[i] = cv2.GaussianBlur(lap * lap, (0, 0), sigma)
+    valid = weight_stack > 0
+    energy = np.where(valid, energy, 0.0)
+    top = energy.max(axis=0)
+    rel = np.where(top[None] > 1e-3, energy / np.maximum(top[None], 1e-3), 1.0)
+    overlap = valid.sum(axis=0) >= 2
+    boost = np.where(overlap[None], np.clip(rel, 0.04, 1.0) ** SHARP_POWER, 1.0)
+    return weight_stack * boost.astype(np.float32)
+
+
 def _align_and_fuse_views(
     rgb_stack: np.ndarray,
     weight_stack: np.ndarray,
@@ -302,6 +357,7 @@ def _align_and_fuse_views(
             aligned_rgb[i] = np.clip(np.rint(adj), 0, 255).astype(np.uint8)
 
         aligned_w = tune_camera_weights(aligned_rgb, aligned_w)
+        aligned_w = _sharpness_boost(aligned_rgb, aligned_w)
 
         # Improvement 10: Down-weight unmasked excess-green foliage pixels in any camera
         # when another camera sees clean non-green wall at the same (u, v) pixel.
@@ -2388,6 +2444,7 @@ def _transfer_unobserved_facades(
 ) -> int:
     """Mirror/copy high-confidence layouts onto hidden or heavily tree-occluded walls."""
     transferred = 0
+    replaced: set[int] = set()   # faces whose layout was just replaced by a donor/tiled layout
     observed_faces = [
         f for f in building.facades
         if f.index in wall_fits and len([o for o in wall_fits[f.index].openings if o.observed]) >= 2
@@ -2457,6 +2514,8 @@ def _transfer_unobserved_facades(
                         frame_rgb=op.frame_rgb.copy(), observed=False, confidence=0.28,
                         parapet_rgb=op.parapet_rgb.copy() if op.parapet_rgb is not None else None,
                     ))
+            from .facade_detail_v2 import dedupe_openings
+            dedupe_openings(tiled)
             if tiled:
                 building.facade_elements = [
                     e for e in building.facade_elements
@@ -2472,6 +2531,7 @@ def _transfer_unobserved_facades(
                     building.facade_elements.extend(elems)
                     seq += len(elems)
                 transferred += len(tiled)
+                replaced.add(target.index)
             continue
 
         if donor is None:
@@ -2507,6 +2567,8 @@ def _transfer_unobserved_facades(
                 parapet_rgb=op.parapet_rgb.copy() if op.parapet_rgb is not None else None,
             ))
 
+        from .facade_detail_v2 import dedupe_openings
+        dedupe_openings(cloned_ops)
         wall_col = consensus_wall if consensus_wall is not None else d_fit.baseline_rgb
         target.main_color_rgb = _clamp_color(wall_col)
         target.floor_edges_v = list(donor.floor_edges_v)
@@ -2537,6 +2599,7 @@ def _transfer_unobserved_facades(
             building.facade_elements.extend(elems)
             seq += len(elems)
         transferred += len(cloned_ops)
+        replaced.add(target.index)
 
     # Partial cross-face missing-bay rescue on 4-sided symmetric towers/blocks:
     # If an observed face (for example an oblique face) has far fewer bays (< 65%) than its parallel
@@ -2544,7 +2607,7 @@ def _transfer_unobserved_facades(
     # missing bays from the fuller opposite face!
     for target in building.facades:
         t_fit = wall_fits.get(target.index)
-        if not t_fit or target.length < 6.0 or len(t_fit.bays) == 0:
+        if target.index in replaced or not t_fit or target.length < 6.0 or len(t_fit.bays) == 0:
             continue
         th, tw = t_fit.shape
         t_px_x = tw / max(target.length, 0.5)
@@ -2667,9 +2730,11 @@ def reconstruct_building_facades_v2(
     coarse_layouts = []
     for facade in result.facades:
         # High-resolution adaptive horizontal canvas (up to 640px on ultra-long 100m+ urban slabs).
-        max_cols = 640 if facade.length >= 45.0 else 440
-        cols = int(np.clip(round(facade.length * TARGET_PX_PER_M), 96, max_cols))
-        rows = int(np.clip(round(height * TARGET_PX_PER_M), 96, 420))
+        ppm = _canvas_px_per_m(facade, views, height)
+        scale_up = ppm / TARGET_PX_PER_M
+        max_cols = int((640 if facade.length >= 45.0 else 440) * scale_up)
+        cols = int(np.clip(round(facade.length * ppm), 96, max_cols))
+        rows = int(np.clip(round(height * ppm), 96, int(420 * scale_up)))
         shape = (rows, cols)
         aspect = max(0.25, min(4.0, facade.length / height))
         c_shape = (max(80, min(192, base_levels * 8)), max(48, min(180, round(120 * aspect))))
@@ -2946,7 +3011,11 @@ def reconstruct_building_facades_v2(
 
         from .facade_detail_v2 import extract_terraces_and_voids, material, refine
         facade.pieces = []
+        sem.fused_rgb = fused_rgb
         refine(all_openings, facade, cams, w_plane, shape, height, sem, _surface_offset_at)
+        from .facade_detail_v2 import align_columns, dedupe_openings
+        dedupe_openings(all_openings)
+        align_columns(all_openings, shape, facade.length)
         f_terraces, f_voids = extract_terraces_and_voids(all_openings, facade, shape, height, _surface_offset_at)
         result.v2_terraces.extend(f_terraces)
         result.v2_voids.extend(f_voids)
