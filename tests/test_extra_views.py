@@ -68,7 +68,7 @@ class ExtraViewsTest(unittest.TestCase):
             patch.object(extra_views, "PLAN_ROOT", Path(tmp)),
             patch.object(region_captures, "PLAN_ROOT", Path(tmp)),
         ):
-            plan = build_capture_plan(list(self.state.buildings.values()), self.state.projection, 1)
+            plan = build_capture_plan(list(self.state.buildings.values()), self.state.projection, 1, cover_all_sides=True)
             path = Path(tmp) / "test.json"
             path.write_text(json.dumps(plan))
             self.state.meta["capture_plan_path"] = str(path)

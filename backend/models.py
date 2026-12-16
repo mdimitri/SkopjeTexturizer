@@ -239,6 +239,7 @@ class CapturePlanRequest(BaseModel):
     views_per_building: int = Field(default=4, ge=1, le=40)
     building_sample_probability: float = Field(default=1.0, ge=0.01, le=1.0)
     density_by_footprint_area: bool = False
+    cover_all_sides: bool = False
     capture_resolution: Literal["720x1280", "1080x1920", "1280x720", "1920x1080"] = "720x1280"
 
 
@@ -253,6 +254,7 @@ class PipelineRunRequest(BaseModel):
     views_per_building: Optional[int] = Field(default=None, ge=1, le=40)
     building_sample_probability: Optional[float] = Field(default=None, ge=0.01, le=1.0)
     density_by_footprint_area: Optional[bool] = None
+    cover_all_sides: Optional[bool] = None
     capture_resolution: Literal["720x1280", "1080x1920", "1280x720", "1920x1080"] = "720x1280"
     capture_workers: int = Field(default=1, ge=1, le=12, strict=True)
     capture_random_order: bool = True

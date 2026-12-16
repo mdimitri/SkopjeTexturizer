@@ -361,7 +361,7 @@ html, body {
 .dataset-bar #input-capture-pause-min,
 .dataset-bar #input-capture-pause-max { width: 54px; }
 .dataset-bar #input-building-sample-probability { width: 56px; }
-.dataset-bar #chk-density-by-footprint { width: auto; height: auto; margin: 0; }
+.dataset-bar #chk-density-by-footprint, .dataset-bar #chk-cover-all-sides, .dataset-bar #chk-capture-random-order { width: auto; height: auto; margin: 0; }
 .dataset-bar #select-capture-resolution { flex: none; width: 108px; min-width: 0; height: 32px; padding: 0 4px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--ink); background: var(--bg-subtle); font-family: var(--font-mono); font-size: 11px; }
 
 .hud-toggle {

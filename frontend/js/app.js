@@ -251,6 +251,7 @@ async function refreshOsmForActiveRegion() {
 const captureCountInput = document.getElementById("input-captures-per-building");
 const buildingSampleProbabilityInput = document.getElementById("input-building-sample-probability");
 const densityByFootprintInput = document.getElementById("chk-density-by-footprint");
+const coverAllSidesInput = document.getElementById("chk-cover-all-sides");
 const captureResolutionSelect = document.getElementById("select-capture-resolution");
 buildingSampleProbabilityInput.value = localStorage.getItem("skopje.buildingSampleProbability") || "1";
 densityByFootprintInput.checked = localStorage.getItem("skopje.densityByFootprintArea") === "true";
@@ -260,6 +261,10 @@ buildingSampleProbabilityInput.addEventListener("change", () => {
   if (buildingSampleProbabilityInput.validity.valid) {
     localStorage.setItem("skopje.buildingSampleProbability", buildingSampleProbabilityInput.value);
   }
+});
+coverAllSidesInput.checked = localStorage.getItem("skopje.coverAllSides") === "true";
+coverAllSidesInput.addEventListener("change", () => {
+  localStorage.setItem("skopje.coverAllSides", String(coverAllSidesInput.checked));
 });
 densityByFootprintInput.addEventListener("change", () => {
   localStorage.setItem("skopje.densityByFootprintArea", String(densityByFootprintInput.checked));
@@ -300,6 +305,7 @@ function captureSamplingConfig() {
   return {
     building_sample_probability: buildingSampleProbabilityInput.valueAsNumber,
     density_by_footprint_area: densityByFootprintInput.checked,
+    cover_all_sides: coverAllSidesInput.checked,
     capture_resolution: captureResolutionSelect.value,
   };
 }
@@ -859,6 +865,7 @@ function renderJobStatus(job) {
   captureCountInput.disabled = !canCapture;
   buildingSampleProbabilityInput.disabled = !canCapture;
   densityByFootprintInput.disabled = !canCapture;
+  coverAllSidesInput.disabled = !canCapture;
   captureResolutionSelect.disabled = !canCapture;
   captureWorkers.disabled = !canCapture;
   captureRandomOrder.disabled = !canCapture;
@@ -944,6 +951,7 @@ function getPipelineConfig(overrideBuildingIds = null, overrideStages = null) {
     views_per_building: stages.includes("capture") ? captureCountInput.valueAsNumber : null,
     building_sample_probability: stages.includes("capture") ? buildingSampleProbabilityInput.valueAsNumber : null,
     density_by_footprint_area: stages.includes("capture") ? densityByFootprintInput.checked : null,
+    cover_all_sides: stages.includes("capture") ? coverAllSidesInput.checked : null,
     ...(stages.includes("capture") ? captureTimingConfig() : {}),
   };
 }
@@ -1583,6 +1591,7 @@ function onFullHydrate(fitCamera = false) {
   captureCountInput.disabled = !canCapture;
   buildingSampleProbabilityInput.disabled = !canCapture;
   densityByFootprintInput.disabled = !canCapture;
+  coverAllSidesInput.disabled = !canCapture;
   captureResolutionSelect.disabled = !canCapture;
   document.getElementById("chk-stage-capture").disabled = !canCapture;
   if (state.meta?.building_sample_probability != null) {
@@ -1591,6 +1600,7 @@ function onFullHydrate(fitCamera = false) {
   if (state.meta?.density_by_footprint_area != null) {
     densityByFootprintInput.checked = state.meta.density_by_footprint_area;
   }
+  if (state.meta?.cover_all_sides != null) coverAllSidesInput.checked = state.meta.cover_all_sides;
   if (state.meta?.capture_resolution) captureResolutionSelect.value = state.meta.capture_resolution;
   viewer3d.rebuildAll();
   refreshGround();

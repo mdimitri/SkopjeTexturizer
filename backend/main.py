@@ -250,6 +250,7 @@ async def api_region_capture_plan(req: CapturePlanRequest) -> Dict[str, Any]:
         "buildings_sampled": plan.get("buildings_sampled", len(workspace.buildings)),
         "building_sample_probability": plan.get("building_sample_probability", 1.0),
         "density_by_footprint_area": plan.get("density_by_footprint_area", False),
+        "cover_all_sides": plan.get("cover_all_sides", False),
         "capture_resolution": plan.get("capture_resolution", "720x1280"),
         "views_per_building": plan["views_per_building"],
         "plan_path": str(plan_path),

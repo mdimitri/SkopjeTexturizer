@@ -61,11 +61,47 @@ class CapturePlanTest(unittest.TestCase):
         )
         self.assertGreater(len(denser["points"]), len(standard["points"]))
 
+    @staticmethod
+    def _block(bid, x0, z0, x1, z1, *extra):
+        footprint = [[x0, z0], *extra, [x1, z0], [x1, z1], [x0, z1]]
+        return BuildingPrism(id=bid, footprint_latlon=[], footprint_local=footprint,
+                             centroid_local=[(x0 + x1) / 2, (z0 + z1) / 2], facades=build_facades(footprint))
+
+    def test_captures_per_building_is_exact_and_fills_longest_sections_first(self):
+        projection = LocalProjection(41.98, 21.48)
+        # The 24 m wall is drawn as two 12 m edges, shorter than the 14 m side walls when counted alone.
+        building = self._block("b", 0, 0, 24, 14, [12, 0])
+        for count in (1, 2, 3, 4, 9):
+            points = build_capture_plan([building], projection, count)["points"]
+            self.assertEqual(len(points), count)
+        self.assertEqual([round(p["facade_width_m"]) for p in points[:4]], [24, 24, 14, 14])
+        self.assertTrue(all(p["viewpoint"] == 0 for p in points[:4]))
+        self.assertTrue(all(p["viewpoint"] > 0 for p in points[4:]))
+
+    def test_camera_avoids_walls_covered_by_a_neighbour(self):
+        projection = LocalProjection(41.98, 21.48)
+        building = self._block("b", 0, 0, 24, 10)
+        # Neighbours cover one long wall completely and 14 m of the other, leaving 10 m at its end.
+        scene = [building, self._block("n1", 0, -10, 24, 0), self._block("n2", 0, 10, 14, 20)]
+        point = next(p for p in build_capture_plan(scene, projection, 1)["points"] if p["osm_building_id"] == "b")
+        x, z = projection.to_local(point["facade_mid"]["lat"], point["facade_mid"]["lon"])
+        self.assertTrue(x < 0.1 or x > 14, (x, z))
+        self.assertGreater(z, 0.1)
+        self.assertLess(point["facade_width_m"], 10.1)
+
+    def test_sampled_buildings_each_get_exactly_one_camera(self):
+        scene = [self._block(f"b{i}", i * 60, 0, i * 60 + 20, 12) for i in range(80)]
+        plan = build_capture_plan(scene, LocalProjection(41.98, 21.48), 1, 0.5, False, 7)
+        ids = [p["osm_building_id"] for p in plan["points"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(len(ids), plan["buildings_sampled"])
+        self.assertTrue(20 < len(ids) < 60)
+
     def test_multi_faceted_building_covers_every_face_over_15_metres(self):
         footprint = [[0, 0], [26, 0], [26, 15], [18, 15], [18, 32], [0, 32]]
         building = BuildingPrism(id="osm_notched", footprint_latlon=[], footprint_local=footprint,
                                  centroid_local=[13, 16], facades=build_facades(footprint))
-        plan = build_capture_plan([building], LocalProjection(41.98, 21.48), 1)
+        plan = build_capture_plan([building], LocalProjection(41.98, 21.48), 1, cover_all_sides=True)
         planned = [(p["facade_index"], p["facade_span_index"]) for p in plan["points"]]
         self.assertCountEqual(planned, [(0, 0), (3, 0), (4, 0), (5, 0), (5, 1)])
 
@@ -73,7 +109,7 @@ class CapturePlanTest(unittest.TestCase):
         footprint = [[0, 0], [10, 0], [26, 0], [26, 20], [0, 20], [0, 10]]
         building = BuildingPrism(id="osm_straight", footprint_latlon=[], footprint_local=footprint,
                                  centroid_local=[13, 10], facades=build_facades(footprint))
-        plan = build_capture_plan([building], LocalProjection(41.98, 21.48), 1)
+        plan = build_capture_plan([building], LocalProjection(41.98, 21.48), 1, cover_all_sides=True)
         # 4 distinct straight sides must each receive 1 camera (not 6 from collinear split vertices).
         self.assertEqual(len(plan["points"]), 4)
         self.assertEqual(len({p["facade_index"] for p in plan["points"]}), 4)
@@ -84,7 +120,7 @@ class CapturePlanTest(unittest.TestCase):
             footprint = [[0, 0], [length, 0], [length, 8], [0, 8]]
             building = BuildingPrism(id="osm_wide", footprint_latlon=[], footprint_local=footprint,
                                      centroid_local=[length / 2, 4], facades=build_facades(footprint))
-            plan = build_capture_plan([building], projection, 1)
+            plan = build_capture_plan([building], projection, 1, cover_all_sides=True)
             # First 4 cameras must cover all 4 distinct sides BEFORE extra spans on longer walls.
             first_four_sides = [p["facade_index"] for p in plan["points"][:4]]
             self.assertEqual(len(set(first_four_sides)), 4)
@@ -110,11 +146,11 @@ class CapturePlanTest(unittest.TestCase):
             path.write_text(json.dumps({"views_per_building": 1, "points": [legacy]}), encoding="utf-8")
             state.meta["capture_plan_path"] = str(path)
             with patch.object(region_captures, "PLAN_ROOT", path.parent):
-                _, plan = region_captures.configure_capture_plan(state, 1)
+                _, plan = region_captures.configure_capture_plan(state, 1, cover_all_sides=True)
                 self.assertEqual(plan["points"][0], dict(legacy, in_capture_limit=False))
                 self.assertEqual(sum(p["in_capture_limit"] for p in plan["points"]), 8)
                 self.assertEqual(len({p["idx"] for p in plan["points"]}), 9)
-                _, reopened = region_captures.configure_capture_plan(state, 1)
+                _, reopened = region_captures.configure_capture_plan(state, 1, cover_all_sides=True)
                 self.assertEqual(plan, reopened)
 
     def test_resize_keeps_point_ids_and_fills_additional_views_of_a_small_building(self):
@@ -137,8 +173,13 @@ class CapturePlanTest(unittest.TestCase):
                 self.assertEqual(len(expanded["points"]), 9)
                 self.assertEqual(len({(p["lat"], p["lon"]) for p in expanded["points"]}), 9)
                 _, reduced = region_captures.configure_capture_plan(state, 2)
-                # Reducing below 4 still preserves 1 camera on each of the 4 sides.
-                self.assertEqual(sum(p["in_capture_limit"] for p in reduced["points"]), 4)
+                self.assertEqual(sum(p["in_capture_limit"] for p in reduced["points"]), 2)
+                # Uncaptured leftovers stay in the file but are not shown as cameras.
+                shown = region_captures.load_plan_cameras(path, reduced, state.projection, [building])
+                self.assertEqual(len(shown), 2)
+                _, all_sides = region_captures.configure_capture_plan(state, 2, cover_all_sides=True)
+                self.assertEqual(sum(p["in_capture_limit"] for p in all_sides["points"]), 4)
+                region_captures.configure_capture_plan(state, 2, cover_all_sides=False)
                 _, restored = region_captures.configure_capture_plan(state, 9)
                 self.assertEqual([p["idx"] for p in restored["points"]], list(range(9)))
                 self.assertEqual(sum(p["in_capture_limit"] for p in restored["points"]), 9)

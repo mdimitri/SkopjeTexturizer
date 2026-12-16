@@ -242,6 +242,7 @@ class PipelineJobManager:
                     stage, 100.0, count=req.views_per_building,
                     building_sample_probability=req.building_sample_probability,
                     density_by_footprint_area=req.density_by_footprint_area,
+                    cover_all_sides=req.cover_all_sides,
                     capture_resolution=req.capture_resolution,
                 )
                 stage.status = self.status.state = "completed"
@@ -407,6 +408,7 @@ class PipelineJobManager:
                     stage, 0.0, count=req.views_per_building, plan_ref=req.capture_plan_path,
                     building_sample_probability=req.building_sample_probability,
                     density_by_footprint_area=req.density_by_footprint_area,
+                    cover_all_sides=req.cover_all_sides,
                     capture_resolution=req.capture_resolution,
                 )
             except TaskCancelled:

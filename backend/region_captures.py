@@ -30,6 +30,7 @@ def configure_capture_plan(
     building_sample_probability=None,
     density_by_footprint_area=None,
     capture_resolution=None,
+    cover_all_sides=None,
     save=True,
     progress=None,
     cancelled=None,
@@ -46,7 +47,7 @@ def configure_capture_plan(
             buildings, state.projection, count or 4,
             1.0 if building_sample_probability is None else building_sample_probability,
             False if density_by_footprint_area is None else density_by_footprint_area,
-            progress=progress, cancelled=cancelled,
+            progress=progress, cancelled=cancelled, cover_all_sides=bool(cover_all_sides),
         )
         plan["region_bounds"] = bounds
         plan["capture_resolution"] = capture_resolution or "720x1280"
@@ -58,6 +59,7 @@ def configure_capture_plan(
     count = count or plan.get("views_per_building", 4)
     probability = plan.get("building_sample_probability", 1.0) if building_sample_probability is None else building_sample_probability
     area_density = plan.get("density_by_footprint_area", False) if density_by_footprint_area is None else density_by_footprint_area
+    all_sides = plan.get("cover_all_sides", False) if cover_all_sides is None else cover_all_sides
     resolution = capture_resolution or plan.get("capture_resolution", "720x1280")
     sampling_seed = plan.get("sampling_seed")
     if sampling_seed is None:
@@ -66,6 +68,7 @@ def configure_capture_plan(
         count == plan.get("views_per_building")
         and probability == plan.get("building_sample_probability", 1.0)
         and area_density == plan.get("density_by_footprint_area", False)
+        and all_sides == plan.get("cover_all_sides", False)
         and plan.get("layout_version") == CAPTURE_LAYOUT_VERSION
     ):
         if plan.get("capture_resolution", "720x1280") != resolution:
@@ -74,13 +77,18 @@ def configure_capture_plan(
                 write_capture_plan(path, plan)
         return path, plan
 
+    def aim(point):
+        # About one metre: the same wall section keeps its camera, a section that moved gets a new one.
+        target = point.get("facade_mid") or {}
+        return round(target.get("lat", 0), 5), round(target.get("lon", 0), 5)
+
     def request_key(point):
         return (point.get("osm_building_id"), point.get("facade_index"), point.get("viewpoint", 0),
-                point.get("facade_span_count", 1), point.get("facade_span_index", 0))
+                point.get("facade_span_count", 1), point.get("facade_span_index", 0), *aim(point))
 
     desired = build_capture_plan(
         buildings, state.projection, count, probability, area_density, sampling_seed,
-        progress=progress, cancelled=cancelled,
+        progress=progress, cancelled=cancelled, cover_all_sides=all_sides,
     )
     by_key = {request_key(point): point for point in desired["points"]}
     existing = set()
@@ -104,6 +112,7 @@ def configure_capture_plan(
         skipped_facades=desired["skipped_facades"],
         building_sample_probability=probability,
         density_by_footprint_area=area_density,
+        cover_all_sides=all_sides,
         capture_resolution=resolution,
         sampling_seed=sampling_seed,
         buildings_considered=desired["buildings_considered"],
@@ -172,6 +181,9 @@ def load_plan_cameras(path, plan, projection, buildings, previous=None, progress
                     cam.extra.pop("planned")
                     break
 
+        # Left over from earlier settings and never captured. It stays in the plan file to keep numbers stable.
+        if not cam.capture_status and not point.get("in_capture_limit", True):
+            continue
         position_plan_camera(cam, point, projection, restricted_area)
         old = (previous or {}).get(cam_id)
         # A recapture reuses the filename, but its snapped camera can change.
@@ -254,6 +266,7 @@ def bind_capture_plan(state, path, cameras, plan=None, links=None):
     state.meta["views_per_building"] = plan_meta.get("views_per_building", 3)
     state.meta["building_sample_probability"] = plan_meta.get("building_sample_probability", 1.0)
     state.meta["density_by_footprint_area"] = plan_meta.get("density_by_footprint_area", False)
+    state.meta["cover_all_sides"] = plan_meta.get("cover_all_sides", False)
     state.meta["capture_resolution"] = plan_meta.get("capture_resolution", "720x1280")
     if capture_dir.is_dir():
         state.meta["data_dir"] = str(capture_dir)
@@ -279,7 +292,7 @@ def clear_plan_cameras(state, delete_captures=False):
             "capture_plan_path", "capture_dir", "capture_complete",
             "manifest_path", "data_dir", "camera_count", "views_per_building",
             "building_sample_probability", "density_by_footprint_area",
-            "capture_resolution",
+            "capture_resolution", "cover_all_sides",
         )
     }
     state.set_cameras([], state.projection, meta, is_demo=False)

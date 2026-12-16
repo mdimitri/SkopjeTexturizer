@@ -7,8 +7,9 @@ import math
 import secrets
 from datetime import datetime
 from pathlib import Path
-from typing import Callable, Dict, List
-from shapely.geometry import Point, Polygon
+from typing import Callable, Dict, List, Tuple
+from shapely import STRtree
+from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 from .capture_metadata import MAX_CAPTURE_HFOV, MIN_CAPTURE_HFOV
@@ -20,7 +21,8 @@ from .models import BuildingPrism, FacadeInfo
 MAX_FACADE_SPAN_M = 30.0
 MULTIFACETED_MIN_FACE_M = 15.0
 MIN_REQUIRED_SIDES = 4
-CAPTURE_LAYOUT_VERSION = 6
+CAPTURE_LAYOUT_VERSION = 7
+NEIGHBOUR_GAP_M = 0.7
 CAMERA_HEIGHT_M = 2.5
 MIN_CAPTURE_PITCH = 10.0
 MAX_CAPTURE_PITCH = 70.0
@@ -73,6 +75,12 @@ def frame_facade(distance_m: float, width_m: float, height_m: float) -> Dict[str
             "required_fov": round(required, 1)}
 
 
+def _area_multiplier(building: BuildingPrism) -> float:
+    footprint = building.footprint_local
+    area_m2 = Polygon(footprint).area if len(footprint) >= 3 else 0.0
+    return min(4.0, max(1.0, math.sqrt(area_m2 / 250.0)))
+
+
 def _is_multifaceted(facades: List[FacadeInfo]) -> bool:
     """Count corners so extra vertices on a straight wall don't create new sides."""
     corner_threshold = math.cos(math.radians(5))
@@ -111,6 +119,84 @@ def _distinct_side_facades(facades: List[FacadeInfo]) -> List[FacadeInfo]:
     return sides
 
 
+class NeighbourWalls:
+    """Find the parts of a building's walls that no other building stands against."""
+
+    def __init__(self, buildings: List[BuildingPrism]) -> None:
+        self.owners, self.polygons = [], []
+        for building in buildings:
+            if len(building.footprint_local) >= 3:
+                self.owners.append(building.id)
+                self.polygons.append(Polygon(building.footprint_local).buffer(0))
+        self.tree = STRtree(self.polygons)
+
+    def open_parts(self, building_id: str, p0, p1, normal) -> List[Tuple[float, float]]:
+        """Uncovered stretches of the wall p0-p1, as (start, end) metres from p0."""
+        offset = [normal[0] * NEIGHBOUR_GAP_M, normal[1] * NEIGHBOUR_GAP_M]
+        start = Point(p0[0] + offset[0], p0[1] + offset[1])
+        line = LineString([start, (p1[0] + offset[0], p1[1] + offset[1])])
+        near = [self.polygons[i] for i in self.tree.query(line, predicate="intersects") if self.owners[i] != building_id]
+        free = line.difference(unary_union(near)) if near else line
+        parts = []
+        for part in getattr(free, "geoms", [free]):
+            if not part.is_empty:
+                ends = sorted(start.distance(Point(c)) for c in (part.coords[0], part.coords[-1]))
+                parts.append((ends[0], ends[1]))
+        return parts
+
+
+def wall_sections(building: BuildingPrism, neighbours: NeighbourWalls) -> List[Dict]:
+    """Uncovered wall sections of at most MAX_FACADE_SPAN_M, longest first.
+
+    OSM often splits one straight wall into several edges, so those are joined before measuring.
+    """
+    same_wall = math.cos(math.radians(5))
+    walls: List[List[FacadeInfo]] = []
+
+    def continues(wall: List[FacadeInfo], face: FacadeInfo) -> bool:
+        # Compare with the first edge, so a round building does not become one long wall.
+        return (wall[0].normal[0] * face.normal[0] + wall[0].normal[1] * face.normal[1] >= same_wall
+                and math.dist(wall[-1].p1, face.p0) < 0.05)
+
+    for face in building.facades:
+        if walls and continues(walls[-1], face):
+            walls[-1].append(face)
+        else:
+            walls.append([face])
+    if len(walls) > 1 and continues(walls[-1], walls[0][0]):
+        walls[0] = walls.pop() + walls[0]
+
+    def split(use_neighbours: bool) -> List[Dict]:
+        sections = []
+        for wall in walls:
+            p0, p1 = wall[0].p0, wall[-1].p1
+            length = math.dist(p0, p1)
+            if length < 0.5:
+                continue
+            along = ((p1[0] - p0[0]) / length, (p1[1] - p0[1]) / length)
+            normal = (along[1], -along[0])
+            if normal[0] * wall[0].normal[0] + normal[1] * wall[0].normal[1] < 0:
+                normal = (-normal[0], -normal[1])
+            parts = neighbours.open_parts(building.id, p0, p1, normal) if use_neighbours else [(0.0, length)]
+            pieces = []
+            for start, end in parts:
+                count = max(1, math.ceil((end - start) / MAX_FACADE_SPAN_M - 1e-6))
+                width = (end - start) / count
+                pieces += [(start + i * width, width) for i in range(count)]
+            for index, (start, width) in enumerate(pieces):
+                middle = start + width / 2
+                target = (p0[0] + along[0] * middle, p0[1] + along[1] * middle)
+                face = min(wall, key=lambda f: LineString([f.p0, f.p1]).distance(Point(target)))
+                sections.append({"facade": face, "target": target, "normal": normal, "width": width,
+                                 "index": index, "count": len(pieces)})
+        return sorted(sections, key=lambda s: -s["width"])
+
+    sections = split(True)
+    usable = [s for s in sections if s["width"] >= 2.5]
+    # Tiny or fully enclosed buildings still get their longest wall rather than nothing.
+    return usable or sections or split(False)
+
+
 def build_capture_plan(
     buildings: List[BuildingPrism],
     projection: LocalProjection,
@@ -120,13 +206,20 @@ def build_capture_plan(
     sampling_seed: int | None = None,
     progress: Callable[[int, int], None] | None = None,
     cancelled: Callable[[], bool] | None = None,
+    cover_all_sides: bool = False,
 ) -> Dict:
-    """Cover at least one view per side (up to 4) FIRST, then extra spans on longer facades, then extra angles."""
+    """Give every sampled building views_per_building cameras, each on its longest wall section without one.
+
+    Once every section has a camera, further views look at the same sections from other angles.
+    With cover_all_sides the number is a minimum: one view per side (up to 4) comes first, then one per
+    30 m of longer walls, then extra angles.
+    """
     if not 0.01 <= building_sample_probability <= 1.0:
         raise ValueError("Building sample probability must be between 0.01 and 1.0.")
     sampling_seed = secrets.randbits(64) if sampling_seed is None else int(sampling_seed)
     points = []
     excluded_area = camera_clearance_area(buildings)
+    neighbours = None if cover_all_sides else NeighbourWalls(buildings)
     skipped_facades = 0
     sampled_buildings = []
     for building in buildings:
@@ -141,22 +234,29 @@ def build_capture_plan(
         -1.6, 1.6, -2.0, 2.0, -2.4, 2.4, -2.8, 2.8,
     )
 
-    def _try_add(building: BuildingPrism, facade: FacadeInfo, segment: int, segments: int, viewpoint: int) -> bool:
+    def _try_add(building: BuildingPrism, facade: FacadeInfo, segment: int, segments: int, viewpoint: int,
+                 section: Dict | None = None) -> bool:
         nonlocal skipped_facades
         fraction = viewpoint_fractions[viewpoint]
         center = (segment + 0.5) / segments
         mx = facade.p0[0] + center * (facade.p1[0] - facade.p0[0])
         mz = facade.p0[1] + center * (facade.p1[1] - facade.p0[1])
         nx, nz = facade.normal
+        if section:
+            (mx, mz), (nx, nz) = section["target"], section["normal"]
         height = max(2.0, building.height)
-        width = facade.length / segments
+        width = section["width"] if section else facade.length / segments
         preferred = max(10.0, min(60.0, max(height * 0.8, width * 0.7)))
         along = fraction * max(preferred, 12.0)
         offset_x, offset_z = -nz * along, nx * along
         candidates = sorted(range(2, 101), key=lambda value: abs(value - preferred))
-        distance = next((d for d in candidates if not excluded_area.covers(
-            Point(mx + nx * d + offset_x, mz + nz * d + offset_z)
-        )), None)
+
+        def saved_position(d: float) -> Tuple[float, float]:
+            # Check the rounded position that is saved, or a camera on the limit is switched off when loaded.
+            lat, lon = projection.to_latlon(mx + nx * d + offset_x, mz + nz * d + offset_z)
+            return projection.to_local(round(lat, 7), round(lon, 7))
+
+        distance = next((d for d in candidates if not excluded_area.covers(Point(saved_position(d)))), None)
         if distance is None:
             if viewpoint == 0:
                 skipped_facades += 1
@@ -192,6 +292,18 @@ def build_capture_plan(
             raise TaskCancelled()
         if progress:
             progress(done, len(sampled_buildings))
+        if neighbours:
+            target_count = views_per_building
+            if density_by_footprint_area:
+                target_count = min(40, math.ceil(views_per_building * _area_multiplier(building)))
+            sections = wall_sections(building, neighbours)
+            count = 0
+            for viewpoint in range(len(viewpoint_fractions)):
+                for section in sections:
+                    if count >= target_count:
+                        break
+                    count += _try_add(building, section["facade"], section["index"], section["count"], viewpoint, section)
+            continue
         multifaceted = _is_multifaceted(building.facades)
         side_facades = _distinct_side_facades(building.facades)
         if not side_facades:
@@ -210,13 +322,7 @@ def build_capture_plan(
         count = 0
         target_count = views_per_building
         if density_by_footprint_area:
-            footprint = building.footprint_local
-            area_m2 = abs(sum(
-                footprint[i][0] * footprint[(i + 1) % len(footprint)][1] -
-                footprint[(i + 1) % len(footprint)][0] * footprint[i][1]
-                for i in range(len(footprint))
-            )) * 0.5 if len(footprint) >= 3 else 0.0
-            area_multiplier = min(4.0, max(1.0, math.sqrt(max(area_m2, 0.0) / 250.0)))
+            area_multiplier = _area_multiplier(building)
             density_base = max(views_per_building, len(primary_sides))
             target_count = min(40, math.ceil(density_base * area_multiplier))
         placed = set()
@@ -276,6 +382,7 @@ def build_capture_plan(
         "views_per_building": views_per_building,
         "building_sample_probability": building_sample_probability,
         "density_by_footprint_area": density_by_footprint_area,
+        "cover_all_sides": cover_all_sides,
         "sampling_seed": sampling_seed,
         "buildings_considered": len(buildings),
         "buildings_sampled": len(sampled_buildings),
