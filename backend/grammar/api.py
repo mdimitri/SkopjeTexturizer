@@ -25,6 +25,12 @@ from .operations import OPERATIONS
 from .presets import apply_preset
 from .surroundings import catalogue as around, surround
 from .volumes import to_prisms
+from .craft import FINISH, TREATMENTS, DETAILS
+from .skyline import CROWNS, METALS, REFERENCES
+from .massing import PATTERNS
+from .studio import generate
+from .atlas import FINISHES
+from .observations import MOTIFS,SOURCES
 
 router = APIRouter(prefix="/api/grammar", tags=["grammar"])
 SHOWN = {"id", "footprint_local", "fitted_footprint_local", "height", "osm_height", "facades", "facade_elements", "fitted_axes", "centroid_local"}
@@ -90,6 +96,7 @@ def library_json() -> str:
     changes = [{"id": n, "title": titles.get(n, n), "section": n.rsplit(".", 1)[0], **{k: r.get(k) for k in ("on", "scope", "rate", "choice", "excludes", "requires", "needs", "era")},
                 "parts": len(r.get("parts", [])) + (1 if r.get("box") else 0), "colours": sum(r.get("paint", {}).values(), [])} for n, r in rules.items()]
     data = {
+        "motifs":MOTIFS, "studies":SOURCES,"sectionsOfWork":FINISHES,"references":REFERENCES, "patterns":PATTERNS, "crowns":CROWNS, "metals":METALS, "finishes":FINISH, "treatments":TREATMENTS, "details":DETAILS,
         "parts": {n: {k: v for k, v in library.spec(n).items() if k in ("level", "title", "section", "gate", "constraints")} | (
             {"used": used[n]} if n in used else {}) for n in library.types},
         "shapes": shapes, "types": types, "edges": edges, "choices": library.choices, "changes": changes, "implies": catalogue()["implies"],
@@ -141,13 +148,35 @@ def build(name: str, levels: Optional[int] = None, width: Optional[float] = None
 
 
 @router.get("/preview")
-def preview(type: str, levels: Optional[int] = Query(None, ge=1, le=30), width: Optional[float] = Query(None, ge=3, le=140),
+def preview(type: str, levels: Optional[int] = Query(None, ge=1, le=50), width: Optional[float] = Query(None, ge=3, le=140),
             depth: Optional[float] = Query(None, ge=3, le=80), changes: float = Query(0, ge=0, le=4), around: bool = False,
-            seed: int = Query(0, ge=0, le=9999)) -> Response:
-    try:
-        tree, blocks, records = build(type, levels, width, depth, changes, around, seed)
-    except KeyError:
-        raise HTTPException(404, f"No building type {type!r}") from None
+            seed: int = Query(0, ge=0, le=9999), revision:int=Query(0,ge=0,le=9999), mode:str="mixed",
+            intensity:int=Query(2,ge=1,le=5), roof:str="", rise:float=Query(1,ge=.5,le=2),finish:str="graphite",
+            detail:int=Query(0,ge=0,le=4),joinery:str="original",treatment:str="baseline",site:str="baseline",
+            pattern:str="",simplified:bool=False,mix:float=Query(0,ge=0,le=1),density:float=Query(1,ge=0,le=2),
+            coherence:float=Query(.2,ge=0,le=1), secondary:str="",rear:str="",side:str="",construction:str="",
+            front_angle:Optional[float]=Query(None,ge=0,le=360),spacing:float=Query(1,ge=.1,le=3),
+            streets:float=Query(1,ge=.1,le=3),rotation:float=Query(0,ge=0,le=360),stagger:float=Query(0,ge=-20,le=20),
+            height_mix:float=Query(1,ge=0,le=1.5),scatter:float=Query(0,ge=0,le=10),repeat:int=Query(1,ge=1,le=4),
+            angle_mix:float=Query(0,ge=0,le=45),scale_mix:float=Query(0,ge=0,le=.4),
+            motif:str="",study_face:int=Query(-1,ge=-1,le=48),bays:float=Query(1,ge=.5,le=2),relief:float=Query(1,ge=.3,le=2),
+            breadth:float=Query(1,ge=.35,le=1.6),projection:float=Query(1,ge=.2,le=2),
+            annex_height:float=Query(0,ge=0,le=1.5),face_start:int=Query(0,ge=0,le=20),
+            road:float=Query(6,ge=2,le=20),walk:float=Query(1.8,ge=.6,le=5),green:float=Query(.4,ge=0,le=1),
+            street_detail:int=Query(1,ge=0,le=3),tree_spacing:float=Query(8,ge=4,le=16)) -> Response:
+    options = locals().copy()
+    options["name"] = options.pop("type")
+    for value in (type,secondary or type):
+        if value not in recipes() and value not in load_library().presets:
+            raise HTTPException(404, f"No building type {value!r}")
+    for value,allowed in ((mode,("mixed","wing","recess","chamfer","block")),(joinery,FINISH),(construction,["",*FINISHES]),(treatment,TREATMENTS),
+                          (motif,["",*MOTIFS]),(site,TREATMENTS),(finish,METALS),(pattern,["",*PATTERNS]),
+                          (roof,["",*CROWNS,*(n[5:] for n in source()["roofs"])]),
+                          (rear,["",*source()["strips"]]),(side,["",*source()["strips"]])):
+        if value not in allowed:
+            raise HTTPException(422, f"Unknown design option {value!r}")
+    tree,blocks,records = generate(**options)
     buildings = ",".join(b.model_dump_json(include=SHOWN) for b in blocks)
     counts = Counter(r["id"] for r in records)
-    return Response(f'{{"buildings":[{buildings}],"parts":{tree.complexity()},"changes":{json.dumps(counts.most_common())}}}', media_type="application/json")
+    meta = dict(parts=tree.complexity(),changes=counts.most_common(),summary=tree.params)
+    return Response('{"buildings":['+buildings+'],'+json.dumps(meta)[1:],media_type="application/json")

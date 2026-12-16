@@ -32,7 +32,23 @@ Ground = Callable[[float, float], float]   # local x, z -> metres above the foot
 
 @lru_cache(maxsize=1)
 def catalogue() -> Dict[str, Any]:
-    return json.loads((DATA_DIR / "70_surroundings.json").read_text(encoding="utf-8"))["surroundings"]
+    from copy import deepcopy
+    from .atlas import FINISHES
+    base = json.loads((DATA_DIR / "70_surroundings.json").read_text(encoding="utf-8"))["surroundings"]
+    for name,item in list(base.items()):
+        for style,(scale,offset,_) in FINISHES.items():
+            alt=deepcopy(item)
+            alt["section"]=style
+            for b in alt["boxes"]+alt.get("posts",[]):
+                if isinstance(b["d"],(int,float)):
+                    b["d"]*=scale
+                if isinstance(b["o"],(int,float)):
+                    b["o"]+=offset*.5
+                b["c"]=[min(255,round(c*(1+offset*.55))) for c in b["c"]]
+            if alt.get("step"):
+                alt["step"]*=scale
+            base[name+"_"+style]=alt
+    return base
 
 
 @dataclass
@@ -137,7 +153,7 @@ def entrances_of(tree: Node, building: BuildingPrism) -> Tuple[List[Run], List[R
 
 def surround(tree: Node, building: BuildingPrism, library: Library, building_class: Optional[str] = None, seed: int = 0,
              neighbours: Sequence[Any] = (), streets: Sequence[Any] = (), ground: Optional[Ground] = None,
-             density: float = 1.0) -> Tuple[Node, List[Dict[str, Any]]]:
+             density: float = 1.0, section: str = "") -> Tuple[Node, List[Dict[str, Any]]]:
     """A copy of the tree with its surroundings. ``neighbours`` are footprints and ``streets`` lines, both in local metres."""
     from shapely.geometry import LineString, Polygon
     rng = random.Random(f"{seed}/around")
@@ -176,7 +192,7 @@ def surround(tree: Node, building: BuildingPrism, library: Library, building_cla
 
     def chosen(at: str) -> List[str]:
         """Draw items for one kind of place; those that exclude each other share one draw."""
-        names = [n for n, s in catalogue().items() if s["at"] == at and s.get("needs", "") in present | {""}]
+        names = [n for n, s in catalogue().items() if s.get("section","")==section and s["at"] == at and s.get("needs", "") in present | {""}]
         out, groups = [], {}
         for n in names:
             groups.setdefault(catalogue()[n].get("excl", n), []).append(n)

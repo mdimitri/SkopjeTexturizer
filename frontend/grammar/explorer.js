@@ -1,3 +1,4 @@
+import { designer } from "./designer.js";
 import { Stage } from "./stage.js";
 
 const $ = (s) => document.querySelector(s);
@@ -30,6 +31,44 @@ const TABS = {
     groups: () => by(lib.types, (t) => t.group).map(([g, ts]) => [g === "from_v1" ? "Learned from photographed buildings" : capital(g), ts.map((t) => [t.id, `${t.number}. ${t.title}`])]),
     show: showType,
   },
+  districts: {
+    title: "Neighbourhoods",
+    groups: () => by(Object.keys(lib.patterns), k=>lib.patterns[k].fabric)
+      .map(([group,ids])=>[capital(group),ids.map(id=>[id,capital(lib.patterns[id].layout)])]),
+    show: id=>{
+      const item=lib.patterns[id];
+      $("#detail").innerHTML=`<h2>${esc(capital(item.layout))} · ${esc(plain(item.fabric))}</h2>
+        <p>${item.plots} plots per group. Start with the simplified model or build every façade and detail.</p>
+        <button id="quickSite" class="primary">Generate simplified</button> <button id="fullSite">Generate full</button>`;
+      const apply=simple=>{
+        controls.elements.namedItem("pattern").value=id;
+        controls.elements.namedItem("simplified").value=String(simple);
+        $("#district").open=true;
+        returnToModel();
+      };
+      $("#quickSite").onclick=()=>apply(true);
+      $("#fullSite").onclick=()=>apply(false);
+    },
+  },
+  studies: {
+    title: "Photo studies",
+    groups: ()=>[["Façade assemblies",Object.keys(lib.motifs).map(id=>[id,capital(id)])],
+      ["Roof references",Object.keys(lib.references).map(id=>[id,capital(id)])]],
+    show:id=>{
+      const study=lib.motifs[id], link=lib.studies[id]||lib.references[id];
+      $("#detail").innerHTML=`<h2>${esc(capital(id))}</h2>
+        <p>${study ? "M"+study[0]+" · "+esc(study[1]) : "Rooftop assembly inspired by local architectural documentation."}</p>
+        <p><a href="${esc(link)}" target="_blank" rel="noopener">View MARH source ↗</a></p>
+        <p class="soft">This is an adjustable interpretation. Check scale and alignment on your chosen model.</p>
+        <button id="applyStudy" class="primary">Apply to ${esc(types.get(lastType).title)}</button>`;
+      $("#applyStudy").onclick=()=>{
+        controls.elements.namedItem(study?"motif":"roof").value=id;
+        controls.elements.namedItem("simplified").value="false";
+        if(study) controls.elements.namedItem("motif").closest("details").open=true;
+        returnToModel();
+      };
+    },
+  },
   parts: {
     title: "Parts",
     groups: () => by(Object.keys(lib.parts), (p) => p.split(".")[0]).map(([g, ps]) => [capital(g), by(ps, (p) => (p.split(".").length > 2 ? p.split(".")[1] : "")).map(([s, qs]) => [capital(s), qs.map((q) => [q, partName(q)])])]),
@@ -54,6 +93,25 @@ const itemHtml = ([id, name], tab) => `<button ${go(tab, id)}>${esc(name)}</butt
 
 let stage, current = {}, seed = 1, request = 0, timer;
 const controls = $("#controls");
+const parameters = designer(controls,lib,(reroll=false)=>{ if(reroll) seed=(seed+1)%10000; draw(); });
+let active, download, restore, lastType=lib.types[0].id, keepSize=false;
+function returnToModel(){
+  keepSize=true;
+  location.hash="types/"+lastType;
+}
+$("#aerial").onclick=()=>stage?.look(218,66,1);
+$("#street").onclick=()=>stage?.look(215,12,1.1);
+$("#saveDesign").onclick=()=>{
+  localStorage.setItem("grammar.design",JSON.stringify({id:current.id,seed,orient:$("#orient").checked,
+    values:Object.fromEntries([...controls.elements].filter(e=>e.name).map(e=>[e.name,e.type==="checkbox"?e.checked:e.value]))}));
+  $("#stats").textContent="Saved in this browser";
+};
+$("#restoreDesign").onclick=()=>{
+  restore=JSON.parse(localStorage.getItem("grammar.design")||"null");
+  if(!restore){ $("#stats").textContent="No saved design yet"; return; }
+  if(restore.id===current.id) showType(current.id);
+  else location.hash="types/"+restore.id;
+};
 
 function showType(id) {
   const t = types.get(id);
@@ -64,7 +122,19 @@ function showType(id) {
   $("#detail").innerHTML = `<h2>${esc(t.title)}</h2><p class="soft">${t.source === "v1" ? `Learned from ${t.learned_from || "no"} photographed building${t.learned_from === 1 ? "" : "s"}.` : "Written from general knowledge of the type, not measured from photos."}</p>
     <table>${rows.filter((r) => r[1]).map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>
     <h3>Parts it uses</h3>${parts.length ? chips("parts", parts, partName) : "<p class='soft'>Only generic parts.</p>"}<h3>Placed in this view</h3><div id="placed" class="soft">Nothing yet. Raise “Changes by residents” or turn on surroundings.</div>`;
-  usual(t);
+  if(!keepSize || !controls.dataset.ready) usual(t);
+  lastType=id;
+  controls.dataset.ready="true";
+  keepSize=false;
+  if(restore){
+    seed=restore.seed;
+    for(const [name,value] of Object.entries(restore.values)){
+      const e=controls.elements.namedItem(name);
+      if(e) e[e.type==="checkbox"?"checked":"value"]=value;
+    }
+    $("#orient").checked=restore.orient;
+    restore=null;
+  }
   draw();
 }
 const wall = (w) => w && `<code>${esc(w.pattern)}</code>${w.ground ? `<br><small>Ground floor: ${esc(plain(w.ground))}</small>` : ""}${w.crown ? `<br><small>Top: ${esc(plain(w.crown))}</small>` : ""}`;
@@ -76,27 +146,42 @@ function usual(t) {
 }
 function labels() {
   const c = controls;
+  for(const field of controls.querySelectorAll("input[type=range]")) field.nextElementSibling.value=field.value;
   c.levels.nextElementSibling.value = c.levels.value;
   for (const k of ["width", "depth"]) c[k].nextElementSibling.value = `${c[k].value} m`;
   c.changes.nextElementSibling.value = ["none", "few", "typical", "many", "very many"][Math.round(c.changes.value)];
 }
 async function draw() {
+  clearTimeout(timer);
+  if(current.tab!=="types") return;
   labels();
   const mine = ++request, id = current.id, c = controls;
   $("#busy").textContent = "Building…";
-  const query = new URLSearchParams({ type: id, levels: c.levels.value, width: c.width.value, depth: c.depth.value, changes: c.changes.value, around: c.around.checked, seed });
+  const query=parameters();
+  query.set("type",id);
+  query.set("seed",seed);
+  active?.abort();
+  active=new AbortController();
+  $("#download").removeAttribute("href");
   try {
-    const reply = await fetch(`/api/grammar/preview?${query}`);
-    if (!reply.ok) throw new Error(reply.status);
+    const reply = await fetch(`/api/grammar/preview?${query}`, {signal:active.signal});
+    if (!reply.ok) throw new Error((await reply.json().catch(()=>({}))).detail || reply.status);
     const data = await reply.json();
-    if (mine !== request) return;
+    if (mine !== request || current.tab!=="types") return;
+    if(download) URL.revokeObjectURL(download);
+    download=URL.createObjectURL(new Blob([JSON.stringify({parameters:Object.fromEntries(query),...data})],{type:"application/json"}));
+    $("#download").href=download;
+    controls.elements.namedItem("study_face").max=Math.max(...data.buildings.map(b=>b.facades.length-1));
+    $("#stats").textContent=[data.summary.lots+(data.summary.lots===1?" plot":" plots"), data.buildings.length+(data.buildings.length===1?" volume":" volumes"),
+      data.buildings.reduce((n,b)=>n+b.facades.length,0)+" faces", data.summary.exposed_m2+" m² exposed", "Seed "+seed].join(" · ");
     stage ??= new Stage($("#host canvas"));
-    stage.show(data.buildings);
-    stage.look(stageAngle(data.buildings), 22, 1.25);
+    stage.show(data.buildings,data.summary.site,{on:c.sunlight.checked,az:c.sunDirection.value,alt:c.sunHeight.value});
+    stage.look(stageAngle(data.buildings), c.pattern.value ? 43 : 24, c.pattern.value ? .98 : 1.01);
     $("#busy").textContent = "";
     $("#placed").innerHTML = data.changes.length ? data.changes.map(([n, k]) => `${k} × ${esc(changes.get(n)?.title || plain(n.split(".").at(-1)))}`).join(", ") : "Nothing yet. Raise “Changes by residents” or turn on surroundings.";
   } catch (error) {
-    if (mine === request) $("#busy").textContent = "This size could not be built. Try another.";
+    if(error.name==="AbortError") return;
+    if (mine === request) $("#busy").textContent = "Could not build this design. "+error.message;
     console.error(error);
   }
 }
@@ -172,6 +257,10 @@ function open() {
     $("#list").innerHTML = TABS[tab].groups().map((g) => groupHtml(g, tab)).join("");
     $("#tabs").innerHTML = Object.entries(TABS).map(([k, t]) => `<button data-go="${k}/" aria-current="${k === tab}">${t.title}</button>`).join("");
   }
+  if(tab!=="types"){
+    active?.abort();
+    clearTimeout(timer);
+  }
   current = { tab, id };
   $("#stage").hidden = tab !== "types";
   $("#list").querySelectorAll("button").forEach((b) => {
@@ -188,9 +277,9 @@ $("#search").oninput = (e) => {
   $("#list").querySelectorAll("button").forEach((b) => { b.hidden = !b.textContent.toLowerCase().includes(q); });
   [...$("#list").querySelectorAll("details")].reverse().forEach((d) => { d.hidden = !d.querySelector("button:not([hidden])"); if (q) d.open = true; });
 };
-controls.oninput = () => { labels(); clearTimeout(timer); timer = setTimeout(draw, 250); };
+controls.oninput = () => { labels(); clearTimeout(timer); timer = setTimeout(draw, controls.pattern.value ? 550 : 280); };
 controls.onsubmit = (e) => e.preventDefault();
-$("#again").onclick = () => { seed += 1; if (controls.changes.value === "0") controls.changes.value = 2; draw(); };
+$("#again").onclick = () => { seed = (seed+1)%10000; if (controls.changes.value === "0") controls.changes.value = 2; draw(); };
 $("#usual").onclick = () => { usual(types.get(current.id)); draw(); };
 window.onhashchange = open;
 open();

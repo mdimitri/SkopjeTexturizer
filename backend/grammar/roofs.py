@@ -111,6 +111,33 @@ def render(node: Node, building: BuildingPrism, palette: dict) -> List[FacadeEle
         add([(a0, y0), (a1, y0), (a1, y1), (a0, y1)], main, -b0, -b1)
 
     shape, rise = p["shape"], p["rise"]
+    # A bounding rectangle would bridge every deep wing recess. Split at every
+    # footprint vertex, then sample the roof only over actual occupied intervals.
+    if len(building.facades)>4 and shape not in ("rail","parapet","flare","pergola"):
+        from shapely.geometry import LineString,Polygon
+        along=(np.array(main.p1)-main.p0)/main.length
+        points=np.array(building.footprint_local)-main.p0
+        body=Polygon(np.column_stack((points@along,-(points@main.normal)))).buffer(over,join_style=2)
+        if body.geom_type=="Polygon" and body.area<w*d*.999:
+            breaks=sorted({*np.linspace(v0,v1,25),*(v for _,v in body.exterior.coords if v0<v<v1)})
+            height=None if shape=="slab" else surface(p,w,d)[0]
+            for low,high in zip(breaks,breaks[1:]):
+                if high-low<.001:
+                    continue
+                mid=(low+high)*.5
+                cut=body.intersection(LineString([(u0,mid),(u1,mid)]))
+                for line in getattr(cut,"geoms",[cut]):
+                    if line.length<.002:
+                        continue
+                    a,_,b,_=line.bounds
+                    if height is None:
+                        slab(a,b,low,high,0,rise)
+                    else:
+                        x=np.linspace(a,b,25)
+                        y=height(x-u0,np.full_like(x,mid-v0))
+                        if y.max()>.02:
+                            add([(a,-.02),*zip(x,y),(b,-.02)],main,-low,-high)
+            return out
     if shape == "slab":
         slab(u0, u1, v0, v1, 0.0, rise)
     elif shape in ("parapet", "rail"):

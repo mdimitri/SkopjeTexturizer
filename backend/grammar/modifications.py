@@ -10,6 +10,7 @@ The catalogue is ``data/60_modifications.json``.
 from __future__ import annotations
 
 import json
+from contextvars import ContextVar
 import random
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -27,9 +28,53 @@ Box = Tuple[float, float, float, float]
 CLUSTERING = ("random", "floor", "module", "neighbours")
 
 
-@lru_cache(maxsize=1)
-def catalogue() -> Dict[str, Any]:
-    return json.loads((DATA_DIR / "60_modifications.json").read_text(encoding="utf-8"))
+_treatment = ContextVar("treatment", default="baseline")
+
+
+@lru_cache(maxsize=4)
+def edition(name):
+    """Compile finishes without multiplying the probability of a given modification."""
+    from .craft import TREATMENTS
+    data = json.loads((DATA_DIR / "60_modifications.json").read_text(encoding="utf-8"))
+    if name=="baseline":
+        return data
+    scale,tint=TREATMENTS[name]
+    def colour(c):
+        return [min(255,round(channel*tint)) for channel in c] if isinstance(c,list) else c
+    for rule in data["modifications"].values():
+        for part in rule.get("parts",[]):
+            part["thick"] *= scale
+            part["out"] *= scale
+            part["color"] = colour(part["color"])
+        for slot,colours in rule.get("paint",{}).items():
+            rule["paint"][slot]=[colour(c) for c in colours]
+        if "box" in rule:
+            box=rule["box"]
+            box["color"]=colour(box["color"])
+            box["size"][1]*=scale**.5
+        if "grow" in rule:
+            rule["grow"]=[1+(v-1)*scale for v in rule["grow"]]
+        if "push" in rule:
+            rule["push"]*=scale
+        if "panes" in rule:
+            rule["panes"]=[max(2,round(v*scale)) for v in rule["panes"]]
+        rule["rate"]=min(1,rule["rate"]*scale)
+    return data
+
+
+def catalogue():
+    return edition(_treatment.get())
+
+
+def modify_with_finish(treatment,*args,**kwargs):
+    token = _treatment.set(treatment)
+    try:
+        tree,entries=modify(*args,**kwargs)
+        for record in entries:
+            record["treatment"]=treatment
+        return tree,entries
+    finally:
+        _treatment.reset(token)
 
 
 def unroll(node: Node, width: float, height: float) -> Node:

@@ -37,3 +37,14 @@ code { font-size: 13px; overflow-wrap: anywhere; }
 svg { max-width: 100%; } svg [data-go] { cursor: pointer; } svg text { font: 13px system-ui, sans-serif; fill: var(--ink); }
 .bar { height: 9px; background: var(--mark); border-radius: 2px; min-width: 2px; }
 @media (max-width: 760px) { body { grid: auto 34vh 1fr / 1fr; } aside { border-right: 0; border-bottom: 1px solid var(--line); } }
+.designline { display:flex; flex-wrap:wrap; gap:10px 20px; align-items:end; width:100%; }
+.designline + .designline, .designfold { border-top:1px solid var(--line); padding-top:9px; }
+.designfold { width:100%; }
+.designfold .designline { padding:8px 0; }
+.designline select { font:inherit; grid-column:1/-1; max-width:225px; border:1px solid var(--line); padding:6px; border-radius:5px; background:white; }
+.primary { background:#234f81; color:white; }
+.primary:hover { background:#163c69; }
+#stats { margin-right:auto; font-size:13px; align-self:center; font-variant-numeric:tabular-nums; }
+#download { font-size:13px; color:var(--mark); padding:6px; }
+#download:not([href]) { opacity:.4; }
+@media(max-width:850px){body{grid-template-columns:210px 1fr}#controls{padding:9px}}

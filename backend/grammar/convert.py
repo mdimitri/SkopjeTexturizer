@@ -477,7 +477,7 @@ def render_face(face: Node, building: BuildingPrism, facade: Any) -> List[Facade
             areas[tuple(p.color_rgb)] += (p.u1 - p.u0) * (p.v1 - p.v0)
         facade.main_color_rgb = list(areas.most_common(1)[0][0])
     return [placement(p, building, facade, i) for i, p in enumerate(placed)
-            if p.node.level == "element" and p.width > 1e-3 and p.height > 1e-3]
+            if p.node.level in ("element","detail") and p.width > 1e-3 and p.height > 1e-3]
 
 
 def render_roof(roof: Node, building: BuildingPrism, facade: Any) -> List[RoofSpan]:

@@ -53,19 +53,31 @@ def on_canvas(image: np.ndarray, rows: int) -> np.ndarray:
 
 
 def explained(tree: Any) -> Dict[str, float]:
-    """Share of the seen wall area that is library design, plain reading, or raw photo patches."""
-    area = {"library": 0.0, "read": 0.0, "patch": 0.0}
-    for face in tree.children[0].children:
-        for p in resolve(face, *face.size):
-            origin = p.node.provenance.source
-            if p.node.level == "cell" and origin != "borrowed":
-                named = any(face.at(tuple(i for i, _ in p.path[:d])).params.get("from_preset") for d in range(len(p.path) + 1))
-                area["library" if named else "read"] += p.width * p.height
-            elif p.node.params.get("observed_patch"):
-                area["patch"] += p.width * p.height
-                area["read"] -= p.width * p.height
-    total = max(1e-6, sum(area.values()))
-    return {k: round(v / total, 3) for k, v in area.items()}
+    """All volumes, including borrowed or synthetic cells. Provenance is distinct from camera visibility."""
+    from shapely.geometry import box
+    area = dict.fromkeys(("library","read","patch","borrowed","generated","inferred","unresolved"),0.)
+    for volume in tree.children:
+        if volume.level!="volume":
+            continue
+        for face in volume.children:
+            if face.level!="face":
+                continue
+            remaining = box(0,0,*face.size)
+            placed = resolve(face,*face.size)
+            patches = [p for p in placed if p.node.params.get("observed_patch")]
+            cells = [p for p in placed if p.node.level=="cell"]
+            for p in patches+cells:
+                origin = p.node.provenance.source
+                named = face.params.get("from_preset") or any(face.at(tuple(i for i,_ in p.path[:d])).params.get("from_preset") for d in range(1,len(p.path)+1))
+                key = ("patch" if p.node.params.get("observed_patch") else
+                       "borrowed" if origin=="borrowed" or face.provenance.source=="borrowed" else
+                       "library" if named else "read" if origin=="observed" else origin)
+                region = box(p.x0,p.y0,p.x1,p.y1)
+                area[key] += remaining.intersection(region).area
+                remaining = remaining.difference(region)
+            area["unresolved"] += remaining.area
+    total = max(1e-6,sum(area.values()))
+    return {k:round(v/total,4) for k,v in area.items()}
 
 
 def compare(image: np.ndarray, view: View) -> Dict[str, float]:
@@ -162,7 +174,7 @@ def summary(results: List[Dict[str, Any]]) -> str:
         lines.append(f"{method} minus v1, edges: {gap.mean():+.3f} (95% range {np.percentile(means, 2.5):+.3f} to {np.percentile(means, 97.5):+.3f}), better on {(gap > 0).mean():.0%} of walls")
     for method in ("others", "all"):
         kinds = [r["explained"][method] for r in results if r.get("explained")]
-        lines.append(f"wall area explained, {method}: " + ", ".join(f"{k} {np.mean([x[k] for x in kinds]):.0%}" for k in ("library", "read", "patch")))
+        lines.append(f"wall area explained, {method}: " + ", ".join(f"{k} {np.mean([x.get(k,0) for x in kinds]):.0%}" for k in ("library", "read", "patch","borrowed","generated","inferred","unresolved")))
     stated = [r["floors"] for r in results if r.get("floors", {}).get("stated")]
     if stated:
         off = np.array([abs(round(f["stated"]) - f["read"]) for f in stated])

@@ -499,17 +499,23 @@ def preset_faces(library: Library, building: BuildingPrism, floors: int, exclude
     return out
 
 
-def housing_faces(building: BuildingPrism, floors: int) -> Dict[str, Dict[int, Node]]:
+def housing_faces(building: BuildingPrism, floors: int, front=None) -> Dict[str, Dict[int, Node]]:
     """Walls of every city-wide housing type that suits the storey count."""
     from .compose import compose, preset, recipes
     target, out = building.model_copy(update={"levels": floors}), {}
+    # Keep every family eligible but shortlist added variants by scale before rasterizing.
+    span = max(f.length for f in building.facades)
+    candidates = []
     for name in recipes():
         spec = preset(name)
         low, high = spec["levels"]
         if spec.get("class") not in HOUSING or not 0.7 * low <= floors <= 1.4 * high:
             continue
+        distance = abs(math.log(span/max(spec["size"]))) + abs(math.log(floors/((low+high)*.5)))
+        candidates.append((distance, name, spec))
+    for _, name, spec in sorted(candidates)[:32]:
         try:
-            tree = compose({**spec, "volumes": None}, target)
+            tree = compose({**spec, "volumes": None}, target,front=front)
         except LayoutError:
             continue
         out[name] = {f.params["index"]: f for f in tree.children[0].children if f.level == "face"}
@@ -724,8 +730,9 @@ def fit_building(building: BuildingPrism, views: Dict[int, List[View]], library:
     judges = {i: Judge(v) for i, v in views.items()}
     photos = {i: fuse(views[i]) for i in photos if judges[i]}
     stored = preset_faces(library or load_library(), building, floors, exclude) if use_presets and photos else {}
-    if clean and use_presets:
-        stored.update(housing_faces(building, floors))
+    if clean and use_presets and photos:
+        street = max((f for f in building.facades if f.index in photos),key=lambda f: photos[f.index][1].sum())
+        stored.update(housing_faces(building, floors, street.normal))
     facades = {f.index: f for f in building.facades}
     parts = strip_library(library or load_library(), exclude) if use_presets and photos and not clean else []
     beams: Dict[int, Dict[str, Tuple[float, Node]]] = {}
@@ -734,7 +741,10 @@ def fit_building(building: BuildingPrism, views: Dict[int, List[View]], library:
         beam: Dict[str, Tuple[float, Node]] = {}
         for cost in (STRIP_COST, 2 * STRIP_COST, 5 * STRIP_COST):
             face = read_wall(rgb, seen, width, grid, cost)
-            face = tidy(face) if clean else face
+            if clean:
+                cleaned = tidy(face.copy())
+                if value(judges[index],cleaned,width,height) >= value(judges[index],face,width,height)-LIBRARY_LOSS:
+                    face = cleaned
             beam["read"] = max(beam.get("read", (-9.0, face)), (value(judges[index], face, width, height), face), key=lambda t: t[0])
         for name, faces in stored.items():
             face = recolor(faces[index], rgb, seen, width, height)
@@ -772,6 +782,14 @@ def fit_building(building: BuildingPrism, views: Dict[int, List[View]], library:
         fits[index] = WallFit(beam[name][1], name, beam[name][0], ranked[:5], floors=floors)
     for index, (rgb, seen) in (photos.items() if not clean else ()):
         patch_unexplained(fits[index], rgb, seen, facades[index].length, building.height)
+    if family in stored and any(f.origin==family for f in fits.values()):
+        for i, template in stored[family].items():
+            if i not in fits and template.params.get("role") in ("side","back"):
+                face = template.copy()
+                for node in face.walk():
+                    node.provenance = Provenance("inferred", [], .25, "unseen "+template.params["role"])
+                face.params["from_preset"] = family
+                fits[i] = WallFit(face,"inferred",floors=floors)
     fill_unseen(building, fits, floors)
     volume = Node("volume.core", "volume", size=[max(f.length for f in building.facades), building.height])
     for facade in building.facades:

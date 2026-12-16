@@ -50,10 +50,13 @@ def mend(tree: Node, building: BuildingPrism) -> Dict[str, str]:
     lengths = {f.index: f.length for f in building.facades}
     count = {i: paints(building, i) for i in faces if lengths[i] >= 5}
     good = [i for i, n in count.items() if n <= PATCHY]
+    from .presets import roles
+    role = roles(building)
     origin = {str(i): "v1" for i in faces}
     for index in (i for i, n in count.items() if n > WORST):
-        if good:
-            donor = min(good, key=lambda i: abs(math.log(lengths[i] / lengths[index])) + 0.1 * count[i])
+        compatible = [i for i in good if role[i]==role[index]]
+        if compatible:
+            donor = min(compatible, key=lambda i: abs(math.log(lengths[i] / lengths[index])) + 0.1 * count[i])
             face = borrow(tree.children[0].children[faces[donor]], lengths[index], building.height, f"wall {donor}")
             face.params = {"index": index}
             tree.children[0].children[faces[index]] = face

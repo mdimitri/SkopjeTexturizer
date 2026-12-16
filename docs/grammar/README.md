@@ -10,8 +10,34 @@ into a grammar tree and back without loss.
 .venv\Scripts\python.exe run.py
 ```
 
-Open http://localhost:8000 and press **Building Library** in the top bar. It shows all 96 building types in 3D with sliders for storeys, width,
-depth, residents' changes and surroundings, the part tree, how parts combine, and the choices per period.
+Open http://localhost:8000 and press **Building Library** in the top bar. It includes 296 building choices, editable structural variations and 160 neighbourhood combinations. The [external image register](photo-findings.md) distinguishes visible details, experimental approximations and open gaps.
+
+### Explorer workflow
+
+1. Select the base design. Types 1–17 are derived from local models. Types 18–96 are the original city recipes. Types 97–296 combine 40 authored briefs with axial, corner, split, returned and flanked treatments. These are design studies, not 200 independently surveyed buildings.
+2. Select wings, recesses, splayed bays, sub-blocks or mixed changes. **Apply structural variation** rolls a separate deterministic revision. Adjust count, bay width, projection, annex height and preferred starting edge. **Original plan** clears it. Intersecting proposals can be shortened or rejected. Wings, cuts and mixed changes rebuild the outer envelope as a single core plus any annexes. That can replace original multi-volume setbacks. Pure sub-block mode retains the base recipe.
+3. Choose a roof or crown. The 34 profile bases have three additional finish and pitch variants each, plus 25 separate roof assemblies. Try the Novo Lisiče wrap with blue metal or the MRTV lantern with graphite. The reference links open MARH. Profile height is a multiplier. Crown metal applies to the assemblies. Some inherited roof surfaces use discretized sections, including clips around recesses.
+4. Open **Neighbourhood generator**. The 16 layouts combine with 10 plot spacing and height schemes. Generate starts with a shared plaza when no pattern is selected. Simplified geometry omits façade detail, resident edits and individual surroundings. Full uses the same plots and builds all details. Set the secondary type and increase its share. It reuses the anchor lot geometry and floor count. Each additional group repeats the layout. Roads currently surround the site. Paths, curbs, markings, street furniture and trees are illustrative local geometry. No map data is modified.
+5. Under **Photo studies**, choose one of 20 source-linked overlays. Select a wall index or use −1 for the longest wall on each volume. Some overlays deliberately add solid material above existing openings. Visually check intersections. These approximations do not cut physical openings or generate game collision.
+6. Wall roles, construction section, hardware, resident coordination, alteration treatment, surroundings density and site finish are independent. Hardware spans four cumulative levels with 24 small part definitions across windows, doors and projections. Select the four joinery finishes separately. Treatments vary the 146 underlying rules. They do not represent 584 unrelated behaviours. Full detail on many high-rises can be expensive.
+7. Save and restore one design in browser storage, or download the preview as JSON with input parameters, prisms and site geometry. This is an interchange file, not a packaged game scene. Lighting settings affect the viewer.
+
+### Catalogue accounting
+
+| Inventory | Base | Expanded |
+|---|---:|---:|
+| Building choices | 96 | 296 |
+| Cell shapes including helpers | 105 | 420 |
+| Strip designs | 49 | 196 |
+| Row designs | 49 | 196 |
+| Roof profiles | 34 | 136 |
+| Surroundings | 56 | 224 |
+| Resident rules | 146 | 146 × 4 treatments |
+| Structural operations in the original grammar | 30 | 30 |
+
+The dimensional variants inherit a parent. The catalogue should not be read as a count of empirically verified distinct types. Construction section changes depth, gauge and child designs. The 25 crowns and 20 studies are separate geometry passes over the preview prisms.
+
+The external image index was assembled from the MARH Skopje tag, Panoramax and a supplementary Commons sample. The tools in `tools/skopje_atlas_sample.py` and `tools/skopje_reference_sample.py` are research utilities, independent of the app. Preserve the [indexed snapshot](photo-index.csv) for row references. Live services and ordering may change.
 
 | Command (`.venv\Scripts\python.exe -m …`) | Result |
 |---|---|
@@ -25,7 +51,7 @@ depth, residents' changes and surroundings, the part tree, how parts combine, an
 
 ## How it works
 
-**Tree.** Building → volume → face → row → strip → cell → element. Every node has a size, limits, a rule for each direction
+**Tree.** Neighbourhood → building → volume → face → row → strip → cell → element → detail. Roof and surroundings are additional branches. Every node has a size, limits, a rule for each direction
 (fixed, scale or repeat), colours by name, and a note of where it came from (`observed`, `inferred`, `borrowed`, `generated`).
 Anything without a name of its own is a `generic_*` node with any shape, so an unknown situation never stops a build.
 
@@ -42,7 +68,7 @@ in a photo are left alone unless asked. `surround(...)` adds fences, steps, park
 
 ## Add to the library
 
-Everything in the inventory is data in `backend/grammar/data`; no Python is needed.
+The original inventory is data in `backend/grammar/data`. The expanded generator uses `atlas.py` for the extra design briefs and profiles, `massing.py` for structural edits and plot patterns, `skyline.py` for roof assemblies, `public_space.py` for site geometry, `craft.py` for joinery, `observations.py` for image studies and `studio.py` for generation.
 
 | File | Holds |
 |---|---|
@@ -60,4 +86,4 @@ another with `like` and change only what differs.
 
 ## Limits
 
-See `PROGRESS.md` for numbers and known gaps.
+See `PROGRESS.md` for the historical baseline. The new clean fitter shortlists up to 32 housing candidates by dimensions and storeys, uses the best-covered elevation as a tentative front and compares cleaned walls with the original reading. Unseen returns can use a selected family's design. The revised explanation score includes all volume faces and borrowed cells. It measures design attribution, not camera visibility. The preview separately estimates exposed area from intersections. No new blind accuracy benchmark or player test is claimed.

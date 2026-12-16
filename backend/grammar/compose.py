@@ -28,7 +28,9 @@ MERGED = ("colors", "front", "side", "back")
 
 @lru_cache(maxsize=1)
 def recipes() -> Dict[str, Dict[str, Any]]:
-    return json.loads((DATA_DIR / "80_city_presets.json").read_text(encoding="utf-8"))["recipes"]
+    from .atlas import extensions
+    base = json.loads((DATA_DIR / "80_city_presets.json").read_text(encoding="utf-8"))["recipes"]
+    return {**base, **extensions(base)}
 
 
 def preset(name: str) -> Dict[str, Any]:
@@ -43,7 +45,12 @@ def preset(name: str) -> Dict[str, Any]:
         own = {**above, **{k: v for k, v in own.items() if k != "like"},
                **{k: {**above[k], **own[k]} for k in MERGED if isinstance(above.get(k), dict) and isinstance(own.get(k), dict)},
                **({"like": above["like"]} if above.get("like") else {"like": None})}
-    return {k: v for k, v in own.items() if v is not None}
+    resolved = {k: v for k, v in own.items() if v is not None}
+    service = resolved["number"] in (64, 71, 72, 73, 74, 76, 77)
+    resolved.setdefault("back", {"pattern": "(blind_wall_strip ventilation_louvre_strip)*" if service else
+        "(window.single stair_core_strip window.twin)*", "ground": "blind_service_wall" if service else "residential_entrance_windows"})
+    resolved.setdefault("side", {"pattern": "(blind_wall_strip tall_narrow_window_strip)*"})
+    return resolved
 
 
 def blend(first: Dict[str, Any], second: Dict[str, Any], share: float) -> Dict[str, Any]:
@@ -64,7 +71,8 @@ def outline(plan: str, width: float, depth: float) -> List[List[float]]:
     """Typical footprints for showing a type on its own."""
     w, d = width / 2, depth / 2
     if plan == "curve":
-        radius, half = width * 0.9, width / (2 * width * 0.9)
+        radius = max(width * .9, depth + width * .15)
+        half = width / (2 * radius)
         angles = np.linspace(-half, half, 9)
         outer = [[radius * math.sin(a), radius * math.cos(a) - radius] for a in angles]
         inner = [[(radius - depth) * math.sin(a), (radius - depth) * math.cos(a) - radius] for a in angles]
@@ -73,6 +81,7 @@ def outline(plan: str, width: float, depth: float) -> List[List[float]]:
         n = 8 if plan == "octagon" else 20
         return [[w * math.cos(2 * math.pi * (k + 0.5) / n), d * math.sin(2 * math.pi * (k + 0.5) / n)] for k in range(n)]
     if plan == "y":
+        d = min(d, w*1.25)
         points = []
         for k in range(3):
             a = math.pi / 2 + 2 * math.pi * k / 3
@@ -93,7 +102,8 @@ def outline(plan: str, width: float, depth: float) -> List[List[float]]:
             front += [[x, -d], [x + width / teeth, -d - step]]
         return ensure_ccw(front + [[w, d], [-w, d]])
     if plan == "rounded":
-        turn = [[w - 4 + 4 * math.cos(a), -d + 4 + 4 * math.sin(a)] for a in np.linspace(-math.pi / 2, 0, 6)]
+        radius = min(4.,w,d)
+        turn = [[w - radius + radius * math.cos(a), -d + radius + radius * math.sin(a)] for a in np.linspace(-math.pi / 2, 0, 6)]
         return ensure_ccw([[-w, -d], *turn, [w, d], [-w, d]])
     return [[-w, -d], [w, -d], [w, d], [-w, d]]
 
@@ -131,9 +141,28 @@ def wall(spec: Dict[str, Any], facade: Any, front: np.ndarray, floors: int, stor
     if node.layout == "layers":
         for extra in node.children[1:]:
             extra.inset[1] += height - node.size[1]  # trimmings follow the real top edge
+    if spec.get("number", 0) >= 97:
+        # Never crush an entrance, stair shaft or pier to fit a short return.
+        from .library import load_library
+        lib = load_library()
+        for i, band in enumerate(inner.children):
+            try:
+                parts = resolve(band, facade.length, band.size[1])
+                valid = all(all(lo-.004 <= val <= hi+.004 for attr,val in (("width",p.width),("height",p.height))
+                    for lo,hi in [lib.spec(p.node.type).get("constraints",{}).get(attr,(0,math.inf))]) for p in parts)
+            except LayoutError:
+                valid = False
+            if not valid:
+                from .designs import band as compact
+                ground = band.type.startswith("row.ground.")
+                count = 1 if ground else max(1, round(band.size[1]/storey))
+                new = compact("(window.single)*" if facade.length >= 2.4 else "blind_wall_strip",count,band.size[1]/count,{})
+                new.size[0] = facade.length
+                new.stretch[1] = band.stretch[1]
+                inner.children[i] = new
     fill(inner, facade.length)
     node.size = [facade.length, height]
-    node.params = {"index": facade.index}
+    node.params = {"index": facade.index, "role": role}
     return node
 
 
@@ -200,11 +229,15 @@ def compose(spec: Dict[str, Any], building: BuildingPrism, levels: Optional[int]
             elif len(volumes) > 1:
                 ring = [list(p) for p in building.footprint_local]
             height = max(sum_height(mine, floors, storey), 2.2) if len(volumes) > 1 or not building.height else building.height
+            if spec.get("number",0)>=97 and floors>1:
+                height = max(height,sum_height(mine,floors,storey))
             node = Node(volume.get("type", "volume.core"), "volume", size=[width, height], provenance=Provenance("generated"))
             if ring is not None:
                 node.params = {"outline": ring, "height": height, "levels": floors, "name": f"{building.id}#{len(root.children) + 1}"}
+            if ring is None:
+                root.params["height"]=height
             node.children = [wall(mine, f, ahead, floors, storey, height) for f in facades]
-            for name in [mine["roof"]] if isinstance(mine.get("roof"), str) else mine.get("roof", []):
+            for name in [mine["roof"]] if isinstance(mine.get("roof"), str) else (mine.get("roof") or []):
                 node.children.append(make_roof(f"roof.{name}"))
             root.children.append(node)
     return root

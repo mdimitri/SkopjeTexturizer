@@ -22,7 +22,9 @@ EDGE_KINDS = ("next-to", "replaces", "merges-with", "splices-into", "implies", "
 SYMMETRIC = {"next-to", "merges-with", "excludes"}
 # A part may contain parts of its own level (recursion) or of a finer level.
 PARENT_LEVELS = {
-    "building": (),
+    "neighbourhood": (),
+    "building": ("neighbourhood",),
+    "detail": ("element",),
     "volume": ("building", "volume"),
     "roof": ("building", "volume", "roof"),
     "surroundings": ("building", "surroundings"),
@@ -178,6 +180,9 @@ def read_library(directory: Path = DATA_DIR) -> Library:
     library = Library()
     for path in sorted(directory.glob("*.json")):
         library.add(json.loads(path.read_text(encoding="utf-8")), path.name)
+    if directory == DATA_DIR:
+        from .atlas import register
+        register(library)
     library.check()
     return library
 

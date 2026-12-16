@@ -24,7 +24,8 @@ FAMILY = {"frame": "window", "sash": "window", "leaf": "door", "parapet_panel": 
 @lru_cache(maxsize=1)
 def source() -> Dict[str, Any]:
     data = json.loads((DATA_DIR / "25_designs.json").read_text(encoding="utf-8"))
-    return {"palette": data["palette"], **data["designs"]}
+    from .atlas import enrich
+    return enrich({"palette": data["palette"], **data["designs"]})
 
 
 def full_name(short: str) -> str:

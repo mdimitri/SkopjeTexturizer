@@ -5,7 +5,7 @@ import json
 from dataclasses import asdict, dataclass, field, fields
 from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 
-LEVELS = ("building", "volume", "roof", "surroundings", "face", "row", "strip", "cell", "element")
+LEVELS = ("neighbourhood", "building", "volume", "roof", "surroundings", "face", "row", "strip", "cell", "element", "detail")
 LAYOUTS = ("layers", "row", "column")  # children overlap, run left to right, or run bottom to top
 STRETCH = ("fixed", "scale", "repeat")
 SOURCES = ("observed", "inferred", "borrowed", "generated")
