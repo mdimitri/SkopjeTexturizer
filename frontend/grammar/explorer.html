@@ -4,33 +4,65 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Skopje facade library</title>
-  <link rel="stylesheet" href="explorer.css">
+  <link rel="stylesheet" href="explorer.css?v=library-ui-5">
   <script type="importmap">{"imports": {"three": "/static/vendor/three.module.js", "three/addons/": "/static/vendor/"}}</script>
 </head>
 <body>
-  <header>
-    <h1>Skopje facade library</h1>
-    <nav id="tabs"></nav>
-  </header>
-  <aside>
-    <input id="search" type="search" placeholder="Search this list" aria-label="Search this list">
-    <div id="list"></div>
-  </aside>
-  <main>
-    <section id="stage" hidden>
-      <div id="host"><canvas></canvas><p id="busy" role="status"></p></div>
-      <form id="controls">
-        <label>Storeys <input name="levels" type="range" min="1" max="50"><output></output></label>
-        <label>Width <input name="width" type="range" min="4" max="140"><output></output></label>
-        <label>Depth <input name="depth" type="range" min="4" max="80"><output></output></label>
-        <label>Changes by residents <input name="changes" type="range" min="0" max="4" step="0.5" value="0"><output></output></label>
-        <label class="check"><input name="around" type="checkbox"> Surroundings</label>
-        <button type="button" id="again">Another variation</button>
-        <button type="button" id="usual">Usual size</button>
-      </form>
-    </section>
-    <section id="detail"></section>
-  </main>
-  <script type="module" src="explorer.js"></script>
+  <div id="layout">
+    <aside id="library-sidebar" aria-label="Building library navigation">
+      <div class="sidebar-heading">
+        <button id="toggle-library-sidebar" class="collapse-button" type="button" aria-label="Collapse library sidebar" aria-expanded="true" title="Collapse the library list and tabs">‹</button>
+        <strong>Building library</strong>
+      </div>
+      <div id="library-content">
+        <nav id="tabs" aria-label="Library sections"></nav>
+        <label class="search-wrap"><span>Find an item</span><input id="search" type="search" placeholder="Search this list" aria-label="Search the library" title="Filter the items in the selected library section"></label>
+        <div id="list"></div>
+      </div>
+    </aside>
+
+    <main id="main">
+      <section id="stage" aria-label="3D building preview" hidden>
+        <div class="scene-heading"><span id="scene-title">Building preview</span><span class="scene-hint">Drag to orbit · scroll to zoom · right-drag to pan</span></div>
+        <div class="preview-tools">
+          <div class="facade-switch" role="group" aria-label="Façade detail">
+            <button type="button" id="simple-view" aria-pressed="false">Simplified</button>
+            <button type="button" id="full-view" aria-pressed="true">Full façades</button>
+          </div>
+          <button type="button" id="retry-preview" hidden>Redraw</button>
+          <button type="button" id="stop-preview" title="Stop drawing (Esc)" disabled>■ Stop</button>
+        </div>
+        <div id="host"><canvas aria-label="Interactive 3D building preview"></canvas><div id="preview-progress" hidden>
+          <div class="progress-label"><span class="spinner" aria-hidden="true"></span><span id="busy" role="status" aria-live="polite"></span></div>
+          <progress id="preview-bar" max="10" aria-label="Building preview"></progress>
+        </div></div>
+      </section>
+      <details id="type-info">
+        <summary title="Expand or collapse the selected building's period, use, walls, roof, and parts.">Building information</summary>
+        <div id="detail"></div>
+      </details>
+    </main>
+
+    <aside id="adjustments-sidebar" aria-label="Building adjustments">
+      <div class="sidebar-heading">
+        <button id="toggle-adjustments-sidebar" class="collapse-button" type="button" aria-label="Collapse adjustments sidebar" aria-expanded="true" title="Collapse the adjustments panel">›</button>
+        <strong>Adjustments</strong>
+      </div>
+      <div id="adjustments-content">
+        <section class="gpu-picker" aria-label="Graphics preference">
+          <label for="gpu-preference">Graphics preference</label>
+          <select id="gpu-preference" title="Request a high-performance or power-saving graphics adapter from the browser. The browser and Windows decide which physical GPU is used.">
+            <option value="high-performance">High performance · RTX if available</option>
+            <option value="default">Browser default</option>
+            <option value="low-power">Power saving · integrated if available</option>
+          </select>
+          <span id="render-stats" class="soft"></span>
+          <p id="gpu-status" class="soft">The browser chooses the physical GPU from this preference.</p>
+        </section>
+        <form id="controls" aria-label="Building preview adjustments"></form>
+      </div>
+    </aside>
+  </div>
+  <script type="module" src="explorer.js?v=library-ui-5"></script>
 </body>
 </html>

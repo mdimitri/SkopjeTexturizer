@@ -55,8 +55,18 @@ class Camera:
         """RGB picture; ``azimuth`` is the compass direction to look from."""
         from PIL import Image
         data = [json.loads(b.model_dump_json(include=KEEP)) for b in buildings]
-        self.page.evaluate("([b, a, e, z]) => { stage.show(b); stage.look(a, e, z); }", [data, azimuth, elevation, zoom])
-        self.page.wait_for_timeout(250)
+        self.page.evaluate(
+            """([b, a, e, z]) => new Promise((resolve, reject) => {
+              stage.show(b, null, null, {
+                onError: reject,
+                onComplete() {
+                  stage.look(a, e, z);
+                  requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)));
+                }
+              });
+            })""",
+            [data, azimuth, elevation, zoom],
+        )
         if self.errors:
             raise RuntimeError(self.errors[0])
         return np.asarray(Image.open(io.BytesIO(self.page.screenshot(timeout=120_000))).convert("RGB"))

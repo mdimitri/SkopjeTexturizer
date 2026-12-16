@@ -22,7 +22,8 @@ EDGE_KINDS = ("next-to", "replaces", "merges-with", "splices-into", "implies", "
 SYMMETRIC = {"next-to", "merges-with", "excludes"}
 # A part may contain parts of its own level (recursion) or of a finer level.
 PARENT_LEVELS = {
-    "neighbourhood": (),
+    "district": (),
+    "neighbourhood": ("district",),
     "building": ("neighbourhood",),
     "detail": ("element",),
     "volume": ("building", "volume"),

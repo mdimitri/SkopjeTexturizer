@@ -30,7 +30,8 @@ MERGED = ("colors", "front", "side", "back")
 def recipes() -> Dict[str, Dict[str, Any]]:
     from .atlas import extensions
     base = json.loads((DATA_DIR / "80_city_presets.json").read_text(encoding="utf-8"))["recipes"]
-    return {**base, **extensions(base)}
+    from .programmes import programmes
+    return {**base, **extensions(base), **programmes(base)}
 
 
 def preset(name: str) -> Dict[str, Any]:
@@ -114,7 +115,7 @@ def stand(outline_local: Sequence[Sequence[float]], height: float, levels: int, 
     center = np.mean(ring, axis=0)
     return BuildingPrism(id=name, osm_id=name, name=name, footprint_latlon=[[0.0, 0.0] for _ in ring], footprint_local=ring,
                          osm_footprint_local=ring, centroid_local=[float(v) for v in center], centroid_latlon=[0.0, 0.0],
-                         height=height, osm_height=height, levels=levels, facades=build_facades(ring))
+                         height=height, osm_height=height, levels=levels, facades=build_facades(ring, minimum_length=.001))
 
 
 def demo(spec: Dict[str, Any], name: str = "demo") -> BuildingPrism:
@@ -128,7 +129,7 @@ def wall(spec: Dict[str, Any], facade: Any, front: np.ndarray, floors: int, stor
     role = "front" if side > 0.6 else "back" if side < -0.6 else "side"
     design = spec.get(role) or spec["front"]
     if facade.length < 2.4:
-        design = {"pattern": design.get("narrow", "blind_wall_strip"), "crown": design.get("crown", "none")}
+        design = {"pattern": design.get("narrow", "tall_narrow_window_strip" if facade.length >= 1.45 else "blind_wall_strip"), "crown": design.get("crown", "none")}
     node = make_face(design, facade.length, floors, storey)
     inner = node if node.layout != "layers" else node.children[0]
     try:
@@ -225,12 +226,13 @@ def compose(spec: Dict[str, Any], building: BuildingPrism, levels: Optional[int]
         for piece in pieces:
             if piece is not None:
                 ring = ensure_ccw([[float(x), float(y)] for x, y in piece.exterior.coords[:-1]])
-                facades = build_facades(ring)
+                facades = build_facades(ring, minimum_length=.001)
             elif len(volumes) > 1:
                 ring = [list(p) for p in building.footprint_local]
             height = max(sum_height(mine, floors, storey), 2.2) if len(volumes) > 1 or not building.height else building.height
-            if spec.get("number",0)>=97 and floors>1:
-                height = max(height,sum_height(mine,floors,storey))
+            if floors>1:
+                height = max(height, *(sum_height(dict(mine,front=mine.get(role) or mine["front"]),floors,storey)
+                                       for role in ("front","side","back")))
             node = Node(volume.get("type", "volume.core"), "volume", size=[width, height], provenance=Provenance("generated"))
             if ring is not None:
                 node.params = {"outline": ring, "height": height, "levels": floors, "name": f"{building.id}#{len(root.children) + 1}"}

@@ -12,7 +12,7 @@ from collections import Counter
 from functools import lru_cache
 from typing import Any, Dict, List, Optional, Tuple
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import Depends, APIRouter, HTTPException, Query
 from fastapi.responses import Response
 
 from ..models import BuildingPrism
@@ -28,7 +28,13 @@ from .volumes import to_prisms
 from .craft import FINISH, TREATMENTS, DETAILS
 from .skyline import CROWNS, METALS, REFERENCES
 from .massing import PATTERNS
+from .cancellation import checkpoint, monitor_preview
 from .studio import generate
+from .materials import intent
+from .districts import PLANS, ZONES, valid_zones
+from .commons import YARDS
+from .programmes import REGISTERS
+from .massing import MODES, STEPPING
 from .atlas import FINISHES
 from .observations import MOTIFS,SOURCES
 
@@ -96,7 +102,7 @@ def library_json() -> str:
     changes = [{"id": n, "title": titles.get(n, n), "section": n.rsplit(".", 1)[0], **{k: r.get(k) for k in ("on", "scope", "rate", "choice", "excludes", "requires", "needs", "era")},
                 "parts": len(r.get("parts", [])) + (1 if r.get("box") else 0), "colours": sum(r.get("paint", {}).values(), [])} for n, r in rules.items()]
     data = {
-        "motifs":MOTIFS, "studies":SOURCES,"sectionsOfWork":FINISHES,"references":REFERENCES, "patterns":PATTERNS, "crowns":CROWNS, "metals":METALS, "finishes":FINISH, "treatments":TREATMENTS, "details":DETAILS,
+        "zones":ZONES,"districts":PLANS,"yards":YARDS,"registers":REGISTERS,"modes":MODES,"motifs":MOTIFS, "studies":SOURCES,"sectionsOfWork":FINISHES,"references":REFERENCES, "patterns":PATTERNS, "crowns":CROWNS, "metals":METALS, "finishes":FINISH, "treatments":TREATMENTS, "details":DETAILS,
         "parts": {n: {k: v for k, v in library.spec(n).items() if k in ("level", "title", "section", "gate", "constraints")} | (
             {"used": used[n]} if n in used else {}) for n in library.types},
         "shapes": shapes, "types": types, "edges": edges, "choices": library.choices, "changes": changes, "implies": catalogue()["implies"],
@@ -147,11 +153,11 @@ def build(name: str, levels: Optional[int] = None, width: Optional[float] = None
     return tree, to_prisms(tree, building), records
 
 
-@router.get("/preview")
+@router.get("/preview", dependencies=[Depends(monitor_preview)])
 def preview(type: str, levels: Optional[int] = Query(None, ge=1, le=50), width: Optional[float] = Query(None, ge=3, le=140),
             depth: Optional[float] = Query(None, ge=3, le=80), changes: float = Query(0, ge=0, le=4), around: bool = False,
             seed: int = Query(0, ge=0, le=9999), revision:int=Query(0,ge=0,le=9999), mode:str="mixed",
-            intensity:int=Query(2,ge=1,le=5), roof:str="", rise:float=Query(1,ge=.5,le=2),finish:str="graphite",
+            stepping:str="natural", intensity:int=Query(2,ge=1,le=10), roof:str="", rise:float=Query(1,ge=.5,le=2),finish:str="graphite",
             detail:int=Query(0,ge=0,le=4),joinery:str="original",treatment:str="baseline",site:str="baseline",
             pattern:str="",simplified:bool=False,mix:float=Query(0,ge=0,le=1),density:float=Query(1,ge=0,le=2),
             coherence:float=Query(.2,ge=0,le=1), secondary:str="",rear:str="",side:str="",construction:str="",
@@ -163,20 +169,33 @@ def preview(type: str, levels: Optional[int] = Query(None, ge=1, le=50), width: 
             breadth:float=Query(1,ge=.35,le=1.6),projection:float=Query(1,ge=.2,le=2),
             annex_height:float=Query(0,ge=0,le=1.5),face_start:int=Query(0,ge=0,le=20),
             road:float=Query(6,ge=2,le=20),walk:float=Query(1.8,ge=.6,le=5),green:float=Query(.4,ge=0,le=1),
+            zones:str=Query("",max_length=32),spine:int=Query(0,ge=0,le=4),cross_axis:float=Query(1,ge=1,le=3),
+            district:str="",boulevard:float=Query(18,ge=10,le=36),median:float=Query(3,ge=0,le=10),
+            service:float=Query(5,ge=3,le=9),margin:float=Query(7,ge=4,le=25),stretch:float=Query(1,ge=1,le=2),
+            amenity:str="",yard_detail:int=Query(5,ge=1,le=5),yard_scale:float=Query(1,ge=.8,le=1.5),
+            lift:float=Query(0,ge=0,le=6),register:str="",tiers:int=Query(5,ge=1,le=5),
+            modules:int=Query(2,ge=1,le=8),setback:float=Query(.12,ge=.05,le=.36),
             street_detail:int=Query(1,ge=0,le=3),tree_spacing:float=Query(8,ge=4,le=16)) -> Response:
     options = locals().copy()
     options["name"] = options.pop("type")
     for value in (type,secondary or type):
         if value not in recipes() and value not in load_library().presets:
             raise HTTPException(404, f"No building type {value!r}")
-    for value,allowed in ((mode,("mixed","wing","recess","chamfer","block")),(joinery,FINISH),(construction,["",*FINISHES]),(treatment,TREATMENTS),
+    for value,allowed in ((mode,MODES),(stepping,STEPPING),(district,["",*PLANS]),(amenity,["","off",*YARDS]),(register,["",*REGISTERS]),(joinery,FINISH),(construction,["",*FINISHES]),(treatment,TREATMENTS),
                           (motif,["",*MOTIFS]),(site,TREATMENTS),(finish,METALS),(pattern,["",*PATTERNS]),
                           (roof,["",*CROWNS,*(n[5:] for n in source()["roofs"])]),
                           (rear,["",*source()["strips"]]),(side,["",*source()["strips"]])):
         if value not in allowed:
             raise HTTPException(422, f"Unknown design option {value!r}")
-    tree,blocks,records = generate(**options)
-    buildings = ",".join(b.model_dump_json(include=SHOWN) for b in blocks)
+    if not valid_zones(district,zones):
+        raise HTTPException(422,"Keep at least one housing or civic plot and match the district grid.")
+    adjustments=[]
+    tree,blocks,records = generate(**options,adjustments=adjustments)
+    def serialized():
+        for b in blocks:
+            checkpoint()
+            yield b.model_dump_json(include=SHOWN)
+    buildings = ",".join(serialized())
     counts = Counter(r["id"] for r in records)
-    meta = dict(parts=tree.complexity(),changes=counts.most_common(),summary=tree.params)
+    meta = dict(material_intent=intent(blocks),parts=tree.complexity(),changes=counts.most_common(),summary={**tree.params,"adjustments":adjustments})
     return Response('{"buildings":['+buildings+'],'+json.dumps(meta)[1:],media_type="application/json")

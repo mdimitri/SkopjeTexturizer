@@ -1,0 +1,68 @@
+// Pack static surfaces with the same shader into indexed, vertex-coloured buffers.
+// Keep a building boundary for picking and a chunk boundary for progressive uploads.
+import * as THREE from "../vendor/three.module.js";
+import { BuildingMeshBuilder } from "../js/building_mesh.js";
+
+const builder = new BuildingMeshBuilder();
+Object.assign(builder, {
+  state: { selectedBuildingIds: new Set() }, buildingView: "fitted", showInferred: true, showWireframe: false,
+});
+
+export function bake({building, shell}) {
+  const root = builder._createBuildingMesh(building, shell);
+  root.updateMatrixWorld(true);
+  const buckets = new Map();
+  root.traverse(node => {
+    if (!node.isMesh && !node.isLineSegments) return;
+    const g = node.geometry;
+    // The builder owns fresh geometries. Bake object and parent transforms exactly once.
+    g.applyMatrix4(node.matrixWorld);
+    const {position, normal, color} = g.attributes;
+    const groups = Array.isArray(node.material) ? g.groups :
+      [{start: 0, count: g.index?.count ?? position.count}];
+    for (const group of groups) {
+      const m = Array.isArray(node.material) ? node.material[group.materialIndex] : node.material;
+      const kind = node.isLineSegments ? "line" : m.isMeshBasicMaterial ? "basic" : "standard";
+      const key = [kind,m.side,m.roughness,m.metalness,m.toneMapped].join("/");
+      if (!buckets.has(key)) buckets.set(key, {
+        kind, side:m.side, roughness:m.roughness, metalness:m.metalness, toneMapped:m.toneMapped,
+        positions:[], normals:[], colors:[], indices:[],
+      });
+      const dst = buckets.get(key);
+      const base = dst.positions.length/3;
+      const indexed = !!g.index;
+      const first = indexed ? 0 : group.start;
+      const end = indexed ? position.count : group.start+group.count;
+      for (let i=first; i<end; ++i) {
+        dst.positions.push(position.getX(i),position.getY(i),position.getZ(i));
+        if (normal) dst.normals.push(normal.getX(i),normal.getY(i),normal.getZ(i));
+        if (color && m.vertexColors) dst.colors.push(color.getX(i)*m.color.r,color.getY(i)*m.color.g,color.getZ(i)*m.color.b);
+        else dst.colors.push(m.color.r,m.color.g,m.color.b);
+      }
+      for (let i=group.start; i<group.start+group.count; ++i)
+        dst.indices.push(base + (indexed ? g.index.getX(i) : i-first));
+    }
+  });
+  return [...buckets.values()].map(b=>({
+    ...b, positions:new Float32Array(b.positions), normals:new Float32Array(b.normals),
+    colors:new Float32Array(b.colors), indices:b.positions.length/3>65535 ? new Uint32Array(b.indices) : new Uint16Array(b.indices),
+  }));
+}
+
+export function unpack(packets,id) {
+  const group = new THREE.Group();
+  for (const b of packets) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position",new THREE.BufferAttribute(b.positions,3));
+    if (b.normals.length) g.setAttribute("normal",new THREE.BufferAttribute(b.normals,3));
+    g.setAttribute("color",new THREE.BufferAttribute(b.colors,3));
+    g.setIndex(new THREE.BufferAttribute(b.indices,1));
+    const opts={side:b.side,vertexColors:true,toneMapped:b.toneMapped};
+    const obj = b.kind==="line" ? new THREE.LineSegments(g,new THREE.LineBasicMaterial(opts)) :
+      new THREE.Mesh(g,b.kind==="basic" ? new THREE.MeshBasicMaterial(opts) :
+        new THREE.MeshStandardMaterial({...opts,roughness:b.roughness,metalness:b.metalness}));
+    obj.userData.buildingId=id;
+    group.add(obj);
+  }
+  return group;
+}

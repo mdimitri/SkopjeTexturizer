@@ -68,7 +68,7 @@ def split(building: BuildingPrism, slabs: Sequence[Dict[str, float]]) -> List[Pa
             if piece.geom_type != "Polygon" or piece.area < 8:
                 continue
             ring = ensure_ccw([[float(x), float(y)] for x, y in piece.exterior.coords[:-1]])
-            facades = build_facades(ring)
+            facades = build_facades(ring, minimum_length=.001)
             part = building.model_copy(update={
                 "id": f"{building.id}#{len(out) + 1}", "footprint_local": ring, "height": slab["height"], "levels": None, "facades": facades,
                 "facade_elements": [], "fitted_footprint_local": [], "fitted_axes": {}, "centroid_local": [piece.centroid.x, piece.centroid.y]})
@@ -119,7 +119,7 @@ def fit_stepped(building: BuildingPrism, views: Dict[int, List[View]], slabs: Se
 def share(root: Node, decided: Dict[str, Dict[int, WallFit]]) -> None:
     """Slabs that no camera saw take the design of a seen wall of another slab, facing the same way if possible."""
     def walls(volume: Node) -> List[Tuple[Node, np.ndarray, float]]:
-        faces = {w.index: w for w in build_facades(volume.params["outline"])}
+        faces = {w.index: w for w in build_facades(volume.params["outline"], minimum_length=.001)}
         return [(f, np.array(faces[f.params["index"]].normal), faces[f.params["index"]].length) for f in volume.children]
 
     donors = [(normal, length, face, volume.params["name"]) for volume in root.children for face, normal, length in walls(volume)
@@ -148,7 +148,7 @@ def to_prisms(tree: Node, building: BuildingPrism) -> List[BuildingPrism]:
         ring = volume.params["outline"]
         part = building.model_copy(update={
             "id": volume.params["name"], "footprint_local": ring, "osm_footprint_local": ring, "fitted_footprint_local": [], "fitted_axes": {},
-            "height": volume.params["height"], "levels": volume.params["levels"], "facades": build_facades(ring), "facade_elements": [],
+            "height": volume.params["height"], "levels": volume.params["levels"], "facades": build_facades(ring, minimum_length=.001), "facade_elements": [],
             "centroid_local": [math.fsum(p[0] for p in ring) / len(ring), math.fsum(p[1] for p in ring) / len(ring)]})
         out.append(to_v1(Node("generic_building", "building", size=list(tree.size), palette=tree.palette, children=[volume]), part))
     for around in (n for n in tree.children if n.level == "surroundings"):

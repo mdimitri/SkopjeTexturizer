@@ -2,6 +2,14 @@
 
 Interactive, non-blocking 3D/2D web studio for reconstructing and painting 3D OpenStreetMap (OSM) building facades from Street View captures.
 
+## Building Library on a Windows hybrid-GPU laptop
+
+After the usual installation, double-click [start_library_rtx.bat](start_library_rtx.bat) to open the explorer in a dedicated Chrome process requesting the high-performance GPU. Check **Graphics preference** for the selected adapter, FPS, draw calls and triangle count. Windows and Chrome ultimately select the device.
+
+The launcher serves the library on 127.0.0.1 port 8175 until the dedicated browser closes. It uses its own profile in `%LOCALAPPDATA%\SkopjeTexturizer\LibraryChrome`. Browser-saved designs and settings are separate from the main studio. The original studio launcher remains available.
+
+Generation and transfer show a spinner. Once geometry arrives, the preview adds shells and detail batches over approximately ten updates. The previous view stays interactive during generation. The progress bar tracks preview assembly, so its steps do not predict server time.
+
 ## Key Capabilities
 
 1. **Region-first Skopje workflow**

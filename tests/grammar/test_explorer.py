@@ -27,7 +27,7 @@ class ExplorerTest(unittest.TestCase):
 
     def test_library_is_complete_and_its_links_exist(self):
         data = self.data
-        self.assertEqual([len(data[k]) for k in ("types", "changes", "surroundings", "operations")], [296, 146, 224, 30])
+        self.assertEqual([len(data[k]) for k in ("types", "changes", "surroundings", "operations")], [316, 146, 224, 30])
         types = {t["id"] for t in data["types"]}
         for name, part in data["parts"].items():
             self.assertLessEqual(set(part.get("used", [])), types, name)

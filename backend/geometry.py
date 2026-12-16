@@ -56,7 +56,7 @@ def ensure_ccw(pts: List[List[float]]) -> List[List[float]]:
     return clean
 
 
-def build_facades(footprint_ccw: List[List[float]]) -> List[FacadeInfo]:
+def build_facades(footprint_ccw: List[List[float]], *, minimum_length: float = 0.25) -> List[FacadeInfo]:
     """Construct FacadeInfo list with outward unit normals from a CCW footprint."""
     facades: List[FacadeInfo] = []
     n = len(footprint_ccw)
@@ -66,7 +66,7 @@ def build_facades(footprint_ccw: List[List[float]]) -> List[FacadeInfo]:
         dx = p1[0] - p0[0]
         dz = p1[1] - p0[1]
         length = math.hypot(dx, dz)
-        if length < 0.25:
+        if length < minimum_length:
             continue
         # For CCW polygon in (x, z), outward normal is (dz, -dx) / length
         nx = dz / length

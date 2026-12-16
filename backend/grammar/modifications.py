@@ -397,7 +397,7 @@ def roof_boxes(name: str, rule: Dict[str, Any], building: BuildingPrism, rng: ra
 
 def modify(tree: Node, building: BuildingPrism, library: Library, era: Optional[str] = None, building_class: Optional[str] = None,
            intensity: Optional[float] = None, seed: int = 0, clustering: str = "neighbours", coherence: float = 0.2,
-           over_observed: bool = False, only: Optional[Sequence[Dict[str, Any]]] = None) -> Tuple[Node, List[Dict[str, Any]]]:
+           over_observed: bool = False, only: Optional[Sequence[Dict[str, Any]]] = None, roof_reserved: bool = False) -> Tuple[Node, List[Dict[str, Any]]]:
     """A changed copy of the building and the list of changes.
 
     ``intensity`` runs from 0 (as built) to 4 (heavily altered); without it the era decides. ``coherence`` is the
@@ -422,7 +422,7 @@ def modify(tree: Node, building: BuildingPrism, library: Library, era: Optional[
         here = building
         if "outline" in volume.params:
             from ..geometry import build_facades
-            walls = build_facades(volume.params["outline"])
+            walls = build_facades(volume.params["outline"], minimum_length=.001)
             here = building.model_copy(update={"footprint_local": volume.params["outline"], "facades": walls})
             faces = {f.index: f for f in walls}
         height = volume.params.get("height") or tree.params.get("height") or building.height
@@ -440,7 +440,7 @@ def modify(tree: Node, building: BuildingPrism, library: Library, era: Optional[
             sample(changes, spots, strength, seed * 1000 + number, clustering, coherence)
             roof = random.Random(f"{seed}/{number}/roof")
             for name, rule in data["modifications"].items():
-                if rule["on"] == "roof" and roof.random() < rule["rate"] * strength and (not rule.get("era") or era in rule["era"]):
+                if not roof_reserved and rule["on"] == "roof" and roof.random() < rule["rate"] * strength and (not rule.get("era") or era in rule["era"]):
                     heavy = [r for r in changes.records if r.get("roof") and isinstance(catalogue()["modifications"][r["id"]]["box"]["size"][0], str)]
                     occupied = any(n.level == "roof" or n.level == "element" and "modification" not in n.params for n in volume.children)
                     if (heavy or occupied) and isinstance(rule["box"]["size"][0], str):

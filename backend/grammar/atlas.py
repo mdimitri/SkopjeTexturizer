@@ -176,6 +176,7 @@ def register(lib):
                 "depth": value.get("depth", 0) + offset,
             }
             lib.edges[label, "replaces", name] = {"a": label, "kind": "replaces", "b": name, "weight": 0.4}
+    lib.types["generic_district"] = {"level":"district"}
     lib.types["generic_neighbourhood"] = {"level": "neighbourhood"}
     for specs in DETAILS.values():
         for key, *_ in specs:
@@ -186,7 +187,7 @@ def register(lib):
     for name, item in recipes().items():
         if item["number"] >= 97:
             lib.lists["presets"].append(
-                {"id": name, "title": item["title"], "number": item["number"], "group": "design studies"}
+                {"id": name, "title": item["title"], "number": item["number"], "group": item.get("group","design studies")}
             )
     for group in ("cells", "strips", "rows", "roofs"):
         for name in source()[group]:

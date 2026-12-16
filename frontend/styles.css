@@ -221,6 +221,37 @@ html, body {
   overflow: hidden;
 }
 
+/* In-library mode turns the studio header into a small floating return control. */
+#app-shell.library-open { grid-template-rows: minmax(0, 1fr); }
+#app-shell.library-open #topbar {
+  position: fixed;
+  z-index: 60;
+  top: 8px;
+  left: 50%;
+  width: auto;
+  min-height: 0;
+  height: 0;
+  padding: 0;
+  overflow: visible;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+#app-shell.library-open #topbar > :not(#btn-library) { display: none !important; }
+#app-shell.library-open #btn-library {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #cbd5dc;
+  border-radius: 999px;
+  background: #ffffffeb;
+  box-shadow: 0 2px 9px #10203029;
+  pointer-events: auto;
+}
+#app-shell.library-open #workspace { grid-row: 1; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+#app-shell.library-open #progress-dock { display: none; }
+
 .viewport-pane {
   display: flex;
   flex-direction: column;
