@@ -53,8 +53,9 @@ Regenerate the JPEG mosaic (with a progressive preview replaced after each mesh)
 ## Small-Region Workflow
 
 1. On a fresh launch, the app opens a zoomable OpenStreetMap view centered on Skopje. Building outlines become clearer as you zoom in; drag to pan and draw a rectangle around your work area.
-2. Name and save useful rectangles. They are stored as JSON boxes under `work/regions/` and can be loaded on the next launch. Each downloaded work area is limited to 2 km in each dimension.
-3. Confirm **Load OSM Buildings** to fetch the footprints inside the selected rectangle. Then click **Capture & Load** and confirm the requested view count. The planner requests up to three facade views per building, aimed from just outside each building's longest OSM edges.
+2. Name and save useful areas. They are stored as JSON boxes under `work/regions/` and can be loaded on the next launch. Areas over 2 km per side need the **Allow large area** override.
+3. Confirm **Load OSM Buildings** to fetch the footprints inside the selection. Large regions download in repeatable overlapping tiles and stream available buildings into the workspace. The 3D view renders the nearest 2,000 buildings around the current view center with simplified geometry; panning moves that window across the complete loaded region. Then click **Capture & Load** and confirm the requested view count. The planner requests up to three facade views per building, aimed from just outside each building's longest OSM edges.
+   Use **Refresh OSM** to keep the active area and force a fresh OSM download instead of reusing the local tile cache. Set **Building sample probability** to `1.0` to plan cameras for every building or to `0.35` to include about 35% with a repeatable per-plan sample. **Density by footprint area** adds viewpoints for larger OSM footprints. **Capture resolution** defaults to 720p vertical (720 × 1280).
 4. SkopjeTexturizer opens the SkopjeImagery Chrome workflow, writes the images and `manifest.csv` locally, and adds each successful image to this workspace as soon as it is captured.
 5. Use the footer controls to pause/resume, stop, or clear active work. **Clear** can also delete SkopjeTexturizer's region capture files on disk. After capture, use **Proceed** to run segmentation, calibration, and facade reconstruction.
 

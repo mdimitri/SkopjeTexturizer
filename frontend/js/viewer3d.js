@@ -7,6 +7,9 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
 import { createFacadeAssetMesh } from "./facade_assets.mjs";
 
 const PRISM_COLOR = 0x64748b;
+const LARGE_REGION_RENDER_LIMIT = 2000;
+const LARGE_REGION_CAMERA_LIMIT = 2000;
+const LARGE_REGION_CELL_SIZE_M = 500;
 // Reference centrelines, thinner than the real road so the satellite image stays visible.
 const ROAD_STYLES = {
   path: { color: 0x4ade80, width: 0.5 },
@@ -34,6 +37,16 @@ export class Viewer3D {
     this.sightlineFocus = null;
 
     this.buildingGroups = new Map();
+    this.largeBuildingIndex = new Map();
+    this.largeWindowRefreshTimer = null;
+    this.largeWindowCenter = null;
+    this.buildingDrawQueue = [];
+    this.buildingDrawIndex = 0;
+    this.buildingDrawTotal = 0;
+    this.buildingDrawFrame = null;
+    this.sightlineRefreshTimer = null;
+    this.hasFitScene = false;
+    this.cameraDrawFrame = null;
     this.cameraGroups = new Map();
     this.textureCache = new Map();
     this.textureLoader = new THREE.TextureLoader();
@@ -64,10 +77,13 @@ export class Viewer3D {
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.07;
+    // Keep OrbitControls' target at the screen center; cursor zoom can shift the orbit pivot.
+    this.controls.zoomToCursor = false;
     this.controls.maxPolarAngle = Math.PI * 0.495;
     this.controls.minDistance = 2.0;
     this.controls.maxDistance = 650.0;
     this.controls.target.set(0, 4, 0);
+    this.controls.addEventListener("change", () => this._scheduleLargeRegionRefresh());
 
     // Architectural studio lighting
     const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.95);
@@ -285,8 +301,14 @@ export class Viewer3D {
     for (const object of this.plainGround) object.visible = !visible;
     // The default fog and zoom limit would hide ground 500 m away.
     this.scene.fog.density = visible ? 0.0003 : 0.0022;
-    this.controls.maxDistance = visible ? 2000 : 650;
-    this.camera.far = visible ? 5000 : 1800;
+    const regionWidth = Number(this.state.meta?.region_width_m) || 0;
+    const regionHeight = Number(this.state.meta?.region_height_m) || 0;
+    const regionSpan = Math.hypot(regionWidth, regionHeight);
+    this.controls.maxDistance = Math.max(visible ? 2000 : 650, regionSpan * 2.2);
+    this.camera.far = Math.max(visible ? 5000 : 1800, regionSpan * 5);
+    this.scene.fog.density = regionSpan > 2000
+      ? Math.min(visible ? 0.0003 : 0.0022, 1 / (regionSpan * 5))
+      : (visible ? 0.0003 : 0.0022);
     this.camera.updateProjectionMatrix();
   }
 
@@ -330,7 +352,8 @@ export class Viewer3D {
     // Check building prism picks
     const bldgHits = this.raycaster.intersectObjects(this.buildingsRoot.children, true);
     for (const hit of bldgHits) {
-      const bid = this._findUserData(hit.object, "buildingId");
+      const bid = this._findUserData(hit.object, "buildingId") ||
+        (hit.faceIndex == null ? null : hit.object.userData?.buildingIdByFace?.[hit.faceIndex]);
       if (bid) {
         if (this.callbacks.onPickBuilding) {
           this.callbacks.onPickBuilding(bid, ev.shiftKey || ev.ctrlKey || ev.metaKey);
@@ -363,14 +386,27 @@ export class Viewer3D {
   rebuildAllBuildings() {
     this._clearGroup(this.buildingsRoot);
     this.buildingGroups.clear();
-    for (const b of this.state.buildings.values()) {
-      const grp = this._createBuildingMesh(b);
-      this.buildingsRoot.add(grp);
-      this.buildingGroups.set(b.id, grp);
-    }
+    const isLarge = this._isLargeRegionLOD();
+    let buildings;
+    if (isLarge) {
+      this._rebuildLargeBuildingIndex();
+      buildings = this._largeRegionBuildingsForView();
+    } else buildings = this.state.buildings.values();
+    this.buildingDrawQueue = [...buildings];
+    this.buildingDrawIndex = 0;
+    this.buildingDrawTotal = this.buildingDrawQueue.length;
+    if (this.buildingDrawFrame !== null) cancelAnimationFrame(this.buildingDrawFrame);
+    this.buildingDrawFrame = null;
+    this._drawBuildingQueue();
+    if (isLarge) this._rememberLargeWindowCenter();
   }
 
   updateSingleBuilding(b) {
+    if (this._isLargeRegionLOD()) {
+      this.rebuildAllBuildings();
+      this.rebuildSightlines();
+      return;
+    }
     const old = this.buildingGroups.get(b.id);
     if (old) {
       this._disposeObject(old);
@@ -380,6 +416,210 @@ export class Viewer3D {
     this.buildingsRoot.add(grp);
     this.buildingGroups.set(b.id, grp);
     this.rebuildSightlines();
+  }
+
+  addBuildingsBatch(buildings) {
+    if (this._isLargeRegionLOD()) {
+      this._addBuildingsToLargeIndex(buildings);
+      this._scheduleLargeRegionRefresh(true);
+      return;
+    }
+    if (this.buildingDrawIndex >= this.buildingDrawQueue.length) {
+      this.buildingDrawQueue = [];
+      this.buildingDrawIndex = 0;
+      this.buildingDrawTotal = 0;
+    }
+    this.buildingDrawQueue.push(...buildings);
+    this.buildingDrawTotal = this.buildingDrawQueue.length;
+    this._drawBuildingQueue();
+    this._scheduleSightlineRefresh();
+  }
+
+  _drawBuildingQueue() {
+    if (this.buildingDrawFrame !== null) return;
+    if (!this.buildingDrawTotal) this.buildingDrawTotal = this.buildingDrawQueue.length;
+    const draw = () => {
+      this.buildingDrawFrame = null;
+      const deadline = performance.now() + 8;
+      while (this.buildingDrawIndex < this.buildingDrawQueue.length && performance.now() < deadline) {
+        const b = this.buildingDrawQueue[this.buildingDrawIndex++];
+        const old = this.buildingGroups.get(b.id);
+        if (old) {
+          this._disposeObject(old);
+          this.buildingsRoot.remove(old);
+        }
+        const group = this._createBuildingMesh(b);
+        this.buildingsRoot.add(group);
+        this.buildingGroups.set(b.id, group);
+      }
+      this._updateDrawProgress();
+      if (this.buildingDrawIndex < this.buildingDrawQueue.length) this.buildingDrawFrame = requestAnimationFrame(draw);
+      else {
+        this.buildingDrawQueue = [];
+        this.buildingDrawIndex = 0;
+        this.buildingDrawTotal = 0;
+      }
+    };
+    this.buildingDrawFrame = requestAnimationFrame(draw);
+  }
+
+  _scheduleSightlineRefresh() {
+    if (this.sightlineRefreshTimer) return;
+    this.sightlineRefreshTimer = setTimeout(() => {
+      this.sightlineRefreshTimer = null;
+      this.rebuildSightlines();
+    }, 250);
+  }
+
+  _updateDrawProgress() {
+    const el = document.getElementById("osm-render-progress");
+    if (!el) return;
+    const pending = this.buildingDrawQueue.length - this.buildingDrawIndex;
+    el.hidden = pending === 0;
+    if (pending) {
+      const bar = document.getElementById("osm-render-progress-bar");
+      const label = document.getElementById("osm-render-progress-label");
+      if (bar) bar.value = this.buildingDrawTotal ? 100 * (1 - pending / this.buildingDrawTotal) : 0;
+      if (label) label.textContent = `Rendering buildings · ${this.buildingGroups.size.toLocaleString()} visible · ${pending.toLocaleString()} queued`;
+    }
+  }
+
+  _isLargeRegionLOD() {
+    const area = Number(this.state.meta?.region_width_m) * Number(this.state.meta?.region_height_m);
+    return Boolean(this.state.meta?.large_region_lod || area > 2_000_000);
+  }
+
+  _largeRegionCell(building) {
+    const x = Math.floor(building.centroid_local[0] / LARGE_REGION_CELL_SIZE_M);
+    const z = Math.floor(building.centroid_local[1] / LARGE_REGION_CELL_SIZE_M);
+    return `${x}:${z}`;
+  }
+
+  _rebuildLargeBuildingIndex() {
+    this.largeBuildingIndex.clear();
+    this._addBuildingsToLargeIndex(this.state.buildings.values());
+  }
+
+  _addBuildingsToLargeIndex(buildings) {
+    for (const building of buildings) {
+      const cell = this._largeRegionCell(building);
+      if (!this.largeBuildingIndex.has(cell)) this.largeBuildingIndex.set(cell, new Set());
+      this.largeBuildingIndex.get(cell).add(building.id);
+    }
+  }
+
+  _largeRegionViewRadius() {
+    const width = Number(this.state.meta?.region_width_m) || 2000;
+    const height = Number(this.state.meta?.region_height_m) || 2000;
+    const regionRadius = Math.hypot(width, height) * 0.5 + 500;
+    const cameraDistance = this.camera.position.distanceTo(this.controls.target);
+    return Math.min(regionRadius, Math.max(2000, cameraDistance * 0.7));
+  }
+
+  _largeRegionBuildingsForView() {
+    if (!this.largeBuildingIndex.size) this._rebuildLargeBuildingIndex();
+    const centerX = this.controls.target.x;
+    const centerZ = -this.controls.target.z;
+    const radius = this._largeRegionViewRadius();
+    const radiusSq = radius * radius;
+    const minX = Math.floor((centerX - radius) / LARGE_REGION_CELL_SIZE_M);
+    const maxX = Math.floor((centerX + radius) / LARGE_REGION_CELL_SIZE_M);
+    const minZ = Math.floor((centerZ - radius) / LARGE_REGION_CELL_SIZE_M);
+    const maxZ = Math.floor((centerZ + radius) / LARGE_REGION_CELL_SIZE_M);
+    const candidates = new Map();
+    for (let x = minX; x <= maxX; x++) {
+      for (let z = minZ; z <= maxZ; z++) {
+        for (const id of this.largeBuildingIndex.get(`${x}:${z}`) || []) {
+          const building = this.state.buildings.get(id);
+          if (!building) continue;
+          const dx = building.centroid_local[0] - centerX;
+          const dz = building.centroid_local[1] - centerZ;
+          const distanceSq = dx * dx + dz * dz;
+          if (distanceSq <= radiusSq) candidates.set(id, { building, distanceSq });
+        }
+      }
+    }
+    const selected = [];
+    for (const id of this.state.selectedBuildingIds) {
+      const building = this.state.buildings.get(id);
+      if (building && !candidates.has(id)) {
+        const dx = building.centroid_local[0] - centerX;
+        const dz = building.centroid_local[1] - centerZ;
+        candidates.set(id, { building, distanceSq: dx * dx + dz * dz, selected: true });
+      } else if (candidates.has(id)) candidates.get(id).selected = true;
+      if (building) selected.push(id);
+    }
+    const ordered = [...candidates.values()].sort((a, b) =>
+      Number(Boolean(b.selected)) - Number(Boolean(a.selected)) ||
+      a.distanceSq - b.distanceSq || a.building.id.localeCompare(b.building.id));
+    const selectedIds = new Set(selected);
+    const visible = ordered.slice(0, Math.max(LARGE_REGION_RENDER_LIMIT, Math.min(selectedIds.size, 4000)));
+    return visible.map((item) => item.building);
+  }
+
+  _refreshLargeWindowIncrementally(buildings) {
+    const centerX = this.controls.target.x;
+    const centerZ = -this.controls.target.z;
+    const radiusSq = this._largeRegionViewRadius() ** 2;
+    const candidates = new Map();
+    const addCandidate = (building) => {
+      const dx = building.centroid_local[0] - centerX;
+      const dz = building.centroid_local[1] - centerZ;
+      const distanceSq = dx * dx + dz * dz;
+      if (distanceSq <= radiusSq || this.state.selectedBuildingIds.has(building.id)) {
+        candidates.set(building.id, { building, distanceSq, selected: this.state.selectedBuildingIds.has(building.id) });
+      }
+    };
+    for (const id of this.buildingGroups.keys()) {
+      const building = this.state.buildings.get(id);
+      if (building) addCandidate(building);
+    }
+    for (const building of buildings) addCandidate(building);
+    const ordered = [...candidates.values()].sort((a, b) =>
+      Number(Boolean(b.selected)) - Number(Boolean(a.selected)) ||
+      a.distanceSq - b.distanceSq || a.building.id.localeCompare(b.building.id));
+    const limit = Math.max(LARGE_REGION_RENDER_LIMIT,
+      Math.min(this.state.selectedBuildingIds.size, 4000));
+    const keep = new Set(ordered.slice(0, limit).map((item) => item.building.id));
+    for (const [id, group] of this.buildingGroups) {
+      if (keep.has(id)) continue;
+      this._disposeObject(group);
+      this.buildingsRoot.remove(group);
+      this.buildingGroups.delete(id);
+    }
+    for (const item of ordered.slice(0, limit)) {
+      const building = item.building;
+      if (this.buildingGroups.has(building.id)) continue;
+      const group = this._createBuildingMesh(building);
+      this.buildingsRoot.add(group);
+      this.buildingGroups.set(building.id, group);
+    }
+    this._rememberLargeWindowCenter();
+  }
+
+  _rememberLargeWindowCenter() {
+    this.largeWindowCenter = {
+      x: this.controls.target.x,
+      z: this.controls.target.z,
+      distance: this.camera.position.distanceTo(this.controls.target),
+    };
+  }
+
+  _scheduleLargeRegionRefresh(force = false) {
+    if (!this._isLargeRegionLOD() || !this.state.buildings.size || this.largeWindowRefreshTimer) return;
+    const distance = this.camera.position.distanceTo(this.controls.target);
+    const previous = this.largeWindowCenter;
+    if (previous && !force) {
+      const pan = Math.hypot(this.controls.target.x - previous.x, this.controls.target.z - previous.z);
+      const zoom = Math.abs(Math.log(Math.max(1, distance) / Math.max(1, previous.distance)));
+      if (pan < 350 && zoom < 0.25) return;
+    }
+    this.largeWindowRefreshTimer = setTimeout(() => {
+      this.largeWindowRefreshTimer = null;
+      this.rebuildAllBuildings();
+      this.rebuildAllCameras();
+      this.rebuildSightlines();
+    }, 180);
   }
 
   _createBuildingMesh(b) {
@@ -393,6 +633,10 @@ export class Viewer3D {
     }
     const footprint = showFit && b.fitted_footprint_local?.length ? b.fitted_footprint_local : b.footprint_local;
     const height = Math.max(2.0, Number(showFit ? b.height : b.osm_height) || 12.0);
+    const regionArea = Number(this.state.meta?.region_width_m) * Number(this.state.meta?.region_height_m);
+    if ((this.state.meta?.large_region_lod || regionArea > 2_000_000) && footprint?.length >= 3) {
+      return this._createOverviewBuildingMesh(b, footprint, height, isSelected);
+    }
     const spans = showFit ? (b.facades || []).flatMap(f => f.roof_spans || []) : [];
     const h = Math.min(height, ...spans.map(s => Math.min(s.left_m, s.right_m) - 0.4));
 
@@ -509,6 +753,28 @@ export class Viewer3D {
       group.add(element);
     }
 
+    return group;
+  }
+
+  _createOverviewBuildingMesh(building, footprint, height, isSelected) {
+    const group = new THREE.Group();
+    group.userData.buildingId = building.id;
+    const shape = new THREE.Shape();
+    footprint.forEach(([x, z], index) => {
+      if (index === 0) shape.moveTo(x, z);
+      else shape.lineTo(x, z);
+    });
+    shape.closePath();
+    const geometry = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false });
+    geometry.rotateX(-Math.PI / 2);
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+      color: isSelected ? 0x7dd3fc : PRISM_COLOR,
+      roughness: 0.9,
+      wireframe: this.showWireframe,
+    }));
+    mesh.position.y = 0.02;
+    mesh.userData.buildingId = building.id;
+    group.add(mesh);
     return group;
   }
 
@@ -723,15 +989,50 @@ export class Viewer3D {
     return mesh;
   }
 
+  cameraDrawLimit() {
+    return this._isLargeRegionLOD() ? LARGE_REGION_CAMERA_LIMIT : Number.POSITIVE_INFINITY;
+  }
+
   rebuildAllCameras() {
     this._clearGroup(this.camerasRoot);
     this.cameraGroups.clear();
-    for (const c of this.state.cameras.values()) {
-      const grp = this._createCameraGizmo(c);
-      this.camerasRoot.add(grp);
-      this.cameraGroups.set(c.id, grp);
-    }
+    if (this.cameraDrawFrame !== null) cancelAnimationFrame(this.cameraDrawFrame);
+    const center = this.controls.target;
+    const queue = [...this.state.cameras.values()].map((camera) => ({
+      camera,
+      distance: Math.hypot(camera.x - center.x, camera.z + center.z),
+    })).sort((a, b) => a.distance - b.distance)
+      .slice(0, this.cameraDrawLimit());
+    let index = 0;
+    const draw = () => {
+      const deadline = performance.now() + 8;
+      while (index < queue.length && performance.now() < deadline) {
+        const c = queue[index++].camera;
+        const grp = this._createCameraGizmo(c);
+        this.camerasRoot.add(grp);
+        this.cameraGroups.set(c.id, grp);
+      }
+      this._updateCameraDrawProgress(index, queue.length);
+      if (index < queue.length) this.cameraDrawFrame = requestAnimationFrame(draw);
+      else this.cameraDrawFrame = null;
+    };
+    if (queue.length) this.cameraDrawFrame = requestAnimationFrame(draw);
+    else this._updateCameraDrawProgress(0, 0);
     this.camerasRoot.visible = this.showCameras;
+  }
+
+  _updateCameraDrawProgress(done, total) {
+    const el = document.getElementById("osm-render-progress");
+    if (!el) return;
+    if (done < total) {
+      el.hidden = false;
+      const bar = document.getElementById("osm-render-progress-bar");
+      const label = document.getElementById("osm-render-progress-label");
+      if (bar) bar.value = total ? 100 * done / total : 100;
+      if (label) label.textContent = `Placing camera requests · ${done.toLocaleString()} / ${total.toLocaleString()}`;
+    } else if (!this.buildingDrawQueue.length) {
+      el.hidden = true;
+    }
   }
 
   updateSingleCamera(c) {
@@ -740,9 +1041,12 @@ export class Viewer3D {
       this._disposeObject(old);
       this.camerasRoot.remove(old);
     }
-    const grp = this._createCameraGizmo(c);
-    this.camerasRoot.add(grp);
-    this.cameraGroups.set(c.id, grp);
+    // Outside the drawn window of a large region the camera appears once the view moves there.
+    if (old || c.id === this.state.activeCameraId || this.cameraGroups.size < this.cameraDrawLimit()) {
+      const grp = this._createCameraGizmo(c);
+      this.camerasRoot.add(grp);
+      this.cameraGroups.set(c.id, grp);
+    }
     this.rebuildSightlines();
   }
 
@@ -892,7 +1196,12 @@ export class Viewer3D {
 
   fitScene(preset = "iso") {
     const box = new THREE.Box3();
-    if (this.buildingsRoot.children.length > 0) {
+    const largeRegion = this._isLargeRegionLOD();
+    if (largeRegion) {
+      const width = Number(this.state.meta?.region_width_m) || 2000;
+      const height = Number(this.state.meta?.region_height_m) || 2000;
+      box.setFromCenterAndSize(new THREE.Vector3(0, 8, 0), new THREE.Vector3(width, 24, height));
+    } else if (this.buildingsRoot.children.length > 0) {
       box.setFromObject(this.buildingsRoot);
     } else if (this.camerasRoot.children.length > 0) {
       box.setFromObject(this.camerasRoot);
@@ -904,22 +1213,31 @@ export class Viewer3D {
     box.getCenter(center);
     box.getSize(size);
     const radius = Math.max(25, size.length() * 0.6);
-
-    this.controls.target.copy(center);
+    // Keep the user's orbit pivot when OSM batches finish or a large scene is refreshed.
+    const viewCenter = largeRegion && this.hasFitScene ? this.controls.target.clone() : center;
+    this.controls.target.copy(viewCenter);
     if (preset === "top") {
-      this.camera.position.set(center.x, center.y + radius * 1.45, center.z + 0.01);
+      this.camera.position.set(viewCenter.x, viewCenter.y + radius * 1.45, viewCenter.z + 0.01);
     } else {
       this.camera.position.set(
-        center.x + radius * 0.85,
-        center.y + radius * 0.78,
-        center.z + radius * 0.95
+        viewCenter.x + radius * 0.85,
+        viewCenter.y + radius * 0.78,
+        viewCenter.z + radius * 0.95
       );
     }
+    const regionSpan = Math.hypot(size.x, size.z);
+    this.controls.maxDistance = Math.max(this.controls.maxDistance, regionSpan * 2.2);
+    this.camera.far = Math.max(this.camera.far, regionSpan * 5);
     this.controls.maxPolarAngle = Math.PI * 0.495;
     this.camera.up.set(0, 1, 0);
     this.camera.fov = 48;
     this.camera.updateProjectionMatrix();
     this.controls.update();
+    this.hasFitScene = true;
+    if (largeRegion) {
+      this.rebuildAllBuildings();
+      this.rebuildSightlines();
+    }
   }
 
   jumpToActiveStreetCamera() {

@@ -11,11 +11,56 @@ from PIL import Image
 from backend import region_captures, streetview_capture
 from backend.capture_planner import build_capture_plan
 from backend.geometry import LocalProjection, build_facades
-from backend.models import BuildingPrism
+from backend.models import BuildingPrism, CapturePlanRequest, PipelineRunRequest
 from backend.state_store import WorkspaceState
 
 
 class CapturePlanTest(unittest.TestCase):
+    def test_capture_resolution_defaults_to_portrait_720p_and_sets_planned_viewport(self):
+        self.assertEqual(CapturePlanRequest().capture_resolution, "720x1280")
+        self.assertEqual(PipelineRunRequest().capture_resolution, "720x1280")
+        point = {"idx": 0, "osm_building_id": "osm_test", "lat": 41.98, "lon": 21.48,
+                 "heading": 0, "pitch": 10, "fov": 90}
+        cameras = region_captures.load_plan_cameras(
+            Path("C:/capture-plan.json"),
+            {"points": [point], "capture_resolution": "1080x1920"},
+            LocalProjection(41.98, 21.48), [],
+        )
+        self.assertEqual((cameras[0].width, cameras[0].height), (1080, 1920))
+
+    def test_building_sampling_probability_is_deterministic_per_plan_seed(self):
+        buildings = []
+        for index in range(100):
+            x = index * 100.0
+            footprint = [[x, 0], [x + 10, 0], [x + 10, 10], [x, 10]]
+            buildings.append(BuildingPrism(
+                id=f"osm_{index}", footprint_latlon=[], footprint_local=footprint,
+                centroid_local=[x + 5, 5], facades=build_facades(footprint),
+            ))
+        projection = LocalProjection(41.98, 21.48)
+        first = build_capture_plan(buildings, projection, 1, 0.35, False, 123456)
+        second = build_capture_plan(buildings, projection, 1, 0.35, False, 123456)
+        first_ids = {point["osm_building_id"] for point in first["points"]}
+        second_ids = {point["osm_building_id"] for point in second["points"]}
+        self.assertEqual(first_ids, second_ids)
+        self.assertEqual(first["buildings_considered"], 100)
+        self.assertEqual(first["buildings_sampled"], len(first_ids))
+        self.assertGreater(len(first_ids), 20)
+        self.assertLess(len(first_ids), 50)
+
+    def test_footprint_area_density_adds_views_for_large_building(self):
+        projection = LocalProjection(41.98, 21.48)
+        footprint = [[0, 0], [25, 0], [25, 25], [0, 25]]
+        building = BuildingPrism(
+            id="osm_large", footprint_latlon=[], footprint_local=footprint,
+            centroid_local=[12.5, 12.5], facades=build_facades(footprint),
+        )
+        standard = build_capture_plan([building], projection, 4, sampling_seed=10)
+        denser = build_capture_plan(
+            [building], projection, 4, density_by_footprint_area=True, sampling_seed=10,
+        )
+        self.assertGreater(len(denser["points"]), len(standard["points"]))
+
     def test_multi_faceted_building_covers_every_face_over_15_metres(self):
         footprint = [[0, 0], [26, 0], [26, 15], [18, 15], [18, 32], [0, 32]]
         building = BuildingPrism(id="osm_notched", footprint_latlon=[], footprint_local=footprint,
@@ -258,6 +303,29 @@ class CapturePlanTest(unittest.TestCase):
             self.assertEqual(sorted(call.args[2] for call in launch.call_args_list), [0, 1])
             with (Path(tmp) / "manifest.csv").open(newline="") as stream:
                 self.assertEqual(sorted(int(row["idx"]) for row in csv.DictReader(stream)), sorted(indices))
+
+    def test_capture_order_follows_the_random_order_option(self):
+        def shoot(page, lat, lng, heading, pitch, fov, image, *args):
+            Image.new("RGB", (24, 24), (160, 170, 190)).save(image)
+            return "", "https://www.google.com/maps/@41.98,21.48,3a,90y,294h,97t/data=!3m7!1e1!3m5!1sactual!2e0!"
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(streetview_capture, "sync_playwright", MagicMock()),
+            patch.object(streetview_capture, "open_browser", return_value=(MagicMock(), MagicMock())),
+            patch.object(streetview_capture, "shoot", side_effect=shoot),
+        ):
+            plan = Path(tmp) / "plan.json"
+            plan.write_text(json.dumps({"points": [{"idx": i, "lat": 42, "lon": 21} for i in range(40)]}))
+            orders = {}
+            for shuffle in (True, False):
+                folder = Path(tmp) / str(shuffle)
+                streetview_capture.batch(str(plan), True, "24x24", 0, 0, 0, 0, str(folder), shuffle=shuffle)
+                with (folder / "manifest.csv").open(newline="") as stream:
+                    orders[shuffle] = [int(row["idx"]) for row in csv.DictReader(stream)]
+        self.assertEqual(orders[False], list(range(40)))
+        self.assertEqual(sorted(orders[True]), list(range(40)))
+        self.assertNotEqual(orders[True], orders[False])
 
     def test_failed_recapture_preserves_image_and_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:

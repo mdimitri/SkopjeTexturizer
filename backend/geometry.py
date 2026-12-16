@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import math
-from typing import Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 import numpy as np
 
 from .models import BuildingPrism, CameraCapture, FacadeInfo
@@ -374,32 +374,57 @@ def _ray_segment_intersect_2d(
     return None
 
 
-def compute_visibility_links(
-    buildings: List[BuildingPrism],
-    cameras: List[CameraCapture],
-    max_distance_m: float = float("inf"),
-) -> None:
-    """Link buildings spanning at least 10% of image width inside the view.
+# Fitting uses walls up to 100 m away, so buildings beyond this cannot contribute or hide one.
+VISIBILITY_RANGE_M = 150.0
 
-    This is a geometric projection, not an occlusion or image recognition test.
-    """
-    from shapely.geometry import Polygon, box
-    from shapely.ops import unary_union
 
-    for building in buildings:
-        building.observing_camera_ids = []
-    for cam in cameras:
-        cam.visible_building_ids = []
+class TaskCancelled(Exception):
+    """A long calculation was stopped by the user."""
+
+
+class VisibilityIndex:
+    """Find the buildings a camera sees without testing the whole city."""
+
+    def __init__(self, buildings: List[BuildingPrism], max_distance_m: float = VISIBILITY_RANGE_M) -> None:
+        from shapely import STRtree, box
+
+        self.buildings = buildings
+        self.ids = {b.id for b in buildings}
+        self.range = max_distance_m
+        self.footprints = [np.array(b.footprint_local or [b.centroid_local], dtype=np.float64) for b in buildings]
+        self.tree = STRtree([box(*f.min(axis=0), *f.max(axis=0)) for f in self.footprints])
+
+    def visible(self, cam: CameraCapture) -> List[str]:
+        """Buildings spanning at least 10% of image width inside the view.
+
+        This is a geometric projection, not an occlusion or image recognition test.
+        A planned view has no image yet, so it is linked only to the building it was planned for.
+        """
+        from shapely.geometry import Point, Polygon, box
+        from shapely.ops import unary_union
+
         if not cam.enabled:
-            continue
+            return []
+        if cam.extra.get("planned"):
+            target = cam.extra.get("target_building_id")
+            return [target] if target in self.ids else []
         params = effective_camera_params(cam)
+        position = Point(params["x"], params["z"])
+        if math.isinf(self.range):
+            nearby = range(len(self.buildings))
+        else:
+            nearby = sorted(self.tree.query(position, predicate="dwithin", distance=self.range))
+        forward = camera_basis(params["yaw"], params["pitch"], params["roll"])[0]
         frame = box(0, 0, params["width"], params["height"])
-        for building in buildings:
-            if math.hypot(building.centroid_local[0] - params["x"], building.centroid_local[1] - params["z"]) > max_distance_m:
+        result = []
+        for index in nearby:
+            building = self.buildings[index]
+            rise = max(-params["y"] * forward[1], (building.height - params["y"]) * forward[1])
+            ahead = (self.footprints[index] - (params["x"], params["z"])) @ (forward[0], forward[2])
+            if ahead.max() + rise < 0.3:  # Entirely behind the camera.
                 continue
-            projection = project_building_to_camera(building, cam, override_params=params)
             visible = []
-            for facade in projection["facades"]:
+            for facade in project_building_to_camera(building, cam, override_params=params)["facades"]:
                 polygon = Polygon(facade["polygon"])
                 if not polygon.is_valid:
                     polygon = polygon.buffer(0)
@@ -407,9 +432,61 @@ def compute_visibility_links(
                     part = polygon.intersection(frame)
                     if not part.is_empty and part.area > 0:
                         visible.append(part)
-            if not visible:
-                continue
-            xmin, _, xmax, _ = unary_union(visible).bounds
-            if xmax - xmin >= params["width"] * 0.1:
-                cam.visible_building_ids.append(building.id)
-                building.observing_camera_ids.append(cam.id)
+            if visible:
+                xmin, _, xmax, _ = unary_union(visible).bounds
+                if xmax - xmin >= params["width"] * 0.1:
+                    result.append(building.id)
+        return result
+
+
+def find_visibility_links(
+    buildings: List[BuildingPrism],
+    cameras: List[CameraCapture],
+    max_distance_m: float = VISIBILITY_RANGE_M,
+    progress: Optional[Callable[[int, int], None]] = None,
+    cancelled: Optional[Callable[[], bool]] = None,
+) -> Dict[str, List[str]]:
+    """Return {camera id: visible building ids} without changing any object, so it can run in a worker thread."""
+    index = VisibilityIndex(buildings, max_distance_m)
+    links = {}
+    for done, cam in enumerate(cameras):
+        if cancelled and done % 20 == 0 and cancelled():
+            raise TaskCancelled()
+        links[cam.id] = index.visible(cam)
+        if progress:
+            progress(done + 1, len(cameras))
+    return links
+
+
+def apply_visibility_links(
+    buildings: List[BuildingPrism], cameras: List[CameraCapture], links: Dict[str, List[str]],
+) -> None:
+    observers: Dict[str, List[str]] = {b.id: [] for b in buildings}
+    for cam in cameras:
+        cam.visible_building_ids = [bid for bid in links.get(cam.id, []) if bid in observers]
+        for bid in cam.visible_building_ids:
+            observers[bid].append(cam.id)
+    for building in buildings:
+        building.observing_camera_ids = observers[building.id]
+
+
+def compute_visibility_links(
+    buildings: List[BuildingPrism],
+    cameras: List[CameraCapture],
+    max_distance_m: float = VISIBILITY_RANGE_M,
+) -> None:
+    """Recalculate every camera-building link."""
+    apply_visibility_links(buildings, cameras, find_visibility_links(buildings, cameras, max_distance_m))
+
+
+def relink_camera(buildings: Dict[str, BuildingPrism], cam: CameraCapture, visible: List[str]) -> None:
+    """Replace one camera's links and leave all others alone."""
+    visible = [bid for bid in visible if bid in buildings]
+    keep = set(visible)
+    for building in buildings.values():
+        if cam.id in building.observing_camera_ids and building.id not in keep:
+            building.observing_camera_ids = [cid for cid in building.observing_camera_ids if cid != cam.id]
+    for bid in visible:
+        if cam.id not in buildings[bid].observing_camera_ids:
+            buildings[bid].observing_camera_ids.append(cam.id)
+    cam.visible_building_ids = visible

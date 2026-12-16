@@ -6,13 +6,23 @@ import json
 import math
 import re
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Awaitable, Callable, Dict, List, Optional, Tuple
 
 import httpx
 
 from .config import OSM_CACHE_DIR, OVERPASS_ENDPOINTS
 from .geometry import EARTH_RADIUS_M, LocalProjection, build_facades, ensure_ccw
 from .models import BuildingPrism, CameraCapture
+from .region_boxes import LARGE_REGION_AREA_M2, select_buildings
+
+
+class OsmBuildingResults(list):
+    def __init__(self, buildings, source_count: int, completed_tiles: int, tile_count: int, failed_tiles: int):
+        super().__init__(buildings)
+        self.source_count = source_count
+        self.completed_tiles = completed_tiles
+        self.tile_count = tile_count
+        self.failed_tiles = failed_tiles
 
 
 def _parse_height_tag(tags: Dict[str, str]) -> Tuple[float, Optional[float]]:
@@ -59,6 +69,25 @@ def compute_cameras_bbox(
     return (min(lats) - dlat, min(lons) - dlon, max(lats) + dlat, max(lons) + dlon)
 
 
+def _tile_region_bounds(bounds: Tuple[float, float, float, float], tile_m: float = 1800.0,
+                        overlap_m: float = 15.0) -> List[Tuple[float, float, float, float]]:
+    """Return deterministic, overlapping metric tiles in south/west/north/east order."""
+    south, west, north, east = bounds
+    center_lat = (south + north) * 0.5
+    lon_scale = 111320.0 * max(0.1, abs(math.cos(math.radians(center_lat))))
+
+    def segments(start, end, step, overlap):
+        edges = [start]
+        while edges[-1] < end:
+            edges.append(min(end, edges[-1] + step))
+        return [(max(start, a - (overlap if i else 0)), min(end, b + (overlap if i + 1 < len(edges) - 1 else 0)))
+                for i, (a, b) in enumerate(zip(edges, edges[1:]))]
+
+    lat_tiles = segments(south, north, tile_m / 111320.0, overlap_m / 111320.0)
+    lon_tiles = segments(west, east, tile_m / lon_scale, overlap_m / lon_scale)
+    return [(a, c, b, d) for a, b in lat_tiles for c, d in lon_tiles]
+
+
 async def fetch_osm_buildings(
     cameras: List[CameraCapture],
     proj: LocalProjection,
@@ -80,6 +109,9 @@ async def fetch_osm_buildings_in_bounds(
     bounds: Tuple[float, float, float, float],
     proj: LocalProjection,
     progress_cb: Optional[Callable[[int, int, str], None]] = None,
+    incremental_cb: Optional[Callable[[List[BuildingPrism]], Awaitable[None]]] = None,
+    region_selection_bounds: Optional[Dict] = None,
+    force_refresh: bool = False,
 ) -> List[BuildingPrism]:
     """Fetch from independent Overpass servers, retrying smaller tiles on failure."""
     import asyncio
@@ -89,7 +121,7 @@ async def fetch_osm_buildings_in_bounds(
         south, west, north, east = tile
         key = f"{south:.5f},{west:.5f},{north:.5f},{east:.5f}"
         cache_file = OSM_CACHE_DIR / f"osm_buildings_{hashlib.sha256(key.encode('utf-8')).hexdigest()[:16]}.json"
-        if cache_file.exists():
+        if cache_file.exists() and not force_refresh:
             try:
                 cached = json.loads(cache_file.read_text(encoding="utf-8"))
                 if isinstance(cached.get("elements"), list) and not cached.get("remark"):
@@ -104,47 +136,53 @@ async def fetch_osm_buildings_in_bounds(
           out body; >; out skel qt;'''
         errors = []
         async with httpx.AsyncClient(timeout=httpx.Timeout(40.0, connect=8.0), follow_redirects=True) as client:
-            try:
-                if progress_cb:
-                    progress_cb(22, 100, "Trying the main OpenStreetMap map service...")
-                response = await client.get(
-                    "https://api.openstreetmap.org/api/0.6/map",
-                    params={"bbox": f"{west:.6f},{south:.6f},{east:.6f},{north:.6f}"},
-                    headers={"User-Agent": "SkopjeTexturizer/1.0"},
-                )
-                response.raise_for_status()
-                root = ET.fromstring(response.content)
-                elements = []
-                for element in root:
-                    if element.tag == "node":
-                        elements.append({"type": "node", "id": int(element.attrib["id"]), "lat": float(element.attrib["lat"]), "lon": float(element.attrib["lon"])})
-                    elif element.tag == "way":
-                        tags = {tag.attrib["k"]: tag.attrib["v"] for tag in element.findall("tag")}
-                        if "building" in tags:
-                            elements.append({"type": "way", "id": int(element.attrib["id"]), "nodes": [int(node.attrib["ref"]) for node in element.findall("nd")], "tags": tags})
-                data = {"elements": elements}
-                cache_file.parent.mkdir(parents=True, exist_ok=True)
-                cache_file.write_text(json.dumps(data), encoding="utf-8")
-                return data
-            except (httpx.HTTPError, ValueError, KeyError, OSError, ET.ParseError) as exc:
-                errors.append(f"api.openstreetmap.org: {type(exc).__name__}: {exc}")
-            for endpoint in OVERPASS_ENDPOINTS:
-                host = httpx.URL(endpoint).host
-                if progress_cb:
-                    progress_cb(15, 100, f"Downloading buildings from {host}...")
+            for attempt in range(2):
                 try:
-                    response = await client.post(endpoint, data={"data": query}, headers={"User-Agent": "SkopjeTexturizer/1.0"})
+                    if progress_cb:
+                        progress_cb(22, 100, "Trying the main OpenStreetMap map service...")
+                    response = await client.get(
+                        "https://api.openstreetmap.org/api/0.6/map",
+                        params={"bbox": f"{west:.6f},{south:.6f},{east:.6f},{north:.6f}"},
+                        headers={"User-Agent": "SkopjeTexturizer/1.0"},
+                    )
                     response.raise_for_status()
-                    data = response.json()
-                    if not isinstance(data, dict) or not isinstance(data.get("elements"), list) or data.get("remark"):
-                        raise ValueError(f"Incomplete Overpass response: {data.get('remark', 'missing elements') if isinstance(data, dict) else 'invalid JSON'}")
+                    root = ET.fromstring(response.content)
+                    elements = []
+                    for element in root:
+                        if element.tag == "node":
+                            elements.append({"type": "node", "id": int(element.attrib["id"]), "lat": float(element.attrib["lat"]), "lon": float(element.attrib["lon"])})
+                        elif element.tag == "way":
+                            tags = {tag.attrib["k"]: tag.attrib["v"] for tag in element.findall("tag")}
+                            if "building" in tags:
+                                elements.append({"type": "way", "id": int(element.attrib["id"]), "nodes": [int(node.attrib["ref"]) for node in element.findall("nd")], "tags": tags})
+                    data = {"elements": elements}
                     cache_file.parent.mkdir(parents=True, exist_ok=True)
                     cache_file.write_text(json.dumps(data), encoding="utf-8")
                     return data
-                except (httpx.HTTPError, ValueError, OSError) as exc:
-                    errors.append(f"{host}: {type(exc).__name__}: {exc}")
+                except (httpx.HTTPError, ValueError, KeyError, OSError, ET.ParseError) as exc:
+                    errors.append(f"api.openstreetmap.org: {type(exc).__name__}: {exc}")
+                    if attempt == 0:
+                        await asyncio.sleep(0.35)
+            for endpoint in OVERPASS_ENDPOINTS:
+                host = httpx.URL(endpoint).host
+                for attempt in range(2):
                     if progress_cb:
-                        progress_cb(20, 100, f"{host} failed; trying another server...")
+                        progress_cb(15, 100, f"Downloading buildings from {host}...")
+                    try:
+                        response = await client.post(endpoint, data={"data": query}, headers={"User-Agent": "SkopjeTexturizer/1.0"})
+                        response.raise_for_status()
+                        data = response.json()
+                        if not isinstance(data, dict) or not isinstance(data.get("elements"), list) or data.get("remark"):
+                            raise ValueError(f"Incomplete Overpass response: {data.get('remark', 'missing elements') if isinstance(data, dict) else 'invalid JSON'}")
+                        cache_file.parent.mkdir(parents=True, exist_ok=True)
+                        cache_file.write_text(json.dumps(data), encoding="utf-8")
+                        return data
+                    except (httpx.HTTPError, ValueError, OSError) as exc:
+                        errors.append(f"{host}: {type(exc).__name__}: {exc}")
+                        if attempt == 0:
+                            await asyncio.sleep(0.35)
+                        elif progress_cb:
+                            progress_cb(20, 100, f"{host} failed; trying another server...")
         if split:
             if progress_cb:
                 progress_cb(25, 100, "Servers timed out; retrying the area as four smaller tiles...")
@@ -152,22 +190,79 @@ async def fetch_osm_buildings_in_bounds(
             tiles = [(south, west, mid_lat, mid_lon), (south, mid_lon, mid_lat, east),
                      (mid_lat, west, north, mid_lon), (mid_lat, mid_lon, north, east)]
             combined = {}
+            failed = 0
+            succeeded = 0
             for index, sub_bounds in enumerate(tiles):
                 if progress_cb:
                     progress_cb(25 + index * 12, 100, f"Downloading OSM tile {index + 1} of 4...")
-                part = await download(sub_bounds, False)
+                try:
+                    part = await download(sub_bounds, False)
+                except Exception:
+                    failed += 1
+                    continue
+                succeeded += 1
                 for element in part["elements"]:
                     combined[(element.get("type"), element.get("id"))] = element
                 await asyncio.sleep(0)
-            return {"elements": list(combined.values())}
+            if not succeeded:
+                raise RuntimeError("All four retry tiles failed. " + "; ".join(errors))
+            return {"elements": list(combined.values()), "partial_failures": failed}
         raise RuntimeError("OSM download failed on all servers. " + "; ".join(errors))
 
-    data = await download(bounds, True)
+    south, west, north, east = bounds
+    center_lat = (south + north) * 0.5
+    width_m = (east - west) * 111320.0 * max(0.1, abs(math.cos(math.radians(center_lat))))
+    height_m = (north - south) * 111320.0
+    tile_m = 1800.0
+    use_tiles = width_m > tile_m or height_m > tile_m or width_m * height_m > LARGE_REGION_AREA_M2
+    region_bounds = region_selection_bounds or dict(south=south, west=west, north=north, east=east)
+
+    if use_tiles:
+        tiles = _tile_region_bounds(bounds, tile_m)
+    else:
+        tiles = [bounds]
+
+    semaphore = asyncio.Semaphore(3)
+    tile_failures = 0
+    completed_tiles = 0
+    source_count = 0
+    delivered: Dict[str, BuildingPrism] = {}
+
+    async def fetch_tile(index: int, tile: Tuple[float, float, float, float]):
+        nonlocal tile_failures, completed_tiles, source_count
+        async with semaphore:
+            try:
+                data = await download(tile, True)
+            except Exception as exc:
+                tile_failures += 1
+                if progress_cb:
+                    progress_cb(12 + int(68 * completed_tiles / len(tiles)), 100,
+                                f"Tile {index + 1}/{len(tiles)} failed after retries; keeping other tile results.")
+                return
+        parsed = parse_overpass_buildings(data, proj)
+        source_count += len(parsed)
+        tile_failures += int(data.get("partial_failures", 0))
+        completed_tiles += 1
+        batch = select_buildings(parsed, region_bounds)
+        for building in batch:
+            delivered.setdefault(building.id, building)
+        if incremental_cb and batch:
+            await incremental_cb(batch)
+        finished = sum(1 for _ in delivered)
+        if progress_cb:
+            progress_cb(12 + int(68 * completed_tiles / len(tiles)), 100,
+                        f"Loaded OSM tile {completed_tiles}/{len(tiles)} ({finished:,} sampled buildings available)...")
+
     if progress_cb:
-        progress_cb(80, 100, "Parsing OSM building polygons...")
-    buildings = parse_overpass_buildings(data, proj)
+        progress_cb(8, 100, f"Downloading OSM as {len(tiles)} repeatable tiles (up to 3 at a time)..." if use_tiles else "Downloading OSM building footprints...")
+    results = await asyncio.gather(*(fetch_tile(i, tile) for i, tile in enumerate(tiles)), return_exceptions=True)
+    tile_failures += sum(isinstance(result, Exception) for result in results)
+    if not delivered and tile_failures:
+        raise RuntimeError(f"All {len(tiles)} OSM tiles failed after retries.")
+    buildings = OsmBuildingResults(list(delivered.values()), source_count, completed_tiles, len(tiles), tile_failures)
     if progress_cb:
-        progress_cb(100, 100, f"Loaded {len(buildings)} OSM buildings")
+        progress_cb(100, 100, f"Loaded {len(buildings)} OSM buildings from {completed_tiles}/{len(tiles)} tiles" +
+                    (f"; {tile_failures} tile(s) unavailable, using partial results." if tile_failures else "."))
     return buildings
 
 def parse_overpass_buildings(data: Dict, proj: LocalProjection) -> List[BuildingPrism]:

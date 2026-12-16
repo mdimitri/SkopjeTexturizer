@@ -142,6 +142,7 @@ def open_browser(p, size, worker=0):
         channel="chrome",            # use your installed Google Chrome
         headless=False,
         viewport={"width": w, "height": h},
+        device_scale_factor=1,
         args=["--lang=en-US"],
     )
     page = ctx.pages[0] if ctx.pages else ctx.new_page()
@@ -315,6 +316,7 @@ def batch(
     include_indices=None,
     recapture_indices=(),
     workers=1,
+    shuffle=False,
 ):
     """Capture every point in a JSON file (format: {"area":..., "points":[{idx,lat,lon,heading,pitch,fov,...}]})."""
     data = json.loads(Path(json_path).read_text(encoding="utf-8"))
@@ -354,7 +356,7 @@ def batch(
     print(f"{area}: {len(points)} points -> {folder}  (pause {delay_label}s between views)")
     if not 1 <= workers <= 12:
         raise ValueError("Chrome processes must be between 1 and 12.")
-    jobs = Queue()
+    pending = []
     abort = threading.Event()
     publish = threading.RLock()
     finished = 0
@@ -384,7 +386,14 @@ def batch(
             report(f"Already captured {out.name}")
         else:
             existing = inspect_capture_image(out)
-            jobs.put((pt, idx, bid, out, bool(existing and not existing[2])))
+            pending.append((pt, idx, bid, out, bool(existing and not existing[2])))
+
+    # Plans list cameras building by building. Shuffling spreads a partial run over the whole area.
+    if shuffle:
+        random.shuffle(pending)
+    jobs = Queue()
+    for job in pending:
+        jobs.put(job)
 
     count = min(workers, jobs.qsize())
     if not count or stopped():
@@ -511,7 +520,7 @@ def batch(
                         "pano_lat": pv.get("pano_lat"), "pano_lng": pv.get("pano_lng"),
                         "pano_heading": pv.get("pano_heading"), "pano_pitch": pv.get("pano_pitch"),
                         "pano_fov": pv.get("pano_fov"), "is_street_view": street_view,
-                        "width": 1600, "height": 900,
+                        "width": width, "height": height,
                     })
 
         def worker(number):
@@ -557,7 +566,7 @@ def main():
     ap.add_argument("-f", "--fov", type=float, default=90.0)
     ap.add_argument("-o", "--out", default=None)
     ap.add_argument("--clean", action="store_true", help="hide Google's UI overlays")
-    ap.add_argument("--size", default="1600x900")
+    ap.add_argument("--size", default="720x1280")
     ap.add_argument("--wait", type=float, default=6.0, help="seconds to wait for imagery to load")
     ap.add_argument("--login", action="store_true", help="just open Chrome so you can sign in to Google")
     ap.add_argument("--batch", metavar="JSON", help="capture every point in a JSON file")

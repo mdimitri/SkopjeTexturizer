@@ -109,6 +109,8 @@ html, body {
   flex: 0 0 auto;
   margin-left: 8px;
 }
+.render-progress { display: flex; align-items: center; gap: 10px; padding: 4px 14px; color: var(--ink-muted); font: 11px var(--font-mono); }
+.render-progress progress { width: min(260px, 30vw); height: 8px; accent-color: var(--accent); }
 
 .dataset-bar input {
   flex: 1;
@@ -358,6 +360,9 @@ html, body {
 .dataset-bar #input-capture-wait,
 .dataset-bar #input-capture-pause-min,
 .dataset-bar #input-capture-pause-max { width: 54px; }
+.dataset-bar #input-building-sample-probability { width: 56px; }
+.dataset-bar #chk-density-by-footprint { width: auto; height: auto; margin: 0; }
+.dataset-bar #select-capture-resolution { flex: none; width: 108px; min-width: 0; height: 32px; padding: 0 4px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--ink); background: var(--bg-subtle); font-family: var(--font-mono); font-size: 11px; }
 
 .hud-toggle {
   display: inline-flex;
@@ -705,7 +710,8 @@ html, body {
 .region-saved-row .field { flex: 1; margin: 0; }
 .region-save-row input { flex: 1; min-width: 180px; }
 .region-map-note { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
-.region-map-note span:last-child { color: var(--ink-muted); font-size: 11px; }
+.region-map-note > span { color: var(--ink-muted); font-size: 11px; }
+.region-actions { display: flex; gap: 8px; flex: 0 0 auto; }
 .region-hint { color: var(--ink-secondary); line-height: 1.45; }
 .capture-command { white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px; border-radius: 6px; background: #f1f5f9; font-family: var(--font-mono); font-size: 11px; }
 

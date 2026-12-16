@@ -1,4 +1,5 @@
 import tempfile
+import math
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -39,3 +40,35 @@ class RegionShapeTest(unittest.IsolatedAsyncioTestCase):
                        [[42,21],[42.01,21],[42,21.02]]):
             with self.assertRaises(HTTPException):
                 areas._validate_bounds(RegionBoundsRequest(**self.box, polygon=points))
+
+    def test_large_region_limit_and_override(self):
+        latitude, longitude = 42.0, 21.43
+
+        def square(size_m, allow_large_area=False):
+            half_lat = size_m / 111320 / 2
+            half_lon = size_m / (111320 * math.cos(math.radians(latitude))) / 2
+            return RegionBoundsRequest(
+                south=latitude-half_lat, north=latitude+half_lat,
+                west=longitude-half_lon, east=longitude+half_lon,
+                allow_large_area=allow_large_area,
+            )
+
+        # A 1.9 km square exceeds the old 2 km² cap, but neither side exceeds 2 km.
+        self.assertNotIn("allow_large_area", areas._validate_bounds(square(1900)))
+        with self.assertRaises(HTTPException):
+            areas._validate_bounds(square(2100))
+        self.assertTrue(areas._validate_bounds(square(2100, True))["allow_large_area"])
+        refresh_request = RegionBoundsRequest(**self.box, refresh_osm=True)
+        self.assertNotIn("refresh_osm", areas._validate_bounds(refresh_request))
+
+    def test_large_region_keeps_every_downloaded_building(self):
+        buildings = [
+            SimpleNamespace(
+                id=f"b{i}", centroid_local=[float(i % 100), float(i // 100)],
+                footprint_local=[[i % 100, i // 100], [i % 100 + 1, i // 100],
+                                 [i % 100 + 1, i // 100 + 1], [i % 100, i // 100 + 1]],
+            )
+            for i in range(6000)
+        ]
+        bounds = {"south": 41.95, "north": 42.05, "west": 21.35, "east": 21.51}
+        self.assertEqual(areas.select_buildings(buildings, bounds), buildings)

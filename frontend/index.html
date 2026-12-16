@@ -40,11 +40,21 @@
 
       <div class="dataset-bar">
         <button id="btn-region" class="btn btn-primary" title="Draw or load a Skopje work area">Choose Work Area</button>
+        <button id="btn-refresh-osm" class="btn btn-secondary" title="Download current OSM building data again for the active area" disabled>Refresh OSM</button>
         <label class="capture-count">Captures per building
           <input id="input-captures-per-building" class="mini-num" type="number" min="1" max="40" step="1" value="4" required disabled />
         </label>
+        <label class="capture-count" title="Each building independently has this chance of receiving any planned cameras. For example, 0.35 includes about 35%.">Building sample probability
+          <input id="input-building-sample-probability" class="mini-num" type="number" min="0.01" max="1" step="0.01" value="1" disabled />
+        </label>
+        <label class="capture-count" title="Large OSM footprints get more camera positions, up to 4 times the base count.">
+          <input id="chk-density-by-footprint" type="checkbox" disabled /> Density by footprint area
+        </label>
         <label class="capture-count" title="Split pending views between independent Chrome processes. Each has its own profile and pause timer.">Chrome processes
           <input id="input-capture-workers" class="mini-num" type="number" min="1" max="12" step="1" value="1" required />
+        </label>
+        <label class="capture-count" title="Capture views in random order across the area. When off, views are captured building by building.">
+          <input id="chk-capture-random-order" type="checkbox" checked disabled /> Random capture order
         </label>
         <label class="capture-count">Imagery wait (s)
           <input id="input-capture-wait" class="mini-num" type="number" min="0" max="60" step="0.5" value="6" />
@@ -55,12 +65,21 @@
         <label class="capture-count">Pause max (s)
           <input id="input-capture-pause-max" class="mini-num" type="number" min="0" max="300" step="0.5" value="5" />
         </label>
+        <label class="capture-count" title="Browser viewport and saved image target size.">Capture resolution
+          <select id="select-capture-resolution" aria-label="Capture target resolution" disabled>
+            <option value="720x1280" selected>720p vertical</option>
+            <option value="1080x1920">1080p vertical</option>
+            <option value="1280x720">720p landscape</option>
+            <option value="1920x1080">1080p landscape</option>
+          </select>
+        </label>
         <button id="btn-plan-cameras" class="btn btn-secondary" disabled>Plan Cameras</button>
         <button id="btn-clear-cameras" class="btn btn-ghost-danger" title="Clear all cameras and detach capture plan to replan" disabled>Clear Cameras</button>
         <button id="btn-capture-plan" class="btn btn-secondary" title="Capture and load Street View images using SkopjeImagery" disabled>Capture &amp; Load</button>
         <button id="btn-extra-views" class="btn btn-secondary" title="Run YOLO26 segmentation first" disabled>Get extra views</button>
         <button id="btn-export-json" class="btn btn-secondary" title="Download buildings with OSM references and fitted geometry" disabled>Export JSON</button>
       </div>
+      <div id="osm-render-progress" class="render-progress" hidden role="status" aria-live="polite"><progress id="osm-render-progress-bar" max="100" value="0"></progress><span id="osm-render-progress-label">Rendering…</span></div>
 
       <div class="toolbar-divider"></div>
 

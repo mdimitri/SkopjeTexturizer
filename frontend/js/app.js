@@ -96,7 +96,7 @@ async function openRegionPicker(initialBounds = null) {
       <button id="btn-delete-saved-region-box" class="btn btn-ghost-danger" type="button">Delete Saved Area</button>
     </div>
     <div id="region-map" class="region-map"></div>
-    <div class="region-map-note"><span id="region-selection-note" class="muted">Draw a rectangle or polygon to continue.</span><button type="button" class="btn btn-secondary" id="clear-region-shape">Clear shape</button></div>
+    <div class="region-map-note"><span id="region-selection-note" class="muted">Draw a rectangle or polygon to continue.</span><div class="region-actions"><button type="button" class="btn btn-secondary hidden" id="allow-large-region">Allow large area</button><button type="button" class="btn btn-secondary" id="clear-region-shape">Clear shape</button></div></div>
     <div class="region-save-row">
       <input id="input-region-box-name" type="text" maxlength="80" placeholder="Name this work area" aria-label="Name this work area" />
       <button id="btn-save-region-box" class="btn btn-secondary" type="button">Save Area</button>
@@ -137,23 +137,47 @@ async function openRegionPicker(initialBounds = null) {
     const savedSelect = document.getElementById("select-saved-region-box");
     const loadSavedButton = document.getElementById("btn-load-saved-region-box");
     const deleteSavedButton = document.getElementById("btn-delete-saved-region-box");
+    const allowLargeButton = document.getElementById("allow-large-region");
+    let largeAreaOverride = false;
 
     const selectArea = areaEditor(map, drawn, (bounds, kind) => {
       pickedRegionBounds = bounds;
       if (!bounds) {
+        largeAreaOverride = false;
+        allowLargeButton.classList.add("hidden");
         note.textContent = "Draw a rectangle or polygon to continue.";
         return;
       }
+      const widthM = (bounds.east-bounds.west)*111320*Math.cos((bounds.south+bounds.north)*Math.PI/360);
+      const heightM = (bounds.north-bounds.south)*111320;
+      const oversized = widthM > 2000 || heightM > 2000;
+      const needsViewportLimit = widthM * heightM > 2_000_000 || oversized;
+      if (!oversized) largeAreaOverride = false;
+      bounds.allow_large_area = oversized && largeAreaOverride;
+      allowLargeButton.classList.toggle("hidden", !oversized || bounds.allow_large_area);
       const label = kind === "rectangle" ? "Rectangle" : "Polygon (" + bounds.polygon.length + " points)";
-      note.textContent = label + " / " + Math.round((bounds.east-bounds.west)*111320*
-        Math.cos((bounds.south+bounds.north)*Math.PI/360)) + " m wide by " +
-        Math.round((bounds.north-bounds.south)*111320) + " m tall. Keep bounds under 2 km per side.";
+      note.textContent = label + " / " + Math.round(widthM) + " m wide by " + Math.round(heightM) +
+        " m tall." + (oversized ? (bounds.allow_large_area
+          ? (needsViewportLimit ? " Override enabled; all buildings will load, while the 3D view shows the nearest 2,000 with simplified geometry." : " Large area override enabled.")
+          : " Areas over 2 km per side need an override." + (needsViewportLimit ? " All buildings load; the 3D view shows the nearest 2,000 with simplified geometry." : ""))
+          : (needsViewportLimit ? " Large region: all buildings load; the 3D view shows the nearest 2,000 with simplified geometry." : ""));
     });
     function setSelection(bounds, name = "") {
       nameInput.value = name;
+      largeAreaOverride = Boolean(bounds?.allow_large_area);
       selectArea(bounds);
     }
     document.getElementById("clear-region-shape").onclick = () => setSelection(null);
+    allowLargeButton.onclick = () => {
+      if (!pickedRegionBounds) return;
+      largeAreaOverride = true;
+      pickedRegionBounds.allow_large_area = true;
+      const widthM = (pickedRegionBounds.east-pickedRegionBounds.west)*111320*Math.cos((pickedRegionBounds.south+pickedRegionBounds.north)*Math.PI/360);
+      const heightM = (pickedRegionBounds.north-pickedRegionBounds.south)*111320;
+      const largeArea = widthM * heightM > 2_000_000 || widthM > 2000 || heightM > 2000;
+      note.textContent = `Large area / ${Math.round(widthM)} m wide by ${Math.round(heightM)} m tall. Override enabled.${largeArea ? " All buildings will load; the 3D view shows the nearest 2,000 with simplified geometry." : ""}`;
+      allowLargeButton.classList.add("hidden");
+    };
 
     function fillSavedOptions(selectedId = "") {
       savedSelect.replaceChildren();
@@ -212,12 +236,47 @@ async function openRegionPicker(initialBounds = null) {
   });
 }
 
+async function refreshOsmForActiveRegion() {
+  const activeBounds = state.meta?.region_bounds;
+  if (!activeBounds) return;
+  if (!window.confirm("Refresh the active area from OpenStreetMap? The area stays the same; matching saved capture images can be reused. After refresh, use Plan Cameras or Capture & Load to create positions for any new buildings.")) return;
+  try {
+    const next = await api.loadRegion({ ...activeBounds, refresh_osm: true });
+    state.hydrateFromServer(next);
+    onFullHydrate(false);
+    toast("Refreshing OSM tiles for the active area. Available buildings will appear as tiles finish.", "info");
+  } catch (err) { toast(err.message, "error"); }
+}
+
 const captureCountInput = document.getElementById("input-captures-per-building");
+const buildingSampleProbabilityInput = document.getElementById("input-building-sample-probability");
+const densityByFootprintInput = document.getElementById("chk-density-by-footprint");
+const captureResolutionSelect = document.getElementById("select-capture-resolution");
+buildingSampleProbabilityInput.value = localStorage.getItem("skopje.buildingSampleProbability") || "1";
+densityByFootprintInput.checked = localStorage.getItem("skopje.densityByFootprintArea") === "true";
+captureResolutionSelect.value = localStorage.getItem("skopje.captureResolution") || "720x1280";
+if (!captureResolutionSelect.validity.valid) captureResolutionSelect.value = "720x1280";
+buildingSampleProbabilityInput.addEventListener("change", () => {
+  if (buildingSampleProbabilityInput.validity.valid) {
+    localStorage.setItem("skopje.buildingSampleProbability", buildingSampleProbabilityInput.value);
+  }
+});
+densityByFootprintInput.addEventListener("change", () => {
+  localStorage.setItem("skopje.densityByFootprintArea", String(densityByFootprintInput.checked));
+});
+captureResolutionSelect.addEventListener("change", () => {
+  localStorage.setItem("skopje.captureResolution", captureResolutionSelect.value);
+});
 const captureWorkers = document.getElementById("input-capture-workers");
 captureWorkers.value = localStorage.getItem("skopje.captureWorkers") || "1";
 if (!captureWorkers.validity.valid) captureWorkers.value = "1";
 captureWorkers.addEventListener("change", () => {
   if (captureWorkers.validity.valid) localStorage.setItem("skopje.captureWorkers", captureWorkers.value);
+});
+const captureRandomOrder = document.getElementById("chk-capture-random-order");
+captureRandomOrder.checked = localStorage.getItem("skopje.captureRandomOrder") !== "false";
+captureRandomOrder.addEventListener("change", () => {
+  localStorage.setItem("skopje.captureRandomOrder", String(captureRandomOrder.checked));
 });
 const captureWaitInput = document.getElementById("input-capture-wait");
 const capturePauseMinInput = document.getElementById("input-capture-pause-min");
@@ -230,8 +289,19 @@ facadeMaxDistance.addEventListener("input", () => {
 let captureRegion = "";
 
 function captureCount() {
-  if (!captureCountInput.reportValidity()) throw new Error("Enter 1 to 12 captures per building.");
+  if (!captureCountInput.reportValidity()) throw new Error("Enter 1 to 40 captures per building.");
   return captureCountInput.valueAsNumber;
+}
+
+function captureSamplingConfig() {
+  if (!buildingSampleProbabilityInput.reportValidity()) {
+    throw new Error("Enter a building sampling probability from 0.01 to 1.00.");
+  }
+  return {
+    building_sample_probability: buildingSampleProbabilityInput.valueAsNumber,
+    density_by_footprint_area: densityByFootprintInput.checked,
+    capture_resolution: captureResolutionSelect.value,
+  };
 }
 
 function captureTimingConfig() {
@@ -247,21 +317,72 @@ function captureTimingConfig() {
   }
   return {
     capture_workers: captureWorkers.valueAsNumber,
+    capture_random_order: captureRandomOrder.checked,
     capture_wait_seconds: captureWaitInput.valueAsNumber,
     capture_pause_min_seconds: capturePauseMinInput.valueAsNumber,
     capture_pause_max_seconds: capturePauseMaxInput.valueAsNumber,
+    capture_resolution: captureResolutionSelect.value,
   };
 }
 
-async function prepareCapturePlan() {
+// One refresh at a time. A request made during a refresh runs once more afterwards.
+let refreshing = null;
+let refreshAgain = false;
+let refreshFit = false;
+function refreshWorkspace(fitCamera = false) {
+  refreshFit = refreshFit || fitCamera;
+  if (refreshing) {
+    refreshAgain = true;
+    return refreshing;
+  }
+  refreshing = (async () => {
+    try {
+      do {
+        refreshAgain = false;
+        state.hydrateFromServer(await api.getState());
+      } while (refreshAgain);
+      const fit = refreshFit;
+      refreshFit = false;
+      onFullHydrate(fit);
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
+}
+
+// Set while this tab waits for its own plan, so the broadcast does not load it a second time.
+let planningHere = false;
+
+async function requestCapturePlan() {
+  planningHere = true;
+  for (const id of ["btn-plan-cameras", "btn-capture-plan"]) document.getElementById(id).disabled = true;
   try {
-    const result = await api.createCapturePlan(captureCount());
-    state.hydrateFromServer(await api.getState());
+    return await api.createCapturePlan(captureCount(), captureSamplingConfig());
+  } finally {
+    planningHere = false;
+    renderJobStatus(state.job);
+  }
+}
+
+async function prepareCapturePlan() {
+  const progress = document.getElementById("osm-render-progress");
+  const bar = document.getElementById("osm-render-progress-bar");
+  const label = document.getElementById("osm-render-progress-label");
+  progress.hidden = false;
+  bar.removeAttribute("value");
+  label.textContent = "Planning camera requests…";
+  try {
+    const result = await requestCapturePlan();
+    label.textContent = `Loading ${result.point_count.toLocaleString()} camera requests…`;
     document.getElementById("toggle-3d-cameras").checked = true;
     viewer3d.setDisplayOptions({ showCameras: true });
-    onFullHydrate(true);
-    toast(`Planned ${result.point_count} cameras. Select one to adjust it.`, "success");
-  } catch (err) { toast(err.message, "error"); }
+    await refreshWorkspace(true);
+    toast(`Planned ${result.point_count} cameras for ${result.buildings_sampled} of ${result.building_count} buildings.`, "success");
+  } catch (err) {
+    progress.hidden = true;
+    toast(err.message, "error");
+  }
 }
 
 function downloadBuildings(buildings) {
@@ -368,15 +489,14 @@ async function capturePlannedCameras() {
   try {
     const count = captureCount();
     captureTimingConfig();
-    const result = await api.createCapturePlan(count);
-    state.hydrateFromServer(await api.getState());
-    onFullHydrate();
+    const result = await requestCapturePlan();
+    await refreshWorkspace();
     if (!result.remaining_count && !result.recapture_count) {
       toast("There are no included views to capture.", "info");
       return;
     }
     openModal("Capture Street View", `
-      <p class="region-hint">${count} target views per building, with extra views for long and multi-faceted buildings. ${result.remaining_count} missing, black or unconfirmed views and ${result.recapture_count} saved views in this plan.</p>
+      <p class="region-hint">${result.buildings_sampled} of ${result.building_count} buildings selected (${Math.round(result.building_sample_probability * 100)}% sampling probability). ${result.density_by_footprint_area ? "Larger OSM footprints receive extra viewpoints. " : ""}${result.point_count} target views at ${result.capture_resolution}; ${result.remaining_count} missing, black or unconfirmed and ${result.recapture_count} saved views.</p>
       <label class="field"><span><input id="chk-recapture-saved" type="checkbox" ${result.recapture_count ? "" : "disabled"} /> Recapture saved views too</span></label>
       <p class="muted">Up to ${captureWorkers.valueAsNumber} Chrome processes will open. Failed recaptures keep their saved images.</p>`, [
       { label: "Start Capture & Load", cls: "btn-primary", onClick: async (close) => {
@@ -443,12 +563,19 @@ function pickBuilding(bid, additive) {
 // ---------------------------------------------------------------------------
 // UI Synchronization
 // ---------------------------------------------------------------------------
+function cameraCountLabel(count) {
+  const limit = viewer3d.cameraDrawLimit();
+  return count > limit
+    ? `nearest ${limit.toLocaleString()} of ${count.toLocaleString()} cameras drawn`
+    : `${count} cameras`;
+}
+
 function updateHudStats() {
   const bCount = state.buildings.size;
   const sCount = state.selectedBuildingIds.size;
   const cCount = state.cameras.size;
   document.getElementById("hud-3d-stats").textContent =
-    `${bCount} buildings · ${sCount} selected · ${cCount} cameras`;
+    `${bCount} buildings · ${sCount} selected · ${cameraCountLabel(cCount)}`;
 
   let colors = 0;
   let sections = 0;
@@ -475,6 +602,9 @@ function updateHudStats() {
   }
 }
 
+// Listing every camera of a large area freezes the browser, so list those around the active one.
+const CAMERA_LIST_SIZE = 200;
+
 function syncCameraDropdown() {
   const sel = document.getElementById("select-camera");
   sel.innerHTML = "";
@@ -486,7 +616,18 @@ function syncCameraDropdown() {
     sel.appendChild(opt);
     return;
   }
-  for (const c of cams) {
+  const note = (count, where) => {
+    if (count <= 0) return;
+    const opt = document.createElement("option");
+    opt.disabled = true;
+    opt.textContent = `${count.toLocaleString()} more cameras ${where} (use the arrows or click one in 3D)`;
+    sel.appendChild(opt);
+  };
+  const active = Math.max(0, cams.findIndex((c) => c.id === state.activeCameraId));
+  const first = Math.max(0, Math.min(active - CAMERA_LIST_SIZE / 2, cams.length - CAMERA_LIST_SIZE));
+  const last = Math.min(cams.length, first + CAMERA_LIST_SIZE);
+  note(first, "before");
+  for (const c of cams.slice(first, last)) {
     const opt = document.createElement("option");
     opt.value = c.id;
     const tag = c.calibrated ? "✓" : (c.segmented ? "•" : "");
@@ -494,6 +635,7 @@ function syncCameraDropdown() {
     opt.textContent = `${tag} ${c.filename}${status}`;
     sel.appendChild(opt);
   }
+  note(cams.length - last, "after");
   if (state.activeCameraId) sel.value = state.activeCameraId;
 }
 
@@ -711,12 +853,25 @@ function renderJobStatus(job) {
   const canCapture = Boolean(state.meta?.region_bounds) && state.buildings.size > 0 && !["running", "paused", "stopping"].includes(job.state);
   const canClearCameras = (state.cameras.size > 0 || Boolean(state.meta?.capture_plan_path)) && !["running", "paused", "stopping"].includes(job.state);
   document.getElementById("btn-plan-cameras").disabled = !canCapture;
+  document.getElementById("btn-refresh-osm").disabled = !state.meta?.region_bounds || ["running", "paused", "stopping"].includes(job.state);
   document.getElementById("btn-clear-cameras").disabled = !canClearCameras;
   document.getElementById("btn-capture-plan").disabled = !canCapture;
   captureCountInput.disabled = !canCapture;
+  buildingSampleProbabilityInput.disabled = !canCapture;
+  densityByFootprintInput.disabled = !canCapture;
+  captureResolutionSelect.disabled = !canCapture;
   captureWorkers.disabled = !canCapture;
+  captureRandomOrder.disabled = !canCapture;
   updateExtraViewsButton(canCapture);
   document.getElementById("chk-stage-capture").disabled = !canCapture;
+
+  if (job.active_stage === "plan" && (isRunning || isPaused || isStopping)) {
+    document.getElementById("osm-render-progress").hidden = false;
+    document.getElementById("osm-render-progress-bar").value = job.overall_percent || 0;
+    document.getElementById("osm-render-progress-label").textContent = job.message;
+  } else if (state.job.active_stage === "plan" && !planningHere && ["stopped", "error"].includes(job.state)) {
+    document.getElementById("osm-render-progress").hidden = true;
+  }
 
   const dot = document.getElementById("job-state-dot");
   dot.className = `state-dot state-${job.state}`;
@@ -787,6 +942,8 @@ function getPipelineConfig(overrideBuildingIds = null, overrideStages = null) {
     optimize_camera: true,
     match_height: true,
     views_per_building: stages.includes("capture") ? captureCountInput.valueAsNumber : null,
+    building_sample_probability: stages.includes("capture") ? buildingSampleProbabilityInput.valueAsNumber : null,
+    density_by_footprint_area: stages.includes("capture") ? densityByFootprintInput.checked : null,
     ...(stages.includes("capture") ? captureTimingConfig() : {}),
   };
 }
@@ -798,7 +955,8 @@ async function proceedPipeline(overrideBuildingIds = null, overrideStages = null
     return;
   }
   const isPaused = state.job.state === "paused";
-  if (!isPaused && cfg.stages.includes("capture") && !captureCountInput.reportValidity()) return;
+  if (!isPaused && cfg.stages.includes("capture") &&
+      (!captureCountInput.reportValidity() || !buildingSampleProbabilityInput.reportValidity())) return;
   openModal(isPaused ? "Resume workflow?" : "Confirm workflow", `
     <p>${isPaused ? "Resume the paused workflow" : "Run the selected workflow stages"}?</p>
     <p class="region-hint"><strong>${cfg.stages.map((s) => ({ osm: "OSM download", capture: "Street View capture", segment: "Segmentation", calibrate: "Calibration", reconstruct: "Facade reconstruction" }[s] || s)).join(" → ")}</strong></p>
@@ -1417,11 +1575,23 @@ function onFullHydrate(fitCamera = false) {
     captureRegion = "";
   }
   const canCapture = Boolean(state.meta?.region_bounds) && state.buildings.size > 0 && !["running", "paused", "stopping"].includes(state.job.state);
+  document.getElementById("btn-refresh-osm").disabled = !state.meta?.region_bounds || ["running", "paused", "stopping"].includes(state.job.state);
   const canClearCameras = (state.cameras.size > 0 || Boolean(state.meta?.capture_plan_path)) && !["running", "paused", "stopping"].includes(state.job.state);
   updateExtraViewsButton(canCapture);
   document.getElementById("btn-clear-cameras").disabled = !canClearCameras;
   document.getElementById("btn-capture-plan").disabled = !canCapture;
+  captureCountInput.disabled = !canCapture;
+  buildingSampleProbabilityInput.disabled = !canCapture;
+  densityByFootprintInput.disabled = !canCapture;
+  captureResolutionSelect.disabled = !canCapture;
   document.getElementById("chk-stage-capture").disabled = !canCapture;
+  if (state.meta?.building_sample_probability != null) {
+    buildingSampleProbabilityInput.value = state.meta.building_sample_probability;
+  }
+  if (state.meta?.density_by_footprint_area != null) {
+    densityByFootprintInput.checked = state.meta.density_by_footprint_area;
+  }
+  if (state.meta?.capture_resolution) captureResolutionSelect.value = state.meta.capture_resolution;
   viewer3d.rebuildAll();
   refreshGround();
   refreshRoads();
@@ -1435,6 +1605,7 @@ function onFullHydrate(fitCamera = false) {
 }
 
 document.getElementById("btn-region").onclick = () => openRegionPicker();
+document.getElementById("btn-refresh-osm").onclick = refreshOsmForActiveRegion;
 document.getElementById("btn-empty-region").onclick = () => openRegionPicker();
 document.getElementById("btn-plan-cameras").onclick = prepareCapturePlan;
 document.getElementById("btn-clear-cameras").onclick = clearCamerasWithHistory;
@@ -1460,7 +1631,10 @@ connectEvents(async (msg) => {
   } else if (msg.type === "logs_init") {
     for (const e of msg.data || []) appendLog(e);
   } else if (msg.type === "camera_updated") {
-    state.upsertCamera(msg.data);
+    // Keep the old links until camera_links arrives, so buildings drop this camera correctly.
+    const known = state.cameras.get(msg.data.id);
+    const relinked = known ? { ...msg.data, visible_building_ids: known.visible_building_ids } : msg.data;
+    state.upsertCamera(relinked);
     syncCameraDropdown();
     if (!state.activeCameraId) {
       state.setActiveCamera(msg.data.id);
@@ -1476,6 +1650,16 @@ connectEvents(async (msg) => {
       viewer2d.loadActiveCamera();
     }
     updateHudStats();
+  } else if (msg.type === "buildings_updated") {
+    state.upsertBuildings(msg.data || []);
+    viewer3d.addBuildingsBatch(msg.data || []);
+    updateHudStats();
+  } else if (msg.type === "camera_links") {
+    state.setCameraLinks(msg.data.camera_id, msg.data.building_ids);
+    viewer3d.rebuildSightlines();
+    if (msg.data.camera_id === state.activeCameraId) viewer2d.refreshProjection();
+    const selected = state.getPrimarySelectedBuilding();
+    if (selected) document.getElementById("bldg-cam-count").textContent = String(selected.observing_camera_ids.length);
   } else if (msg.type === "building_updated") {
     state.upsertBuilding(msg.data);
     viewer3d.updateSingleBuilding(msg.data);
@@ -1486,9 +1670,14 @@ connectEvents(async (msg) => {
     }
     updateHudStats();
   } else if (msg.type === "workspace_updated") {
-    const fresh = await api.getState();
-    state.hydrateFromServer(fresh);
-    onFullHydrate(msg.data && msg.data.reason === "osm");
+    if (msg.data?.reason === "osm_tiles_complete") {
+      state.meta = { ...state.meta, ...(msg.data.meta || {}) };
+      // Finalizing streamed tiles must not snap the camera or orbit pivot away from the user's view.
+      onFullHydrate(false);
+      return;
+    }
+    if (msg.data?.reason === "capture_planned" && planningHere) return;
+    await refreshWorkspace(msg.data?.reason === "osm");
   }
 });
 

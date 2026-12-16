@@ -11,15 +11,14 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .config import BASE_DIR, DEFAULT_YOLO_MODEL, FRONTEND_DIR, MASKS_DIR, TEXTURES_DIR, default_data_dir
-from .geometry import LocalProjection, compute_visibility_links, project_building_to_camera, project_facade_elements
+from .geometry import LocalProjection, TaskCancelled, find_visibility_links, project_building_to_camera, project_facade_elements
 from .capture_metadata import MAX_CAPTURE_HFOV, MIN_CAPTURE_HFOV
-from .capture_planner import camera_clearance_area
+from .capture_planner import camera_too_close, write_capture_plan
 from .extra_views import extra_plan
-from shapely.geometry import Point
 from .element_catalog import ELEMENT_BY_ID, ELEMENT_CATALOG, ELEMENT_CATEGORIES, get_element_variants
 from .grammar.api import router as grammar_router
 from .job_manager import PipelineJobManager
@@ -29,17 +28,20 @@ from .models import (
     AddFacadeElementRequest,
     CapturePlanRequest,
     ClearWorkspaceRequest,
+    BuildingPrism,
+    CameraCapture,
     CameraUpdateRequest,
     DatasetConfigRequest,
     PipelineRunRequest,
     RegionBoundsRequest,
+    FacadeInfo,
     SaveSessionRequest,
     FacadeElementPlacement,
 )
 from .osm_roads import router as osm_roads_router
-from .region_boxes import _validate_bounds, router as region_boxes_router
+from .region_boxes import LARGE_REGION_AREA_M2, _validate_bounds, router as region_boxes_router
 from .region_captures import (
-    bind_capture_plan, clear_plan_cameras, configure_capture_plan, has_pending_capture, load_capture_dataset, load_plan_cameras, plan_camera_id,
+    clear_plan_cameras, has_pending_capture, load_capture_dataset, plan_camera_id,
 )
 from .satellite_ground import router as satellite_ground_router
 from .segmentation import CITYSCAPES_CLASSES, segmenter
@@ -55,15 +57,39 @@ app.add_middleware(
 )
 
 job_manager = PipelineJobManager(workspace)
+plan_edit_lock = asyncio.Lock()
 app.include_router(region_boxes_router)
 app.include_router(satellite_ground_router)
 app.include_router(osm_roads_router)
 app.include_router(grammar_router)
 
 
-@app.get("/api/state")
-async def get_state() -> Dict[str, Any]:
-    return {
+def _optional_defaults(model) -> Dict[str, Any]:
+    return {name: field.get_default(call_default_factory=True)
+            for name, field in model.model_fields.items() if not field.is_required()}
+
+
+CAMERA_DEFAULTS = _optional_defaults(CameraCapture)
+BUILDING_DEFAULTS = _optional_defaults(BuildingPrism)
+FACADE_DEFAULTS = _optional_defaults(FacadeInfo)
+CAMERA_DEFAULTS["adjustments"] = CAMERA_DEFAULTS["adjustments"].model_dump()
+
+
+def _compact(record: Dict[str, Any], defaults: Dict[str, Any]) -> Dict[str, Any]:
+    missing = object()
+    return {key: value for key, value in record.items() if value != defaults.get(key, missing)}
+
+
+def _compact_building(building: BuildingPrism) -> Dict[str, Any]:
+    record = _compact(building.model_dump(), BUILDING_DEFAULTS)
+    record["facades"] = [_compact(facade, FACADE_DEFAULTS) for facade in record.get("facades", [])]
+    return record
+
+
+async def get_state(**extra: Any) -> Response:
+    """Send the workspace. Fields equal to their default are left out and refilled by the browser."""
+    cameras, buildings = list(workspace.cameras.values()), list(workspace.buildings.values())
+    head = {
         "data_dir": workspace.data_dir,
         "manifest_path": workspace.manifest_path,
         "origin_lat": workspace.origin_lat,
@@ -77,11 +103,26 @@ async def get_state() -> Dict[str, Any]:
             str(k): {"name": v[0], "rgb": list(v[1])}
             for k, v in CITYSCAPES_CLASSES.items()
         },
-        "cameras": [c.model_dump() for c in workspace.cameras.values()],
-        "buildings": [b.model_dump() for b in workspace.buildings.values()],
+        "defaults": {"camera": CAMERA_DEFAULTS, "building": BUILDING_DEFAULTS, "facade": FACADE_DEFAULTS},
         "job": job_manager.status.model_dump(),
         "sessions": workspace.list_sessions(),
+        **extra,
     }
+    head["meta"] = dict(head["meta"])
+
+    def encode() -> str:
+        return json.dumps({
+            **head,
+            "cameras": [_compact(c.model_dump(), CAMERA_DEFAULTS) for c in cameras],
+            "buildings": [_compact_building(b) for b in buildings],
+        }, separators=(",", ":"), ensure_ascii=False)
+
+    return Response(await asyncio.to_thread(encode), media_type="application/json")
+
+
+@app.get("/api/state")
+async def api_state() -> Response:
+    return await get_state()
 
 
 @app.get("/api/elements/catalog")
@@ -103,7 +144,7 @@ async def api_element_variants(category_id: str) -> Dict[str, Any]:
 
 
 @app.post("/api/dataset/load")
-async def api_load_dataset(req: DatasetConfigRequest) -> Dict[str, Any]:
+async def api_load_dataset(req: DatasetConfigRequest) -> Response:
     await job_manager.stop_and_wait()
     loop = asyncio.get_running_loop()
     try:
@@ -122,7 +163,10 @@ async def api_load_dataset(req: DatasetConfigRequest) -> Dict[str, Any]:
         for cam in cameras:
             cam.x, cam.z = workspace.projection.to_local(cam.lat, cam.lon)
         meta["region_bounds"] = region_bounds
-        workspace.set_cameras(cameras, workspace.projection, meta, is_demo=False)
+        links = await loop.run_in_executor(
+            job_manager.executor, find_visibility_links, list(workspace.buildings.values()), cameras,
+        )
+        workspace.set_cameras(cameras, workspace.projection, meta, is_demo=False, links=links)
     else:
         workspace.buildings = {}
         workspace.set_cameras(cameras, proj, meta, is_demo=False)
@@ -135,7 +179,7 @@ async def api_load_dataset(req: DatasetConfigRequest) -> Dict[str, Any]:
 
 
 @app.post("/api/region/osm")
-async def api_select_region(req: RegionBoundsRequest) -> Dict[str, Any]:
+async def api_select_region(req: RegionBoundsRequest) -> Response:
     bounds = _validate_bounds(req)
     center_lat = (req.south + req.north) * 0.5
     width_m = (req.east - req.west) * 111320.0 * max(0.1, abs(math.cos(math.radians(center_lat))))
@@ -152,6 +196,8 @@ async def api_select_region(req: RegionBoundsRequest) -> Dict[str, Any]:
         "region_bounds": bounds,
         "region_width_m": round(width_m),
         "region_height_m": round(height_m),
+        "large_region_lod": width_m * height_m > LARGE_REGION_AREA_M2 or width_m > 2000 or height_m > 2000,
+        "force_osm_refresh": req.refresh_osm,
     }
     workspace.manifest_path = None
     workspace.data_dir = default_data_dir()
@@ -183,17 +229,17 @@ async def api_region_capture_plan(req: CapturePlanRequest) -> Dict[str, Any]:
     if job_manager.status.state in ("running", "paused", "stopping"):
         raise HTTPException(status_code=409, detail="Finish or stop the running job before changing the capture plan.")
     try:
-        plan_path, plan = configure_capture_plan(workspace, req.views_per_building)
+        plan_path, plan, cameras = await job_manager.plan_cameras(req)
+    except TaskCancelled as exc:
+        raise HTTPException(status_code=409, detail="Camera planning stopped. The previous cameras are unchanged.") from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    cameras = await asyncio.get_running_loop().run_in_executor(
-        job_manager.executor, load_plan_cameras, plan_path, plan, workspace.projection,
-        list(workspace.buildings.values()), workspace.cameras,
-    )
-    bind_capture_plan(workspace, plan_path, cameras)
     active = [p for p in plan["points"] if p.get("in_capture_limit", True) and p.get("enabled", True)]
     active_ids = {plan_camera_id(point) for point in active}
-    await job_manager.emit_log("info", f"Prepared {len(active)} Street View requests.")
+    await job_manager.emit_log(
+        "info",
+        f"Prepared {len(active)} Street View requests for {plan.get('buildings_sampled', len(workspace.buildings))} of {len(workspace.buildings)} buildings.",
+    )
 
     return {
         "point_count": len(active),
@@ -201,15 +247,18 @@ async def api_region_capture_plan(req: CapturePlanRequest) -> Dict[str, Any]:
         "completed_count": sum(cam.capture_status == "loaded" for cam in cameras),
         "remaining_count": sum(bool(has_pending_capture(cam)) for cam in cameras),
         "building_count": len(workspace.buildings),
+        "buildings_sampled": plan.get("buildings_sampled", len(workspace.buildings)),
+        "building_sample_probability": plan.get("building_sample_probability", 1.0),
+        "density_by_footprint_area": plan.get("density_by_footprint_area", False),
+        "capture_resolution": plan.get("capture_resolution", "720x1280"),
         "views_per_building": plan["views_per_building"],
         "plan_path": str(plan_path),
         "capture_dir": workspace.meta["capture_dir"],
-        "plan": plan,
     }
 
 
 @app.post("/api/dataset/demo")
-async def api_load_demo() -> Dict[str, Any]:
+async def api_load_demo() -> Response:
     await job_manager.stop_and_wait()
     loop = asyncio.get_running_loop()
     demo_dir, demo_buildings, proj = await loop.run_in_executor(
@@ -291,7 +340,10 @@ async def api_camera_projection(
     if building_ids:
         target_ids = [b for b in building_ids.split(",") if b in workspace.buildings]
     else:
-        target_ids = cam.visible_building_ids or list(workspace.buildings.keys())
+        target_ids = cam.visible_building_ids or [
+            b.id for b in workspace.buildings.values()
+            if math.hypot(b.centroid_local[0] - cam.x, b.centroid_local[1] - cam.z) <= 300
+        ]
 
     projections = []
     for bid in target_ids:
@@ -316,10 +368,12 @@ async def api_update_camera(cam_id: str, req: CameraUpdateRequest) -> Dict[str, 
     cam = workspace.cameras.get(cam_id)
     if not cam:
         raise HTTPException(status_code=404, detail="Camera not found")
+    if job_manager.status.active_stage == "plan" and job_manager.status.state in ("running", "paused", "stopping"):
+        raise HTTPException(status_code=409, detail="Wait for camera planning to finish before editing a camera.")
     if req.enabled and cam.capture_status in ("black", "pending_pose"):
         raise HTTPException(status_code=400, detail="Retry this capture with a confirmed panorama pose before including it.")
     if req.adjustments is not None:
-        if cam.extra.get("planned") and camera_clearance_area(list(workspace.buildings.values())).covers(Point(cam.x + req.adjustments.dx, cam.z + req.adjustments.dz)):
+        if cam.extra.get("planned") and camera_too_close(list(workspace.buildings.values()), cam.x + req.adjustments.dx, cam.z + req.adjustments.dz):
             raise HTTPException(status_code=400, detail="Camera must be outside buildings and more than 1 metre from every building edge.")
         cam.adjustments = req.adjustments
     if req.enabled is not None:
@@ -327,23 +381,27 @@ async def api_update_camera(cam_id: str, req: CameraUpdateRequest) -> Dict[str, 
     if workspace.meta.get("capture_plan_path") and (cam.extra.get("planned") or req.enabled is not None):
         plan_path = Path(workspace.meta["capture_plan_path"]).resolve()
         root = (BASE_DIR / "cache" / "capture_plans").resolve()
-        if root in plan_path.parents and plan_path.is_file():
+        a, enabled = cam.adjustments.model_copy(), cam.enabled
+
+        def save_edit() -> None:
             plan = json.loads(plan_path.read_text(encoding="utf-8"))
             for point in plan["points"]:
                 expected_id = plan_camera_id(point)
                 if expected_id == cam.id:
-                    a = cam.adjustments
                     if cam.extra.get("planned") and req.adjustments is not None:
                         point["lat"], point["lon"] = workspace.projection.to_latlon(cam.x + a.dx, cam.z + a.dz)
                         point["heading"] = (cam.yaw + a.d_yaw) % 360
                         point["pitch"] = max(-90, min(90, cam.pitch + a.d_pitch))
                         point["fov"] = max(MIN_CAPTURE_HFOV, min(MAX_CAPTURE_HFOV, cam.fov + a.d_fov))
                         point["manual_orientation"] = True
-                    point["enabled"] = cam.enabled
+                    point["enabled"] = enabled
                     break
-            plan_path.write_text(json.dumps(plan, indent=2), encoding="utf-8")
-    compute_visibility_links(list(workspace.buildings.values()), list(workspace.cameras.values()))
-    await job_manager.broadcast("workspace_updated", {"reason": "camera_visibility"})
+            write_capture_plan(plan_path, plan)
+
+        if root in plan_path.parents and plan_path.is_file():
+            async with plan_edit_lock:
+                await asyncio.get_running_loop().run_in_executor(job_manager.executor, save_edit)
+    await job_manager.relink(cam)
     workspace.bump()
     await job_manager.broadcast("camera_updated", cam.model_dump())
     return cam.model_dump()
@@ -456,7 +514,7 @@ async def api_save_session(req: SaveSessionRequest) -> Dict[str, Any]:
 
 
 @app.post("/api/session/restore")
-async def api_restore_session(name: str = Query(default="default")) -> Dict[str, Any]:
+async def api_restore_session(name: str = Query(default="default")) -> Response:
     await job_manager.stop_and_wait()
     try:
         restored_ui = workspace.restore_session(name)
@@ -464,9 +522,7 @@ async def api_restore_session(name: str = Query(default="default")) -> Dict[str,
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     await job_manager.emit_log("success", f"Restored saved session '{name}'.")
     await job_manager.broadcast("workspace_updated", {"reason": "restored"})
-    state = await get_state()
-    state["restored_ui"] = restored_ui
-    return state
+    return await get_state(restored_ui=restored_ui)
 
 
 @app.get("/api/session/list")
@@ -475,7 +531,7 @@ async def api_list_sessions() -> Dict[str, Any]:
 
 
 @app.post("/api/cameras/clear")
-async def api_clear_cameras(req: ClearWorkspaceRequest) -> Dict[str, Any]:
+async def api_clear_cameras(req: ClearWorkspaceRequest) -> Response:
     if job_manager.status.state in ("running", "paused", "stopping"):
         raise HTTPException(status_code=409, detail="Finish or stop the running job before clearing cameras.")
     clear_plan_cameras(workspace, delete_captures=req.delete_captures)
@@ -485,7 +541,7 @@ async def api_clear_cameras(req: ClearWorkspaceRequest) -> Dict[str, Any]:
 
 
 @app.post("/api/workspace/clear")
-async def api_clear_workspace(req: ClearWorkspaceRequest) -> Dict[str, Any]:
+async def api_clear_workspace(req: ClearWorkspaceRequest) -> Response:
     await job_manager.stop_and_wait()
     if req.delete_captures:
         captures_root = (BASE_DIR / "captures").resolve()
@@ -505,14 +561,12 @@ async def api_clear_workspace(req: ClearWorkspaceRequest) -> Dict[str, Any]:
 
 
 @app.post("/api/workspace/snapshot")
-async def api_apply_snapshot(snap: Dict[str, Any]) -> Dict[str, Any]:
+async def api_apply_snapshot(snap: Dict[str, Any]) -> Response:
     """Restore an in-memory snapshot (used by Undo/Redo across workspace-level changes)."""
     await job_manager.stop_and_wait()
     restored_ui = workspace.load_snapshot(snap)
     await job_manager.broadcast("workspace_updated", {"reason": "undo_redo"})
-    state = await get_state()
-    state["restored_ui"] = restored_ui
-    return state
+    return await get_state(restored_ui=restored_ui)
 
 
 @app.websocket("/ws/events")

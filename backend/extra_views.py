@@ -11,7 +11,6 @@ from shapely.ops import unary_union
 
 from .capture_metadata import MAX_CAPTURE_HFOV
 from .capture_planner import (
-    MAX_CAPTURE_POINTS,
     MAX_FACADE_SPAN_M,
     camera_clearance_area,
     frame_facade,
@@ -181,10 +180,6 @@ def extra_plan(state, req, save=False):
             solid,
             req.facade_max_distance_m,
         ):
-            if len(points) >= MAX_CAPTURE_POINTS:
-                raise ValueError(
-                    f"Plan would exceed {MAX_CAPTURE_POINTS} cameras. Reduce extra views or select fewer buildings."
-                )
             p.update(idx=next_id, viewpoint=next_id + 100)
             next_id += 1
             points.append(p)

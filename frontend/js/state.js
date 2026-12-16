@@ -1,6 +1,17 @@
 /**
  * Reactive client-side workspace store.
  */
+// The server leaves out fields that equal their default. Copy so records never share an object.
+function withDefaults(defaults, record) {
+  const full = { ...record };
+  for (const key in defaults) {
+    if (key in record) continue;
+    const value = defaults[key];
+    full[key] = value && typeof value === "object" ? structuredClone(value) : value;
+  }
+  return full;
+}
+
 export class AppState {
   constructor() {
     this.dataDir = "";
@@ -55,14 +66,17 @@ export class AppState {
     this.sessions = payload.sessions || [];
     if (payload.job) this.job = payload.job;
 
+    const defaults = payload.defaults || {};
     this.cameras.clear();
     for (const c of payload.cameras || []) {
-      this.cameras.set(c.id, c);
+      this.cameras.set(c.id, withDefaults(defaults.camera, c));
     }
 
     this.buildings.clear();
     for (const b of payload.buildings || []) {
-      this.buildings.set(b.id, b);
+      const building = withDefaults(defaults.building, b);
+      building.facades = building.facades.map((facade) => withDefaults(defaults.facade, facade));
+      this.buildings.set(b.id, building);
     }
 
     // Prune stale selection IDs
@@ -94,9 +108,30 @@ export class AppState {
     this.emit("building", b);
   }
 
+  upsertBuildings(buildings) {
+    for (const building of buildings || []) this.buildings.set(building.id, building);
+    if (buildings?.length) {
+      this.textureVersion += 1;
+      this.emit("buildings", buildings);
+    }
+  }
+
   upsertCamera(c) {
     this.cameras.set(c.id, c);
+    if (!this.activeCameraId) this.activeCameraId = c.id;
     this.emit("camera", c);
+  }
+
+  setCameraLinks(camId, buildingIds) {
+    const camera = this.cameras.get(camId);
+    const next = new Set(buildingIds);
+    for (const id of new Set([...(camera?.visible_building_ids || []), ...next])) {
+      const building = this.buildings.get(id);
+      if (!building) continue;
+      const others = (building.observing_camera_ids || []).filter((cid) => cid !== camId);
+      building.observing_camera_ids = next.has(id) ? [...others, camId] : others;
+    }
+    if (camera) camera.visible_building_ids = [...buildingIds];
   }
 
   setSelection(idsArray) {

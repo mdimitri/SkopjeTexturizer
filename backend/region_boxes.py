@@ -18,6 +18,7 @@ from .models import RegionBoundsRequest
 
 router = APIRouter(prefix="/api/regions", tags=["regions"])
 REGION_WORK_DIR = BASE_DIR / "work" / "regions"
+LARGE_REGION_AREA_M2 = 2_000_000
 
 
 class SaveRegionBoxRequest(BaseModel):
@@ -36,9 +37,11 @@ def _validate_bounds(bounds: RegionBoundsRequest) -> Dict[str, Any]:
     center_lat = (bounds.south + bounds.north) * 0.5
     width_m = (bounds.east - bounds.west) * 111320.0 * max(0.1, abs(math.cos(math.radians(center_lat))))
     height_m = (bounds.north - bounds.south) * 111320.0
-    if width_m > 2000 or height_m > 2000 or width_m * height_m > 2_000_000:
+    if (width_m > 2000 or height_m > 2000) and not bounds.allow_large_area:
         raise HTTPException(status_code=400, detail="Select a smaller region (up to 2 km wide and tall).")
     result = dict(zip(("south", "west", "north", "east"), values))
+    if bounds.allow_large_area:
+        result["allow_large_area"] = True
     if bounds.polygon:
         points = bounds.polygon
         if not all(math.isfinite(x) for pt in points for x in pt):
@@ -65,13 +68,13 @@ def same_region(a, b):
 
 
 def select_buildings(buildings, bounds):
-    """Reuse the OSM tile cache, retaining whole footprints with positive overlap."""
-    if not bounds.get("polygon"):
-        return buildings
-    area = Polygon(bounds["polygon"])
-    return [b for b in buildings if len(b.footprint_latlon) >= 3 and
-            area.intersection(Polygon(b.footprint_latlon).buffer(0)).area > 0]
-
+    """Retain the complete building set, clipping only to a drawn polygon."""
+    selected = buildings
+    if bounds.get("polygon"):
+        area = Polygon(bounds["polygon"])
+        selected = [b for b in buildings if len(b.footprint_latlon) >= 3 and
+                    area.intersection(Polygon(b.footprint_latlon).buffer(0)).area > 0]
+    return selected
 
 def _region_id(name: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-")

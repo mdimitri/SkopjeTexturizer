@@ -20,18 +20,18 @@ from .calibration import (
     estimate_building_height_multiview,
     valid_storey_height,
 )
-from .capture_planner import camera_clearance_area
+from .capture_planner import camera_clearance_area, write_capture_plan
 from .extra_views import extra_plan
 from .facade_reconstructor import reconstruct_building_facades
 from .facade_pose import refine_facade_poses
-from .geometry import compute_visibility_links
-from .models import JobStatus, PipelineRunRequest, PipelineStageProgress
+from .geometry import TaskCancelled, VisibilityIndex, compute_visibility_links, find_visibility_links, relink_camera
+from .models import CapturePlanRequest, JobStatus, PipelineRunRequest, PipelineStageProgress
 from .osm_client import fetch_osm_buildings, fetch_osm_buildings_in_bounds
 from .manifest_loader import load_manifest
 from .region_boxes import select_buildings
 from .region_captures import (
     bind_capture_plan, configure_capture_plan, find_region_captures, has_pending_capture,
-    load_plan_cameras, plan_camera_id, position_plan_camera,
+    load_plan_cameras, plan_camera_id, position_plan_camera, record_capture,
 )
 from .segmentation import has_yolo_building_mask, segmenter
 from .state_store import WorkspaceState
@@ -39,6 +39,7 @@ from .state_store import WorkspaceState
 logger = logging.getLogger(__name__)
 
 STAGE_LABELS = {
+    "plan": "Plan Cameras",
     "capture": "Capture & Load Street View",
     "osm": "Download OSM Buildings",
     "segment": "YOLO26 Building Segmentation",
@@ -165,6 +166,118 @@ class PipelineJobManager:
         self._task = asyncio.create_task(self._run_pipeline(run_req))
         return self.status
 
+    def _cancelled(self) -> bool:
+        """For worker threads: wait while paused, then report whether to stop."""
+        while not self._pause_gate.wait(timeout=0.2):
+            if self._stop_requested:
+                return True
+        return self._stop_requested
+
+    def _thread_progress(self, stage: PipelineStageProgress, label: str, start: float, end: float):
+        """Return a progress callback for a worker thread covering start..end percent of the stage."""
+        loop = asyncio.get_running_loop()
+        last = [0.0]
+
+        def show(done: int, total: int) -> None:
+            if self.status.state != "running" or stage.status != "running":
+                return
+            stage.current, stage.total = done, total
+            stage.percent = round(start + (end - start) * done / max(1, total), 1)
+            stage.message = self.status.message = f"{label} {done:,} / {total:,}"
+            self._recalc_overall()
+            asyncio.ensure_future(self._broadcast_status())
+
+        def report(done: int, total: int) -> None:
+            now = time.monotonic()
+            if now - last[0] >= 0.25:
+                last[0] = now
+                loop.call_soon_threadsafe(show, done, total)
+
+        return report
+
+    async def _prepare_plan(self, stage: PipelineStageProgress, end: float, **options: Any):
+        """Calculate a plan, its cameras and links in worker threads, then save and show all of it at once."""
+        loop = asyncio.get_running_loop()
+
+        def step(fraction: float, until: float, label: str) -> Dict[str, Any]:
+            return {"progress": self._thread_progress(stage, label, end * fraction, end * until),
+                    "cancelled": self._cancelled}
+
+        buildings = list(self.state.buildings.values())
+        path, plan = await loop.run_in_executor(self.executor, partial(
+            configure_capture_plan, self.state, save=False, **options,
+            **step(0, 0.55, "Planning cameras: building"),
+        ))
+        cameras = await loop.run_in_executor(self.executor, partial(
+            load_plan_cameras, path, plan, self.state.projection, buildings, dict(self.state.cameras),
+            **step(0.55, 0.8, "Loading planned cameras:"),
+        ))
+        links = await loop.run_in_executor(self.executor, partial(
+            find_visibility_links, buildings, cameras, **step(0.8, 1, "Linking cameras to buildings:"),
+        ))
+        if self._stop_requested:
+            raise TaskCancelled()
+        await loop.run_in_executor(self.executor, write_capture_plan, path, plan)
+        bind_capture_plan(self.state, path, cameras, plan, links)
+        return path, plan, cameras
+
+    async def plan_cameras(self, req: CapturePlanRequest):
+        """Run planning as a job, so it reports progress, can be stopped, and blocks a second run."""
+        if self._task is not None and not self._task.done():
+            raise RuntimeError("Finish or stop the running job before changing the capture plan.")
+        self._stop_requested = False
+        self._pause_event.set()
+        self._pause_gate.set()
+        stage = PipelineStageProgress(name="plan", label=STAGE_LABELS["plan"], status="running")
+        self.status = JobStatus(
+            state="running", active_stage="plan", message="Planning cameras...",
+            started_at=time.time(), stages=[stage],
+        )
+
+        async def run():
+            # Errors are returned, not raised, because stop_and_wait also awaits this task.
+            try:
+                await self._broadcast_status()
+                result = await self._prepare_plan(
+                    stage, 100.0, count=req.views_per_building,
+                    building_sample_probability=req.building_sample_probability,
+                    density_by_footprint_area=req.density_by_footprint_area,
+                    capture_resolution=req.capture_resolution,
+                )
+                stage.status = self.status.state = "completed"
+                stage.percent = self.status.overall_percent = 100.0
+                self.status.message = f"Planned {len(result[2]):,} cameras"
+            except TaskCancelled as exc:
+                result = exc
+                stage.status = self.status.state = "stopped"
+                self.status.message = "Camera planning stopped"
+            except Exception as exc:
+                if not isinstance(exc, ValueError):
+                    logger.exception("Camera planning error")
+                result = exc
+                stage.status = self.status.state = "error"
+                stage.message = str(exc)
+                self.status.message = f"Error: {exc}"
+            self.status.eta_sec = None
+            await self._broadcast_status()
+            if not isinstance(result, Exception):
+                await self.broadcast("workspace_updated", {"reason": "capture_planned"})
+            return result
+
+        self._task = asyncio.create_task(run())
+        result = await asyncio.shield(self._task)
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    async def relink(self, cam: Any) -> None:
+        """Recalculate the links of one changed camera and tell open studio tabs."""
+        visible = await asyncio.get_running_loop().run_in_executor(
+            self.executor, lambda: VisibilityIndex(list(self.state.buildings.values())).visible(cam),
+        )
+        relink_camera(self.state.buildings, cam, visible)
+        await self.broadcast("camera_links", {"camera_id": cam.id, "building_ids": cam.visible_building_ids})
+
     async def pause(self) -> JobStatus:
         if self._task is not None and not self._task.done() and self._pause_event.is_set():
             self._pause_event.clear()
@@ -282,13 +395,22 @@ class PipelineJobManager:
             if not extra_indices:
                 await self.emit_log("info", "No extra viewpoints needed or available.")
                 return
+            cameras = await loop.run_in_executor(
+                self.executor, load_plan_cameras, plan_path, plan, self.state.projection,
+                buildings, dict(self.state.cameras),
+            )
+            links = await loop.run_in_executor(self.executor, find_visibility_links, buildings, cameras)
+            bind_capture_plan(self.state, plan_path, cameras, plan, links)
         else:
-            plan_path, plan = configure_capture_plan(self.state, req.views_per_building, req.capture_plan_path)
-        cameras = await loop.run_in_executor(
-            self.executor, load_plan_cameras, plan_path, plan, self.state.projection,
-            buildings, self.state.cameras,
-        )
-        bind_capture_plan(self.state, plan_path, cameras)
+            try:
+                plan_path, plan, cameras = await self._prepare_plan(
+                    stage, 0.0, count=req.views_per_building, plan_ref=req.capture_plan_path,
+                    building_sample_probability=req.building_sample_probability,
+                    density_by_footprint_area=req.density_by_footprint_area,
+                    capture_resolution=req.capture_resolution,
+                )
+            except TaskCancelled:
+                return
         await self.broadcast("workspace_updated", {"reason": "capture_imported"})
         planned = {plan_camera_id(point): point for point in plan["points"]}
         pending_ids = {cam.id for cam in cameras if has_pending_capture(cam)}
@@ -310,7 +432,8 @@ class PipelineJobManager:
 
         capture_dir = Path(self.state.meta["capture_dir"])
         manifest_path = capture_dir / "manifest.csv"
-        restricted_area = camera_clearance_area(buildings)
+        restricted_area = await loop.run_in_executor(self.executor, camera_clearance_area, buildings)
+        visibility = await loop.run_in_executor(self.executor, VisibilityIndex, buildings)
         await self.emit_log(
             "info", f"Requesting {len(pending)} views across up to {min(req.capture_workers, len(pending))} Chrome processes, including {len(recapture_ids)} recaptures.",
         )
@@ -330,9 +453,11 @@ class PipelineJobManager:
                 )
                 for cam in captures:
                     position_plan_camera(cam, pending[record["idx"]], self.state.projection, restricted_area)
-                    self.state.cameras[cam.id] = cam
-                    bind_capture_plan(self.state, plan_path, list(self.state.cameras.values()))
-                    await self.broadcast("workspace_updated", {"reason": "camera_visibility"})
+                    visible = await loop.run_in_executor(self.executor, visibility.visible, cam)
+                    record_capture(self.state, plan_path, cam)
+                    relink_camera(self.state.buildings, cam, visible)
+                    await self.broadcast("camera_updated", cam.model_dump())
+                    await self.broadcast("camera_links", {"camera_id": cam.id, "building_ids": visible})
             self._recalc_overall()
             await self._broadcast_status()
 
@@ -340,21 +465,16 @@ class PipelineJobManager:
             future = asyncio.run_coroutine_threadsafe(_record_progress(current, total, message, record), loop)
             future.result()
 
-        def _control() -> bool:
-            while not self._pause_gate.wait(timeout=0.2):
-                if self._stop_requested:
-                    return True
-            return self._stop_requested
-
         await loop.run_in_executor(
             self.executor,
             partial(
                 capture_batch,
-                str(plan_path), True, "1600x900", req.capture_wait_seconds,
+                str(plan_path), True, req.capture_resolution, req.capture_wait_seconds,
                 (req.capture_pause_min_seconds, req.capture_pause_max_seconds), 0, 0, str(capture_dir),
                 progress_cb=_progress,
-                control_cb=_control,
+                control_cb=self._cancelled,
                 workers=req.capture_workers,
+                shuffle=req.capture_random_order,
                 include_indices=pending.keys(),
                 recapture_indices={planned[cid]["idx"] for cid in recapture_ids},
             ),
@@ -412,7 +532,11 @@ class PipelineJobManager:
 
         await self.emit_log("info", f"Downloading OSM buildings (padding={req.osm_padding_m}m)...")
 
+        tile_warnings: List[str] = []
+
         def _prog(cur: int, tot: int, msg: str) -> None:
+            if "unavailable" in msg or "failed after retries" in msg:
+                tile_warnings.append(msg)
             stage.current = cur
             stage.total = tot
             stage.percent = round(100.0 * cur / max(1, tot), 1)
@@ -422,14 +546,43 @@ class PipelineJobManager:
 
         region_bounds = self.state.meta.get("region_bounds") if self.state.meta else None
         if region_bounds:
+            force_osm_refresh = bool(self.state.meta.pop("force_osm_refresh", False))
             bounds = (
                 region_bounds["south"], region_bounds["west"],
                 region_bounds["north"], region_bounds["east"],
             )
+            pending_buildings: Dict[str, Any] = {}
+
+            async def flush_building_batch() -> None:
+                if not pending_buildings:
+                    return
+                batch = list(pending_buildings.values())
+                pending_buildings.clear()
+                self.state.buildings.update({b.id: b for b in batch})
+                self.state.bump()
+                await self.broadcast("buildings_updated", [b.model_dump() for b in batch])
+
+            async def stream_buildings(batch: List[Any]) -> None:
+                for building in batch:
+                    if building.id not in self.state.buildings:
+                        pending_buildings.setdefault(building.id, building)
+                    if len(pending_buildings) >= 96:
+                        await flush_building_batch()
+
             buildings = await fetch_osm_buildings_in_bounds(
-                bounds, self.state.projection, progress_cb=_prog
+                bounds,
+                self.state.projection,
+                progress_cb=_prog,
+                incremental_cb=stream_buildings,
+                region_selection_bounds=region_bounds,
+                force_refresh=force_osm_refresh,
             )
+            await flush_building_batch()
+            self.state.meta["osm_tiles_completed"] = getattr(buildings, "completed_tiles", 1)
+            self.state.meta["osm_tiles_total"] = getattr(buildings, "tile_count", 1)
+            self.state.meta["osm_tiles_failed"] = getattr(buildings, "failed_tiles", 0)
             buildings = select_buildings(buildings, region_bounds)
+            self.state.meta["osm_building_count"] = len(buildings)
         else:
             buildings = await fetch_osm_buildings(
                 list(self.state.cameras.values()),
@@ -439,20 +592,36 @@ class PipelineJobManager:
             )
         if await self._check_pause_or_stop():
             return
-        self.state.set_buildings(buildings)
+        cameras = list(self.state.cameras.values())
+        links = await asyncio.get_running_loop().run_in_executor(
+            self.executor, find_visibility_links, buildings, cameras,
+        ) if cameras else None
+        self.state.set_buildings(buildings, links)
         if region_bounds and buildings and not self.state.cameras:
             restored = await asyncio.get_running_loop().run_in_executor(
                 self.executor, find_region_captures, region_bounds, self.state.projection, buildings,
             )
             if restored and not await self._check_pause_or_stop():
-                plan_path, cameras = restored
-                bind_capture_plan(self.state, plan_path, cameras)
+                plan_path, cameras, plan = restored
+                try:
+                    links = await asyncio.get_running_loop().run_in_executor(self.executor, partial(
+                        find_visibility_links, buildings, cameras, cancelled=self._cancelled,
+                    ))
+                except TaskCancelled:
+                    return
+                bind_capture_plan(self.state, plan_path, cameras, plan, links)
                 await self._report_requested_poses()
+                await self.broadcast("workspace_updated", {"reason": "cameras_restored"})
                 completed = sum(cam.capture_status == "loaded" for cam in cameras)
                 await self.emit_log("info", f"Reopened capture plan with {completed} saved Street View images.")
         stage.message = f"Loaded {len(buildings)} OSM buildings"
-        await self.emit_log("success", f"Downloaded {len(buildings)} OSM building footprints and computed camera sightlines.")
-        await self.broadcast("workspace_updated", {"reason": "osm"})
+        if tile_warnings:
+            await self.emit_log("warning", f"Loaded available OSM data with {len(tile_warnings)} tile warning(s); failed tiles were skipped and the workspace remains usable.")
+        await self.emit_log("success", f"Loaded {len(buildings)} OSM building footprints and computed camera sightlines.")
+        if region_bounds:
+            await self.broadcast("workspace_updated", {"reason": "osm_tiles_complete", "meta": self.state.meta})
+        else:
+            await self.broadcast("workspace_updated", {"reason": "osm"})
 
     async def _stage_segment(
         self,

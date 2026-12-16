@@ -227,6 +227,8 @@ class DatasetConfigRequest(BaseModel):
 class RegionBoundsRequest(BaseModel):
     polygon: Optional[List[tuple[float, float]]] = Field(default=None, min_length=3, max_length=1000)
     shape: Optional[Literal["rectangle", "polygon"]] = None
+    allow_large_area: bool = False
+    refresh_osm: bool = False
     south: float
     west: float
     north: float
@@ -235,6 +237,9 @@ class RegionBoundsRequest(BaseModel):
 
 class CapturePlanRequest(BaseModel):
     views_per_building: int = Field(default=4, ge=1, le=40)
+    building_sample_probability: float = Field(default=1.0, ge=0.01, le=1.0)
+    density_by_footprint_area: bool = False
+    capture_resolution: Literal["720x1280", "1080x1920", "1280x720", "1920x1080"] = "720x1280"
 
 
 class ClearWorkspaceRequest(BaseModel):
@@ -246,7 +251,11 @@ class PipelineRunRequest(BaseModel):
     building_ids: Optional[List[str]] = None
     capture_plan_path: Optional[str] = None
     views_per_building: Optional[int] = Field(default=None, ge=1, le=40)
+    building_sample_probability: Optional[float] = Field(default=None, ge=0.01, le=1.0)
+    density_by_footprint_area: Optional[bool] = None
+    capture_resolution: Literal["720x1280", "1080x1920", "1280x720", "1920x1080"] = "720x1280"
     capture_workers: int = Field(default=1, ge=1, le=12, strict=True)
+    capture_random_order: bool = True
     capture_wait_seconds: float = Field(default=6.0, ge=0.0, le=60.0)
     capture_pause_min_seconds: float = Field(default=3.0, ge=0.0, le=300.0)
     capture_pause_max_seconds: float = Field(default=5.0, ge=0.0, le=300.0)

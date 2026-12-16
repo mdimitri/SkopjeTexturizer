@@ -2,24 +2,25 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import math
+import secrets
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List
+from typing import Callable, Dict, List
 from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
 from .capture_metadata import MAX_CAPTURE_HFOV, MIN_CAPTURE_HFOV
 from .config import BASE_DIR
-from .geometry import LocalProjection
+from .geometry import LocalProjection, TaskCancelled
 from .models import BuildingPrism, FacadeInfo
 
 
-MAX_CAPTURE_POINTS = 600
 MAX_FACADE_SPAN_M = 30.0
 MULTIFACETED_MIN_FACE_M = 15.0
 MIN_REQUIRED_SIDES = 4
-CAPTURE_LAYOUT_VERSION = 4
+CAPTURE_LAYOUT_VERSION = 6
 CAMERA_HEIGHT_M = 2.5
 MIN_CAPTURE_PITCH = 10.0
 MAX_CAPTURE_PITCH = 70.0
@@ -32,6 +33,22 @@ FOV_TAPER_FAR_M = 200.0
 def camera_clearance_area(buildings: List[BuildingPrism]):
     polygons = [Polygon(b.footprint_local) for b in buildings if len(b.footprint_local) >= 3]
     return unary_union([p.buffer(1.05) for p in polygons if p.is_valid and not p.is_empty])
+
+
+def camera_too_close(buildings: List[BuildingPrism], x: float, z: float) -> bool:
+    """Same rule as camera_clearance_area for one point, without merging every footprint."""
+    point = Point(x, z)
+    for building in buildings:
+        footprint = building.footprint_local
+        if len(footprint) < 3:
+            continue
+        if not (min(p[0] for p in footprint) - 2 <= x <= max(p[0] for p in footprint) + 2
+                and min(p[1] for p in footprint) - 2 <= z <= max(p[1] for p in footprint) + 2):
+            continue
+        polygon = Polygon(footprint)
+        if polygon.is_valid and not polygon.is_empty and polygon.buffer(1.05).covers(point):
+            return True
+    return False
 
 
 def frame_facade(distance_m: float, width_m: float, height_m: float) -> Dict[str, float]:
@@ -98,11 +115,27 @@ def build_capture_plan(
     buildings: List[BuildingPrism],
     projection: LocalProjection,
     views_per_building: int = 4,
+    building_sample_probability: float = 1.0,
+    density_by_footprint_area: bool = False,
+    sampling_seed: int | None = None,
+    progress: Callable[[int, int], None] | None = None,
+    cancelled: Callable[[], bool] | None = None,
 ) -> Dict:
     """Cover at least one view per side (up to 4) FIRST, then extra spans on longer facades, then extra angles."""
+    if not 0.01 <= building_sample_probability <= 1.0:
+        raise ValueError("Building sample probability must be between 0.01 and 1.0.")
+    sampling_seed = secrets.randbits(64) if sampling_seed is None else int(sampling_seed)
     points = []
     excluded_area = camera_clearance_area(buildings)
     skipped_facades = 0
+    sampled_buildings = []
+    for building in buildings:
+        digest = hashlib.sha256(f"{sampling_seed}:{building.id}".encode("utf-8")).digest()
+        draw = int.from_bytes(digest[:8], "big") / 2**64
+        if draw < building_sample_probability:
+            sampled_buildings.append(building)
+    if buildings and not sampled_buildings:
+        raise ValueError("No buildings passed probabilistic sampling. Increase the building sampling probability.")
     viewpoint_fractions = (
         0.0, -0.40, 0.40, -0.7, 0.7, -1.0, 1.0, -1.3, 1.3,
         -1.6, 1.6, -2.0, 2.0, -2.4, 2.4, -2.8, 2.8,
@@ -152,11 +185,13 @@ def build_capture_plan(
             "requested_distance_m": round(actual_distance, 1),
             "framing_may_crop": framing["required_fov"] > MAX_CAPTURE_HFOV,
         })
-        if len(points) > MAX_CAPTURE_POINTS:
-            raise ValueError(f"This region exceeds {MAX_CAPTURE_POINTS} viewpoint requests. Reduce the region or captures per building.")
         return True
 
-    for building in buildings:
+    for done, building in enumerate(sampled_buildings):
+        if cancelled and done % 20 == 0 and cancelled():
+            raise TaskCancelled()
+        if progress:
+            progress(done, len(sampled_buildings))
         multifaceted = _is_multifaceted(building.facades)
         side_facades = _distinct_side_facades(building.facades)
         if not side_facades:
@@ -173,6 +208,17 @@ def build_capture_plan(
         ]
         parts_by_face = {f.index: math.ceil(f.length / MAX_FACADE_SPAN_M) for f in all_facades}
         count = 0
+        target_count = views_per_building
+        if density_by_footprint_area:
+            footprint = building.footprint_local
+            area_m2 = abs(sum(
+                footprint[i][0] * footprint[(i + 1) % len(footprint)][1] -
+                footprint[(i + 1) % len(footprint)][0] * footprint[i][1]
+                for i in range(len(footprint))
+            )) * 0.5 if len(footprint) >= 3 else 0.0
+            area_multiplier = min(4.0, max(1.0, math.sqrt(max(area_m2, 0.0) / 250.0)))
+            density_base = max(views_per_building, len(primary_sides))
+            target_count = min(40, math.ceil(density_base * area_multiplier))
         placed = set()
 
         # Phase 1 (highest priority): at least 1 camera view on each side up to 4 FIRST.
@@ -199,10 +245,10 @@ def build_capture_plan(
                     count += 1
                     placed.add((facade.index, seg, 0))
 
-        # Phase 3: optional additional views up to views_per_building (remaining short faces first, then angled viewpoints).
-        if count < views_per_building:
+        # Phase 3: fill the per-building target after required sides and long facade spans.
+        if count < target_count:
             for facade in all_facades:
-                if count >= views_per_building:
+                if count >= target_count:
                     break
                 parts = parts_by_face[facade.index]
                 if (facade.index, 0, 0) not in placed and _try_add(building, facade, 0, parts, 0):
@@ -214,10 +260,10 @@ def build_capture_plan(
             for seg in range(parts_by_face[face.index])
         ]
         for viewpoint in range(1, len(viewpoint_fractions)):
-            if count >= views_per_building:
+            if count >= target_count:
                 break
             for facade, segment, segments in spans:
-                if count >= views_per_building:
+                if count >= target_count:
                     break
                 if _try_add(building, facade, segment, segments, viewpoint):
                     count += 1
@@ -228,16 +274,31 @@ def build_capture_plan(
         "area": "Skopje selected region",
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "views_per_building": views_per_building,
+        "building_sample_probability": building_sample_probability,
+        "density_by_footprint_area": density_by_footprint_area,
+        "sampling_seed": sampling_seed,
+        "buildings_considered": len(buildings),
+        "buildings_sampled": len(sampled_buildings),
         "layout_version": CAPTURE_LAYOUT_VERSION,
         "skipped_facades": skipped_facades,
         "points": points,
     }
 
 
-def save_capture_plan(plan: Dict) -> Path:
-    folder = BASE_DIR / "cache" / "capture_plans"
-    folder.mkdir(parents=True, exist_ok=True)
+def new_plan_path() -> Path:
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-    path = folder / f"skopje_region_{stamp}.json"
-    path.write_text(json.dumps(plan, indent=2), encoding="utf-8")
+    return BASE_DIR / "cache" / "capture_plans" / f"skopje_region_{stamp}.json"
+
+
+def write_capture_plan(path: Path, plan: Dict) -> None:
+    """Replace the plan in one step. No indentation: it makes large plans many times slower to write."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(plan), encoding="utf-8")
+    temporary.replace(path)
+
+
+def save_capture_plan(plan: Dict) -> Path:
+    path = new_plan_path()
+    write_capture_plan(path, plan)
     return path

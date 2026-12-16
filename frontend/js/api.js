@@ -46,9 +46,9 @@ export const api = {
     body: JSON.stringify(bounds),
   }),
 
-  createCapturePlan: (viewsPerBuilding = 4) => request("/api/region/capture-plan", {
+  createCapturePlan: (viewsPerBuilding = 4, sampling = {}) => request("/api/region/capture-plan", {
     method: "POST",
-    body: JSON.stringify({ views_per_building: viewsPerBuilding }),
+    body: JSON.stringify({ views_per_building: viewsPerBuilding, ...sampling }),
   }),
 
   previewExtraViews: (payload) => request("/api/region/extra-views", {

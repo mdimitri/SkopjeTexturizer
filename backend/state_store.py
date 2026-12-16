@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .config import SESSIONS_DIR, default_data_dir
-from .geometry import LocalProjection, compute_visibility_links
+from .geometry import LocalProjection, apply_visibility_links, compute_visibility_links
 from .models import BuildingPrism, CameraCapture
 
 
@@ -36,7 +36,9 @@ class WorkspaceState:
         proj: LocalProjection,
         meta: Dict[str, Any],
         is_demo: bool = False,
+        links: Optional[Dict[str, List[str]]] = None,
     ) -> None:
+        """Pass links from find_visibility_links to avoid calculating them on the calling thread."""
         self.cameras = {c.id: c for c in cameras}
         self.projection = proj
         self.origin_lat = proj.origin_lat
@@ -46,13 +48,20 @@ class WorkspaceState:
         self.meta = meta
         self.is_demo = is_demo
         if self.buildings:
-            compute_visibility_links(list(self.buildings.values()), list(self.cameras.values()))
+            self._link(links)
         self.bump()
 
-    def set_buildings(self, buildings: List[BuildingPrism]) -> None:
+    def _link(self, links: Optional[Dict[str, List[str]]]) -> None:
+        buildings, cameras = list(self.buildings.values()), list(self.cameras.values())
+        if links is None:
+            compute_visibility_links(buildings, cameras)
+        else:
+            apply_visibility_links(buildings, cameras, links)
+
+    def set_buildings(self, buildings: List[BuildingPrism], links: Optional[Dict[str, List[str]]] = None) -> None:
         self.buildings = {b.id: b for b in buildings}
         if self.cameras:
-            compute_visibility_links(list(self.buildings.values()), list(self.cameras.values()))
+            self._link(links)
         self.bump()
 
     def clear(self) -> None:
