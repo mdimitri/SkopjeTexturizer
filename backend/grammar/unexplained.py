@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 
 from ..config import CACHE_DIR
-from .run import OUT
+from .run import READING
 
 
 def features(patch: Dict[str, Any]) -> np.ndarray:
@@ -38,7 +38,7 @@ def group(patches: List[Dict[str, Any]], distance: float = 2.2) -> List[List[int
 
 
 def main() -> None:
-    patches = [p for path in sorted(OUT.glob("*.json")) for b in json.loads(path.read_text(encoding="utf-8")) for p in b["patches"]]
+    patches = [p for path in sorted(READING.glob("*.json")) for b in json.loads(path.read_text(encoding="utf-8")) for p in b["patches"]]
     groups = group(patches)
     rows, report = [], []
     for g in groups:

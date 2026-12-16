@@ -59,7 +59,7 @@ class Camera:
         self.page.wait_for_timeout(250)
         if self.errors:
             raise RuntimeError(self.errors[0])
-        return np.asarray(Image.open(io.BytesIO(self.page.screenshot())).convert("RGB"))
+        return np.asarray(Image.open(io.BytesIO(self.page.screenshot(timeout=120_000))).convert("RGB"))
 
 
 def facing(building: BuildingPrism, turn: float = 30.0) -> float:

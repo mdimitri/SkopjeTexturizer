@@ -26,13 +26,38 @@ def slabs_of(building: BuildingPrism) -> List[Dict[str, float]]:
     return steps(building.footprint_latlon, max(25.0, building.height), building.levels)
 
 
+def square_cuts(points: np.ndarray, slabs: Sequence[Dict[str, float]]) -> Tuple[np.ndarray, List[Dict[str, float]]]:
+    """Direction to cut along, and the slabs measured in it. The shadow gives positions across the sun; buildings step
+    square to their long walls, so for a long building the steps are spread over its length in the same proportions."""
+    from shapely.geometry import MultiPoint
+    sun = sun_vector() / np.hypot(*sun_vector())
+    across = np.array([sun[1], -sun[0]])
+    box = np.array(MultiPoint(points).minimum_rotated_rectangle.exterior.coords)[:4]
+    sides = [box[1] - box[0], box[2] - box[1]]
+    long, short = sorted(sides, key=lambda v: -np.hypot(*v))
+    axis = long / np.hypot(*long)
+    if np.hypot(*long) < 1.3 * np.hypot(*short) or abs(axis @ across) < 0.5:
+        return across, list(slabs)
+    axis = axis * np.sign(axis @ across)
+    ends = (points - points.mean(0)) @ axis
+    first, last = slabs[0]["from"], slabs[-1]["to"]
+    cuts = [float(np.interp(s["from"], (first, last), (ends.min(), ends.max()))) for s in slabs[1:]]
+    edges = [float(ends.min()), *cuts, float(ends.max())]
+    out: List[Dict[str, float]] = []
+    for slab, low, high in zip(slabs, edges, edges[1:]):
+        if high - low >= 3.0:
+            out.append({**slab, "from": out[-1]["to"] if out else edges[0], "to": high})
+    out[-1]["to"] = edges[-1]
+    return axis, out
+
+
 def split(building: BuildingPrism, slabs: Sequence[Dict[str, float]]) -> List[Part]:
     """Cut a footprint into slabs across the sun, keeping track of which original wall each new wall lies on."""
     from shapely.geometry import Polygon
     points = np.asarray(building.footprint_local, float)
     center = points.mean(0)
-    along = sun_vector() / np.hypot(*sun_vector())
-    across = np.array([along[1], -along[0]])
+    across, slabs = square_cuts(points, slabs)
+    along = np.array([-across[1], across[0]])
     body = Polygon(points).buffer(0)
     out: List[Part] = []
     for k, slab in enumerate(slabs):

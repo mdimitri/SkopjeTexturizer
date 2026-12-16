@@ -21,6 +21,7 @@ from .layout import LayoutError, resolve
 from .library import Library, load_library
 from .node import Node, Provenance
 from .presets import apply_preset, roles, set_floors, simplify_colors
+from .tidy import dress, tidy
 
 FOLD = 6.0             # pixels per metre while reading the wall structure
 NOISE = 22.0           # colour levels that count as one unit of error
@@ -32,6 +33,9 @@ LIBRARY_LOSS = 0.01    # score a wall may lose overall in exchange for proper li
 LEAST_SEEN = 0.25      # share of a wall that photos must cover before it is fitted on its own
 BEAM = 3               # proposals per wall that get refined
 LIBRARY_MARGIN = -0.01  # how much better (or worse, if negative) a library strip must match to replace a read one
+DESIGN_BONUS = 0.05     # what a whole building type may score below a tidied wall and still be preferred
+HOUSING = {"point_tower", "long_slab_block", "contemporary_residential", "compact_walk_up", "perimeter_urban_block", "stepped_section_block",
+           "prefab_panel_block", "slender_slab_tower", "mega_slab_city_wall_type", "zigzag_sawtooth_block", "detached_house", "row_semi_detached_house"}
 NAMED_BONUS = 0.01     # a known type is a little more believable than a fresh reading
 
 
@@ -495,6 +499,25 @@ def preset_faces(library: Library, building: BuildingPrism, floors: int, exclude
     return out
 
 
+def housing_faces(building: BuildingPrism, floors: int) -> Dict[str, Dict[int, Node]]:
+    """Walls of every city-wide housing type that suits the storey count."""
+    from .compose import compose, preset, recipes
+    target, out = building.model_copy(update={"levels": floors}), {}
+    for name in recipes():
+        spec = preset(name)
+        low, high = spec["levels"]
+        if spec.get("class") not in HOUSING or not 0.7 * low <= floors <= 1.4 * high:
+            continue
+        try:
+            tree = compose({**spec, "volumes": None}, target)
+        except LayoutError:
+            continue
+        out[name] = {f.params["index"]: f for f in tree.children[0].children if f.level == "face"}
+        for face in out[name].values():
+            face.palette = {**tree.palette, **face.palette}
+    return out
+
+
 def refine(judge: Judge, quick: Judge, face: Node, rgb: np.ndarray, seen: np.ndarray, width: float, height: float, rounds: int = 2) -> Tuple[Node, float]:
     """Improve a face a step at a time: strips that already agree with the photo stay locked, the rest may
     move their edges, swap places, take a neighbour's design or disappear."""
@@ -677,12 +700,14 @@ def patch_unexplained(fit: WallFit, rgb: np.ndarray, seen: np.ndarray, width: fl
 
 def fit_building(building: BuildingPrism, views: Dict[int, List[View]], library: Optional[Library] = None,
                  exclude: Sequence[str] = (), use_presets: bool = True, seed: Optional[BuildingPrism] = None,
-                 grid: Optional[Floors] = None, registered: bool = False,
+                 grid: Optional[Floors] = None, registered: bool = False, clean: bool = False,
                  ) -> Tuple[Node, Dict[int, WallFit]]:
     """Grammar tree for a building, and how each wall was decided.
 
     ``seed`` is an earlier result for the same building (v1's) that competes with the other proposals.
     ``grid`` fixes the storeys, for a volume that shares them with its neighbours.
+    ``clean`` asks for a design instead of a close reading: tidied walls compete with whole building types, and
+    nothing is patched or nudged towards single photos.
     """
     if not registered:
         views = {i: register(usable(v)) for i, v in views.items()}
@@ -699,17 +724,21 @@ def fit_building(building: BuildingPrism, views: Dict[int, List[View]], library:
     judges = {i: Judge(v) for i, v in views.items()}
     photos = {i: fuse(views[i]) for i in photos if judges[i]}
     stored = preset_faces(library or load_library(), building, floors, exclude) if use_presets and photos else {}
+    if clean and use_presets:
+        stored.update(housing_faces(building, floors))
     facades = {f.index: f for f in building.facades}
-    parts = strip_library(library or load_library(), exclude) if use_presets and photos else []
+    parts = strip_library(library or load_library(), exclude) if use_presets and photos and not clean else []
     beams: Dict[int, Dict[str, Tuple[float, Node]]] = {}
     for index, (rgb, seen) in photos.items():
         width, height = facades[index].length, building.height
         beam: Dict[str, Tuple[float, Node]] = {}
         for cost in (STRIP_COST, 2 * STRIP_COST, 5 * STRIP_COST):
             face = read_wall(rgb, seen, width, grid, cost)
+            face = tidy(face) if clean else face
             beam["read"] = max(beam.get("read", (-9.0, face)), (value(judges[index], face, width, height), face), key=lambda t: t[0])
         for name, faces in stored.items():
             face = recolor(faces[index], rgb, seen, width, height)
+            face = dress(face) if clean else face
             face.params = {**face.params, "from_preset": name}
             beam[name] = (value(judges[index], face, width, height), face)
         if seed is not None:
@@ -718,7 +747,7 @@ def fit_building(building: BuildingPrism, views: Dict[int, List[View]], library:
         top = max(score for score, _ in beam.values())
         kept = {n for n in sorted(beam, key=lambda n: -beam[n][0])[:BEAM] if beam[n][0] > top - 0.08} | {"read"}
         quick = Judge(views[index], shrink=2)
-        for name in kept - {"v1"}:
+        for name in (kept - {"v1"} if not clean else ()):
             face, score = refine(judges[index], quick, beam[name][1], rgb, seen, width, height)
             beam[name] = (score, face)
         if parts:
@@ -732,7 +761,7 @@ def fit_building(building: BuildingPrism, views: Dict[int, List[View]], library:
     weight = {i: math.sqrt(photos[i][1].sum()) for i in photos}
 
     def choose(beam: Dict[str, Tuple[float, Node]], name: Optional[str]) -> Tuple[float, str]:
-        return max((score + (NAMED_BONUS if n not in ("read", "v1") else 0.0), n)
+        return max((score + ((DESIGN_BONUS if clean else NAMED_BONUS) if n not in ("read", "v1") else 0.0), n)
                    for n, (score, _) in beam.items() if n in ("read", "v1", name))
 
     family = max([None, *stored], key=lambda n: sum(weight[i] * choose(b, n)[0] for i, b in beams.items())) if beams else None
@@ -741,7 +770,7 @@ def fit_building(building: BuildingPrism, views: Dict[int, List[View]], library:
         _, name = choose(beam, family)
         ranked = sorted(((n, round(s, 4)) for n, (s, _) in beam.items()), key=lambda t: -t[1])
         fits[index] = WallFit(beam[name][1], name, beam[name][0], ranked[:5], floors=floors)
-    for index, (rgb, seen) in photos.items():
+    for index, (rgb, seen) in (photos.items() if not clean else ()):
         patch_unexplained(fits[index], rgb, seen, facades[index].length, building.height)
     fill_unseen(building, fits, floors)
     volume = Node("volume.core", "volume", size=[max(f.length for f in building.facades), building.height])

@@ -87,6 +87,16 @@ class VolumeTest(unittest.TestCase):
             for index, (parent, u0, u1) in source.items():
                 self.assertAlmostEqual((u1 - u0) * building.facades[parent].length, part.facades[index].length, delta=0.1)
 
+    def test_long_buildings_step_square_to_their_walls(self):
+        points = np.array(outline("bar", 70, 18), float)
+        turn = np.radians(20)
+        points = points @ np.array([[np.cos(turn), np.sin(turn)], [-np.sin(turn), np.cos(turn)]])
+        building = stand(points.tolist(), 18.0, 6)
+        for part, _ in split(building, self.SLABS):
+            self.assertEqual(len(part.facades), 4)
+            edges = [np.array(f.p1) - f.p0 for f in part.facades]
+            self.assertAlmostEqual(float(edges[0] @ edges[1]), 0.0, delta=0.5)
+
     def test_terraced_building_becomes_one_block_per_slab(self):
         building, walls = example(34, 34, 6)
         tree, decided = fit_stepped(building, {0: [photo(walls[0])]}, self.SLABS)

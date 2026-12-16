@@ -10,10 +10,12 @@ from __future__ import annotations
 import json
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures.process import BrokenProcessPool
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tuple
 
 import cv2
 import numpy as np
@@ -242,6 +244,24 @@ class Judge:
         found = self.scores(image)
         weights = np.sqrt([s["weight"] for s in found])
         return float(np.average([0.7 * s["edge"] + 0.3 * s["color"] for s in found], weights=weights))
+
+
+def parallel(work: Callable[[Any], Any], jobs: Sequence[Any], workers: int = 6) -> Iterator[Tuple[int, Any]]:
+    """(job number, result) as each finishes. Windows sometimes loses a worker; its jobs then run again in a new pool."""
+    left = set(range(len(jobs)))
+    for attempt in range(6):
+        try:
+            with ProcessPoolExecutor(workers) as pool:
+                running = {pool.submit(work, jobs[k]): k for k in sorted(left)}
+                for done in as_completed(running):
+                    result = done.result()
+                    left.discard(running[done])
+                    yield running[done], result
+            return
+        except BrokenProcessPool:
+            print(f"a worker was lost, {len(left)} jobs left", flush=True)
+            if attempt == 5:
+                raise
 
 
 @lru_cache(maxsize=1)

@@ -20,7 +20,6 @@ import json
 import random
 import time
 import zlib
-from concurrent.futures import ProcessPoolExecutor
 from typing import Any, Dict, List, Tuple
 
 import cv2
@@ -30,13 +29,14 @@ from ..config import CACHE_DIR
 from .convert import from_v1
 from .draw import draw_wall
 from .layout import resolve
-from .evidence import SCALE, View, align, gradients, load_views, register, usable
+from .evidence import parallel, SCALE, View, align, gradients, load_views, register, usable
+from .finish import finish, recognised
 from .fitter import fit_building, find_floors, fuse, raster
 from .library import load_library
 from .v1_run import AREAS, load_area
 
 OUT = CACHE_DIR / "grammar" / "holdout.json"
-METHODS = ("flat", "chance", "v1", "free", "others", "all", "photo")
+METHODS = ("flat", "chance", "v1", "free", "others", "all", "clean", "final", "photo")
 
 
 def openings(rgb: np.ndarray) -> np.ndarray:
@@ -104,7 +104,7 @@ def test_building(job: Tuple[str, str, int]) -> Dict[str, Any]:
         if face.level == "face":
             drawings["v1"][face.params["index"]] = face
     heights, shares = {"v1": building.height}, {}
-    for method, options in (("free", {"use_presets": False}), ("others", {"exclude": local}), ("all", {})):
+    for method, options in (("free", {"use_presets": False}), ("others", {"exclude": local}), ("all", {}), ("clean", {"clean": True, "exclude": local})):
         start = time.time()
         tree, fits = fit_building(building, train, **options)
         drawings[method] = {i: f.face for i, f in fits.items()}
@@ -112,6 +112,11 @@ def test_building(job: Tuple[str, str, int]) -> Dict[str, Any]:
         shares[method] = explained(tree)
         out["origins"][method] = {i: f.origin for i, f in fits.items()}
         out["seconds"][method] = round(time.time() - start, 1)
+    # What finish.py would deliver. Terraces are left out: their photos are cut differently.
+    out["final"] = "v1" if recognised(building) else "clean"
+    drawings["final"], heights["final"] = drawings[out["final"]], heights[out["final"]]
+    if out["final"] == "v1":
+        drawings["final"] = {f.params["index"]: f for f in finish(building, train)[0].children[0].children if f.level == "face"}
     lengths = {f.index: f.length for f in building.facades}
     for index, view in held.items():
         rest, seen = fuse(register(train[index]))
@@ -172,10 +177,10 @@ def main() -> None:
     args = parser.parse_args()
     jobs = [(area, name, args.seed) for area in AREAS for name in load_area(area)[0]]
     results = []
-    with ProcessPoolExecutor(args.workers) as pool:
-        for result in pool.map(test_building, jobs):
-            results.append(result)
-            print(result["area"], result["building"], len(result["walls"]), result["seconds"], flush=True)
+    for _, result in parallel(test_building, jobs, args.workers):
+        results.append(result)
+        print(result["area"], result["building"], len(result["walls"]), result["seconds"], flush=True)
+    results.sort(key=lambda r: (r["area"], r["building"]))
     OUT.write_text(json.dumps(results), encoding="utf-8")
     print(summary(results))
 

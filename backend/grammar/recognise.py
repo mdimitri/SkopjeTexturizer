@@ -8,7 +8,6 @@ the photo, so that only the layout decides. Writes ``cache/grammar/recognise.jso
 from __future__ import annotations
 
 import json
-from concurrent.futures import ProcessPoolExecutor
 from typing import Any, Dict, List, Tuple
 
 import cv2
@@ -16,7 +15,7 @@ import numpy as np
 
 from ..config import CACHE_DIR
 from .compose import compose, preset, recipes
-from .evidence import Judge, load_views, register, usable
+from .evidence import Judge, load_views, parallel, register, usable
 from .fitter import cut_to, find_floors, fuse, preset_faces, raster, recolor, sized
 from .layout import LayoutError
 from .library import load_library
@@ -71,8 +70,7 @@ def rank(job: Tuple[str, str]) -> Dict[str, Any]:
 def main() -> None:
     review = {name for names in REVIEW.values() for name in names}
     jobs = [(a, n) for a in AREAS for n in load_area(a)[0] if n not in review]
-    with ProcessPoolExecutor(10) as pool:
-        found = [r for r in pool.map(rank, jobs) if r]
+    found = [r for _, r in sorted(parallel(rank, jobs), key=lambda t: t[0]) if r]
     tiles = []
     for r in found:
         print(r["area"], r["building"], f"{r['floors']} floors", r["best"][:3], "typical", r["middle"], "plain", r["plain_wall"])
