@@ -38,7 +38,7 @@ pip install -r requirements.txt
 python run.py
 ```
 
-Then open `http://localhost:8000` in your browser.
+Then open `http://localhost:8000` in your browser. The **Building Library** button in the top bar shows the Skopje building types and parts with a 3D preview.
 
 ## Element Mesh Atlas
 

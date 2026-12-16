@@ -16,6 +16,15 @@ class ExplorerTest(unittest.TestCase):
         cls.client = TestClient(app)
         cls.data = cls.client.get("/api/grammar/library").json()
 
+    def test_the_library_is_part_of_the_app(self):
+        from backend.main import app
+        client = TestClient(app)
+        self.assertEqual(client.get("/api/grammar/preview", params={"type": "mosque"}).status_code, 200)
+        page = client.get("/").text
+        self.assertIn('id="btn-library"', page)
+        for path in ("panel.js", "explorer.html", "explorer.js", "stage.js"):
+            self.assertEqual(client.get(f"/static/grammar/{path}").status_code, 200, path)
+
     def test_library_is_complete_and_its_links_exist(self):
         data = self.data
         self.assertEqual([len(data[k]) for k in ("types", "changes", "surroundings", "operations")], [96, 146, 56, 30])

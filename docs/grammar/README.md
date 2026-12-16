@@ -7,10 +7,10 @@ into a grammar tree and back without loss.
 ## Try it
 
 ```powershell
-.venv\Scripts\python.exe -m backend.grammar.explorer
+.venv\Scripts\python.exe run.py
 ```
 
-Open http://127.0.0.1:8011/static/grammar/explorer.html. It shows all 96 building types in 3D with sliders for storeys, width,
+Open http://localhost:8000 and press **Building Library** in the top bar. It shows all 96 building types in 3D with sliders for storeys, width,
 depth, residents' changes and surroundings, the part tree, how parts combine, and the choices per period.
 
 | Command (`.venv\Scripts\python.exe -m …`) | Result |

@@ -21,6 +21,7 @@ from .capture_planner import camera_clearance_area
 from .extra_views import extra_plan
 from shapely.geometry import Point
 from .element_catalog import ELEMENT_BY_ID, ELEMENT_CATALOG, ELEMENT_CATEGORIES, get_element_variants
+from .grammar.api import router as grammar_router
 from .job_manager import PipelineJobManager
 from .manifest_loader import generate_skopje_demo_dataset, load_manifest
 from .models import (
@@ -57,6 +58,7 @@ job_manager = PipelineJobManager(workspace)
 app.include_router(region_boxes_router)
 app.include_router(satellite_ground_router)
 app.include_router(osm_roads_router)
+app.include_router(grammar_router)
 
 
 @app.get("/api/state")

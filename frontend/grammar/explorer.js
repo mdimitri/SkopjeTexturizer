@@ -9,7 +9,7 @@ const capital = (v) => plain(v).replace(/^./, (c) => c.toUpperCase());
 $("#busy").textContent = "Loading the library…";
 const answer = await fetch("/api/grammar/library").catch(() => null);
 if (!answer?.ok) {
-  $("#detail").innerHTML = "<h2>The library did not load</h2><p>Start the explorer with <code>python -m backend.grammar.explorer</code> and open the address it prints.</p>";
+  $("#detail").innerHTML = "<h2>The library did not load</h2><p>Restart the app with <code>run.py</code> and open the library again.</p>";
   throw new Error("library not available");
 }
 const lib = await answer.json();
