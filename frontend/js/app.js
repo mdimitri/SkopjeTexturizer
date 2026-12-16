@@ -1230,6 +1230,42 @@ document.getElementById("toggle-3d-cameras").onchange = (e) =>
   viewer3d.setDisplayOptions({ showCameras: e.target.checked });
 document.getElementById("toggle-3d-sightlines").onchange = (e) =>
   viewer3d.setDisplayOptions({ showSightlines: e.target.checked });
+document.getElementById("toggle-3d-satellite").onchange = (e) =>
+  viewer3d.setDisplayOptions({ showSatellite: e.target.checked });
+
+document.getElementById("toggle-3d-roads").onchange = (e) =>
+  viewer3d.setDisplayOptions({ showRoads: e.target.checked });
+
+let roadsRequest = 0;
+let roadsError = null;
+async function refreshRoads() {
+  const id = ++roadsRequest;
+  let roads = [], error = null;
+  try {
+    ({ roads } = await api.getRoads());
+  } catch (err) {
+    error = err.message;
+  }
+  if (id !== roadsRequest) return; // A newer workspace is already loading
+  viewer3d.setRoads(roads);
+  if (error && error !== roadsError) toast(error, "error");
+  roadsError = error;
+}
+
+let groundRequest = 0;
+let groundReason = null;
+async function refreshGround() {
+  const id = ++groundRequest;
+  try {
+    const { ground, reason } = await api.getGround(viewer3d.renderer.capabilities.maxTextureSize);
+    if (id !== groundRequest) return; // A newer workspace is already loading
+    await viewer3d.setGround(ground);
+    if (id === groundRequest && reason && reason !== groundReason) toast(reason);
+    if (id === groundRequest) groundReason = reason;
+  } catch (err) {
+    if (id === groundRequest) toast(`Satellite ground: ${err.message}`, "error");
+  }
+}
 
 // 2D Toolbar Controls
 document.getElementById("tab-2d-street").onclick = () => {
@@ -1337,6 +1373,8 @@ function onFullHydrate(fitCamera = false) {
   document.getElementById("btn-capture-plan").disabled = !canCapture;
   document.getElementById("chk-stage-capture").disabled = !canCapture;
   viewer3d.rebuildAll();
+  refreshGround();
+  refreshRoads();
   if (fitCamera) viewer3d.fitScene("iso");
   syncBuildingInspector();
   syncCameraUI();

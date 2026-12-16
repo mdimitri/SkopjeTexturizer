@@ -20,6 +20,8 @@ async function request(url, options = {}) {
 
 export const api = {
   getState: () => request("/api/state"),
+  getRoads: () => request("/api/roads"),
+  getGround: (maxPx) => request(`/api/ground?max_px=${maxPx}`),
   getElementCatalog: () => request("/api/elements/catalog"),
   getElementVariants: (categoryId) => request(`/api/elements/catalog/${encodeURIComponent(categoryId)}`),
   getSavedRegionBoxes: () => request("/api/regions/saved"),

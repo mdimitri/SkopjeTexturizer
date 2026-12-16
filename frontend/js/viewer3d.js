@@ -7,6 +7,13 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
 import { createFacadeAssetMesh } from "./facade_assets.mjs";
 
 const PRISM_COLOR = 0x64748b;
+// Reference centrelines, thinner than the real road so the satellite image stays visible.
+const ROAD_STYLES = {
+  path: { color: 0x4ade80, width: 0.5 },
+  service: { color: 0xa8b3c4, width: 0.8 },
+  street: { color: 0xf8fafc, width: 1.2 },
+  major: { color: 0xfacc15, width: 2.0 },
+};
 
 export class Viewer3D {
   constructor(canvas, state, callbacks) {
@@ -19,6 +26,11 @@ export class Viewer3D {
     this.showWireframe = false;
     this.showCameras = true;
     this.showSightlines = true;
+    this.showSatellite = true;
+    this.satelliteGround = null;
+    this.satelliteKey = null;
+    this.showRoads = true;
+    this.roadsKey = null;
     this.sightlineFocus = null;
 
     this.buildingGroups = new Map();
@@ -84,6 +96,15 @@ export class Viewer3D {
     const grid = new THREE.GridHelper(320, 64, 0x334155, 0x1e293b);
     grid.position.y = 0.01;
     this.scene.add(grid);
+    this.plainGround = [ground, grid];
+    // Ground layers lie centimetres apart, too close for the depth buffer from far away.
+    // Draw them first, in order and without depth, so buildings always cover them.
+    [ground, grid].forEach((object, i) => {
+      object.renderOrder = -10 + i;
+      object.material.depthWrite = false;
+    });
+    this.roadsRoot = new THREE.Group();
+    this.scene.add(this.roadsRoot);
 
     // Root containers
     this.buildingsRoot = new THREE.Group();
@@ -137,7 +158,7 @@ export class Viewer3D {
     }
   }
 
-  setDisplayOptions({ buildingView, showInferred, showWireframe, showCameras, showSightlines }) {
+  setDisplayOptions({ buildingView, showInferred, showWireframe, showCameras, showSightlines, showSatellite, showRoads }) {
     if (buildingView !== undefined) this.buildingView = buildingView;
     if (showInferred !== undefined) this.showInferred = showInferred;
     if (showWireframe !== undefined) this.showWireframe = showWireframe;
@@ -149,9 +170,124 @@ export class Viewer3D {
       this.showSightlines = showSightlines;
       this.sightlinesRoot.visible = showSightlines;
     }
+    if (showRoads !== undefined) {
+      this.showRoads = showRoads;
+      this.roadsRoot.visible = showRoads;
+    }
+    if (showSatellite !== undefined) {
+      this.showSatellite = showSatellite;
+      this._syncGround();
+    }
     if (buildingView !== undefined || showInferred !== undefined || showWireframe !== undefined) {
       this.rebuildAllBuildings();
     }
+  }
+
+  /** Show a satellite cut from /api/ground, or the plain grid when there is none. */
+  async setGround(ground) {
+    const key = ground ? JSON.stringify(ground) : null;
+    if (key === this.satelliteKey) return;
+    this.satelliteKey = key;
+    if (this.satelliteGround) {
+      this.scene.remove(this.satelliteGround);
+      this._disposeObject(this.satelliteGround);
+      this.satelliteGround = null;
+    }
+    this._syncGround();
+    if (!ground) return;
+
+    let texture;
+    try {
+      texture = await this.textureLoader.loadAsync(ground.url);
+    } catch (_) {
+      if (this.satelliteKey === key) this.satelliteKey = null; // Let the next refresh retry
+      throw new Error("the image could not be loaded");
+    }
+    if (this.satelliteKey !== key) {
+      texture.dispose();
+      return;
+    }
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+
+    // One strip per entry in row_z (north to south); local north is -Z in the scene.
+    const positions = [], uvs = [], indices = [];
+    const last = ground.row_z.length - 1;
+    ground.row_z.forEach((z, i) => {
+      positions.push(ground.min_x, 0, -z, ground.max_x, 0, -z);
+      uvs.push(0, 1 - i / last, 1, 1 - i / last);
+      if (i < last) {
+        const k = i * 2;
+        indices.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+      }
+    });
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geometry.setIndex(indices);
+    // Unlit: the photo already contains its own sunlight and shadows.
+    this.satelliteGround = new THREE.Mesh(
+      geometry, new THREE.MeshBasicMaterial({ map: texture, toneMapped: false, depthWrite: false })
+    );
+    this.satelliteGround.position.y = -0.05;
+    this.satelliteGround.renderOrder = -10;
+    this.scene.add(this.satelliteGround);
+    this._syncGround();
+  }
+
+  /** Draw OSM roads from /api/roads as flat strips. Reference only: not pickable. */
+  setRoads(roads) {
+    const key = JSON.stringify(roads);
+    if (key === this.roadsKey) return;
+    this.roadsKey = key;
+    this._clearGroup(this.roadsRoot);
+    Object.entries(ROAD_STYLES).forEach(([name, style], order) => {
+      const positions = [];
+      for (const road of roads) {
+        if (road.class !== name || road.tunnel) continue;
+        for (const line of road.lines) this._addStrip(positions, line, style.width / 2);
+      }
+      if (!positions.length) return;
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+        color: style.color, toneMapped: false, depthWrite: false, side: THREE.DoubleSide,
+      }));
+      mesh.renderOrder = -8 + order;
+      this.roadsRoot.add(mesh);
+    });
+  }
+
+  /** Append a mitred strip along [[x, z], ...] as triangles; local north is -Z in the scene. */
+  _addStrip(positions, line, half) {
+    const points = line.filter((p, i) => !i || Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) > 0.01);
+    if (points.length < 2) return;
+    const normals = points.slice(1).map((p, i) => {
+      const dx = p[0] - points[i][0], dz = p[1] - points[i][1], d = Math.hypot(dx, dz);
+      return [-dz / d, dx / d];
+    });
+    const edges = points.map(([x, z], i) => {
+      const a = normals[Math.max(0, i - 1)], b = normals[Math.min(normals.length - 1, i)];
+      // Cap the mitre so a hairpin does not grow a spike.
+      const scale = half / Math.max(0.5, 1 + a[0] * b[0] + a[1] * b[1]);
+      const nx = (a[0] + b[0]) * scale, nz = (a[1] + b[1]) * scale;
+      return [[x + nx, 0, -(z + nz)], [x - nx, 0, -(z - nz)]];
+    });
+    for (let i = 1; i < edges.length; i++) {
+      const [a, b] = edges[i - 1], [c, d] = edges[i];
+      positions.push(...a, ...b, ...c, ...c, ...b, ...d);
+    }
+  }
+
+  _syncGround() {
+    const visible = Boolean(this.satelliteGround) && this.showSatellite;
+    if (this.satelliteGround) this.satelliteGround.visible = visible;
+    for (const object of this.plainGround) object.visible = !visible;
+    // The default fog and zoom limit would hide ground 500 m away.
+    this.scene.fog.density = visible ? 0.0003 : 0.0022;
+    this.controls.maxDistance = visible ? 2000 : 650;
+    this.camera.far = visible ? 5000 : 1800;
+    this.camera.updateProjectionMatrix();
   }
 
   _bindEvents() {

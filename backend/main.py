@@ -35,10 +35,12 @@ from .models import (
     SaveSessionRequest,
     FacadeElementPlacement,
 )
+from .osm_roads import router as osm_roads_router
 from .region_boxes import _validate_bounds, router as region_boxes_router
 from .region_captures import (
     bind_capture_plan, configure_capture_plan, has_pending_capture, load_capture_dataset, load_plan_cameras, plan_camera_id,
 )
+from .satellite_ground import router as satellite_ground_router
 from .segmentation import CITYSCAPES_CLASSES, segmenter
 from .state_store import workspace
 
@@ -53,6 +55,8 @@ app.add_middleware(
 
 job_manager = PipelineJobManager(workspace)
 app.include_router(region_boxes_router)
+app.include_router(satellite_ground_router)
+app.include_router(osm_roads_router)
 
 
 @app.get("/api/state")
