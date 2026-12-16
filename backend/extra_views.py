@@ -9,6 +9,7 @@ import numpy as np
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
+from .capture_metadata import MAX_CAPTURE_HFOV
 from .capture_planner import (
     MAX_CAPTURE_POINTS,
     MAX_FACADE_SPAN_M,
@@ -128,7 +129,7 @@ def alternatives(b, f, coverage, count, projection, prior, excluded, solid, dist
             "facade_width_m": width,
             "building_height_m": b.height,
             "requested_distance_m": round(radius, 1),
-            "framing_may_crop": framing["required_fov"] > 120,
+            "framing_may_crop": framing["required_fov"] > MAX_CAPTURE_HFOV,
             "extra_view": True,
             "in_capture_limit": True,
         }

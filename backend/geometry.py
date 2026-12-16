@@ -288,11 +288,26 @@ def project_facade_elements(building: BuildingPrism, cam: CameraCapture) -> List
             world = start + uv_local[:, 0, None] * step + offset * np.asarray(facade.normal)
             points = np.column_stack((world[:, 0], uv_local[:, 1] * building.height, world[:, 1]))
         elif element.mount == "roof":
-            if not building.footprint_local:
+            fp = building.footprint_local or building.fitted_footprint_local
+            if len(fp) < 3 or not building.facades:
                 continue
-            cx, cz = building.centroid_local
-            center = np.array([cx, building.height + half_h, cz], dtype=np.float64)
-            axes = (np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, 1.0]))
+            primary = max(building.facades, key=lambda f: f.length)
+            dx = primary.p1[0] - primary.p0[0]
+            dz = primary.p1[1] - primary.p0[1]
+            flen = max(0.01, math.hypot(dx, dz))
+            ax_u = np.array([dx / flen, dz / flen], dtype=np.float64)
+            ax_v = np.array([-ax_u[1], ax_u[0]], dtype=np.float64)
+            pts_fp = np.asarray(fp, dtype=np.float64)
+            pu_vals = pts_fp @ ax_u
+            pv_vals = pts_fp @ ax_v
+            pu = float(pu_vals.min() + element.u * (pu_vals.max() - pu_vals.min()))
+            pv = float(pv_vals.min() + element.v * (pv_vals.max() - pv_vals.min()))
+            cx, cz = float(pu * ax_u[0] + pv * ax_v[0]), float(pu * ax_u[1] + pv * ax_v[1])
+            spans = [s for f in building.facades for s in f.roof_spans]
+            deck = min(building.height, *(min(s.left_m, s.right_m) - 0.4 for s in spans)) if spans else building.height
+            lift = float(element.surface_offset_m or 0.0)
+            center = np.array([cx, deck + lift + half_h, cz], dtype=np.float64)
+            axes = (np.array([ax_u[0], 0.0, ax_u[1]]), np.array([ax_v[0], 0.0, ax_v[1]]))
         else:
             if element.facade_index not in faces:
                 continue

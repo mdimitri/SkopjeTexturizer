@@ -15,7 +15,7 @@ Arguments:
     place       "lat,lng" or a place name (searched inside Skopje)
     --heading   compass direction 0-360 (0 = north, 90 = east)
     --pitch     up/down angle, -90 (down) to 90 (up)
-    --fov       zoom / field of view, 90-120 degrees (smaller = more zoom)
+    --fov       zoom / field of view, 90-129 degrees (smaller = more zoom)
     --clean     hide Google's buttons and overlays, keep only the picture
     --out       output file (default: captures/<place>_<timestamp>.png)
     --size      window size, e.g. 1920x1080
@@ -43,11 +43,13 @@ from typing import Callable, Optional
 from PIL import Image
 from playwright.sync_api import sync_playwright, Error as PlaywrightError
 if __package__:
-    from .capture_metadata import (MIN_CAPTURE_HFOV, embed_pose, inspect_capture_image, maps_viewport_angle, matches_image_pose,
-                                   resolved_capture_pose, screenshot_horizontal_fov)
+    from .capture_metadata import (MAX_CAPTURE_HFOV, MIN_CAPTURE_HFOV, embed_pose, inspect_capture_image,
+                                   is_google_street_view_url, maps_viewport_angle, matches_image_pose,
+                                   non_google_street_view_reason, resolved_capture_pose, screenshot_horizontal_fov)
 else:
-    from capture_metadata import (MIN_CAPTURE_HFOV, embed_pose, inspect_capture_image, maps_viewport_angle, matches_image_pose,
-                                   resolved_capture_pose, screenshot_horizontal_fov)
+    from capture_metadata import (MAX_CAPTURE_HFOV, MIN_CAPTURE_HFOV, embed_pose, inspect_capture_image,
+                                  is_google_street_view_url, maps_viewport_angle, matches_image_pose,
+                                  non_google_street_view_reason, resolved_capture_pose, screenshot_horizontal_fov)
 
 # Chrome refuses automation on your *everyday* profile folder, so the app keeps
 # its own Chrome profile here. Log in to Google in it once; it stays logged in.
@@ -116,6 +118,12 @@ HIDE_UI_JS = """
 """
 
 
+# Language-independent DOM check: Google Maps only renders /maps/contrib/ links on user-submitted Photo Spheres.
+IS_USER_SUBMITTED_JS = """
+() => Boolean(document.querySelector('a[href*="/maps/contrib/"]'))
+"""
+
+
 def output_path(place, heading, pitch, out):
     if out is None:
         slug = re.sub(r"[^A-Za-z0-9]+", "_", place).strip("_")[:40] or "place"
@@ -146,6 +154,13 @@ class BlackCaptureError(RuntimeError):
         self.final_url = final_url
 
 
+class NonGoogleStreetViewError(RuntimeError):
+    def __init__(self, final_url, reason):
+        super().__init__(f"Skipped non-Google Street View imagery: {reason}")
+        self.final_url = final_url
+        self.reason = reason
+
+
 def wait_for_pose(page, control_cb=None, polls=226):
     """Require 400 ms of stable metadata, with 45 s of active polling."""
     previous = None
@@ -167,7 +182,7 @@ def shoot(page, lat, lng, heading, pitch, fov, out, clean, wait, control_cb=None
     """Request horizontal degrees and verify the actual screenshot before writing."""
     viewport = page.viewport_size
     width, height = viewport["width"], viewport["height"]
-    target = max(MIN_CAPTURE_HFOV, min(120, fov))
+    target = max(MIN_CAPTURE_HFOV, min(MAX_CAPTURE_HFOV, fov))
     # Maps rounds the returned angle to tenths. Leave room above the cutoff.
     angle = max(maps_viewport_angle(target, width, height),
                 maps_viewport_angle(MIN_CAPTURE_HFOV, width, height) + 0.2)
@@ -226,6 +241,11 @@ def _shoot_once(page, lat, lng, heading, pitch, fov, out, clean, wait, control_c
 
     for attempt in range(3):
         pose = wait_for_pose(page, control_cb)
+        reason = non_google_street_view_reason(page.url)
+        if reason:
+            raise NonGoogleStreetViewError(page.url, reason)
+        if page.evaluate(IS_USER_SUBMITTED_JS) is True:
+            raise NonGoogleStreetViewError(page.url, "user-submitted contributor attribution in Maps UI")
         kind = "jpeg" if out.suffix.lower() in (".jpg", ".jpeg") else "png"
         data = page.screenshot(type=kind, **({"quality": 90} if kind == "jpeg" else {}))
         final = page.url
@@ -233,6 +253,9 @@ def _shoot_once(page, lat, lng, heading, pitch, fov, out, clean, wait, control_c
             if attempt == 2:
                 raise TimeoutError("Panorama pose changed during capture. Resume to retry.")
             continue
+        reason = non_google_street_view_reason(final)
+        if reason:
+            raise NonGoogleStreetViewError(final, reason)
         with Image.open(io.BytesIO(data)) as shot:
             actual = screenshot_horizontal_fov(pose["pano_fov"], *shot.size)
         if actual < MIN_CAPTURE_HFOV:
@@ -319,7 +342,8 @@ def batch(
             rows = {row["file"]: row for row in csv.DictReader(old_mf)}
         for filename, row in rows.items():
             pose = resolved_capture_pose(row.get("final_url"))
-            if (pose and matches_image_pose(folder / filename, pose)
+            if (pose and is_google_street_view_url(row.get("final_url"))
+                    and matches_image_pose(folder / filename, pose)
                     and (row.get("is_street_view") or "").lower() in ("1", "true", "yes")):
                 image = inspect_capture_image(folder / filename)
                 if (image and not image[2] and screenshot_horizontal_fov(
@@ -387,6 +411,29 @@ def batch(
                 _, final = shoot(page, lat, lng, heading, pitch, fov, staged, clean, wait, stopped)
             except BlackCaptureError as exc:
                 black, final = True, exc.final_url
+            except NonGoogleStreetViewError as exc:
+                # Try nearby ~10m road offsets in case a user Photo Sphere sits on a sidewalk beside a Google Street View car pano.
+                recovered = False
+                final = exc.final_url
+                for dlat, dlng in ((0.00009, 0.0), (-0.00009, 0.0), (0.0, 0.00012), (0.0, -0.00012)):
+                    if stopped():
+                        return
+                    try:
+                        _, final = shoot(page, lat + dlat, lng + dlng, heading, pitch, fov, staged, clean, wait, stopped)
+                        recovered = True
+                        break
+                    except NonGoogleStreetViewError as retry_exc:
+                        final = retry_exc.final_url
+                    except BlackCaptureError as retry_exc:
+                        black, final = True, retry_exc.final_url
+                        recovered = True
+                        break
+                    except Exception:
+                        continue
+                if not recovered:
+                    print(f"  {exc}")
+                    report(f"Skipped non-Google panorama for {bid or idx}: {exc.reason}", {"replacement_failed": True})
+                    return
             except Exception as e:
                 if page.is_closed() or "has been closed" in str(e):
                     raise RuntimeError("The Street View Chrome window was closed. Completed images are saved; start capture again to resume.") from e
@@ -425,6 +472,10 @@ def batch(
                         _, final = shoot(page, pano["pano_lat"], pano["pano_lng"], want, want_pitch, want_fov, staged, clean, wait, stopped)
                     except BlackCaptureError as exc:
                         black, final = True, exc.final_url
+                    except NonGoogleStreetViewError as exc:
+                        print(f"  Re-aim hit non-Google imagery: {exc}")
+                        report(f"Skipped non-Google panorama for {out.name}: {exc.reason}", {"replacement_failed": True})
+                        return
                     except Exception as e:
                         if stopped():
                             return
@@ -433,7 +484,7 @@ def batch(
                         report(f"Re-aim failed for {out.name}: {e}", {"replacement_failed": True})
                         return
                     pano = resolved_capture_pose(final)
-            street_view = pano is not None
+            street_view = pano is not None and is_google_street_view_url(final)
             if not black and not street_view:
                 report(f"Missing panorama pose for {out.name}. Resume to retry.", {"replacement_failed": True})
                 return
@@ -538,7 +589,7 @@ def main():
                 return
             heading = float(input("Heading 0-360 [0]: ") or 0)
             pitch = float(input("Pitch -90..90 [0]: ") or 0)
-            fov = float(input("FOV 90-120 [90]: ") or 90)
+            fov = float(input("FOV 90-129 [105]: ") or 105)
             clean = (input("Hide Google UI? y/N: ").strip().lower() == "y")
             capture(place, heading, pitch, fov, None, clean, a.size, a.wait)
 

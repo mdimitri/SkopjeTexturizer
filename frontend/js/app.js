@@ -709,7 +709,9 @@ function renderJobStatus(job) {
   pauseBtn.disabled = !isRunning;
   stopBtn.disabled = !(isRunning || isPaused);
   const canCapture = Boolean(state.meta?.region_bounds) && state.buildings.size > 0 && !["running", "paused", "stopping"].includes(job.state);
+  const canClearCameras = (state.cameras.size > 0 || Boolean(state.meta?.capture_plan_path)) && !["running", "paused", "stopping"].includes(job.state);
   document.getElementById("btn-plan-cameras").disabled = !canCapture;
+  document.getElementById("btn-clear-cameras").disabled = !canClearCameras;
   document.getElementById("btn-capture-plan").disabled = !canCapture;
   captureCountInput.disabled = !canCapture;
   captureWorkers.disabled = !canCapture;
@@ -1085,6 +1087,52 @@ async function openRestoreModal() {
   }
 }
 
+async function clearCamerasWithHistory() {
+  if ((state.cameras.size === 0 && !state.meta?.capture_plan_path) || ["running", "paused", "stopping"].includes(state.job.state)) return;
+  const hasPlan = Boolean(state.meta?.capture_plan_path);
+  openModal("Clear all cameras?", `
+    <p>Remove all cameras from the workspace and detach the current capture plan so you can replan for these buildings?</p>
+    ${hasPlan ? `<label class="field"><span><input id="chk-delete-plan-captures" type="checkbox" /> Also delete this plan's JSON and saved capture images on disk</span></label>` : ""}`, [
+    { label: "Clear Cameras", cls: "btn-ghost-danger", onClick: async (close) => {
+      const checkbox = document.getElementById("chk-delete-plan-captures");
+      const deleteCaptures = Boolean(checkbox && checkbox.checked);
+      close();
+      await doClearCameras(deleteCaptures);
+    }},
+    { label: "Cancel", onClick: (close) => close() },
+  ]);
+}
+
+async function doClearCameras(deleteCaptures = false) {
+  const prevSnap = state.createLocalSnapshot();
+  try {
+    const data = await api.clearCameras(deleteCaptures);
+    state.hydrateFromServer(data);
+    onFullHydrate(false);
+    if (!deleteCaptures) history.push({
+      label: "Clear cameras",
+      undo: async () => {
+        const d = await api.applySnapshot(prevSnap);
+        state.hydrateFromServer(d);
+        onFullHydrate(false);
+      },
+      redo: async () => {
+        const d = await api.clearCameras(false);
+        state.hydrateFromServer(d);
+        onFullHydrate(false);
+      },
+    });
+    toast(
+      deleteCaptures
+        ? "Cameras and capture plan files cleared. Click Plan Cameras to replan."
+        : "Cameras cleared. Click Plan Cameras to replan (Undo to restore).",
+      "info",
+    );
+  } catch (err) {
+    toast(err.message, "error");
+  }
+}
+
 async function clearWorkspaceWithHistory() {
   if (state.cameras.size === 0 && state.buildings.size === 0 && !["running", "paused", "stopping"].includes(state.job.state)) return;
   openModal("Clear workspace?", `
@@ -1362,14 +1410,16 @@ function onFullHydrate(fitCamera = false) {
   const region = JSON.stringify(state.meta?.region_bounds || null);
   if (state.buildings.size && captureRegion !== region) {
     captureRegion = region;
-    captureCountInput.value = state.meta?.views_per_building ?? 3;
+    captureCountInput.value = state.meta?.views_per_building ?? 4;
     facadeMaxDistance.value = state.meta?.facade_max_distance_m ?? 100;
     facadeDistanceValue.textContent = `${facadeMaxDistance.value} m`;
   } else if (!state.buildings.size) {
     captureRegion = "";
   }
   const canCapture = Boolean(state.meta?.region_bounds) && state.buildings.size > 0 && !["running", "paused", "stopping"].includes(state.job.state);
+  const canClearCameras = (state.cameras.size > 0 || Boolean(state.meta?.capture_plan_path)) && !["running", "paused", "stopping"].includes(state.job.state);
   updateExtraViewsButton(canCapture);
+  document.getElementById("btn-clear-cameras").disabled = !canClearCameras;
   document.getElementById("btn-capture-plan").disabled = !canCapture;
   document.getElementById("chk-stage-capture").disabled = !canCapture;
   viewer3d.rebuildAll();
@@ -1387,6 +1437,7 @@ function onFullHydrate(fitCamera = false) {
 document.getElementById("btn-region").onclick = () => openRegionPicker();
 document.getElementById("btn-empty-region").onclick = () => openRegionPicker();
 document.getElementById("btn-plan-cameras").onclick = prepareCapturePlan;
+document.getElementById("btn-clear-cameras").onclick = clearCamerasWithHistory;
 document.getElementById("btn-capture-plan").onclick = capturePlannedCameras;
 document.getElementById("btn-extra-views").onclick = getExtraViews;
 document.getElementById("camera-enabled").onchange = async (event) => {

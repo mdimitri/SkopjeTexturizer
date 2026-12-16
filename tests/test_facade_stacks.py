@@ -67,3 +67,50 @@ class StackTests(unittest.TestCase):
         details, _, _ = fit_stacks(self.building, self.face,
             [self.sample("main", self.weight)], self.weight > 0)
         self.assertFalse(any(e.u < .5 and .51 < e.v < .59 for e in details))
+
+    def test_phase_shifted_protruding_bays_and_symmetric_recess_infill(self):
+        # Simulate two protruding terrace stacks with a 5px parallax phase offset plus a
+        # split-level protruding central stairwell (12px phase offset), so single-phase voting fails.
+        rgb = np.full((300, 240, 3), 155, np.uint8)
+        weight = np.ones((300, 240), np.float32)
+        for x, shift in ((36, 5), (150, 7)):
+            for y in range(shift, 275, 30):
+                rgb[y:y+16, x:x+54] = 45
+                rgb[y+16:y+30, x:x+54] = 225
+        for y in range(15, 275, 30):
+            rgb[y:y+18, 108:132] = 40
+            rgb[y+18:y+30, 108:132] = 215
+        result = detect_stacks(rgb, weight, 28, 10)
+        self.assertIsNotNone(result)
+        cols, pitch, _ = result
+        wide = sorted((c.left + c.right) / 2 for c in cols if (c.right - c.left) >= 1.45 * pitch)
+        self.assertEqual(len(wide), 2)
+        self.assertTrue(any(104 <= (c.left + c.right) / 2 <= 136 for c in cols))
+
+    def test_distant_low_resolution_hazy_facade_recovers_stacks_without_flat_wall_false_positives(self):
+        import cv2
+        from backend.facade_layouts import enhance_detection_gray
+
+        # Simulate a crisp tower facade rendered at very low distant resolution (48x60 px) with haze,
+        # then upsampled back onto the 240x300 rectified wall grid.
+        hi = np.full((300, 240, 3), 185, dtype=np.uint8)
+        for x0, x1 in ((32, 92), (148, 208)):
+            for y in range(10, 280, 30):
+                hi[y:y+16, x0:x1] = 88
+                hi[y+16:y+30, x0:x1] = 178
+        low = cv2.resize(hi, (48, 60), interpolation=cv2.INTER_AREA)
+        # Atmospheric haze compresses contrast and lifts shadows
+        hazy = np.clip(low.astype(np.float32) * 0.58 + 62.0, 0, 255).astype(np.uint8)
+        up = cv2.resize(hazy, (240, 300), interpolation=cv2.INTER_LINEAR)
+        weight = np.ones((300, 240), dtype=np.float32)
+
+        result = detect_stacks(up, weight, 28, 10)
+        self.assertIsNotNone(result)
+        cols, pitch, _ = result
+        self.assertGreaterEqual(len(cols), 2)
+
+        # Flat wall with small sensor noise must NOT be boosted into fake contrast.
+        rng = np.random.default_rng(7)
+        flat = np.clip(170.0 + rng.normal(0.0, 2.5, size=(120, 120)), 0, 255).astype(np.float32)
+        enhanced = enhance_detection_gray(flat, np.ones((120, 120), dtype=bool))
+        self.assertLess(float(np.max(np.abs(enhanced - flat))), 1e-3)

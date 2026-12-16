@@ -59,8 +59,9 @@ class Wall:
         self.face, self.height, self.levels = face, building.height, levels
         self.building_id = building.id
         self.rgb = rgb.astype(np.float32)
-        self.gray = cv2.cvtColor(self.rgb, cv2.COLOR_RGB2GRAY)
         self.mask = weights > 0
+        raw_gray = cv2.cvtColor(self.rgb, cv2.COLOR_RGB2GRAY)
+        self.gray = enhance_detection_gray(raw_gray, self.mask)
         self.h, self.w = self.mask.shape
         self.pitch = self.h / levels
         self.details = []

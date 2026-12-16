@@ -69,3 +69,66 @@ class FacadePoseTest(unittest.TestCase):
         self.assertFalse(excluded.any())
         self.assertTrue(observed.any())
         self.assertFalse(too_far.any())
+
+    def test_joint_osm_footprint_and_height_alignment_recovers_shifted_resized_base(self):
+        from unittest.mock import patch
+        from backend.calibration import _render_projected_building_mask, calibrate_building_footprint, couple_panorama_poses
+        from backend.geometry import compute_visibility_links
+        from backend.models import CameraAdjustments
+
+        # Ground-truth building: 20m x 14m, height 22m, centered at (2.0, -1.5)
+        true_fp = [[-8.0, -8.5], [12.0, -8.5], [12.0, 5.5], [-8.0, 5.5]]
+        true_b = BuildingPrism(
+            id="b1", footprint_latlon=[], footprint_local=true_fp,
+            centroid_local=[2.0, -1.5], facades=build_facades(true_fp), height=22.0, osm_height=20.0,
+        )
+        # Misdrawn OSM building: 24m x 12m (wrong shape ratio + shifted), height 19.5m
+        osm_fp = [[-12.0, -6.0], [12.0, -6.0], [12.0, 6.0], [-12.0, 6.0]]
+        osm_b = BuildingPrism(
+            id="b1", footprint_latlon=[], footprint_local=osm_fp,
+            centroid_local=[0.0, 0.0], facades=build_facades(osm_fp), height=19.5, osm_height=19.5,
+        )
+        # 3 cameras observing from south, east, and north-west
+        cams = {}
+        masks = {}
+        cam_defs = [
+            ("c_south", 2.0, -34.0, 0.0, 18.0),
+            ("c_east", 38.0, -2.0, 270.0, 18.0),
+            ("c_nw", -26.0, 26.0, 132.0, 18.0),
+        ]
+        for cid, x, z, yaw, pitch in cam_defs:
+            cam = CameraCapture(
+                id=cid, filename=f"{cid}.jpg", image_path=f"{cid}.jpg",
+                lat=0, lon=0, x=x, y=2.5, z=z, yaw=yaw, pitch=pitch, fov=95.0,
+                width=400, height=240, enabled=True, calibrated=True,
+                alignment_score=0.8, capture_status="loaded",
+            )
+            cams[cid] = cam
+            params = dict(x=x, y=2.5, z=z, yaw=yaw, pitch=pitch, roll=0.0, fov=95.0, width=400.0, height=240.0)
+            masks[cid] = _render_projected_building_mask([true_b], cam, params, scale=1.0)
+        compute_visibility_links([osm_b], list(cams.values()))
+
+        with patch("backend.calibration.load_verified_mask", side_effect=lambda c: masks[c.id]):
+            changed, before_iou, after_iou = calibrate_building_footprint(osm_b, cams, {"b1": osm_b}, None, 100.0)
+        self.assertTrue(changed)
+        self.assertGreater(after_iou, before_iou + 0.08)
+        self.assertGreater(after_iou, 0.90)
+        self.assertEqual(osm_b.osm_footprint_local, osm_fp)
+        # Recovered width, depth, and height should closely approach ground truth (20m, 14m, 22m).
+        xs = [p[0] for p in osm_b.footprint_local]
+        zs = [p[1] for p in osm_b.footprint_local]
+        self.assertAlmostEqual(max(xs) - min(xs), 20.0, delta=1.0)
+        self.assertAlmostEqual(max(zs) - min(zs), 14.0, delta=1.0)
+        self.assertAlmostEqual(osm_b.height, 22.0, delta=1.0)
+
+        # Shared pano_id coupling averages GPS shifts weighted by alignment score.
+        c1 = CameraCapture(id="p1", filename="p1.jpg", image_path="", lat=0, lon=0, pano_id="same_sphere",
+                           enabled=True, calibrated=True, capture_status="loaded", alignment_score=0.85,
+                           adjustments=CameraAdjustments(dx=-6.0, dz=-4.0))
+        c2 = CameraCapture(id="p2", filename="p2.jpg", image_path="", lat=0, lon=0, pano_id="same_sphere",
+                           enabled=True, calibrated=True, capture_status="loaded", alignment_score=0.20,
+                           adjustments=CameraAdjustments(dx=1.0, dz=1.0))
+        updated = couple_panorama_poses({"p1": c1, "p2": c2}, {"b1": osm_b})
+        self.assertIn("p2", updated)
+        self.assertAlmostEqual(c1.adjustments.dx, c2.adjustments.dx, places=2)
+        self.assertLess(c2.adjustments.dx, -4.5)

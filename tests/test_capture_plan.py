@@ -29,7 +29,9 @@ class CapturePlanTest(unittest.TestCase):
         building = BuildingPrism(id="osm_straight", footprint_latlon=[], footprint_local=footprint,
                                  centroid_local=[13, 10], facades=build_facades(footprint))
         plan = build_capture_plan([building], LocalProjection(41.98, 21.48), 1)
-        self.assertEqual(len(plan["points"]), 1)
+        # 4 distinct straight sides must each receive 1 camera (not 6 from collinear split vertices).
+        self.assertEqual(len(plan["points"]), 4)
+        self.assertEqual(len({p["facade_index"] for p in plan["points"]}), 4)
 
     def test_long_edges_receive_one_target_per_30_metre_span(self):
         projection = LocalProjection(41.98, 21.48)
@@ -38,13 +40,16 @@ class CapturePlanTest(unittest.TestCase):
             building = BuildingPrism(id="osm_wide", footprint_latlon=[], footprint_local=footprint,
                                      centroid_local=[length / 2, 4], facades=build_facades(footprint))
             plan = build_capture_plan([building], projection, 1)
+            # First 4 cameras must cover all 4 distinct sides BEFORE extra spans on longer walls.
+            first_four_sides = [p["facade_index"] for p in plan["points"][:4]]
+            self.assertEqual(len(set(first_four_sides)), 4)
             front = [p for p in plan["points"] if p["facade_index"] == 0]
             self.assertEqual(len(front), expected)
             self.assertTrue(all(p["facade_width_m"] <= 30 for p in front))
             self.assertEqual([p["facade_span_index"] for p in front], list(range(expected)))
             self.assertEqual(len({(p["lat"], p["lon"]) for p in front}), expected)
-            if expected > 1:
-                self.assertEqual(len(plan["points"]), 2 * expected)
+            # Total: 1 per side (4) + (expected - 1) extra spans on each of the 2 long faces.
+            self.assertEqual(len(plan["points"]), 4 + 2 * (expected - 1))
 
     def test_migration_keeps_legacy_full_wall_shot_but_targets_spans(self):
         state = WorkspaceState()
@@ -62,8 +67,8 @@ class CapturePlanTest(unittest.TestCase):
             with patch.object(region_captures, "PLAN_ROOT", path.parent):
                 _, plan = region_captures.configure_capture_plan(state, 1)
                 self.assertEqual(plan["points"][0], dict(legacy, in_capture_limit=False))
-                self.assertEqual(sum(p["in_capture_limit"] for p in plan["points"]), 6)
-                self.assertEqual(len({p["idx"] for p in plan["points"]}), 7)
+                self.assertEqual(sum(p["in_capture_limit"] for p in plan["points"]), 8)
+                self.assertEqual(len({p["idx"] for p in plan["points"]}), 9)
                 _, reopened = region_captures.configure_capture_plan(state, 1)
                 self.assertEqual(plan, reopened)
 
@@ -79,7 +84,7 @@ class CapturePlanTest(unittest.TestCase):
         state.buildings[building.id] = building
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "skopje_region_existing.json"
-            original = build_capture_plan([building], state.projection, 3)
+            original = build_capture_plan([building], state.projection, 4)
             path.write_text(json.dumps(original), encoding="utf-8")
             state.meta["capture_plan_path"] = str(path)
             with patch.object(region_captures, "PLAN_ROOT", path.parent):
@@ -87,11 +92,15 @@ class CapturePlanTest(unittest.TestCase):
                 self.assertEqual(len(expanded["points"]), 9)
                 self.assertEqual(len({(p["lat"], p["lon"]) for p in expanded["points"]}), 9)
                 _, reduced = region_captures.configure_capture_plan(state, 2)
-                self.assertEqual(sum(p["in_capture_limit"] for p in reduced["points"]), 2)
+                # Reducing below 4 still preserves 1 camera on each of the 4 sides.
+                self.assertEqual(sum(p["in_capture_limit"] for p in reduced["points"]), 4)
                 _, restored = region_captures.configure_capture_plan(state, 9)
                 self.assertEqual([p["idx"] for p in restored["points"]], list(range(9)))
                 self.assertEqual(sum(p["in_capture_limit"] for p in restored["points"]), 9)
                 self.assertEqual(restored["points"][0]["lat"], original["points"][0]["lat"])
+                _, dense = region_captures.configure_capture_plan(state, 20)
+                self.assertEqual(sum(p["in_capture_limit"] for p in dense["points"]), 20)
+                self.assertEqual(len({(p["lat"], p["lon"]) for p in dense["points"]}), 20)
 
     def test_unresolved_pano_link_import_and_resume(self):
         from backend.manifest_loader import load_manifest
@@ -162,11 +171,17 @@ class CapturePlanTest(unittest.TestCase):
             streetview_capture.wait_for_pose(page, polls=4)
         with self.assertRaisesRegex(RuntimeError, "stopped"):
             streetview_capture.wait_for_pose(page, lambda: True)
-        near, far = [frame_facade(d, 25, 20)["fov"] for d in (5, 50)]
-        self.assertGreater(near, far)
-        self.assertEqual(near, 120)
-        self.assertEqual(frame_facade(94, 25, 14.2)["fov"], 90)
-        self.assertGreater(frame_facade(12, 25, 14.2)["fov"], 90)
+        near, mid, far, distant = [frame_facade(d, 25, 20)["fov"] for d in (5, 12, 50, 200)]
+        self.assertEqual(near, 129)
+        self.assertGreater(near, mid)
+        self.assertGreater(mid, far)
+        self.assertGreater(far, distant)
+        self.assertEqual(distant, 105)
+        self.assertGreaterEqual(frame_facade(12, 25, 14.2)["fov"], 120)
+        self.assertGreater(frame_facade(94, 25, 14.2)["fov"], 105)
+        self.assertEqual(frame_facade(200, 25, 14.2)["fov"], 105)
+        self.assertEqual(frame_facade(94, 25, 14.2)["pitch"], 10.0)
+        self.assertGreater(frame_facade(12, 25, 14.2)["pitch"], 10.0)
 
     def test_narrow_pose_retries_and_never_overwrites(self):
         import io
@@ -283,3 +298,130 @@ class CapturePlanTest(unittest.TestCase):
                 self.assertNotEqual(out.read_bytes(), good)
                 with manifest.open(newline="") as stream:
                     self.assertEqual(len(list(csv.DictReader(stream))), 2)
+
+    def test_clear_plan_cameras_detaches_plan_and_allows_replan(self):
+        state = WorkspaceState()
+        state.projection = LocalProjection(41.98, 21.48)
+        state.meta["region_bounds"] = {"south": 41.97, "west": 21.47, "north": 41.99, "east": 21.49}
+        footprint = [[-6, -6], [6, -6], [6, 6], [-6, 6]]
+        building = BuildingPrism(
+            id="osm_replan", footprint_latlon=[], footprint_local=footprint,
+            centroid_local=[0, 0], facades=build_facades(footprint),
+        )
+        state.buildings[building.id] = building
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plan_root = root / "plans"
+            captures_root = root / "captures"
+            plan_root.mkdir()
+            plan = build_capture_plan([building], state.projection, 2)
+            plan["region_bounds"] = state.meta["region_bounds"]
+            plan_path = plan_root / "skopje_region_old.json"
+            plan_path.write_text(json.dumps(plan), encoding="utf-8")
+            capture_dir = captures_root / plan_path.stem
+            capture_dir.mkdir(parents=True)
+            (capture_dir / "manifest.csv").write_text("idx,file,lat,lon\n", encoding="utf-8")
+            with (
+                patch.object(region_captures, "PLAN_ROOT", plan_root),
+                patch.object(region_captures, "BASE_DIR", root),
+            ):
+                cams = region_captures.load_plan_cameras(plan_path, plan, state.projection, [building])
+                region_captures.bind_capture_plan(state, plan_path, cams)
+                self.assertGreater(len(state.cameras), 0)
+                region_captures.clear_plan_cameras(state, delete_captures=False)
+                self.assertEqual(state.cameras, {})
+                self.assertNotIn("capture_plan_path", state.meta)
+                self.assertIn("region_bounds", state.meta)
+                self.assertTrue(plan_path.is_file())
+                self.assertTrue(capture_dir.is_dir())
+                self.assertEqual(state.buildings[building.id].observing_camera_ids, [])
+
+                region_captures.bind_capture_plan(state, plan_path, cams)
+                region_captures.clear_plan_cameras(state, delete_captures=True)
+                self.assertEqual(state.cameras, {})
+                self.assertFalse(plan_path.exists())
+                self.assertFalse(capture_dir.exists())
+
+    def test_google_street_view_only_rejects_user_submitted_panoramas(self):
+        import io
+        from backend.capture_metadata import is_google_street_view_url, non_google_street_view_reason
+        from backend.manifest_loader import load_manifest
+
+        official_urls = [
+            "https://www.google.com/maps/@41.9831651,21.4774259,240a,78.8y,307.81h,102.9t/data=!3m7!1e1!3m5!1sHEdR6wPASVq_RGpZOsWC1A!2e0!6shttps:%2F%2Fstreetviewpixels-pa.googleapis.com%2Fv1%2Fthumbnail",
+            "https://www.google.com/maps/@41.9830000,21.4770000,3a,75y,120h,95t/data=!3m6!1e1!3m4!1sabcDEF1234567890_-XYZ1!2e0!",
+        ]
+        for url in official_urls:
+            self.assertTrue(is_google_street_view_url(url), url)
+            self.assertIsNone(non_google_street_view_reason(url))
+
+        ugc_urls = [
+            # Real user-submitted Photo Sphere captured in Skopje (!2e10! + CIAB + lh3.googleusercontent.com)
+            "https://www.google.com/maps/@41.9837494,21.4766674,3a,90y,134.81h,110.8t/data=!3m7!1e1!3m5!1sCIABIhCdzbW8_h7wz-ageS3wg9_M!2e10!6shttps:%2F%2Flh3.googleusercontent.com%2Fp%2Ffoo",
+            # CAoS contributor ID even if !2e0! were spoofed
+            "https://www.google.com/maps/@41.9837494,21.4766674,3a,90y,134.81h,110.8t/data=!3m7!1e1!3m5!1sCAoSLEFGMVFpcE5xWWh6!2e0!",
+            # CIHM contributor ID
+            "https://www.google.com/maps/@41.9837494,21.4766674,3a,90y,134.81h,110.8t/data=!3m7!1e1!3m5!1sCIHM0ogKEICAgIDq77mA!2e0!",
+            # Missing !2e0! flag
+            "https://www.google.com/maps/@41.9837494,21.4766674,3a,90y,134.81h,110.8t/data=!3m6!1e1!3m4!1sHEdR6wPASVq_RGpZOsWC1A!",
+            # User content thumbnail host
+            "https://www.google.com/maps/@41.9837494,21.4766674,3a,90y,134.81h,110.8t/data=!3m7!1e1!3m5!1sHEdR6wPASVq_RGpZOsWC1A!2e0!6shttps:%2F%2Flh5.googleusercontent.com%2Fp%2Fbar",
+        ]
+        for url in ugc_urls:
+            self.assertFalse(is_google_street_view_url(url), url)
+            self.assertIsNotNone(non_google_street_view_reason(url))
+
+        # 1. shoot() rejects user-submitted URL immediately without writing an image.
+        page = MagicMock()
+        page.viewport_size = {"width": 160, "height": 90}
+        page.url = ugc_urls[0]
+        page.evaluate.return_value = False
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "ugc.jpg"
+            with self.assertRaises(streetview_capture.NonGoogleStreetViewError):
+                streetview_capture.shoot(page, 41.98, 21.47, 134, 10, 100, out, False, 0)
+            self.assertFalse(out.exists())
+            page.screenshot.assert_not_called()
+
+            # 2. shoot() also rejects when live DOM shows /maps/contrib/ attribution even on a !2e0! URL.
+            page.url = official_urls[0]
+            page.evaluate.return_value = True
+            with self.assertRaises(streetview_capture.NonGoogleStreetViewError):
+                streetview_capture.shoot(page, 41.98, 21.47, 134, 10, 100, out, False, 0)
+            self.assertFalse(out.exists())
+
+            # 3. batch() auto-nudges off a user Photo Sphere onto a nearby official Google Street View pano.
+            plan = Path(tmp) / "plan.json"
+            plan.write_text(json.dumps({"points": [{"idx": 0, "lat": 41.9837, "lon": 21.4766, "heading": 120, "pitch": 12, "fov": 100}]}))
+            calls = []
+
+            def fake_shoot(pg, lat, lng, heading, pitch, fov, image, *args):
+                calls.append((round(lat, 5), round(lng, 5)))
+                if len(calls) == 1:
+                    raise streetview_capture.NonGoogleStreetViewError(ugc_urls[0], "user-submitted")
+                buf = io.BytesIO()
+                Image.new("RGB", (40, 24), (120, 140, 160)).save(buf, "JPEG")
+                image.write_bytes(buf.getvalue())
+                return "", official_urls[0]
+
+            with (
+                patch.object(streetview_capture, "sync_playwright", MagicMock()),
+                patch.object(streetview_capture, "open_browser", return_value=(MagicMock(), MagicMock())),
+                patch.object(streetview_capture, "shoot", side_effect=fake_shoot),
+            ):
+                streetview_capture.batch(str(plan), True, "40x24", 0, 0, 0, 0, tmp, aim=False)
+            self.assertEqual(len(calls), 2)
+            self.assertNotEqual(calls[0], calls[1])
+            self.assertTrue((Path(tmp) / "0000.jpg").is_file())
+
+            # 4. manifest_loader skips any !2e10! user-submitted row from a saved manifest.
+            manifest = Path(tmp) / "manifest.csv"
+            Image.new("RGB", (40, 24), (120, 140, 160)).save(Path(tmp) / "good.jpg")
+            Image.new("RGB", (40, 24), (120, 140, 160)).save(Path(tmp) / "ugc.jpg")
+            with manifest.open("w", newline="", encoding="utf-8") as stream:
+                w = csv.writer(stream)
+                w.writerow(["idx", "file", "lat", "lon", "is_street_view", "final_url"])
+                w.writerow([0, "good.jpg", 41.9831, 21.4774, True, official_urls[0]])
+                w.writerow([1, "ugc.jpg", 41.9837, 21.4766, True, ugc_urls[0]])
+            cams, _, _ = load_manifest(tmp, str(manifest))
+            self.assertEqual([c.filename for c in cams], ["good.jpg"])

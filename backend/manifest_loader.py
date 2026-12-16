@@ -8,8 +8,8 @@ from typing import Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
-from .capture_metadata import (inspect_capture_image, matches_image_pose, resolved_capture_pose,
-                               requested_view, screenshot_horizontal_fov)
+from .capture_metadata import (inspect_capture_image, is_google_street_view_url, matches_image_pose,
+                               resolved_capture_pose, requested_view, screenshot_horizontal_fov)
 from .config import DEMO_DATA_DIR
 from .geometry import LocalProjection, build_facades, ensure_ccw, project_points
 from .models import BuildingPrism, CameraCapture
@@ -161,6 +161,8 @@ def load_manifest(
             # SkopjeImagery records both the requested point and Google's snapped panorama.
             # Use the actual panorama pose when it is available for accurate projection.
             final_url = row.get("final_url") if c_is_street_view else None
+            if final_url and resolved_capture_pose(final_url) and not is_google_street_view_url(final_url):
+                continue
             pano = resolved_capture_pose(final_url or "") or {}
             if image and pano and not matches_image_pose(img_p, pano):
                 pano = {}

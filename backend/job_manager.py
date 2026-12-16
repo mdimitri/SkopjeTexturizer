@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -12,7 +13,13 @@ from typing import Any, Dict, List, Optional, Set
 
 from fastapi import WebSocket
 
-from .calibration import calibrate_camera_pose, estimate_building_height_multiview, valid_storey_height
+from .calibration import (
+    calibrate_building_footprint,
+    calibrate_camera_pose,
+    couple_panorama_poses,
+    estimate_building_height_multiview,
+    valid_storey_height,
+)
 from .capture_planner import camera_clearance_area
 from .extra_views import extra_plan
 from .facade_reconstructor import reconstruct_building_facades
@@ -45,7 +52,8 @@ class PipelineJobManager:
 
     def __init__(self, state: WorkspaceState) -> None:
         self.state = state
-        self.executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="skopje-worker")
+        self._max_workers = min(8, max(4, os.cpu_count() or 4))
+        self.executor = ThreadPoolExecutor(max_workers=self._max_workers, thread_name_prefix="skopje-worker")
         self.status = JobStatus()
         self._task: Optional[asyncio.Task] = None
         self._pause_event = asyncio.Event()
@@ -501,8 +509,11 @@ class PipelineJobManager:
         b_ids = self._target_buildings(req)
         c_ids = self._target_cameras(req)
         total_steps = (len(b_ids) if req.match_height else 0) + (len(c_ids) + 1 if req.optimize_camera else 0)
+        if req.optimize_camera:
+            # Multi-view OSM base footprint refinement pass
+            total_steps += len(b_ids)
         if req.match_height and req.optimize_camera:
-            # Second height refinement pass after camera calibration
+            # Final height refinement pass after joint camera & footprint calibration
             total_steps += len(b_ids)
 
         stage.total = max(1, total_steps)
@@ -512,52 +523,80 @@ class PipelineJobManager:
             f"Calibrating {len(c_ids)} cameras & matching heights for {len(b_ids)} buildings...",
         )
 
-        # Pass 1: Initial multi-view height matching
+        # Pass 1: Initial multi-view height matching (parallelized across worker threads)
         if req.match_height:
-            for bid in b_ids:
+            for start in range(0, len(b_ids), self._max_workers):
                 if await self._check_pause_or_stop():
                     return
-                b = self.state.buildings[bid]
-                stage.message = f"Height matching (pass 1): {b.name or b.id}"
-                est_h, conf = await loop.run_in_executor(
-                    self.executor,
-                    partial(estimate_building_height_multiview, max_distance=req.facade_max_distance_m),
-                    b,
-                    self.state.cameras,
-                )
-                if conf > 0.1 and valid_storey_height(b, est_h):
-                    b.estimated_height = est_h
-                    b.height = est_h
-                    b.height_confidence = conf
-                stage.current += 1
-                stage.percent = round(100.0 * stage.current / stage.total, 1)
-                self._recalc_overall()
-                await self.broadcast("building_updated", b.model_dump())
+                batch = b_ids[start : start + self._max_workers]
+                stage.message = f"Height matching (pass 1): {start + 1}-{start + len(batch)}/{len(b_ids)}"
+                await self._broadcast_status()
+                results = await asyncio.gather(*(
+                    loop.run_in_executor(
+                        self.executor,
+                        partial(
+                            estimate_building_height_multiview,
+                            max_distance=req.facade_max_distance_m,
+                            buildings_by_id=self.state.buildings,
+                        ),
+                        self.state.buildings[bid],
+                        self.state.cameras,
+                    )
+                    for bid in batch
+                ))
+                for bid, (est_h, conf) in zip(batch, results):
+                    b = self.state.buildings[bid]
+                    if conf > 0.1 and valid_storey_height(b, est_h):
+                        b.estimated_height = est_h
+                        b.height = est_h
+                        b.height_confidence = conf
+                    stage.current += 1
+                    stage.percent = round(100.0 * stage.current / stage.total, 1)
+                    self._recalc_overall()
+                    await self.broadcast("building_updated", b.model_dump())
                 await self._broadcast_status()
 
-        # Pass 2: Camera pose & FOV optimization against OSM prisms
+        # Pass 2: Camera pose & FOV optimization against OSM prisms (parallelized)
         if req.optimize_camera:
-            for cid in c_ids:
+            for start in range(0, len(c_ids), self._max_workers):
                 if await self._check_pause_or_stop():
                     return
-                cam = self.state.cameras[cid]
-                stage.message = f"Optimizing camera pose/FOV: {cam.filename}"
-                adj, score = await loop.run_in_executor(
-                    self.executor,
-                    calibrate_camera_pose,
-                    cam,
-                    self.state.buildings,
-                    req.facade_max_distance_m,
-                )
-                cam.adjustments = adj
-                cam.calibrated = True
-                cam.alignment_score = score
-                stage.current += 1
-                stage.percent = round(100.0 * stage.current / stage.total, 1)
-                self._recalc_overall()
-                await self.broadcast("camera_updated", cam.model_dump())
+                batch = c_ids[start : start + self._max_workers]
+                stage.message = f"Optimizing camera pose/FOV: {start + 1}-{start + len(batch)}/{len(c_ids)}"
+                await self._broadcast_status()
+                results = await asyncio.gather(*(
+                    loop.run_in_executor(
+                        self.executor,
+                        calibrate_camera_pose,
+                        self.state.cameras[cid],
+                        self.state.buildings,
+                        req.facade_max_distance_m,
+                    )
+                    for cid in batch
+                ))
+                for cid, (adj, score) in zip(batch, results):
+                    cam = self.state.cameras[cid]
+                    cam.adjustments = adj
+                    cam.calibrated = True
+                    cam.alignment_score = score
+                    stage.current += 1
+                    stage.percent = round(100.0 * stage.current / stage.total, 1)
+                    self._recalc_overall()
+                    await self.broadcast("camera_updated", cam.model_dump())
                 await self._broadcast_status()
 
+            if await self._check_pause_or_stop():
+                return
+            coupled = await loop.run_in_executor(
+                self.executor,
+                couple_panorama_poses,
+                self.state.cameras,
+                self.state.buildings,
+                c_ids,
+                req.facade_max_distance_m,
+            )
+            for cid in coupled:
+                await self.broadcast("camera_updated", self.state.cameras[cid].model_dump())
             if await self._check_pause_or_stop():
                 return
             await self._refine_facade_poses(stage, req, loop)
@@ -566,47 +605,157 @@ class PipelineJobManager:
             self._recalc_overall()
             await self._broadcast_status()
 
-        # Refine height after the silhouette and feature passes.
-        if req.match_height and req.optimize_camera:
+            # Pass 3: Multi-view OSM base footprint alignment against all observing segmented views
+            adjusted_buildings = []
             for bid in b_ids:
                 if await self._check_pause_or_stop():
                     return
                 b = self.state.buildings[bid]
-                stage.message = f"Refining height: {b.name or b.id}"
-                est_h, conf = await loop.run_in_executor(
+                stage.message = f"Aligning OSM footprint: {b.name or b.id}"
+                changed, before_iou, after_iou = await loop.run_in_executor(
                     self.executor,
-                    partial(estimate_building_height_multiview, max_distance=req.facade_max_distance_m),
+                    calibrate_building_footprint,
                     b,
                     self.state.cameras,
+                    self.state.buildings,
+                    self.state.projection,
+                    req.facade_max_distance_m,
                 )
-                if conf > 0.1 and valid_storey_height(b, est_h):
-                    b.estimated_height = est_h
-                    b.height = est_h
-                    b.height_confidence = conf
-                # Average alignment score of observing cameras
-                scores = [
-                    self.state.cameras[cid].alignment_score
-                    for cid in b.observing_camera_ids
-                    if cid in self.state.cameras and self.state.cameras[cid].calibrated
-                ]
-                b.alignment_score = round(sum(scores) / len(scores), 3) if scores else 0.0
-                if b.status in ("pending", "segmented"):
-                    b.status = "calibrated"
+                if changed:
+                    adjusted_buildings.append((b, before_iou, after_iou))
+                    await self.broadcast("building_updated", b.model_dump())
                 stage.current += 1
                 stage.percent = round(100.0 * stage.current / stage.total, 1)
                 self._recalc_overall()
-                await self.broadcast("building_updated", b.model_dump())
+                await self._broadcast_status()
+
+            if adjusted_buildings:
+                if await self._check_pause_or_stop():
+                    return
+                await loop.run_in_executor(
+                    self.executor,
+                    compute_visibility_links,
+                    list(self.state.buildings.values()),
+                    list(self.state.cameras.values()),
+                )
+                # Jointly re-polish observing cameras against the refined building bases.
+                affected_cids = sorted({
+                    cid
+                    for b, _, _ in adjusted_buildings
+                    for cid in b.observing_camera_ids
+                    if cid in c_ids
+                })
+                # Account for joint polish + scoped feature refinement in progress total so UI never stalls at ~90%.
+                stage.total += len(affected_cids) + 1
+                for start in range(0, len(affected_cids), self._max_workers):
+                    if await self._check_pause_or_stop():
+                        return
+                    batch = affected_cids[start : start + self._max_workers]
+                    stage.message = f"Joint camera polish: {start + 1}-{start + len(batch)}/{len(affected_cids)}"
+                    await self._broadcast_status()
+                    results = await asyncio.gather(*(
+                        loop.run_in_executor(
+                            self.executor,
+                            calibrate_camera_pose,
+                            self.state.cameras[cid],
+                            self.state.buildings,
+                            req.facade_max_distance_m,
+                        )
+                        for cid in batch
+                    ))
+                    for cid, (adj, score) in zip(batch, results):
+                        cam = self.state.cameras[cid]
+                        cam.adjustments = adj
+                        cam.calibrated = True
+                        cam.alignment_score = score
+                        stage.current += 1
+                        stage.percent = round(100.0 * stage.current / stage.total, 1)
+                        self._recalc_overall()
+                        await self.broadcast("camera_updated", cam.model_dump())
+                    await self._broadcast_status()
+                if await self._check_pause_or_stop():
+                    return
+                coupled_after = await loop.run_in_executor(
+                    self.executor,
+                    couple_panorama_poses,
+                    self.state.cameras,
+                    self.state.buildings,
+                    affected_cids,
+                    req.facade_max_distance_m,
+                )
+                for cid in coupled_after:
+                    await self.broadcast("camera_updated", self.state.cameras[cid].model_dump())
+                if await self._check_pause_or_stop():
+                    return
+                # Only refine features on the buildings whose footprints actually moved and their observing cameras.
+                await self._refine_facade_poses(
+                    stage, req, loop,
+                    camera_ids=affected_cids,
+                    building_ids=[b.id for b, _, _ in adjusted_buildings],
+                )
+                stage.current += 1
+                stage.percent = round(100.0 * stage.current / stage.total, 1)
+                self._recalc_overall()
+                await self._broadcast_status()
+                await self.emit_log(
+                    "success",
+                    f"Aligned {len(adjusted_buildings)} OSM building footprints across multi-view masks and re-polished {len(affected_cids)} cameras.",
+                )
+
+        # Refine height after the silhouette and feature passes (parallelized).
+        if req.match_height and req.optimize_camera:
+            for start in range(0, len(b_ids), self._max_workers):
+                if await self._check_pause_or_stop():
+                    return
+                batch = b_ids[start : start + self._max_workers]
+                stage.message = f"Refining height: {start + 1}-{start + len(batch)}/{len(b_ids)}"
+                await self._broadcast_status()
+                results = await asyncio.gather(*(
+                    loop.run_in_executor(
+                        self.executor,
+                        partial(
+                            estimate_building_height_multiview,
+                            max_distance=req.facade_max_distance_m,
+                            buildings_by_id=self.state.buildings,
+                        ),
+                        self.state.buildings[bid],
+                        self.state.cameras,
+                    )
+                    for bid in batch
+                ))
+                for bid, (est_h, conf) in zip(batch, results):
+                    b = self.state.buildings[bid]
+                    if conf > 0.1 and valid_storey_height(b, est_h):
+                        b.estimated_height = est_h
+                        b.height = est_h
+                        b.height_confidence = conf
+                    scores = [
+                        self.state.cameras[cid].alignment_score
+                        for cid in b.observing_camera_ids
+                        if cid in self.state.cameras and self.state.cameras[cid].calibrated
+                    ]
+                    b.alignment_score = round(sum(scores) / len(scores), 3) if scores else 0.0
+                    if b.status in ("pending", "segmented"):
+                        b.status = "calibrated"
+                    stage.current += 1
+                    stage.percent = round(100.0 * stage.current / stage.total, 1)
+                    self._recalc_overall()
+                    await self.broadcast("building_updated", b.model_dump())
                 await self._broadcast_status()
 
         self.state.bump()
         await self.emit_log("success", "Completed multi-view height matching and camera calibration.")
         await self.broadcast("workspace_updated", {"reason": "calibrate"})
 
-    async def _refine_facade_poses(self, stage, req, loop):
+    async def _refine_facade_poses(self, stage, req, loop, camera_ids=None, building_ids=None):
         stage.message = "Matching shared features on segmented facade surfaces"
         await self._broadcast_status()
-        cameras = [self.state.cameras[cid] for cid in self._target_cameras(req)]
-        buildings = [self.state.buildings[bid] for bid in self._target_buildings(req)]
+        target_cids = camera_ids if camera_ids is not None else self._target_cameras(req)
+        target_bids = building_ids if building_ids is not None else self._target_buildings(req)
+        cameras = [self.state.cameras[cid] for cid in target_cids if cid in self.state.cameras]
+        buildings = [self.state.buildings[bid] for bid in target_bids if bid in self.state.buildings]
+        if len(cameras) < 2 or not buildings:
+            return
         scene = list(self.state.buildings.values())
         updates, stats = await loop.run_in_executor(
             self.executor, refine_facade_poses, cameras, buildings, scene, req.facade_max_distance_m,
@@ -710,10 +859,12 @@ class PipelineJobManager:
             await self._broadcast_status()
 
         from .facade_neighbors import complete_neighbors
+        from .facade_roof import reconstruct_roof_details
         completed = await loop.run_in_executor(
             self.executor, complete_neighbors, list(self.state.buildings.values()), set(b_ids),
         )
         for building in completed:
+            reconstruct_roof_details(building, self.state.cameras)
             self.state.bump()
             await self.broadcast("building_updated", building.model_dump())
         if completed:

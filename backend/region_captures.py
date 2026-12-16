@@ -1,6 +1,7 @@
 """Reopen the capture plan and saved Street View images for an OSM region."""
 
 import json
+import shutil
 from pathlib import Path
 
 from shapely.geometry import Point
@@ -26,14 +27,14 @@ def configure_capture_plan(state, count=None, plan_ref=None):
     bounds = state.meta["region_bounds"]
     buildings = list(state.buildings.values())
     if not plan_ref:
-        plan = build_capture_plan(buildings, state.projection, count or 3)
+        plan = build_capture_plan(buildings, state.projection, count or 4)
         plan["region_bounds"] = bounds
         return save_capture_plan(plan), plan
     path = Path(plan_ref).resolve()
     if path.parent != PLAN_ROOT.resolve() or not path.is_file():
         raise ValueError("Capture plan path is outside the app's capture-plan folder.")
     plan = json.loads(path.read_text(encoding="utf-8"))
-    count = count or plan.get("views_per_building", 3)
+    count = count or plan.get("views_per_building", 4)
     if count == plan.get("views_per_building") and plan.get("layout_version") == CAPTURE_LAYOUT_VERSION:
         return path, plan
 
@@ -189,3 +190,25 @@ def bind_capture_plan(state, path, cameras):
         state.meta["data_dir"] = str(capture_dir)
     state.meta["manifest_path"] = str(manifest_path) if manifest_path.is_file() else None
     state.set_cameras(cameras, state.projection, state.meta, is_demo=False)
+
+
+def clear_plan_cameras(state, delete_captures=False):
+    """Remove all cameras and detach the active capture plan so the region can be replanned."""
+    plan_ref = state.meta.get("capture_plan_path")
+    if delete_captures and plan_ref:
+        plan_path = Path(plan_ref).resolve()
+        if plan_path.parent == PLAN_ROOT.resolve():
+            if plan_path.is_file():
+                plan_path.unlink()
+            captures_root = (BASE_DIR / "captures").resolve()
+            capture_dir = (captures_root / plan_path.stem).resolve()
+            if capture_dir.parent == captures_root and capture_dir.is_dir():
+                shutil.rmtree(capture_dir)
+    meta = {
+        key: value for key, value in state.meta.items()
+        if key not in (
+            "capture_plan_path", "capture_dir", "capture_complete",
+            "manifest_path", "data_dir", "camera_count", "views_per_building",
+        )
+    }
+    state.set_cameras([], state.projection, meta, is_demo=False)

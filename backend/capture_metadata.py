@@ -4,19 +4,58 @@ import io
 import json
 import math
 import re
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 from pathlib import Path
 
 from PIL import Image
 
 
 MIN_CAPTURE_HFOV = 90.0
+MAX_CAPTURE_HFOV = 129.0
+
+# Known user-generated content (Photo Sphere / Street View Studio) pano_id prefixes and thumbnail hosts.
+_UGC_PANO_PREFIXES = ("CAoS", "CIHM", "CIAB", "AF1Qip")
+_UGC_THUMB_HOSTS = ("googleusercontent.com",)
 
 
 _PANO_RE = re.compile(
     r"@(-?\d+\.\d+),(-?\d+\.\d+),(3a|\d+a)"
     r"(?:,([\d.]+)y)?(?:,(-?[\d.]+)h)?(?:,([\d.]+)t)?"
 )
+
+
+def non_google_street_view_reason(url: str) -> str | None:
+    """Return a rejection reason if `url` is not an official Google Street View panorama, else None.
+
+    Verified against live Google Maps Street View URLs:
+    - Official Google Street View uses `!2e0!`, a <=24-char pano ID (typically 22 chars) without
+      UGC prefixes, and official tile hosts (`streetviewpixels-pa.googleapis.com`, `geo*.ggpht.com`).
+    - User-submitted Photo Spheres use `!2e10!`, 28+ char IDs (`CIAB...`, `CAoS...`, `CIHM...`,
+      `AF1Qip...`), and `lh*.googleusercontent.com` thumbnail URLs.
+    """
+    pose = resolved_capture_pose(url)
+    if pose is None:
+        return "unresolved panorama URL"
+    path = urlsplit(url or "").path
+    pano_id = pose["pano_id"]
+    pano_type = re.search(r"!2e(\d+)!", path)
+    if not pano_type:
+        return "missing Street View source flag (!2e0!)"
+    if pano_type.group(1) != "0":
+        return f"user-submitted or non-Google panorama (!2e{pano_type.group(1)}!)"
+    if pano_id.startswith(_UGC_PANO_PREFIXES) or len(pano_id) > 24:
+        return f"user-submitted panorama ID ({pano_id[:12]}...)"
+    thumb = re.search(r"!6s([^!]+)", path)
+    if thumb:
+        thumb_host = (urlsplit(unquote(thumb.group(1))).hostname or "").lower()
+        if any(thumb_host == h or thumb_host.endswith("." + h) for h in _UGC_THUMB_HOSTS):
+            return f"user-submitted imagery host ({thumb_host})"
+    return None
+
+
+def is_google_street_view_url(url: str) -> bool:
+    """True strictly for verified official Google Street View panoramas."""
+    return non_google_street_view_reason(url) is None
 
 
 def parse_final_url(url):

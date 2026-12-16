@@ -1,8 +1,10 @@
 """Fit bounded camera corrections from verified ties on the same facade."""
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from itertools import combinations
 import math
+import os
 
 import cv2
 import numpy as np
@@ -61,15 +63,15 @@ def _intersect(pixels, params, point, normal):
 def _features(camera, buildings, scene, max_distance, detector):
     mask = load_verified_mask(camera)
     if mask is None:
-        return {}, None
+        return {}, None, None
     gray = cv2.imread(camera.image_path, cv2.IMREAD_GRAYSCALE)
     if gray is None or gray.shape != mask.shape:
-        return {}, None
+        return {}, None, None
     height, width = gray.shape
     params = dict(effective_camera_params(camera), width=width, height=height)
     max_dim = max(height, width)
-    if max_dim > 1280:
-        scale = 1280 / max_dim
+    if max_dim > 1024:
+        scale = 1024 / max_dim
         gray = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
         mask = cv2.resize(mask, gray.shape[::-1], interpolation=cv2.INTER_NEAREST)
     inner = cv2.erode(mask, np.ones((7, 7), dtype=np.uint8))
@@ -85,29 +87,31 @@ def _features(camera, buildings, scene, max_distance, detector):
             if wall_distance(facade, params["x"], params["z"]) > max_distance:
                 continue
             face = (building.id, facade.index)
+            if face not in visibility.surfaces:
+                continue
             owned = (surface_at_pixels(visibility, face, x[:, None], y[:, None], width, height).ravel()
                      if len(pixels) >= 8 else np.zeros(len(pixels), dtype=bool))
-            wall_photo = _rectify(gray, inner, params, visibility, face, facade, building.height, max_distance)
             feature = None
             point = np.array([facade.p0[0], 0, facade.p0[1]])
             normal = np.array([facade.normal[0], 0, facade.normal[1]])
             tangent = np.array([-normal[2], 0, normal[0]])
-            hits, depth = _intersect(pixels[owned], params, point, normal)
-            local = np.stack(((hits - point) @ tangent, hits[:, 1]), axis=-1)
-            valid = (depth > 0.5) & (depth <= max_distance) & (local[:, 0] > 0.08)
-            valid &= (local[:, 0] < facade.length - 0.08) & (local[:, 1] > 0.15) & (local[:, 1] < building.height)
-            if valid.sum() >= 8:
-                ids = np.flatnonzero(owned)[valid]
-                if len(ids) > 900:
-                    ids = np.array(sorted(ids, key=lambda i: keypoints[i].response, reverse=True)[:900])
-                    hits, _ = _intersect(pixels[ids], params, point, normal)
-                    on_wall = np.stack(((hits - point) @ tangent, hits[:, 1]), axis=-1)
-                else:
-                    on_wall = local[valid]
-                feature = _Features(pixels[ids], on_wall, descriptors[ids])
-            if feature is not None or wall_photo is not None:
-                out[face] = (feature, wall_photo)
-    return out, params
+            if owned.sum() >= 8:
+                hits, depth = _intersect(pixels[owned], params, point, normal)
+                local = np.stack(((hits - point) @ tangent, hits[:, 1]), axis=-1)
+                valid = (depth > 0.5) & (depth <= max_distance) & (local[:, 0] > 0.08)
+                valid &= (local[:, 0] < facade.length - 0.08) & (local[:, 1] > 0.15) & (local[:, 1] < building.height)
+                if valid.sum() >= 8:
+                    ids = np.flatnonzero(owned)[valid]
+                    if len(ids) > 700:
+                        ids = np.array(sorted(ids, key=lambda i: keypoints[i].response, reverse=True)[:700])
+                        hits, _ = _intersect(pixels[ids], params, point, normal)
+                        on_wall = np.stack(((hits - point) @ tangent, hits[:, 1]), axis=-1)
+                    else:
+                        on_wall = local[valid]
+                    feature = _Features(pixels[ids], on_wall, descriptors[ids])
+            out[face] = feature
+    cam_ctx = (gray, inner, params, visibility)
+    return out, params, cam_ctx
 
 
 def _wall_points(facade, pixels, shape, height):
@@ -225,28 +229,16 @@ def _residual(tie, poses):
     return np.where(valid[:, None], residual, np.copysign(150.0, residual)).clip(-300, 300)
 
 
-def optimize_facade_ties(params, ties, preserve_silhouette=None):
-    """Solve for small pose deltas and approve them on unused feature pairs."""
-    counts = {cid: 0 for cid in params}
+def _solve_component_ties(params, group, ties, preserve_silhouette):
+    """Solve least-squares pose deltas for a single connected component of cameras."""
+    counts = {cid: 0 for cid in group}
     for tie in ties:
         counts[tie.first] += len(tie.first_pixels)
         counts[tie.second] += len(tie.first_pixels)
-    active = [cid for cid, count in counts.items() if count]
-    if len(active) < 2:
-        return {}, {"pairs": 0}
-    anchors = set()
-    remaining = set(active)
-    while remaining:
-        group = {min(remaining)}
-        while True:
-            connected = {c for tie in ties if tie.first in group or tie.second in group
-                         for c in (tie.first, tie.second)}
-            if connected == group:
-                break
-            group = connected
-        anchors.add(max(group, key=lambda cid: (counts[cid], cid)))
-        remaining -= group
-    offsets = {cid: index * len(_PARAMS) for index, cid in enumerate(c for c in active if c not in anchors)}
+    anchor = max(group, key=lambda cid: (counts[cid], cid))
+    offsets = {cid: index * len(_PARAMS) for index, cid in enumerate(sorted(c for c in group if c != anchor))}
+    if not offsets:
+        return {}, [], []
 
     def split(tie, holdout):
         held = np.arange(len(tie.first_pixels)) % 5 == 2
@@ -256,9 +248,8 @@ def optimize_facade_ties(params, ties, preserve_silhouette=None):
     train, test = ([split(tie, held) for tie in ties] for held in (False, True))
     train_size = sum(len(tie.first_pixels) for tie in train)
     test_size = sum(len(tie.first_pixels) for tie in test)
-    stats = {"pairs": train_size + test_size, "held_pairs": test_size}
     if train_size < 12 or test_size < 3:
-        return {}, stats
+        return {}, train, test
 
     dimension = len(_PARAMS) * len(offsets)
     limits = np.tile(_LIMITS, len(offsets))
@@ -275,7 +266,7 @@ def optimize_facade_ties(params, ties, preserve_silhouette=None):
         sparse[row + i, i] = 1
 
     def poses(vector):
-        adjusted = params.copy()
+        adjusted = {cid: params[cid] for cid in group}
         for cid, start in offsets.items():
             deltas = vector[start:start + len(_PARAMS)]
             current = {name: params[cid][name] + delta for name, delta in zip(_PARAMS, deltas)}
@@ -290,7 +281,7 @@ def optimize_facade_ties(params, ties, preserve_silhouette=None):
 
     solution = least_squares(
         objective, np.zeros(dimension), bounds=(-limits, limits), jac_sparsity=sparse.tocsr(),
-        loss="soft_l1", f_scale=5.0, max_nfev=55,
+        loss="soft_l1", f_scale=5.0, ftol=1e-3, xtol=1e-3, gtol=1e-3, max_nfev=30,
     )
     after = poses(solution.x)
     if preserve_silhouette is not None:
@@ -304,16 +295,58 @@ def optimize_facade_ties(params, ties, preserve_silhouette=None):
                 if fraction == 0 or preserve_silhouette(cid, params[cid], candidate):
                     after[cid] = candidate
                     break
+    return {cid: after[cid] for cid in offsets if after[cid] != params[cid]}, train, test
+
+
+def optimize_facade_ties(params, ties, preserve_silhouette=None):
+    """Solve for small pose deltas per connected component and approve on held-out pairs."""
+    counts = {cid: 0 for cid in params}
+    for tie in ties:
+        counts[tie.first] += len(tie.first_pixels)
+        counts[tie.second] += len(tie.first_pixels)
+    active = [cid for cid, count in counts.items() if count]
+    if len(active) < 2:
+        return {}, {"pairs": 0}
+
+    # Partition cameras into independent connected components so large neighborhoods
+    # don't suffer super-linear Jacobian blowup in a single coupled least_squares call.
+    components = []
+    remaining = set(active)
+    while remaining:
+        group = {min(remaining)}
+        while True:
+            connected = {c for tie in ties if tie.first in group or tie.second in group
+                         for c in (tie.first, tie.second)}
+            if connected == group:
+                break
+            group = connected
+        components.append(group)
+        remaining -= group
+
+    after = params.copy()
+    all_train_size = 0
+    all_test = []
+    for group in components:
+        comp_ties = [tie for tie in ties if tie.first in group and tie.second in group]
+        comp_updates, comp_train, comp_test = _solve_component_ties(params, group, comp_ties, preserve_silhouette)
+        all_train_size += sum(len(t.first_pixels) for t in comp_train)
+        all_test.extend(comp_test)
+        after.update(comp_updates)
+
+    test_size = sum(len(tie.first_pixels) for tie in all_test)
+    stats = {"pairs": all_train_size + test_size, "held_pairs": test_size}
+    if all_train_size < 12 or test_size < 3:
+        return {}, stats
 
     def error(current):
-        squared = np.concatenate([(np.linalg.norm(_residual(tie, current).reshape(-1, 2), axis=-1))**2 for tie in test])
+        squared = np.concatenate([(np.linalg.norm(_residual(tie, current).reshape(-1, 2), axis=-1))**2 for tie in all_test])
         return float(np.sqrt(np.minimum(squared, 120**2).mean()))
 
     before_px, after_px = error(params), error(after)
     stats.update(before_px=round(before_px, 2), after_px=round(after_px, 2))
     if not np.isfinite(after_px) or after_px >= before_px * 0.92:
         return {}, stats
-    return {cid: after[cid] for cid in offsets if after[cid] != params[cid]}, stats
+    return {cid: after[cid] for cid in active if after[cid] != params[cid]}, stats
 
 
 def _silhouette_guard(cameras, scene):
@@ -346,33 +379,59 @@ def _silhouette_guard(cameras, scene):
 
 
 def refine_facade_poses(cameras, buildings, scene, max_distance):
-    detector = cv2.SIFT_create(nfeatures=3200, contrastThreshold=0.018)
-    matcher = cv2.BFMatcher()
-    params, by_face, ties = {}, {}, []
-    for cam in cameras:
-        features, pose = _features(cam, buildings, scene, max_distance, detector)
+    params, by_face, ties, cam_ctxs = {}, {}, [], {}
+
+    def extract_one(cam):
+        # Each worker thread uses its own SIFT instance (OpenCV releases the GIL).
+        det = cv2.SIFT_create(nfeatures=2200, contrastThreshold=0.02)
+        return cam, _features(cam, buildings, scene, max_distance, det)
+
+    workers = min(8, max(1, os.cpu_count() or 4), max(1, len(cameras)))
+    if workers > 1 and len(cameras) >= 4:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            extracted = list(pool.map(extract_one, cameras))
+    else:
+        extracted = [extract_one(cam) for cam in cameras]
+
+    for cam, (features, pose, cam_ctx) in extracted:
         if not features:
             continue
         params[cam.id] = pose
-        for face, observation in features.items():
-            by_face.setdefault(face, []).append((cam, observation))
-    facades = {(b.id, f.index): f for b in buildings for f in b.facades}
+        cam_ctxs[cam.id] = cam_ctx
+        for face, feat in features.items():
+            by_face.setdefault(face, []).append((cam, feat))
+
+    facades = {(b.id, f.index): (f, b.height) for b in buildings for f in b.facades}
+    rect_cache = {}
+
+    def get_wall_photo(cam_id, face):
+        key = (cam_id, face)
+        if key not in rect_cache:
+            gray, inner, pose, visibility = cam_ctxs[cam_id]
+            facade, height = facades[face]
+            rect_cache[key] = _rectify(gray, inner, pose, visibility, face, facade, height, max_distance)
+        return rect_cache[key]
+
+    matcher = cv2.BFMatcher()
     flow_pairs = 0
     for face, items in by_face.items():
-        facade = facades[face]
+        facade, _ = facades[face]
         point = np.array([facade.p0[0], 0, facade.p0[1]])
         normal = np.array([facade.normal[0], 0, facade.normal[1]])
-        items.sort(key=lambda item: len(item[1][0].pixels) if item[1][0] is not None else 0, reverse=True)
-        for (a, (first, left)), (b, (second, right)) in combinations(items[:10], 2):
+        items.sort(key=lambda item: len(item[1].pixels) if item[1] is not None else 0, reverse=True)
+        for (a, first), (b, second) in combinations(items[:8], 2):
             if math.hypot(a.x - b.x, a.z - b.z) < 1.0:
                 continue
             match = _match(first, second, matcher) if first is not None and second is not None else None
             trust = 1.0
-            if match is None and left is not None and right is not None:
-                match = _flow_matches(left, right, facade)
-                trust = 0.65
-                if match is not None:
-                    flow_pairs += len(match[0])
+            if match is None:
+                left = get_wall_photo(a.id, face)
+                right = get_wall_photo(b.id, face)
+                if left is not None and right is not None:
+                    match = _flow_matches(left, right, facade)
+                    trust = 0.65
+                    if match is not None:
+                        flow_pairs += len(match[0])
             if match is not None:
                 ties.append(FacadeTie(a.id, b.id, *match, point, normal, trust))
     updates, stats = optimize_facade_ties(params, ties, _silhouette_guard(cameras, scene))

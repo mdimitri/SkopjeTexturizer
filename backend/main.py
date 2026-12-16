@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import BASE_DIR, DEFAULT_YOLO_MODEL, FRONTEND_DIR, MASKS_DIR, TEXTURES_DIR, default_data_dir
 from .geometry import LocalProjection, compute_visibility_links, project_building_to_camera, project_facade_elements
-from .capture_metadata import MIN_CAPTURE_HFOV
+from .capture_metadata import MAX_CAPTURE_HFOV, MIN_CAPTURE_HFOV
 from .capture_planner import camera_clearance_area
 from .extra_views import extra_plan
 from shapely.geometry import Point
@@ -39,7 +39,7 @@ from .models import (
 from .osm_roads import router as osm_roads_router
 from .region_boxes import _validate_bounds, router as region_boxes_router
 from .region_captures import (
-    bind_capture_plan, configure_capture_plan, has_pending_capture, load_capture_dataset, load_plan_cameras, plan_camera_id,
+    bind_capture_plan, clear_plan_cameras, configure_capture_plan, has_pending_capture, load_capture_dataset, load_plan_cameras, plan_camera_id,
 )
 from .satellite_ground import router as satellite_ground_router
 from .segmentation import CITYSCAPES_CLASSES, segmenter
@@ -337,7 +337,7 @@ async def api_update_camera(cam_id: str, req: CameraUpdateRequest) -> Dict[str, 
                         point["lat"], point["lon"] = workspace.projection.to_latlon(cam.x + a.dx, cam.z + a.dz)
                         point["heading"] = (cam.yaw + a.d_yaw) % 360
                         point["pitch"] = max(-90, min(90, cam.pitch + a.d_pitch))
-                        point["fov"] = max(MIN_CAPTURE_HFOV, min(120, cam.fov + a.d_fov))
+                        point["fov"] = max(MIN_CAPTURE_HFOV, min(MAX_CAPTURE_HFOV, cam.fov + a.d_fov))
                         point["manual_orientation"] = True
                     point["enabled"] = cam.enabled
                     break
@@ -472,6 +472,16 @@ async def api_restore_session(name: str = Query(default="default")) -> Dict[str,
 @app.get("/api/session/list")
 async def api_list_sessions() -> Dict[str, Any]:
     return {"sessions": workspace.list_sessions()}
+
+
+@app.post("/api/cameras/clear")
+async def api_clear_cameras(req: ClearWorkspaceRequest) -> Dict[str, Any]:
+    if job_manager.status.state in ("running", "paused", "stopping"):
+        raise HTTPException(status_code=409, detail="Finish or stop the running job before clearing cameras.")
+    clear_plan_cameras(workspace, delete_captures=req.delete_captures)
+    await job_manager.emit_log("warn", "Cameras cleared. Ready to replan.")
+    await job_manager.broadcast("workspace_updated", {"reason": "cameras_cleared"})
+    return await get_state()
 
 
 @app.post("/api/workspace/clear")

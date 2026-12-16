@@ -46,7 +46,7 @@ export const api = {
     body: JSON.stringify(bounds),
   }),
 
-  createCapturePlan: (viewsPerBuilding = 3) => request("/api/region/capture-plan", {
+  createCapturePlan: (viewsPerBuilding = 4) => request("/api/region/capture-plan", {
     method: "POST",
     body: JSON.stringify({ views_per_building: viewsPerBuilding }),
   }),
@@ -113,6 +113,11 @@ export const api = {
     request(`/api/session/restore?name=${encodeURIComponent(name)}`, { method: "POST" }),
 
   listSessions: () => request("/api/session/list"),
+
+  clearCameras: (deleteCaptures = false) => request("/api/cameras/clear", {
+    method: "POST",
+    body: JSON.stringify({ delete_captures: deleteCaptures }),
+  }),
 
   clearWorkspace: (deleteCaptures = false) => request("/api/workspace/clear", {
     method: "POST",

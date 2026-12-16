@@ -83,7 +83,8 @@ def bays(w, p, rows, dy):
 
 
 def propose(w):
-    if w.mask.mean() < 0.22:
+    min_cov = min(0.22, 8.0 / max(float(w.face.length), 1.0))
+    if w.mask.mean() < min_cov:
         return None
     fit = rhythm(w.gray, w.mask, w.levels)
     if fit is None:
@@ -92,7 +93,7 @@ def propose(w):
     strips = list(bays(w, pitch, rows, dy))
     for bay in strips:
         span = bay.right - bay.left
-        if bay.strength < 52 or bay.hits < 4 or not 0.44 * pitch < span < 3 * pitch:
+        if bay.strength < 52 or bay.hits < 4 or not 0.44 * pitch < span < 3.4 * pitch:
             continue
         # A continuous colored pier with only a narrow slab edge is
         # material evidence, not a row of openings.
@@ -125,7 +126,7 @@ def propose(w):
 
 def _projection_depth(span_m):
     """Estimate the step from the recessed wall to a projecting bay in metres."""
-    return min(2.4, 0.36 * span_m)
+    return min(3.2, 0.42 * span_m)
 
 
 def paint(w, pitch, strips):
