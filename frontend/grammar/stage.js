@@ -13,7 +13,7 @@ export class Stage {
     this.viewer.setDisplayOptions({ showCameras: false, showSightlines: false });
     this.viewer.scene.background = new THREE.Color(0xdfe6ec);
     this.viewer.scene.fog.density = 0;
-    this.viewer.plainGround.forEach((object) => { object.visible = false; });
+    (this.viewer.plainGround || []).forEach((object) => { object.visible = false; });
     const lawn = new THREE.Mesh(new THREE.CircleGeometry(400, 48), new THREE.MeshBasicMaterial({ color: 0xc9cdc8, toneMapped: false }));
     lawn.rotation.x = -Math.PI / 2;
     lawn.position.y = -0.06;

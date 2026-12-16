@@ -9,7 +9,7 @@
 | M5 satellite cues | done: tilt, sun, shadow heights, terraced volumes for 5 buildings |
 | M6 modifications and surroundings | done: 146 and 56, all placeable |
 | M7 city-wide presets | done: 79 recipes (18-96) |
-| M8 explorer page | in progress |
+| M8 explorer page | done: `python -m backend.grammar.explorer` |
 
 ## M1 notes
 - `data/10_inventory.json` is generated from `skopje_grammar_inventory.md` by `python -m backend.grammar.import_inventory`.

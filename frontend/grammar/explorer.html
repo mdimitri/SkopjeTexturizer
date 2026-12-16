@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skopje facade library</title>
+  <link rel="stylesheet" href="explorer.css">
+  <script type="importmap">{"imports": {"three": "/static/vendor/three.module.js", "three/addons/": "/static/vendor/"}}</script>
+</head>
+<body>
+  <header>
+    <h1>Skopje facade library</h1>
+    <nav id="tabs"></nav>
+  </header>
+  <aside>
+    <input id="search" type="search" placeholder="Search this list" aria-label="Search this list">
+    <div id="list"></div>
+  </aside>
+  <main>
+    <section id="stage" hidden>
+      <div id="host"><canvas></canvas><p id="busy" role="status"></p></div>
+      <form id="controls">
+        <label>Storeys <input name="levels" type="range" min="1" max="30"><output></output></label>
+        <label>Width <input name="width" type="range" min="4" max="140"><output></output></label>
+        <label>Depth <input name="depth" type="range" min="4" max="80"><output></output></label>
+        <label>Changes by residents <input name="changes" type="range" min="0" max="4" step="0.5" value="0"><output></output></label>
+        <label class="check"><input name="around" type="checkbox"> Surroundings</label>
+        <button type="button" id="again">Another variation</button>
+        <button type="button" id="usual">Usual size</button>
+      </form>
+    </section>
+    <section id="detail"></section>
+  </main>
+  <script type="module" src="explorer.js"></script>
+</body>
+</html>
