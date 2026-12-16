@@ -169,6 +169,19 @@ def estate(buildings, opts, parks=(), district=False):
     # A bypass around each exclusion keeps through routes connected at obstacles.
     avoid = solid.buffer(walk + 1)
     raw = unary_union(routes).intersection(inner)
+    if district:
+        # Give each cluster a service approach from the nearer of the perimeter
+        # and the access roads. Terminate before the protected pedestrian strip.
+        access = raw.union(inner.boundary)
+        for group in getattr(avoid, "geoms", [avoid]):
+            if group.distance(access) <= service * 1.5:
+                continue
+            start, end = nearest_points(access, group)
+            spur = LineString([start, end])
+            tip = spur.interpolate(max(0, spur.length - lane * 1.8))
+            link(start, tip)
+            routes.append(tip.buffer(lane * 1.65))
+        raw = unary_union(routes).intersection(inner)
     for p in getattr(avoid, "geoms", [avoid]):
         if raw.intersects(p):
             routes.append(p.buffer(service).difference(p))

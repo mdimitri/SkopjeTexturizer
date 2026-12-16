@@ -200,16 +200,27 @@ def generate_district(opts):
         from .estates import estate
 
         pts = [(x + opts["bend"] * 0.24 * y * y, y) for x, y, t, h in sites]
-        # Uniform scale preserves the chosen outline, even with large asymmetric parcels.
-        pitch = max(
-            (
-                1 / max(abs(x - a), abs(y - b))
-                for k, (x, y) in enumerate(pts)
-                for a, b in pts[:k]
-            ),
-            default=1,
-        )
-        span = pitch * (max(max(widths), max(depths)) + service + walk)
+        # Scale the diagram by the tightest pair of actual parcels. Using the
+        # biggest cell as a square module leaves enormous gaps around a school.
+        sizes = {(i, j): (26 * scale, 16 * scale) for i in range(nx) for j in range(ny)}
+        for i, j, child, parts, cx, cy in cells:
+            sizes[i, j] = (
+                max(abs(x - cx) for b in parts for x, y in b.footprint_local),
+                max(abs(y - cy) for b in parts for x, y in b.footprint_local),
+            )
+        span = 1
+        for k, (x, y) in enumerate(pts):
+            u, v = sizes[k % nx, k // nx]
+            for m, (a, b) in enumerate(pts[:k]):
+                w, h = sizes[m % nx, m // nx]
+                gap = 2 * pad + service
+                span = max(
+                    span,
+                    min(
+                        (u + w + gap) / max(0.0001, abs(x - a) * opts["stretch"]),
+                        (v + h + gap) / max(0.0001, abs(y - b)),
+                    ),
+                )
         centres = {
             (k % nx, k // nx): (x * span * opts["stretch"], y * span)
             for k, (x, y) in enumerate(pts)
