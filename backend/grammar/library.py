@@ -61,7 +61,10 @@ class Library:
     presets: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     lists: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)  # eras, classes, materials...
 
+    _by_kind: dict = field(default_factory=dict,init=False,repr=False,compare=False)
+
     def add(self, data: Dict[str, Any], origin: str = "") -> None:
+        self._by_kind.clear()
         for name, spec in data.get("types", {}).items():
             if name in self.types:
                 raise ValueError(f"{origin}: type {name!r} is defined twice")
@@ -128,9 +131,16 @@ class Library:
 
     def related(self, a: str, kind: str) -> Iterable[Dict[str, Any]]:
         names = set(self.ancestors(a))
-        for (x, k, y), edge in self.edges.items():
-            if k == kind and (x in names or (kind in SYMMETRIC and y in names)):
-                yield edge
+        # Index the shared, read-only catalogue once. In particular, validation
+        # must not scan thousands of replacement edges per child for "requires".
+        if self._by_kind:
+            for x,y in self._by_kind.get(kind,()):
+                if x in names or (kind in SYMMETRIC and y in names):
+                    yield self.edges[x,kind,y]
+        else:
+            for (x,k,y),edge in self.edges.items():
+                if k==kind and (x in names or (kind in SYMMETRIC and y in names)):
+                    yield edge
 
     def may_contain(self, parent: Node, child: Node) -> bool:
         parents = self.spec(child.type).get("parents")
@@ -191,4 +201,7 @@ def read_library(directory: Path = DATA_DIR) -> Library:
 @lru_cache(maxsize=1)
 def load_library() -> Library:
     """The shipped library. Shared, so treat it as read-only."""
-    return read_library()
+    library=read_library()
+    for x,k,y in library.edges:
+        library._by_kind.setdefault(k,[]).append((x,y))
+    return library

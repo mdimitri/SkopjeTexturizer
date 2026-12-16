@@ -66,13 +66,11 @@ def revise(
     body = orient(Polygon(ring).buffer(0))
     additions = []
     features = []
+    palette = [m for m in MODES if m != "mixed"]
+    rng.shuffle(palette)
     for k in range(intensity):
         i = edges[k % len(edges)]
-        kind = (
-            mode
-            if mode != "mixed"
-            else ["wing", "recess", "block", "chamfer", "wing"][k % 5]
-        )
+        kind = palette[k % len(palette)] if mode == "mixed" else mode
         count = (intensity - 1 - k % len(edges)) // len(edges) + 1
         a, b = ring[i], ring[(i + 1) % len(ring)]
         dx, dy = b[0] - a[0], b[1] - a[1]
@@ -207,6 +205,9 @@ FABRICS = {
     "shared_green": (14, 22, 0.04, 0.9, 2),
     "boulevard": (8, 18, 0, 1.1, 0),
 }
+from .constellations import LAYOUTS as FORMED
+
+LAYOUTS.update(FORMED)
 PATTERNS = {
     f"{fabric}_{layout}": {"fabric": fabric, "layout": layout, "plots": len(points)}
     for fabric in FABRICS

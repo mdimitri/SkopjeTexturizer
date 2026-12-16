@@ -31,7 +31,8 @@ def recipes() -> Dict[str, Dict[str, Any]]:
     from .atlas import extensions
     base = json.loads((DATA_DIR / "80_city_presets.json").read_text(encoding="utf-8"))["recipes"]
     from .programmes import programmes
-    return {**base, **extensions(base), **programmes(base)}
+    from .ensembles import ensembles
+    return {**base, **extensions(base), **programmes(base), **ensembles(base)}
 
 
 def preset(name: str) -> Dict[str, Any]:
@@ -71,6 +72,9 @@ def blend(first: Dict[str, Any], second: Dict[str, Any], share: float) -> Dict[s
 def outline(plan: str, width: float, depth: float) -> List[List[float]]:
     """Typical footprints for showing a type on its own."""
     w, d = width / 2, depth / 2
+    from .ensembles import special_plan
+    custom=special_plan(plan)
+    if custom:return [[w*x,d*y] for x,y in custom]
     if plan == "curve":
         radius = max(width * .9, depth + width * .15)
         half = width / (2 * radius)

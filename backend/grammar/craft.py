@@ -39,6 +39,7 @@ FINISH = {
     "original": (1.0, 1.0, [220, 219, 206]),
     "anodised": (0.83, 0.72, [92, 99, 104]),
     "timber": (1.24, 1.35, [127, 88, 58]),
+    "bronze": (1.15,1.22,[139,103,68]),
     "enamel": (1.07, 1.15, [222, 228, 230]),
 }
 TREATMENTS = {"baseline": (1.0, 1.0), "lightweight": (0.69, 1.14), "weathered": (1.16, 0.79), "retrofit": (1.42, 0.97)}
@@ -88,6 +89,7 @@ def trim(tree, detail, finish, site_finish):
         if min(part.size) < 0.45:
             continue
         for tag, x, y, w, h in DETAILS[family][: detail * 2]:
+            if finish!='original':tag+='_'+finish
             width, height = part.size
             dims = [min(width, w * gauge) if w else width, min(height, h * gauge) if h else height]
             anchors = ["start" if w else "stretch", "start" if h else "stretch"]

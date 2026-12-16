@@ -36,6 +36,9 @@ def edition(name):
     """Compile finishes without multiplying the probability of a given modification."""
     from .craft import TREATMENTS
     data = json.loads((DATA_DIR / "60_modifications.json").read_text(encoding="utf-8"))
+    from copy import deepcopy
+    from .assemblies import extras
+    data["modifications"].update(deepcopy(extras()))
     if name=="baseline":
         return data
     scale,tint=TREATMENTS[name]
@@ -213,6 +216,9 @@ def note(node: Node, name: str) -> Node:
 def hang(part: Dict[str, Any], name: str, box: Tuple[float, float], window: Optional[Box], wall: Any, style: Dict[str, Any],
          rng: random.Random) -> Optional[Node]:
     """A catalogue part as an element inside a cell (or a whole wall) of ``box`` metres."""
+    if "uv" in part:
+        x,y,w,h=part["uv"]
+        part={**part,"size":[w*box[0],h*box[1]],"x":["start",x*box[0]],"y":["start",y*box[1]]}
     uses_window = any("window" in str(v) for v in (*part["size"], part["x"][0], part["y"][0]))
     if uses_window and window is None:
         return None
@@ -397,7 +403,7 @@ def roof_boxes(name: str, rule: Dict[str, Any], building: BuildingPrism, rng: ra
 
 def modify(tree: Node, building: BuildingPrism, library: Library, era: Optional[str] = None, building_class: Optional[str] = None,
            intensity: Optional[float] = None, seed: int = 0, clustering: str = "neighbours", coherence: float = 0.2,
-           over_observed: bool = False, only: Optional[Sequence[Dict[str, Any]]] = None, roof_reserved: bool = False) -> Tuple[Node, List[Dict[str, Any]]]:
+           over_observed: bool = False, only: Optional[Sequence[Dict[str, Any]]] = None, roof_reserved: bool = False, kit="", profile="slim", interval=1) -> Tuple[Node, List[Dict[str, Any]]]:
     """A changed copy of the building and the list of changes.
 
     ``intensity`` runs from 0 (as built) to 4 (heavily altered); without it the era decides. ``coherence`` is the
@@ -414,7 +420,7 @@ def modify(tree: Node, building: BuildingPrism, library: Library, era: Optional[
     steps = data["intensity"]
     strength = steps[str(low)] + (steps[str(min(4, low + 1))] - steps[str(low)]) * (level - low)
     out, records = tree.copy(), []
-    if strength == 0 and only is None:
+    if strength == 0 and only is None and not kit:
         return out, records
     present = {name for n in tree.walk() for name in library.ancestors(n.type)}
     faces = {f.index: f for f in building.facades}
@@ -449,6 +455,13 @@ def modify(tree: Node, building: BuildingPrism, library: Library, era: Optional[
                     if boxes:
                         volume.children += boxes
                         changes.records.append({"id": name, "seen": False, "cells": [], "roof": True})
+        if kit:
+            from .assemblies import mount
+            cells=[s.cell for s in spots if not s.applied]
+            for spot in spots:
+                spot.cell.params["hosts"]=sorted(spot.kinds)
+            count=mount(volume,kit,profile,interval,allowed={id(c) for c in cells})
+            if count:changes.records.append({"id":"mount_"+kit,"cells":[],"count":count})
         changes.finish(volume)
         records += [{**r, "volume": number} for r in changes.records]
     out.params["modifications"] = records
@@ -458,7 +471,10 @@ def modify(tree: Node, building: BuildingPrism, library: Library, era: Optional[
 def sample(changes: Changes, spots: Sequence[Spot], strength: float, seed: int, clustering: str, coherence: float) -> None:
     """Let every owner, stair module and shop decide for itself."""
     data = catalogue()
-    entries = data["modifications"]
+    entries = {n:r for n,r in data["modifications"].items() if not r.get("kit")}
+    fixtures=defaultdict(list)
+    for n,r in data["modifications"].items():
+        if r.get("kit"):fixtures[r["on"]].append(n)
     common = random.Random(f"{seed}/style")
     choices: Dict[str, List[str]] = defaultdict(list)
     for name, rule in entries.items():
@@ -489,6 +505,9 @@ def sample(changes: Changes, spots: Sequence[Spot], strength: float, seed: int, 
         open_balconies = [s for s in mine if "balcony" in s.kinds and s.cell.type not in (
             "balcony.closed_terrace", "balcony.informal_enclosed_balcony")]
         done: List[str] = []
+        hosts=sorted({h for spot in mine for h in spot.kinds if h in fixtures})
+        if hosts and rng.random()<.08*will:
+            changes.put(rng.choice(fixtures[rng.choice(hosts)]),mine,rng)
         if open_balconies and rng.random() < data["enclosure_rate"] * will:
             done += enclose(changes, open_balconies, spots, house_style if rng.random() < coherence else
                             {slot: choose(slot, rng) for slot in choices}, rng)

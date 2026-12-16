@@ -37,7 +37,7 @@ class DesignTest(unittest.TestCase):
 class PresetTest(unittest.TestCase):
     def test_all_city_types_are_valid_and_leave_no_holes(self):
         numbers = [r["number"] for r in recipes().values()]
-        self.assertEqual(sorted(numbers), list(range(18, 317)))
+        self.assertEqual(sorted(numbers), list(range(18, 2342)))
         for name in recipes():
             spec = preset(name)
             building = demo(spec)

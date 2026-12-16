@@ -561,3 +561,6 @@ def apply_bindings(root: Node) -> None:
         for node, field, source in bound:
             label, _, remote = source.partition(".")
             _set(node, field, _get(labels[label], remote))
+
+from .assemblies import install
+install(operation)

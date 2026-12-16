@@ -53,6 +53,9 @@ export function designer(form, lib, redraw) {
       <label class="control-check"><input type="checkbox" id="orient">Set the front toward the chosen street direction</label>
       ${slider("front_angle", "Street direction", 0, 360, 0, 1, "°")}
       ${slider("detail", "Hardware detail", 0, 4, 0)}
+      ${select("kit","Façade assembly",lib.kits.map(k=>[k,k.replaceAll("_"," ")]),"None")}
+      ${select("profile","Assembly section",lib.profiles.map(k=>[k,k]))}
+      ${slider("interval","Every nth compatible bay",1,20,1)}
       ${select("joinery", "Window and door frames", options(lib.finishes))}
       ${select("treatment", "Building alterations", options(lib.treatments))}
       ${nested("Photo study references", `
@@ -71,6 +74,18 @@ export function designer(form, lib, redraw) {
       ${slider("yard_detail","Detail layers",1,5,5)}
       ${slider("yard_scale","Court scale",.8,1.5,1,.05,"×")}
       ${select("lift","Open undercroft",[[0,"At grade"],[3,"3 m"],[3.6,"3.6 m"],[4.2,"4.2 m"],[5,"5 m"],[6,"6 m"]])}
+    `),
+    group("Streets and shared space", `
+      ${select("access","Access network",lib.routes.map(x=>[x,x.replaceAll("_"," ")]),"Plan default")}
+      ${select("edge","Outer boundary",["contour","forest","river","rectangle","ridge"].map(x=>[x,x]))}
+      ${slider("bend","District curvature",-1,1,0,.05)}
+      ${slider("grade","District height gradient",-1,1,0,.05)}
+      ${slider("plaza","Shared court radius",0,50,0,1," m")}
+      ${slider("links","Footpath neighbours",0,6,2)}
+      ${slider("parking","Parking spaces",0,120,0)}
+      ${slider("garage","Garage decks",0,6,0)}
+      ${slider("outbuildings","Cycle, waste and utility buildings",0,24,0)}
+      <p class="soft">Changing access or shared space replaces the default street grid with a perimeter and service lanes. Bays fit where clear space permits.</p>
     `),
     group("Large district", `
       ${select("district","District plan",options(lib.districts),"No district")}
@@ -123,6 +138,13 @@ export function designer(form, lib, redraw) {
     `),
 
     group("Save and export", `
+      <label class="control-row">PNG long edge<select id="resolution">${[1920,2560,3840,4096,6144,8192].map(n=>`<option>${n}</option>`).join("")}</select></label>
+      <p class="soft">Click buildings to toggle selection. Click empty ground to clear. Mesh exports use the visible detail level.</p>
+      <div class="design-actions">
+        <button type="button" id="snapshot">Save PNG</button><button type="button" id="sceneMesh">Whole scene PLY</button>
+        <button type="button" id="selectedMesh" disabled>Selected PLY (0)</button>
+        <button type="button" id="saveFile">Save workspace</button><button type="button" id="openFile">Load workspace</button>
+      </div>
       <p id="stats" role="status" class="soft"></p>
       <div class="design-actions"><button type="button" id="saveDesign">Save design in this browser</button><button type="button" id="restoreDesign">Restore saved design</button><a id="download" download="skopje-prisms.json">Download geometry JSON</a></div>
     `),
@@ -210,10 +232,17 @@ export function designer(form, lib, redraw) {
     const plan = el("district").value;
     if (!plan) { grid.replaceChildren(); zones.value=""; grid.dataset.key=""; return; }
     const rows=(zones.value||lib.districts[plan]).split("/");
-    const key=plan+rows.join("/");
+    const key=plan+rows.join("/")+el("bend").value;
     if (grid.dataset.key===key) return;
     grid.dataset.key=key;
+    const outline=lib.outlines[plan];
     grid.innerHTML='<p class="soft">Plot uses · north at top</p>';
+    if(outline){
+      const xy=outline.map(([x,y])=>[x+Number(el("bend").value)*.24*y*y,y]);
+      const bounds=xy.reduce(([a,b,c,d],[x,y])=>[Math.min(a,x),Math.min(b,y),Math.max(c,x),Math.max(d,y)],[Infinity,Infinity,-Infinity,-Infinity]);
+      const [a,b,c,d]=bounds;
+      grid.insertAdjacentHTML("beforeend",`<svg role="img" aria-label="District plot numbers" width="100%" height="175" viewBox="${a-.55} ${-d-.55} ${c-a+1.1} ${d-b+1.1}">${xy.map(([x,y],i)=>`<g transform="translate(${x} ${-y})"><circle r=".37" fill="${/[A-Z]/.test(rows[0][i])?"#35637a":"#457557"}"/><text fill="white" text-anchor="middle" y=".13" font-size=".39">${i+1}</text></g>`).join("")}</svg>`);
+    }
     for(let j=rows.length-1;j>=0;j--) {
       const row=document.createElement("div");
       [...rows[j]].forEach((value,i)=>{
@@ -226,7 +255,12 @@ export function designer(form, lib, redraw) {
           rows[j]=rows[j].slice(0,i)+field.value+rows[j].slice(i+1);
           zones.value=rows.join("/");
         };
-        row.append(field);
+        if(outline){
+          row.style.display="grid";row.style.gridTemplateColumns="1fr 1fr";
+          const label=document.createElement("label");
+          label.textContent=(i+1)+" ";
+          field.style.width="78%";label.append(field);row.append(label);
+        }else row.append(field);
       });
       grid.append(row);
     }

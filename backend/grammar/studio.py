@@ -102,6 +102,9 @@ def generate(
     treatment="baseline",
     site="baseline",
     pattern="",
+    kit="",
+    profile="slim",
+    interval=1,
     simplified=False,
     mix=0.0,
     density=1.0,
@@ -127,6 +130,15 @@ def generate(
     zones="",
     spine=0,
     cross_axis=1,
+    access="",
+    edge="contour",
+    parking=0,
+    outbuildings=0,
+    garage=0,
+    links=2,
+    plaza=0,
+    grade=0,
+    bend=0,
     district="",
     boulevard=18,
     median=3,
@@ -190,7 +202,7 @@ def generate(
             for key in recipes()
             if preset(key)["class"] == spec.get("class", "point_tower") and key != name
         ]
-        if mix
+        if mix and not secondary
         else []
     )
     occupied = []
@@ -315,7 +327,15 @@ def generate(
                         adjustments.append({"id": "fit.continuous_envelope"})
             else:
                 era, kind = "late_socialist", "point_tower"
-                tree = apply_preset(lib.presets[selected], building)
+                direction = (
+                    None
+                    if front_angle is None
+                    else [
+                        math.sin(math.radians(front_angle)),
+                        -math.cos(math.radians(front_angle)),
+                    ]
+                )
+                tree = apply_preset(lib.presets[selected], building, direction)
                 if register or side or rear or front_angle is not None:
                     ahead = (
                         np.array(max(building.facades, key=lambda f: f.length).normal)
@@ -359,7 +379,7 @@ def generate(
                 for node in tree.walk():
                     if node.level == "roof" and "rise" in node.params:
                         node.params["rise"] *= rise
-            if changes and not simplified:
+            if (changes or kit) and not simplified:
                 tree, edits = modify_with_finish(
                     treatment,
                     tree,
@@ -371,7 +391,12 @@ def generate(
                     seed=local_seed,
                     coherence=coherence,
                     roof_reserved=bool(roof),
+                    kit=kit,
+                    profile=profile,
+                    interval=interval,
                 )
+                if kit and not any(e["id"] == "mount_" + kit for e in edits):
+                    adjustments.append({"id": "fit.no_compatible_bays_for_" + kit})
                 records.extend(edits)
             if around and not simplified and not j:
                 neighbours = [q.footprint_local for q in lots if q is not lot] + [
@@ -414,7 +439,7 @@ def generate(
                             setback,
                         )
                     )
-                if revision and not simplified:
+                if revision and not simplified and selected in recipes():
                     from .guards import returns
 
                     n_filled = returns(block)
@@ -448,9 +473,22 @@ def generate(
     if pattern and not _cell:
         from .public_space import landscape
 
-        root.params["site"] = landscape(
-            buildings, road, walk, green, tree_spacing, seed, street_detail
-        )
+        if (
+            access
+            or parking
+            or outbuildings
+            or garage
+            or plaza
+            or edge != "contour"
+            or links != 2
+        ):
+            from .estates import estate
+
+            root.params["site"] = estate(buildings, locals())
+        else:
+            root.params["site"] = landscape(
+                buildings, road, walk, green, tree_spacing, seed, street_detail
+            )
     if not _cell:
         from .commons import pilotis, sitekit, yard
 

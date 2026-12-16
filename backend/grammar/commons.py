@@ -34,7 +34,8 @@ YARDS = [
 def sitekit(site=None):
     if site is None:
         site = {"grass": [], "walk": [], "road": [], "trees": [], "furniture": []}
-    site["parts"] = [["street", "mixed"] for _ in site["furniture"]]
+    if "parts" not in site:
+        site["parts"] = [["street", "mixed"] for _ in site["furniture"]]
     site["materials"] = PALETTE
     return site
 

@@ -98,9 +98,9 @@ class LayoutTest(unittest.TestCase):
 
 
 class OperationTest(unittest.TestCase):
-    def test_there_are_thirty_and_each_matches_the_inventory(self):
-        self.assertEqual(len(OPERATIONS), 30)
-        self.assertEqual(len(LIB.lists["operations"]), 30)
+    def test_each_operation_matches_the_inventory(self):
+        self.assertEqual(len(OPERATIONS), 150)
+        self.assertEqual(len(LIB.lists["operations"]), 150)
 
     def test_none_of_them_changes_its_input(self):
         root, before = facade(), dumps(facade())

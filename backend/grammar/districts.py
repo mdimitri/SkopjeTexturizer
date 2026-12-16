@@ -79,6 +79,9 @@ OPEN = {
 }
 
 
+from .constellations import OUTLINES, plans
+
+PLANS.update(plans())
 ZONES = LOCAL | CIVIC | OPEN
 
 
@@ -102,6 +105,19 @@ def generate_district(opts):
     plan = opts.pop("district")
     rows = (opts.pop("zones") or PLANS[plan]).split("/")
     nx, ny = len(rows[0]), len(rows)
+    organic = (
+        plan in OUTLINES
+        or opts["access"]
+        or opts["edge"] != "contour"
+        or any(
+            opts[k]
+            for k in ("grade", "bend", "outbuildings", "parking", "garage", "plaza")
+        )
+        or opts["links"] != 2
+    )
+    sites = OUTLINES.get(plan) or [
+        (i - nx / 2 + 0.5, j - ny / 2 + 0.5, 0, 1) for j in range(ny) for i in range(nx)
+    ]
     root = Node(
         "generic_district",
         "district",
@@ -132,6 +148,22 @@ def generate_district(opts):
                 )
             else:
                 local["pattern"] = opts["pattern"] or LOCAL[key]
+                if organic:
+                    x, y, t, _ = sites[j * nx + i]
+                    local["rotation"] = opts.get("rotation", 0) + 90 * t
+                    if opts["grade"]:
+                        local["levels"] = max(
+                            1,
+                            round(
+                                (opts["levels"] or 6)
+                                * (
+                                    1
+                                    + opts["grade"]
+                                    * y
+                                    / max(1, max(abs(p[1]) for p in sites))
+                                )
+                            ),
+                        )
             child, parts, edits = generate(**local)
             bounds = unary_union(
                 [Polygon(b.footprint_local).buffer(0) for b in parts]
@@ -141,6 +173,64 @@ def generate_district(opts):
             depths[j] = max(depths[j], d - b + 2 * pad)
             cells.append((i, j, child, parts, (a + c) / 2, (b + d) / 2))
             records.extend(edits)
+
+    def place(i, j, child, parts, cx, cy, x, y):
+        checkpoint()
+        dx, dy = x - cx, y - cy
+
+        def move(pt, dx=dx, dy=dy):
+            return [pt[0] + dx, pt[1] + dy]
+
+        child.params.update(origin=[dx, dy], cell=[i, j])
+        root.children.append(child)
+        for k in ("lots", "exposed_m2"):
+            root.params[k] += child.params[k]
+        for b in parts:
+            b.id = f"{i}-{j}-{b.id}"
+            b.footprint_local = list(map(move, b.footprint_local))
+            b.osm_footprint_local = b.footprint_local
+            b.centroid_local = move(b.centroid_local)
+            for f in b.facades:
+                f.p0, f.p1 = move(f.p0), move(f.p1)
+            for e in b.facade_elements:
+                e.id = f"{i}-{j}-{e.id}"
+            blocks.append(b)
+
+    if organic:
+        from .estates import estate
+
+        pts = [(x + opts["bend"] * 0.24 * y * y, y) for x, y, t, h in sites]
+        # Uniform scale preserves the chosen outline, even with large asymmetric parcels.
+        pitch = max(
+            (
+                1 / max(abs(x - a), abs(y - b))
+                for k, (x, y) in enumerate(pts)
+                for a, b in pts[:k]
+            ),
+            default=1,
+        )
+        span = pitch * (max(max(widths), max(depths)) + service + walk)
+        centres = {
+            (k % nx, k // nx): (x * span * opts["stretch"], y * span)
+            for k, (x, y) in enumerate(pts)
+        }
+        parks = []
+        for (i, j), (x, y) in centres.items():
+            key = rows[j][i]
+            if key in OPEN:
+                use = (
+                    opts["amenity"]
+                    if key == "g" and opts["amenity"] not in ("", "off")
+                    else OPEN[key]
+                )
+                parks.append((x, y, scale, use))
+        for cell in cells:
+            place(*cell, *centres[cell[:2]])
+        site = estate(blocks, opts, parks, True)
+        root.params.update(site=site, centres=list(centres.values()))
+        if opts["lift"]:
+            pilotis(site, blocks, opts["lift"])
+        return root, blocks, records
 
     def axis(sizes, gaps):
         pos = -0.5 * (sum(sizes) + sum(gaps))
@@ -257,26 +347,7 @@ def generate_district(opts):
                         6,
                     )
     for i, j, child, parts, cx, cy in cells:
-        checkpoint()
-        dx, dy = xs[i] - cx, ys[j] - cy
-
-        def move(pt, dx=dx, dy=dy):
-            return [pt[0] + dx, pt[1] + dy]
-
-        child.params.update(origin=[dx, dy], cell=[i, j])
-        root.children.append(child)
-        for k in ("lots", "exposed_m2"):
-            root.params[k] += child.params[k]
-        for b in parts:
-            b.id = f"{i}-{j}-{b.id}"
-            b.footprint_local = list(map(move, b.footprint_local))
-            b.osm_footprint_local = b.footprint_local
-            b.centroid_local = move(b.centroid_local)
-            for f in b.facades:
-                f.p0, f.p1 = move(f.p0), move(f.p1)
-            for e in b.facade_elements:
-                e.id = f"{i}-{j}-{e.id}"
-            blocks.append(b)
+        place(i, j, child, parts, cx, cy, xs[i], ys[j])
         # Connect every occupied parcel to the pedestrian ring. Constrain planting to
         # residual ground, including recessed courts and the gaps between blocks.
         x, y = xs[i], ys[j]

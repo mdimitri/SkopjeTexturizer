@@ -178,31 +178,60 @@ def squeeze(face: Node) -> None:
         strip.params["squeezed"] = True
 
 
-def apply_preset(preset: Dict[str, Any], building: BuildingPrism) -> Node:
+def donor_bays(face, width):
+    """Fit contiguous examples, preserving piers, projecting slabs and cell hardware."""
+    candidates=[]
+    for i,strip in enumerate(face.children):
+        if strip.level!="strip": continue
+        span=0
+        active=False
+        for j,s in enumerate(face.children[i:],i):
+            span+=s.size[0]*max(1,s.count)
+            active|=any(n.level=="element" for n in s.walk())
+            score=abs(span-width)/width
+            if width>1.3 and not active:score+=2
+            if width<1.1 and active:score+=1
+            if span>0:candidates.append((score,i,j))
+            if span>width*1.6:break
+    if candidates:
+        _,i,j=min(candidates)
+        face.children=face.children[i:j+1]
+        squeeze(face)
+        for strip in face.children:
+            strip.max_size=None
+        face.size[0]=width
+    return face
+
+
+def apply_preset(preset: Dict[str, Any], building: BuildingPrism, ahead=None) -> Node:
     """Tree of the preset on another building's walls. ``to_v1`` then draws it."""
     role = roles(building)
+    if ahead is not None:
+        role={f.index:"front" if abs(np.dot(f.normal,ahead))>.7 else "side" for f in building.facades}
     volume = Node("volume.core", "volume", size=[max(f.length for f in building.facades), building.height])
     roofed: Dict[str, int] = {}
     for facade in building.facades:
         name = role[facade.index] if role[facade.index] in preset["faces"] else next(iter(preset["faces"]))
         face = Node.from_dict(preset["faces"][name])
         natural = face.size[0]
-        if facade.length < 0.45 * natural:  # a short return wall: plain, in the preset's wall colour
-            cell = face.find(lambda n: n.level == "cell")
-            face = Node("generic_face", "face", layout="row", children=[
-                Node("generic_wall", "cell", min_size=[0, 0], stretch=["scale", "scale"], paint="wall",
-                     palette={"wall": cell.palette.get("wall")})])
-        else:
-            if building.levels:
-                set_floors(face, round(building.levels))
-            try:
-                resolve(face, facade.length, building.height)
-            except LayoutError:
-                squeeze(face)
+        if building.levels:
+            set_floors(face, round(building.levels))
+        if facade.length < .76*natural:
+            donor_bays(face,facade.length)
+        elif facade.length > natural*1.42 and face.layout=="row":
+            # Repeat the inner register, retaining a single set of end piers.
+            core=face.children[1:-1] or face.children
+            step=sum(s.size[0]*s.count for s in core)
+            repeats=min(16,round((facade.length-natural)/max(1,step)))
+            face.children[-1:-1]=[s.copy() for _ in range(repeats) for s in core]
+        try:
+            resolve(face, facade.length, building.height)
+        except LayoutError:
+            squeeze(face)
         face.size = [facade.length, building.height]
         face.params = {"index": facade.index}
         volume.children.append(face)
-        if name in preset["roofs"] and facade.length >= 0.45 * natural:
+        if name in preset["roofs"] and facade.length >= min(3.0,.45*natural):
             roof = Node.from_dict(preset["roofs"][name])
             if roof.layout == "row":
                 roof.params = {"face": facade.index}

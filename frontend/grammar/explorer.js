@@ -139,6 +139,19 @@ let active, download, restore, lastType=lib.types[0].id, keepSize=false;
 const field=name=>controls.elements.namedItem(name);
 const inSite=()=>Boolean(field("district").value || field("pattern").value);
 const stopButton=$("#stop-preview");
+import {outputs,save} from "./output.js";
+const output=outputs(()=>stage);
+let pendingView;
+function applyView(){
+  output.refresh(pendingView?.selected??output.ids());
+  if(!pendingView)return;
+  const {camera,controls:orbit}=stage.viewer;
+  camera.position.fromArray(pendingView.position);
+  orbit.target.fromArray(pendingView.target);
+  orbit.update();
+  stage.daylight(lightingOptions());
+  pendingView=null;
+}
 let resume=false, completed;
 function displaySummary(summary) {
   $("#fitNotice").hidden=!summary.notes;
@@ -251,13 +264,32 @@ function returnToModel(){
 }
 $("#aerial").onclick=()=>stage?.look(218,66,1);
 $("#street").onclick=()=>stage?.look(215,12,1.1);
+function workspace(){
+  const v=stage?.viewer;
+  return {version:1,id:current.id,seed,orient:$("#orient").checked,
+    panels:["left","right"].map(x=>!$("#layout").classList.contains(x+"-collapsed")),
+    groups:[...controls.querySelectorAll("details")].map(d=>d.open),
+    resolution:$("#resolution").value,
+    view:v?{position:v.camera.position.toArray(),target:v.controls.target.toArray(),selected:output.ids()}:null,
+    values:Object.fromEntries([...controls.elements].filter(e=>e.name).map(e=>[e.name,e.type==="checkbox"?e.checked:e.value]))};
+}
+$("#saveFile").onclick=()=>save(new Blob([JSON.stringify(workspace())],{type:"application/json"}),"skopje.workspace.json");
+$("#openFile").onclick=()=>{
+  const input=document.createElement("input");input.type="file";input.accept=".json";
+  input.onchange=async()=>{
+    try{loadState(JSON.parse(await input.files[0].text()));}
+    catch(e){$("#stats").textContent="Cannot load workspace. "+e.message;}
+  };input.click();
+};
 $("#saveDesign").onclick=()=>{
-  localStorage.setItem("grammar.design",JSON.stringify({id:current.id,seed,orient:$("#orient").checked,
-    values:Object.fromEntries([...controls.elements].filter(e=>e.name).map(e=>[e.name,e.type==="checkbox"?e.checked:e.value]))}));
+  localStorage.setItem("grammar.design",JSON.stringify(workspace()));
   $("#stats").textContent="Saved in this browser";
 };
-$("#restoreDesign").onclick=()=>{
-  restore=JSON.parse(localStorage.getItem("grammar.design")||"null");
+$("#restoreDesign").onclick=()=>loadState(JSON.parse(localStorage.getItem("grammar.design")||"null"));
+function loadState(state){
+  if(state&&(!types.has(state.id)||!state.values||!Number.isInteger(state.seed)||state.version>1||
+    (state.view&&(!Array.isArray(state.view.selected)||![state.view.position,state.view.target].every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite))))))throw Error("Invalid design file");
+  restore=state;
   if(!restore){ $("#stats").textContent="No saved design yet"; return; }
   if(restore.id===current.id) showType(current.id);
   else location.hash="types/"+restore.id;
@@ -280,6 +312,10 @@ function showType(id) {
   keepSize=false;
   if(restore){
     seed=restore.seed;
+    pendingView=restore.view;
+    if(restore.panels)["left","right"].forEach((x,i)=>updateSidebar(x,restore.panels[i]));
+    if(restore.groups)controls.querySelectorAll("details").forEach((d,i)=>d.open=!!restore.groups[i]);
+    if(restore.resolution)$("#resolution").value=restore.resolution;
     for(const [name,value] of Object.entries(restore.values)){
       const e=controls.elements.namedItem(name);
       if(e) e[e.type==="checkbox"?"checked":"value"]=value;
@@ -324,7 +360,7 @@ async function draw() {
   query.set("type",id);
   query.set("seed",seed);
   if(completed?.key===query.toString() && download && stage?.lastShow) {
-    displaySummary(completed);
+    displaySummary(completed);applyView();
     stopButton.disabled=true;
     $("#download").href=download;
     progress();
@@ -380,6 +416,7 @@ async function draw() {
         $("#stats").textContent=[query.get("simplified")==="true"?"Simple":"Full",...fixes,data.summary.lots+(data.summary.lots===1?" plot":" plots"), data.buildings.length+(data.buildings.length===1?" volume":" volumes"),
           data.buildings.reduce((n,b)=>n+b.facades.length,0)+" faces", data.summary.exposed_m2+" m² exposed", "Seed "+seed].join(" · ");
         $("#placed").innerHTML = data.changes.length ? data.changes.map(([n, k]) => `${k} × ${esc(changes.get(n)?.title || plain(n.split(".").at(-1)))}`).join(", ") : "Nothing yet. Raise “Changes by residents” or turn on surroundings.";
+        applyView();
         stage.currentType = id;
         stage.currentPattern = area;
         completed={key:query.toString(),notes:$("#fitNotice").textContent,stats:$("#stats").textContent,parts:$("#placed").innerHTML};
@@ -507,6 +544,7 @@ $("#search").oninput = (e) => {
   [...$("#list").querySelectorAll("details")].reverse().forEach((d) => { d.hidden = !d.querySelector("button:not([hidden])"); if (q) d.open = true; });
 };
 controls.oninput = (event) => {
+  if(event.target.id==="resolution")return;
   const key=event.target.name;
   if(key==="primary" || key==="secondary") {
     if(event.type==="input")assign(key,event.target.value);

@@ -29,6 +29,9 @@ from .craft import FINISH, TREATMENTS, DETAILS
 from .skyline import CROWNS, METALS, REFERENCES
 from .massing import PATTERNS
 from .cancellation import checkpoint, monitor_preview
+from .constellations import OUTLINES
+from .estates import ROUTES
+from .assemblies import KITS, PROFILES, components
 from .studio import generate
 from .materials import intent
 from .districts import PLANS, ZONES, valid_zones
@@ -71,6 +74,12 @@ def learned_neighbours() -> List[Dict[str, Any]]:
 def library_json() -> str:
     library = load_library()
     shapes = source()
+    drawings={}
+    for kit in KITS:
+        for profile in PROFILES:
+            key=kit+"."+profile
+            drawings[key]={"width":3,"parts":[[key,*[v*3 for v in part["uv"]],.018,part["thick"],part["color"]] for part in components(kit,profile)]}
+    shapes={**shapes,"cells":{**shapes["cells"],**drawings}}
     used: Dict[str, List[str]] = {}
     types = []
     for name, item in {p["id"]: p for p in library.lists["presets"]}.items():
@@ -102,7 +111,7 @@ def library_json() -> str:
     changes = [{"id": n, "title": titles.get(n, n), "section": n.rsplit(".", 1)[0], **{k: r.get(k) for k in ("on", "scope", "rate", "choice", "excludes", "requires", "needs", "era")},
                 "parts": len(r.get("parts", [])) + (1 if r.get("box") else 0), "colours": sum(r.get("paint", {}).values(), [])} for n, r in rules.items()]
     data = {
-        "zones":ZONES,"districts":PLANS,"yards":YARDS,"registers":REGISTERS,"modes":MODES,"motifs":MOTIFS, "studies":SOURCES,"sectionsOfWork":FINISHES,"references":REFERENCES, "patterns":PATTERNS, "crowns":CROWNS, "metals":METALS, "finishes":FINISH, "treatments":TREATMENTS, "details":DETAILS,
+        "outlines":OUTLINES,"routes":list(ROUTES),"kits":list(KITS),"profiles":PROFILES,"zones":ZONES,"districts":PLANS,"yards":YARDS,"registers":REGISTERS,"modes":MODES,"motifs":MOTIFS, "studies":SOURCES,"sectionsOfWork":FINISHES,"references":REFERENCES, "patterns":PATTERNS, "crowns":CROWNS, "metals":METALS, "finishes":FINISH, "treatments":TREATMENTS, "details":DETAILS,
         "parts": {n: {k: v for k, v in library.spec(n).items() if k in ("level", "title", "section", "gate", "constraints")} | (
             {"used": used[n]} if n in used else {}) for n in library.types},
         "shapes": shapes, "types": types, "edges": edges, "choices": library.choices, "changes": changes, "implies": catalogue()["implies"],
@@ -110,7 +119,7 @@ def library_json() -> str:
         "operations": [{"name": n, "does": inspect.getdoc(f) or "", "arguments": [p for p in arguments(f)]} for n, f in OPERATIONS.items()],
         "eras": library.lists["eras"], "classes": library.lists["classes"], "flexibility": library.lists["flexibility_rules"],
         "sections": {"10.2": "Balcony enclosures", "10.3": "Windows and doors", "10.4": "Added volume", "10.5": "New finishes",
-                     "10.6": "Equipment and clutter", "10.7": "Shops", "10.8": "Decay"},
+                     "10.6": "Equipment and clutter", "10.7": "Shops", "10.8": "Decay","10.9":"Resident add-ons"},
     }
     return json.dumps(data, ensure_ascii=False, default=list)
 
@@ -159,7 +168,7 @@ def preview(type: str, levels: Optional[int] = Query(None, ge=1, le=50), width: 
             seed: int = Query(0, ge=0, le=9999), revision:int=Query(0,ge=0,le=9999), mode:str="mixed",
             stepping:str="natural", intensity:int=Query(2,ge=1,le=10), roof:str="", rise:float=Query(1,ge=.5,le=2),finish:str="graphite",
             detail:int=Query(0,ge=0,le=4),joinery:str="original",treatment:str="baseline",site:str="baseline",
-            pattern:str="",simplified:bool=False,mix:float=Query(0,ge=0,le=1),density:float=Query(1,ge=0,le=2),
+            kit:str="",profile:str="slim",interval:int=Query(1,ge=1,le=20),pattern:str="",simplified:bool=False,mix:float=Query(0,ge=0,le=1),density:float=Query(1,ge=0,le=2),
             coherence:float=Query(.2,ge=0,le=1), secondary:str="",rear:str="",side:str="",construction:str="",
             front_angle:Optional[float]=Query(None,ge=0,le=360),spacing:float=Query(1,ge=.1,le=3),
             streets:float=Query(1,ge=.1,le=3),rotation:float=Query(0,ge=0,le=360),stagger:float=Query(0,ge=-20,le=20),
@@ -170,6 +179,8 @@ def preview(type: str, levels: Optional[int] = Query(None, ge=1, le=50), width: 
             annex_height:float=Query(0,ge=0,le=1.5),face_start:int=Query(0,ge=0,le=20),
             road:float=Query(6,ge=2,le=20),walk:float=Query(1.8,ge=.6,le=5),green:float=Query(.4,ge=0,le=1),
             zones:str=Query("",max_length=32),spine:int=Query(0,ge=0,le=4),cross_axis:float=Query(1,ge=1,le=3),
+            access:str="",edge:str="contour",parking:int=Query(0,ge=0,le=120),garage:int=Query(0,ge=0,le=6),outbuildings:int=Query(0,ge=0,le=24),
+            links:int=Query(2,ge=0,le=6),plaza:float=Query(0,ge=0,le=50),grade:float=Query(0,ge=-1,le=1),bend:float=Query(0,ge=-1,le=1),
             district:str="",boulevard:float=Query(18,ge=10,le=36),median:float=Query(3,ge=0,le=10),
             service:float=Query(5,ge=3,le=9),margin:float=Query(7,ge=4,le=25),stretch:float=Query(1,ge=1,le=2),
             amenity:str="",yard_detail:int=Query(5,ge=1,le=5),yard_scale:float=Query(1,ge=.8,le=1.5),
@@ -181,7 +192,7 @@ def preview(type: str, levels: Optional[int] = Query(None, ge=1, le=50), width: 
     for value in (type,secondary or type):
         if value not in recipes() and value not in load_library().presets:
             raise HTTPException(404, f"No building type {value!r}")
-    for value,allowed in ((mode,MODES),(stepping,STEPPING),(district,["",*PLANS]),(amenity,["","off",*YARDS]),(register,["",*REGISTERS]),(joinery,FINISH),(construction,["",*FINISHES]),(treatment,TREATMENTS),
+    for value,allowed in ((access,["",*ROUTES]),(edge,["contour","forest","river","rectangle","ridge"]),(kit,["",*KITS]),(profile,PROFILES),(mode,MODES),(stepping,STEPPING),(district,["",*PLANS]),(amenity,["","off",*YARDS]),(register,["",*REGISTERS]),(joinery,FINISH),(construction,["",*FINISHES]),(treatment,TREATMENTS),
                           (motif,["",*MOTIFS]),(site,TREATMENTS),(finish,METALS),(pattern,["",*PATTERNS]),
                           (roof,["",*CROWNS,*(n[5:] for n in source()["roofs"])]),
                           (rear,["",*source()["strips"]]),(side,["",*source()["strips"]])):
