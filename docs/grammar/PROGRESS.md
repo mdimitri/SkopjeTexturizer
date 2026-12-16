@@ -66,3 +66,33 @@
   estimates, not counts from Skopje photos.
 - Sampled modifications never touch a cell that a camera saw.
 - There is no terrain model in the app, so surroundings stand on flat ground unless a height function is passed.
+
+## Final designs (`tidy.py`, `finish.py`, `mosaic.py`)
+- The raw photo reading scores well but looks patchy, so it is not what is delivered. `finish.py` picks per building:
+  terraces where the satellite shadow shows them, v1's own design where v1 recognised the building, else a new design.
+- "Recognised" is judged by counting clearly different paints per wall. The limits (4.3 per building, 6.5 per wall) were
+  set by looking at these 70 buildings, so they are tuned to them and not tested on others.
+- Result for the 70 saved buildings: 61 keep v1's design, 4 are redesigned, 5 are terraced. In a kept building, a wall that
+  v1 only guessed becomes a copy of its best wall of similar length. That copy is a guess too.
+- Review sheet of 22 buildings: 16 are v1's design unchanged, 2 have repaired walls, 2 are redesigned, 2 are terraced.
+- Still weak: the new Aerodrom design has a dark green base that comes from the hedge in the photo; Kenef 38004418 has the
+  wrong window rhythm and a dark side wall; Vlae terraces have the right steps but walls that do not match the photos.
+- Choosing a library type from a photo is not reliable. On 41 buildings outside the sheet the 96 types score close together;
+  a new city type came first on 13, and a baroque palace came first on 2 ordinary blocks.
+
+## Hold-out test of the final designs (127 photos, 53 buildings)
+| | edges | openings | colour |
+|---|---|---|---|
+| v1 | 0.187 | 0.329 | 0.505 |
+| raw photo reading (not delivered) | 0.209 | 0.370 | 0.482 |
+| tidied design for every building (not delivered) | 0.174 | 0.289 | 0.478 |
+| final choice | 0.172 | 0.319 | 0.479 |
+
+- The final choice scores below v1. Difference with 95% range (buildings resampled): edges -0.015 (-0.028 to -0.005),
+  openings -0.010 (-0.022 to 0.000), colour -0.026 (-0.049 to -0.009).
+- All of it comes from 19 photos on 8 buildings whose walls changed; the other 108 photos score exactly as v1.
+- v1 was fitted with the held-back photos included, and its patchy walls are painted from them, so part of the gap may be
+  that advantage. The test cannot tell how much. The new walls look cleaner; they are not shown to be more accurate.
+- The 4 Vlae buildings in the test (12 photos) were scored as a single block, not with the terraces that are delivered.
+  The terraces themselves have no hold-out score.
+- The exposed-wall ratio from the original brief was never built.
