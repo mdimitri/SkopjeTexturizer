@@ -1,0 +1,98 @@
+[
+  {
+    "name": "osm_136167846_ASNOM_24.glb",
+    "triangles": 63108,
+    "bytes": 6849408,
+    "osm": "osm_136167846",
+    "address": "ASNOM 24",
+    "status": "approved pass 03",
+    "site": {
+      "stem": "osm_136167846_ASNOM_24",
+      "x": 2934.9856082903325,
+      "north": -979.6594212810095,
+      "angle": -2.2418754241867163,
+      "ring": [
+        [
+          2949.960935668401,
+          -937.2767166318445
+        ],
+        [
+          2942.8299110615594,
+          -946.1600119973414
+        ],
+        [
+          2948.3974047511088,
+          -950.6350555273226
+        ],
+        [
+          2912.3534671509265,
+          -995.4856783676464
+        ],
+        [
+          2907.1168794756545,
+          -991.2778016163184
+        ],
+        [
+          2897.1235178460624,
+          -1003.723320686907
+        ],
+        [
+          2911.02984309411,
+          -1014.8997975626506
+        ],
+        [
+          2917.465965070881,
+          -1006.8847942252055
+        ],
+        [
+          2923.976540900842,
+          -1012.1168102927263
+        ],
+        [
+          2964.140258378147,
+          -962.1343589261844
+        ],
+        [
+          2959.2593946682155,
+          -958.1936489519275
+        ],
+        [
+          2965.8196064003037,
+          -950.0227983279234
+        ],
+        [
+          2949.960935668401,
+          -937.2767166318445
+        ]
+      ]
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "ab184026ccab88ebb9d7a452bb1a8c715d7468b92cda73ba2ab220bfce3d8f2a",
+    "units": "metres, Y up",
+    "material": "opaque linear vertex colours, roughness 0.85",
+    "uncertainty": "Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 548,
+      "windows": 548,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

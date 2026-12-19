@@ -1,0 +1,82 @@
+[
+  {
+    "name": "osm_38003253_ASNOM_60.glb",
+    "triangles": 57756,
+    "bytes": 6267780,
+    "osm": "osm_38003253",
+    "address": "ASNOM 60",
+    "status": "approved pass 03",
+    "site": {
+      "stem": "osm_38003253_ASNOM_60",
+      "x": 3050.1891514006325,
+      "north": -960.7185784872166,
+      "angle": -0.6710790973918198,
+      "ring": [
+        [
+          3025.0186923462225,
+          -934.5159932603391
+        ],
+        [
+          3013.751342561648,
+          -948.9429992672657
+        ],
+        [
+          3031.471359623898,
+          -962.7911439216304
+        ],
+        [
+          3035.8393190116553,
+          -957.1917735349446
+        ],
+        [
+          3073.4054242771613,
+          -986.5467232568934
+        ],
+        [
+          3086.6995733990752,
+          -969.5371050642303
+        ],
+        [
+          3072.8263387522493,
+          -958.6945866608144
+        ],
+        [
+          3066.4398526776054,
+          -966.8765692340278
+        ],
+        [
+          3025.0186923462225,
+          -934.5159932603391
+        ]
+      ]
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "708a4b6bc68454b4c8bbf6e5b539a8a265484a93b487d2718ccb25c6f56d58a7",
+    "units": "metres, Y up",
+    "material": "opaque linear vertex colours, roughness 0.85",
+    "uncertainty": "Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 494,
+      "windows": 494,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -52,8 +52,14 @@ def variant(case, build=capitol.build):
 def main(number=None):
     from functools import partial
     from photogrammetry.surveys.jane_sandanski import brick_towers
-    from photogrammetry.surveys.jane_sandanski import ochre
-    if number in ochre.PLANS:
+    from photogrammetry.surveys.jane_sandanski import ochre, frame_blocks
+    if number in frame_blocks.PLANS:
+        key,w,d,n,bearing=frame_blocks.PLANS[number]
+        stem=f"{key}_ASNOM_{number}"
+        out=Path("overfittedExports/3D_data/Jane_Sandanski")/stem
+        generator=frame_blocks
+        build=partial(generator.build,number,stage=3)
+    elif number in ochre.PLANS:
         key,w,d,n,bearing=ochre.PLANS[number]
         stem=f"{key}_Jane_Sandanski_{number}"
         out=Path("overfittedExports/3D_data/Jane_Sandanski")/stem
@@ -77,7 +83,7 @@ def main(number=None):
     for module in (generator,tower_asset):shutil.copyfile(module.__file__,source/Path(module.__file__).name)
     settings=dict(width=74,depth=56,levels=8,stage=3,changes=1)
     if number:
-        if generator is not ochre:w,d,n,_=generator.plans[number]
+        if generator is brick_towers:w,d,n,_=generator.plans[number]
         settings=dict(number=number,width=w,depth=d,levels=n,stage=3,changes=2)
     write(out/'recipe.json',settings)
     r=json.loads((folder/'inventory.json').read_bytes())['buildings'][key]
@@ -102,7 +108,7 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
     angle=math.atan2(q[1]-p[1],q[0]-p[0])
     if number:
         angle=math.radians(-35.87+(90 if number==72 else 0))
-    if generator is ochre:angle=math.radians(-bearing)
+    if generator in (ochre,frame_blocks):angle=math.radians(-bearing)
     address=f"Jane Sandanski {number}" if generator is ochre else f"ASNOM {number}" if number else "Jane Sandanski 71A"
     meta.update(osm=key,address=address,
         status='approved pass 03' if number else 'visual review approved',
@@ -121,6 +127,7 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
         assert f.read_bytes()==(Path(t)/f.name).read_bytes()
     bounds=([16,52],[17,44],[6,30]) if number else ([54,128],[44,88],[6,15])
     if generator is ochre:bounds=([20,48],[19,40],[7,27])
+    if generator is frame_blocks:bounds=([45,135],[19,42],[5,19])
     with ThreadPoolExecutor(3) as pool:
         write(out/'checks.json',list(pool.map(partial(variant,build=build),[(w,d,n,c) for w in bounds[0] for d in bounds[1] for n in bounds[2] for c in [0,4]])))
     print(meta['sha256'])

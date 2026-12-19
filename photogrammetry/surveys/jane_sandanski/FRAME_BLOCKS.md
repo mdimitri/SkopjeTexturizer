@@ -33,3 +33,7 @@ Run `python -m tools.review_frame_blocks 3` after passes 0 through 2 for the loc
 * ASNOM 60. Frames 0, 13 and 18 show a broad shaft with staggered openings, adjacent loggias, brick panels and a narrow secondary strip. The western runs share the bay sequence across the joint. Local camera hypotheses move 5.8 or 9.6 m along the block and 2 m across it relative to pass 02. Alignment is approximate. No world transform changes. Flat entrance shelters, door details and most of the garden elevation are inferred. The model has 57,756 triangles and 494 glazing IDs.
 * Both. Separate rear sequences use their own loggia and stair positions, higher basement sills and vents. Stair caps follow the actual shafts. Unequal ridge rises, offsets and seam flashing approximate roof transitions. Smaller roof breaks, penetrations and hidden bay positions remain unresolved. The isolated renders omit surrounding objects and vegetation.
 * The four regression tests passed including 32 procedural variants at the prior extremes and a check for the seven window pairs. Both native review GLBs passed lighting validation on generation. No production package was issued.
+
+## Approved export
+
+Published both pass 03 packages via `python -m tools.package_capitol 24 60`. Both rebuilt byte-for-byte, matched the approved GLB binary buffers and passed 16 geometry and lighting variants each.
