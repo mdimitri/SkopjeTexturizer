@@ -1,7 +1,7 @@
 """Run with python -m tools.check_novo_recipes. Exercise all edited survey addresses."""
 from concurrent.futures import ProcessPoolExecutor
 from shapely.geometry import Polygon
-from backend.grammar.novo import MEMBERS
+from backend.grammar.novo import MEMBERS, storeys
 from backend.grammar.studio import generate
 from backend.grammar.api import KITS, REGISTERS, CROWNS
 import traceback
@@ -19,8 +19,9 @@ def check(key):
         for n,width,depth,opts in cases:
             tree,blocks,_=generate(key,n,width,depth,opts.get("changes",0),opts.get("around",False),1,
                     **{k:v for k,v in opts.items() if k not in ("changes","around")})
-            assert tree.params["survey_models"][key]=="recipe"
-            assert blocks and blocks[0].levels==n
+            assert tree.params["survey_models"][key]=="edited"
+            assert blocks[0]._novo==(key,storeys(s,n)) and blocks[0]._splice["frame"]
+            assert blocks and blocks[0].levels==storeys(s,n)
             for b in blocks:
                 assert Polygon(b.footprint_local).is_valid and b.height>0
                 assert all(f.pieces for f in b.facades)

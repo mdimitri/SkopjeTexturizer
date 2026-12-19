@@ -22,7 +22,6 @@ export function designer(form, lib, redraw) {
       ${slider("width", "Width", 4, 140, 18, 1, " m")}
       ${slider("depth", "Depth", 4, 80, 14, 1, " m")}
       ${slider("changes", "Resident alterations", 0, 4, 0, .5)}
-      <label class="control-check"><input type="checkbox" name="adaptive_recipe" value="true">Preview editable recipe at original dimensions</label>
       ${check("around", "Add nearby street and landscape details")}
       <div class="design-actions"><button type="button" id="again">Another variation</button><button type="button" id="usual">Usual size</button></div>
     `, true, "shape-group"),

@@ -96,7 +96,7 @@ class ExplorerTest(unittest.TestCase):
                 buildings = json.loads(reply.content)["buildings"]
                 self.assertTrue(buildings and all(f["pieces"] for b in buildings for f in b["facades"]))
                 if entry.get("source") == "novo":
-                    self.assertEqual(reply.json()["summary"]["survey_models"][entry["id"]], "recipe")
+                    self.assertEqual(reply.json()["summary"]["survey_models"][entry["id"]], "edited")
 
     def test_survey_full_and_edited_geometry(self):
         path = "/api/grammar/preview"
@@ -109,9 +109,26 @@ class ExplorerTest(unittest.TestCase):
             for params in (dict(adaptive_recipe=True),
                            dict(mode="wing", revision=1, register="folded_loggias")):
                 block = preview(**params)
-                self.assertNotIn("novo", block)
-                self.assertTrue(block["facade_elements"])
+                self.assertTrue(block["novo"]["boxes"])
+                if "mode" in params:
+                    self.assertTrue(block["novo"]["splice"]["faces"])
+                    self.assertTrue(block["facade_elements"])
                 self.assertTrue(all(face["pieces"] for face in block["facades"]))
+
+    def test_survey_annex_keeps_parent_and_limits_cut_height(self):
+        from backend.grammar.studio import generate
+        def edit(mode):
+            tree,blocks,_=generate("nl_asnom_wings",10,73,26,0,False,1,mode=mode,revision=1)
+            self.assertEqual(tree.params["survey_models"]["nl_asnom_wings"],"edited")
+            return blocks
+        parent,*wings=edit("annex_bow")
+        self.assertTrue(wings)
+        self.assertEqual(parent._novo,("nl_asnom_wings",10))
+        self.assertEqual([x["height"] for x in parent._splice["contacts"]],[w.height for w in wings])
+        self.assertTrue(all(w.facade_elements for w in wings))
+        recess=edit("recess")[0]
+        self.assertTrue(recess._splice["cut"] and recess._splice["faces"])
+        self.assertEqual(parent._splice["frame"],recess._splice["frame"])
 
     def test_plot_assignment_and_suggested_layout(self):
         params = dict(type="blue_metal_crown_tower", secondary="detached_family_house",

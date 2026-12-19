@@ -1,4 +1,45 @@
 {
+  "layout": {
+    "width": {
+      "pitch": 3.5,
+      "maxGap": 5.775,
+      "cadence": [
+        3.5,
+        2.99,
+        4.79,
+        3.0
+      ],
+      "laneCount": 135
+    },
+    "depth": {
+      "pitch": 3.439,
+      "maxGap": 5.674,
+      "cadence": [],
+      "laneCount": 0
+    },
+    "storeys": {
+      "generator": "east",
+      "original": 7,
+      "pitch": 2.87384
+    },
+    "balcony": {
+      "nominalWidth": 3.439,
+      "barPitch": 0.43
+    },
+    "roofParts": [
+      "chimney",
+      "eaves",
+      "flashing",
+      "roof",
+      "vent gap"
+    ],
+    "interventions": {
+      "retainParent": true,
+      "inheritAnnex": true,
+      "hostOverlap": 0.015,
+      "returnDepth": 2.751
+    }
+  },
   "assembly": {
     "reveal": 0.081,
     "sill": 0.072,

@@ -1,6 +1,6 @@
 """Compile independently editable metric recipes from the frozen survey exports."""
 from collections import Counter
-import json
+import json, math
 from concurrent.futures import ProcessPoolExecutor
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
@@ -125,7 +125,41 @@ def compile_one(key):
         sill_color=paint({"sill"},colors["frame"]),reveal_color=paint({"reveal"},wall),
         pane_width=typical("pane",lambda r:max(r[3],r[5]),1.2),
         divisions=max(1,round(tags["mullion"]/max(1,tags["pane"]))-1))
-    recipe=dict(assembly=signature,id=key,number=10000+s["number"],title=s["address"],osm=s["osm"],era="late_socialist",
+    # Measure repeat distances per axis, keeping balcony stacks separate
+    # from ordinary lights. End walls and cores are never repeat candidates.
+    def axis_layout(axis):
+        lanes={}
+        for r in rows:
+            if r[7] not in GLASS|{"deck","balcony"}:continue
+            yaw=r[10] if len(r)>10 else 0
+            quarter=round(yaw/(math.pi/2))
+            if abs(yaw-quarter*math.pi/2)>.045:continue
+            if (r[3]>=r[5]) != ((axis==0) != bool(quarter%2)):continue
+            lane=(r[8],round(r[2-axis],1),round(r[1],1),r[7])
+            lanes.setdefault(lane,set()).add(round(r[axis],2))
+        pitches=Counter()
+        for row in lanes.values():
+            xs=sorted(row)
+            pitches.update(round(b-a,2) for a,b in zip(xs,xs[1:]) if 1.15<b-a<6)
+        pitch=pitches.most_common(1)[0][0] if pitches else signature["bay"]
+        return dict(pitch=pitch, maxGap=round(max(2.5,min(6,pitch*1.65)),3),
+                    cadence=[v for v,_ in pitches.most_common(4)], laneCount=len(lanes))
+    src=OUT/stem/"source"
+    if not home:
+        pitch=max((r[4] for r in rows if r[7]=="wall"),default=3.6)/s["levels"]
+    elif s["kind"]=="bato":
+        n=int(s["address"].split()[1])
+        params=json.loads((src/"bato_review"/f"{n}-pose.json").read_bytes())["reg"]["params"]
+        pitch=(params[6]-params[7])/(s["levels"]-1)
+    else:
+        n=json.loads((src/"settings.json").read_bytes())["address"]
+        pitch=json.loads((src/f"fit{n}.json").read_bytes())["pitch"]
+    layout=dict(width=axis_layout(0),depth=axis_layout(2),
+        storeys=dict(generator=s["kind"],original=s["levels"],pitch=round(pitch,5)),
+        balcony=dict(nominalWidth=signature["bay"],barPitch=round(signature["bay"]/max(4,signature["bars_per_bay"]-1),3)),
+        roofParts=sorted(set(tags)&{"roof","eaves","ridge","chimney","roof flue","flue","coping","roof edge","sheet","roof seam","tile seam","standing seam","vent gap","flashing","gutter","exhaust","roof screen","outlet","stair head","hatch"}),
+        interventions=dict(retainParent=True,inheritAnnex=True,hostOverlap=.015,returnDepth=round(max(1.0,signature["bay"]*.8),3)))
+    recipe=dict(layout=layout,assembly=signature,id=key,number=10000+s["number"],title=s["address"],osm=s["osm"],era="late_socialist",
                 size=s["size"],levels=[s["levels"]]*2,storey=round(min(4.5,max(2.85,(s["height"]-1)/s["levels"])),3),
                 outline=plan(rows,s),colors=colors,front=front,back=elevation(1,-1),side=elevation(0,1),left=elevation(0,-1),roof=roof)
     recipe["class"]=("point_tower" if s["size"][0]<1.4*s["size"][1] else "long_slab_block") if home else "public_building"

@@ -3,15 +3,33 @@
 import * as THREE from "../vendor/three.module.js";
 import { BuildingMeshBuilder } from "../js/building_mesh.js";
 
-import { bakeNovo } from "./novo_mesh.js?v=21";
+import { bakeNovo } from "./novo_mesh.js?v=22";
 const builder = new BuildingMeshBuilder();
 Object.assign(builder, {
   state: { selectedBuildingIds: new Set() }, buildingView: "fitted", showInferred: true, showWireframe: false,
 });
 
+function Tessellate(ring){
+  return THREE.ShapeUtils.triangulateShape(ring.map(([x,y])=>new THREE.Vector2(x,y)),[])
+    .map(face=>face.map(i=>ring[i]));
+}
 export function bake({building, shell}) {
-  if(building.novo && shell) return bakeNovo(building);
-  const root = builder._createBuildingMesh(building, shell);
+  const survey=building.novo && shell ? bakeNovo(building) : [];
+  const splice=building.novo?.splice;
+  if(survey.length && !splice)return survey;
+  const root = builder._createBuildingMesh(building, shell && !splice);
+  if(shell && splice){
+    for(const f of building.facades)if(splice.faces.includes(f.index))
+      root.add(builder._createFacadeWall(building.id,f,building.height,true));
+    const tris=splice.replaceRoof?Tessellate(building.footprint_local):splice.add;
+    if(tris.length){
+      const g=new THREE.BufferGeometry();
+      g.setAttribute("position",new THREE.Float32BufferAttribute(tris.flat().flatMap(([x,y])=>[x,building.height+.015,-y]),3));
+      g.computeVertexNormals();
+      const color=new THREE.Color().setRGB(...splice.cap.map(v=>v/255),THREE.SRGBColorSpace);
+      root.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,side:THREE.DoubleSide})));
+    }
+  }
   if(shell && building.novoRoof){
     const {xyz,color}=building.novoRoof;
     const geometry=new THREE.BufferGeometry();
@@ -60,14 +78,14 @@ export function bake({building, shell}) {
         dst.indices.push(base + (indexed ? g.index.getX(i) : i-first));
     }
   });
-  return [...buckets.values()].map(b=>{
+  return survey.concat([...buckets.values()].map(b=>{
     if(b.rooms)b.rooms.length=b.positions.length/3;
     return {
       ...b, rooms:b.rooms ? new Uint8Array(b.rooms) : null,
       positions:new Float32Array(b.positions), normals:new Float32Array(b.normals),
       colors:new Float32Array(b.colors), indices:b.positions.length/3>65535 ? new Uint32Array(b.indices) : new Uint16Array(b.indices),
     };
-  });
+  }));
 }
 
 export function unpack(packets,id) {

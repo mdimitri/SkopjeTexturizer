@@ -1,4 +1,4 @@
-import { bake, unpack } from "./mesh_batches.js?v=21";
+import { bake, unpack } from "./mesh_batches.js?v=22";
 
 // Split even a single tower into independent work. The shell carries the panels,
 // roof deck and lines. Subsequent packets only contribute fixtures.
@@ -45,10 +45,10 @@ function jobsFor(buildings) {
     if(!elements.length)continue;
     // The full panel grid is already baked into the shell. Only fixtures with
     // implicit offsets need it again on the worker side.
-    const lean={...body,facades:body.facades.map(({pieces,...face})=>face)};
+    const lean={...body,novo:undefined,novoRoof:undefined,facades:body.facades.map(({pieces,...face})=>face)};
     for(let i=0;i<elements.length;i+=size){
       const chunk=elements.slice(i,i+size);
-      const source=chunk.some(e=>e.surface_offset_m==null && e.mount!=="roof") ? body : lean;
+      const source=chunk.some(e=>e.surface_offset_m==null && e.mount!=="roof") ? {...body,novo:undefined,novoRoof:undefined} : lean;
       details.push({shell:false,building:{...source,facade_elements:chunk}});
     }
   }
@@ -66,7 +66,7 @@ export class PreviewQueue {
     if(!this.parallel) return;
     try {
       while(this.pool.length<Math.min(this.limit,count)) {
-        const worker=new Worker(new URL("./mesh_worker.js?v=21",import.meta.url),{type:"module"});
+        const worker=new Worker(new URL("./mesh_worker.js?v=22",import.meta.url),{type:"module"});
         const slot={worker,job:null};
         worker.onerror=event=>{
           event.preventDefault();

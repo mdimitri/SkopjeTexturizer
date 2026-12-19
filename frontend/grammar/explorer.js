@@ -4,10 +4,10 @@ import { portraits } from "./portraits.js?v=25";
 import { buildingTools } from "./building_tools.js?v=26";
 import { sitePlan } from "./site_plan.js?v=parking-2";
 import { menuIcon, decorate } from "./menu_icons.js";
-import { references } from "./previews.js?v=library-ui-30";
-import { designer } from "./designer.js?v=library-ui-30";
-import { Stage } from "./stage.js?v=library-ui-30";
-import { configurations } from "./configuration.js?v=17";
+import { references } from "./previews.js?v=library-ui-31";
+import { designer } from "./designer.js?v=library-ui-31";
+import { Stage } from "./stage.js?v=library-ui-31";
+import { configurations } from "./configuration.js?v=18";
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -574,11 +574,8 @@ function loadState(state){
 function showType(id) {
   const t = types.get(id);
   const member=t.members?.find(m=>m.id===id);
-  const recipe=field("adaptive_recipe");
-  recipe.closest("label").hidden=!member;
-  controls.levels.min=member && !recipe.checked ? t.limit[0] : 1;
+  controls.levels.min=member ? t.limit[0] : 1;
   controls.levels.max=50;
-  if(!member)recipe.checked=false;
   const storeys=$('.vertical-control[data-field="levels"]');
   $("#novo-address")?.remove();
   if(member){
@@ -759,7 +756,7 @@ async function draw() {
       const title=$("#scene-title");
       if(!source && !inSite()){
         title.textContent=title.title+" · Old server. Close and reopen start_library_rtx.bat";
-      }else title.textContent=title.title+" · "+(simple?"Simple envelope":source==="recipe"?"Regenerated recipe":source==="survey"?"Survey geometry":"Mixed site");
+      }else title.textContent=title.title+" · "+(simple?"Simple envelope":source==="edited"?"Fitted model + local edits":source==="recipe"?"Regenerated recipe":source==="survey"?"Survey geometry":"Mixed site");
     }
     const parking=data.summary.site?.parking_summary, info=$("#parking-report");
     info.dataset.residents=parking?String(parking.residents):"";
@@ -1059,7 +1056,6 @@ $("#search").oninput = (e) => {
 controls.oninput = (event) => {
   if(event.target.id==="resolution")return;
   const key=event.target.name;
-  if(key==="adaptive_recipe")controls.levels.min=event.target.checked?1:types.get(current.id)?.limit?.[0]??1;
   if (["repeat","placement","mix"].includes(key)) field("plot_types").value="";
   if (["pattern","district","repeat","secondary"].includes(key)) {
     $("#mix-plan").textContent="Updating plot layout…";

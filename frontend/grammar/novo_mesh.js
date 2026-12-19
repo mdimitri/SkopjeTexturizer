@@ -1,13 +1,17 @@
 import * as T from "../vendor/three.module.js";
 
 // Local Y-up metres, with the front at +Z. Plot coordinates are east/north.
-import { reflow } from "./novo_layout.js";
+import { cutMesh } from "./novo_cut.js";
+import { reflow, dress } from "./novo_layout.js?v=22";
 const cube = new T.BoxGeometry();
 const glazing = new Set(["pane","window","end window","side window","end glazing","stair glazing","glazing","glass","light"]);
-export function bakeNovo({novo,footprint_local:ring}) {
-  const {size,centre} = novo;
+export function bakeNovo({novo,footprint_local,height}) {
+  const {size,centre,splice} = novo;
+  const ring=splice?.frame||footprint_local;
   const [x,y]=ring[0], [a,b]=ring[1], [c,d]=ring[3];
-  const boxes=reflow(novo.boxes,Math.hypot(a-x,b-y)/size[0],Math.hypot(c-x,d-y)/size[1]);
+  let boxes=reflow(novo.boxes,Math.hypot(a-x,b-y)/size[0],Math.hypot(c-x,d-y)/size[1],novo.rules);
+  boxes=dress(boxes,splice,novo.rules);
+  if(splice?.replaceRoof)boxes=boxes.filter(r=>r[7]!=="roofMesh" && !novo.rules.roofParts.includes(r[7]) && r[1]<height);
   const plot = new T.Matrix4().set(
     (a-x)/size[0],0,(x-c)/size[1],(a+c)/2,
     0,1,0,0,
@@ -57,6 +61,7 @@ export function bakeNovo({novo,footprint_local:ring}) {
       rgb.toArray(colors,v*3);
     }
   }
-  return [{surveyMesh:true,positions,normals,colors,rooms,indices,kind:"standard",side:T.FrontSide,
-    roughness:.85,metalness:0,toneMapped:true}];
+  const packet={surveyMesh:true,positions,normals,colors,rooms,indices,kind:"standard",side:T.FrontSide,
+    roughness:.85,metalness:0,toneMapped:true};
+  return [splice?cutMesh(packet,splice,height):packet];
 }

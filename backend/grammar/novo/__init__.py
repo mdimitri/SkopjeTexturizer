@@ -88,7 +88,7 @@ def civic_storeys(rows, spec, levels):
 def build(id, levels):
     spec = MEMBERS[id]
     src = EXPORTS/spec["stem"]/"source"
-    kind=spec["kind"]
+    kind=recipe(id)["layout"]["storeys"]["generator"]
     if not spec["residential"]:
         rows = json.loads((src.parent/(spec["stem"]+".json")).read_bytes())["boxes"]
         return civic_storeys(rows, spec, levels)

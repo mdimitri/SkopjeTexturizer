@@ -57,7 +57,7 @@ export function configurations(lib, types, form) {
       menu.onchange=e=>{e.stopPropagation();onSelect(menu.value);};
       label.append(menu);
       const note=document.createElement("small");
-      note.textContent="Width and depth redistribute openings and railing bars. Structure and façade overrides use the address recipe and fitted details.";
+      note.textContent="Resize to add or remove bays, balconies and storeys. Structural edits keep the fitted parent and use this address’s recipe for new walls.";
       box.append(label,note);
       return;
     }

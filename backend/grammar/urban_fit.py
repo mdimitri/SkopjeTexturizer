@@ -218,6 +218,13 @@ def place(cell,nx):
             node.params["outline"]=list(map(move,node.params["outline"]))
     for b in cell["parts"]:
         b.id=f"{i}-{j}-{b.id}"
+        splice=getattr(b,"_splice",None)
+        if splice:
+            splice["frame"]=list(map(move,splice["frame"]))
+            for contact in splice["contacts"]:
+                contact["footprint"]=[list(map(move,tri)) for tri in contact["footprint"]]
+            for key in ("add","cut","masks"):
+                splice[key]=[list(map(move,tri)) for tri in splice[key]]
         b.footprint_local=list(map(move,b.footprint_local))
         b.osm_footprint_local=b.footprint_local
         b.centroid_local=move(b.centroid_local)

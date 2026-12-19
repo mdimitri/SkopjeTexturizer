@@ -190,15 +190,15 @@ def generate(
             s = novo.MEMBERS[key]
             w, d = s["size"]
             target = int(floors or s["levels"])
+            n = novo.storeys(s, target)
+            if n != target:
+                adjustments.append({"id": "fit.minimum_storeys_for_survey_style", "parts": n})
+            height = s["height"] + novo.recipe(key)["layout"]["storeys"]["pitch"] * (n - s["levels"])
             if redesign:
                 adaptive.add(key)
                 design = novo.recipe(key)
                 ring = novo.footprint(design, span or w, length or d)
-                return design, stand(ring, design["storey"]*target, target, key), w, d
-            n = novo.storeys(s, target)
-            if n != target:
-                adjustments.append({"id": "fit.minimum_storeys_for_survey_style", "parts": n})
-            height = s["height"] + 3 * (n - s["levels"])
+                return design, stand(ring, height, n, key), w, d
             design = {"class": "point_tower" if n >= 10 else "long_slab_block"}
             return design, stand(outline("bar", span or w, length or d), height, n, key), w, d
         design = preset(key) if key in recipes() else lib.presets[key]
@@ -213,7 +213,7 @@ def generate(
         return design, building, w, d
 
     spec, base, w, d = prototype(name, levels, width, depth)
-    layout.pop("adaptive_recipe", None)
+    layout.pop("adaptive_recipe", False)
     rng = random.Random(seed)
     root = Node(
         "generic_neighbourhood",
@@ -289,12 +289,13 @@ def generate(
             checkpoint()
             if selected in novo.MEMBERS:
                 s = novo.MEMBERS[selected]
-                root.params.setdefault("survey_models", {})[selected] = (
+                root.params.setdefault("survey_models", {}).setdefault(selected,
                     "recipe" if selected in adaptive else "survey")
+            hybrid = selected in adaptive and not j and not simplified and novo.recipe(selected)["layout"]["interventions"]["retainParent"]
             if selected in novo.MEMBERS and selected not in adaptive:
                 n = novo.storeys(s, building.levels)
                 building.levels = n
-                building.height = building.osm_height = s["height"] + 3 * (n - s["levels"])
+                building.height = building.osm_height = s["height"] + novo.recipe(selected)["layout"]["storeys"]["pitch"] * (n - s["levels"])
                 root.children.append(Node("generic_building", "building", params=dict(study=selected, lot=k, levels=n)))
                 if not simplified:
                     object.__setattr__(building, "_novo", (selected, n))
@@ -305,6 +306,8 @@ def generate(
             local_seed = seed + 97 * k + j
             if selected in adaptive or selected in recipes():
                 design = dict(novo.recipe(selected)) if selected in adaptive else preset(selected)
+                if selected in adaptive and (not j or design["layout"]["interventions"]["inheritAnnex"]):
+                    design["storey"] = design["layout"]["storeys"]["pitch"]
                 if selected in adaptive and finish != "graphite":
                     from .skyline import METALS
                     design["colors"] = dict(design["colors"], roof=METALS[finish], metal=METALS[finish], tile=METALS[finish])
@@ -478,12 +481,18 @@ def generate(
                 for v in tree.children:
                     v.children = [c for c in v.children if c.level == "roof"]
             checkpoint()
+            if hybrid and (changes or kit):
+                for part in tree.walk():
+                    if part.params.get("modification") and part.level=="element":
+                        part.params.setdefault("rectangular",True)
+                        part.params.setdefault("model_id","alteration."+part.params["modification"])
             blocks = to_prisms(tree, building)
             for block in blocks:
                 if selected in adaptive and not simplified:
                     from .novo.assemblies import detail as survey_detail
                     survey_detail(block, design, joinery != "original")
-                if selected in adaptive and design.get("roof") == "hip" and not simplified:
+                change_roof = bool(roof or rise!=1)
+                if selected in adaptive and design.get("roof") == "hip" and not simplified and (not hybrid or change_roof):
                     object.__setattr__(block, "_hip", (rise, tree.palette["roof"]))
                 if roof in CROWNS:
                     block.facade_elements.extend(
@@ -512,6 +521,17 @@ def generate(
                     )
                     if placed:
                         records.append({"id": "study." + motif, "parts": placed})
+                if hybrid:
+                    from .novo.interventions import splice
+                    roles = {role for role, value in (("front",register),("side",side),("back",rear)) if value}
+                    if construction or front_angle is not None:
+                        roles.update(("front","side","back"))
+                    splice(block,templates.get(k,base),lot,design,selected,
+                           novo.storeys(s,block.levels),roles,front_angle,change_roof,parts[1:])
+                    from .craft import FINISH
+                    block._splice.update(hardware=detail, trim=FINISH[joinery][2] if joinery!="original" else None,
+                                         metal=design["colors"]["roof"] if finish!="graphite" else None)
+                    root.params["survey_models"][selected]="edited"
                 if simplified:
                     for f in block.facades:
                         f.main_color_rgb = tree.palette.get("wall", [192, 188, 179])

@@ -284,6 +284,10 @@ def preview(type: str, adaptive_recipe: bool = False, levels: Optional[int] = Qu
                 key, count = ref
                 spec = novo.MEMBERS[key]
                 model = dict(key=f"{key}/{count}", size=spec["size"], centre=spec["centre"])
+                if getattr(b,"_splice",None):
+                    model["splice"]=b._splice
+                recipe=novo.recipe(key)
+                model["rules"]=dict(recipe["layout"],frame=recipe["colors"]["frame"])
                 if ref not in sent:
                     model["boxes"] = novo.build(key, count)
                     sent.add(ref)
