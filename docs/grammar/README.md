@@ -1,5 +1,7 @@
 # Skopje facade grammar
 
+See [District layouts and parking](DISTRICT_LAYOUT.md) for placement controls, census inputs and the parking calculation.
+
 A library of building parts that can be combined, stretched, mirrored, cut, recoloured and snapped to any outline, plus a
 fitter that chooses and adapts them from street photos. The old reconstruction (v1) is unchanged; its output can be turned
 into a grammar tree and back without loss.
@@ -10,11 +12,11 @@ into a grammar tree and back without loss.
 .venv\Scripts\python.exe run.py
 ```
 
-Open http://localhost:8000 and press **Building Library** in the top bar. It includes 296 building choices, editable structural variations and 160 neighbourhood combinations. The [external image register](photo-findings.md) distinguishes visible details, experimental approximations and open gaps.
+Open http://localhost:8000 and press **Building Library** in the top bar, or launch `start_library_rtx.bat`. The library groups 2,341 configurations into 171 entries. The [external image register](photo-findings.md) distinguishes visible details, experimental approximations and open gaps.
 
 ### Explorer workflow
 
-1. Select the base design. Types 1–17 are derived from local models. Types 18–96 are the original city recipes. Types 97–296 combine 40 authored briefs with axial, corner, split, returned and flanked treatments. These are design studies, not 200 independently surveyed buildings.
+1. Select **Building families**. The catalogue retains 17 learned types, 79 city recipes and 20 programme studies. Under **Building briefs**, 40 briefs each offer five plan treatments. Under **Residential plans**, 15 plans each offer 15 bay rhythms and nine building sections. Select Beacon once, then choose Oriel and Crest or Buttress and Vault in Adjustments. The first setting on each axis supplies the initial configuration. Changes within a family preserve the current dimensions. **Usual size** applies the selected configuration's nominal dimensions. Existing links and saved configurations retain their original recipe IDs.
 2. Select wings, recesses, splayed bays, sub-blocks or mixed changes. **Apply structural variation** rolls a separate deterministic revision. Adjust count, bay width, projection, annex height and preferred starting edge. **Original plan** clears it. Intersecting proposals can be shortened or rejected. Wings, cuts and mixed changes rebuild the outer envelope as a single core plus any annexes. That can replace original multi-volume setbacks. Pure sub-block mode retains the base recipe.
 3. Choose a roof or crown. The 34 profile bases have three additional finish and pitch variants each, plus 25 separate roof assemblies. Try the Novo Lisiče wrap with blue metal or the MRTV lantern with graphite. The reference links open MARH. Profile height is a multiplier. Crown metal applies to the assemblies. Some inherited roof surfaces use discretized sections, including clips around recesses.
 4. Open **Neighbourhood generator**. The 16 layouts combine with 10 plot spacing and height schemes. Generate starts with a shared plaza when no pattern is selected. Simplified geometry omits façade detail, resident edits and individual surroundings. Full uses the same plots and builds all details. Set the secondary type and increase its share. It reuses the anchor lot geometry and floor count. Each additional group repeats the layout. Roads currently surround the site. Paths, curbs, markings, street furniture and trees are illustrative local geometry. No map data is modified.

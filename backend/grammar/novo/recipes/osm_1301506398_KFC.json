@@ -1,0 +1,117 @@
+{
+  "id": "nl_restaurant",
+  "number": 10043,
+  "title": "KFC",
+  "osm": "1301506398",
+  "era": "late_socialist",
+  "size": [
+    16,
+    21
+  ],
+  "levels": [
+    1,
+    1
+  ],
+  "storey": 4.35,
+  "outline": [
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ]
+  ],
+  "colors": {
+    "wall": [
+      239,
+      235,
+      226
+    ],
+    "accent": [
+      181,
+      45,
+      52
+    ],
+    "wall2": [
+      181,
+      45,
+      52
+    ],
+    "parapet": [
+      181,
+      45,
+      52
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      133,
+      136,
+      134
+    ],
+    "rail": [
+      76,
+      76,
+      79
+    ],
+    "roof": [
+      182,
+      176,
+      167
+    ],
+    "tile": [
+      182,
+      176,
+      167
+    ],
+    "metal": [
+      182,
+      176,
+      167
+    ]
+  },
+  "front": {
+    "pattern": "(storefront_strip inner_pier)*",
+    "observed": [
+      5,
+      0
+    ],
+    "ground": "storefront_with_awnings"
+  },
+  "back": {
+    "pattern": "(storefront_strip inner_pier)*",
+    "observed": [
+      6,
+      0
+    ]
+  },
+  "side": {
+    "pattern": "(storefront_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(storefront_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "roof": "flat_parapet_coping",
+  "class": "public_building"
+}

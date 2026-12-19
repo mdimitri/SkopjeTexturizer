@@ -1,4 +1,4 @@
-"""Run just the building explorer in its own high-performance Chrome process."""
+"""Run the Library and Facade Atlas together in high-performance Chrome."""
 
 import os
 import subprocess
@@ -7,21 +7,48 @@ import time
 from pathlib import Path
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.staticfiles import StaticFiles
 
 from backend.grammar.api import router
+from backend.facade_atlas import api as atlas
 
 ROOT = Path(__file__).resolve().parents[1]
 # A stable origin preserves the explorer's saved designs between launches.
 PORT = 8175
-URL = f"http://127.0.0.1:{PORT}/static/grammar/explorer.html"
+URL = f"http://127.0.0.1:{PORT}/static/grammar/explorer.html?build=novo-recipes-1"
+
+
+def create_app():
+    os.environ.setdefault("SKOPJE_RTX_DISTRICTS","1")
+    app = FastAPI()
+    atlas.store.init()
+    app.include_router(atlas.router)
+    # One server, one Chrome profile. The optional archived pilot has its own
+    # immutable survey IDs, manual revisions, caches and worker logs.
+    pilot = (atlas.store.PILOT_HOME / "atlas.sqlite").is_file() and atlas.store.HOME != atlas.store.PILOT_HOME
+    if pilot:
+        with atlas.store.use_pilot():
+            atlas.store.init()
+        app.include_router(atlas.router,prefix="/pilot",dependencies=[Depends(atlas.store.pilot_workspace)])
+
+    @app.get("/atlas-workspaces")
+    def workspaces():
+        return {"pilot": pilot}
+    app.include_router(router)
+    class LibraryFiles(StaticFiles):
+        async def get_response(self, path, scope):
+            response = await super().get_response(path, scope)
+            if path.endswith((".html", ".js", ".css")):
+                response.headers["Cache-Control"] = "no-cache, must-revalidate"
+            return response
+
+    app.mount("/static", LibraryFiles(directory=ROOT / "frontend"))
+    return app
 
 
 def launch(*, check=False):
-    app = FastAPI()
-    app.include_router(router)
-    app.mount("/static", StaticFiles(directory=ROOT / "frontend"))
+    app = create_app()
     server = uvicorn.Server(
         uvicorn.Config(app, host="127.0.0.1", port=PORT, log_level="warning")
     )

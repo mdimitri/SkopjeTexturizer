@@ -1,7 +1,7 @@
-import { bake } from "./mesh_batches.js";
+import { bake } from "./mesh_batches.js?v=21";
 
 self.onmessage = ({data}) => {
   const packets = bake(data);
-  const transfer = packets.flatMap(b=>[b.positions.buffer,b.normals.buffer,b.colors.buffer,b.indices.buffer]);
+  const transfer = packets.flatMap(b=>[b.positions.buffer,b.normals.buffer,b.colors.buffer,b.indices.buffer,...(b.rooms?[b.rooms.buffer]:[])]);
   self.postMessage(packets,transfer);
 };

@@ -1,5 +1,6 @@
 @echo off
 setlocal
+set "SKOPJE_ATLAS_PILOT="
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
   echo Run start_windows.bat once to install the project dependencies.

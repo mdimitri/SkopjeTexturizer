@@ -1,0 +1,17 @@
+[
+  {
+    "name": "osm_76449217_Vidoe_Smilevski_Bato_27.glb",
+    "triangles": 31388,
+    "bytes": 3197028,
+    "sha256": "fe8ef28286a5e7827fa864b9697337eeba3dcba804d3fcda3a1c52d8243aaf4b",
+    "osm": "osm_76449217",
+    "address": "Bul. Vidoe Smilevski Bato 27, Skopje",
+    "description": "Long low block with three linked sections.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from outer Bato blocks, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03"
+  }
+]

@@ -3,6 +3,7 @@
 import math
 import random
 
+from shapely import STRtree
 from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
 
@@ -70,7 +71,8 @@ def revise(
     rng.shuffle(palette)
     for k in range(intensity):
         i = edges[k % len(edges)]
-        kind = palette[k % len(palette)] if mode == "mixed" else mode
+        modes = [m for m in mode.split(",") if m and m != "mixed"]
+        kind = (modes[k % len(modes)] if modes else palette[k % len(palette)])
         count = (intensity - 1 - k % len(edges)) // len(edges) + 1
         a, b = ring[i], ring[(i + 1) % len(ring)]
         dx, dy = b[0] - a[0], b[1] - a[1]
@@ -215,6 +217,66 @@ PATTERNS = {
 }
 
 
+def layout_sites(pattern, repeat=1, urban=False, district_rows=1):
+    sites = LAYOUTS[PATTERNS[pattern]["layout"]]
+    stride = max(x for x, *_ in sites) - min(x for x, *_ in sites) + 1.2
+    sites = [
+        (x + row * stride, y, t, h) for row in range(repeat) for x, y, t, h in sites
+    ]
+    if urban and district_rows>1:
+        low,high=min(p[1] for p in sites),max(p[1] for p in sites)
+        # Stack facing bands in plan. Alternate high and low edges across each shared court.
+        sites=[(x,(low+high-y if band%2 else y)+band*(high-low+1.15),
+                2-t if band%2 else t,h*(.78 if band%2 else 1))
+               for band in range(district_rows) for x,y,t,h in sites]
+    return sites
+
+
+PLACEMENTS = ("interleave", "centre", "edge", "frontage", "cluster", "random")
+
+
+def secondary_plots(sites, share, placement, seed):
+    """Choose whole plots in layout space before rotating or mirroring the block."""
+    count = len(sites)
+    if not share or not count:
+        return set()
+    if share >= 1:
+        return set(range(count))
+    if count == 1:
+        return {0} if share >= .5 else set()
+    target = max(1, min(count - 1, math.floor(count * share + .5)))
+    indices = list(range(count))
+    x, y = (sum(p[axis] for p in sites) / count for axis in (0, 1))
+
+    def radius(i):
+        return math.hypot(sites[i][0] - x, sites[i][1] - y)
+
+    def distance(i, j):
+        return math.dist(sites[i][:2], sites[j][:2])
+
+    if placement == "random":
+        return set(random.Random(seed).sample(indices, target))
+    if placement == "frontage":
+        indices.sort(key=lambda i: (sites[i][1], sites[i][0]))
+    elif placement == "cluster":
+        anchor = min(indices, key=lambda i: sites[i][:2])
+        indices.sort(key=lambda i: distance(i, anchor))
+    elif placement in ("edge", "centre"):
+        indices.sort(key=radius, reverse=placement == "edge")
+    else:
+        # Farthest-first spacing keeps adjacent corners from all becoming type B.
+        first = min(indices, key=radius)
+        chosen = {first}
+        nearest = [distance(i, first) for i in indices]
+        while len(chosen) < target:
+            pick = max((i for i in indices if i not in chosen), key=nearest.__getitem__)
+            chosen.add(pick)
+            for i in indices:
+                nearest[i] = min(nearest[i], distance(i, pick))
+        return chosen
+    return set(indices[:target])
+
+
 def plots(
     building,
     pattern,
@@ -230,61 +292,88 @@ def plots(
     angle_mix=0.0,
     scale_mix=0.0,
     clearance=0.0,
+    urban=False,
+    mirror=False,
+    district_rows=1,
+    templates=None,
 ):
     if not pattern:
         return [building]
     entry = PATTERNS[pattern]
     xgap, ygap, turn, ratio, setback = FABRICS[entry["fabric"]]
     rng = random.Random(seed)
+    if urban:
+        # Keep the street datum common across fabrics. Compact the gaps, never the buildings.
+        turn = 0
+        xgap, ygap = min(xgap, 5.2), min(ygap, 8.5)
+        setback *= .45
     turn += math.radians(rotation)
     xgap, ygap = xgap * spacing + clearance, ygap * streets + clearance
-    result = []
-    occupied = []
-    bounds = Polygon(building.footprint_local).bounds
-    w, d = bounds[2] - bounds[0], bounds[3] - bounds[1]
+    anchors = []
+    footprints = []
+    heights = []
+    primary = building
+    templates = templates or {}
+    # Use a common pitch large enough for either class, keeping the plot axes aligned.
+    envelopes = [Polygon(b.footprint_local).bounds for b in {id(b): b for b in (primary, *templates.values())}.values()]
+    w = max(right-left for left, _, right, _ in envelopes)
+    d = max(top-bottom for _, bottom, _, top in envelopes)
     sites = LAYOUTS[entry["layout"]]
-    if any(t % 2 for _, _, t, _ in sites):
+    if urban and any(t % 2 for _, _, t, _ in sites):
+        w = d = max(w, d)
+    elif any(t % 2 for _, _, t, _ in sites):
         w = d = math.hypot(w, d)
-    stride = max(x for x, *_ in sites) - min(x for x, *_ in sites) + 1.2
-    sites = [
-        (x + row * stride, y, t, h) for row in range(repeat) for x, y, t, h in sites
-    ]
+    sites = layout_sites(pattern, repeat, urban, district_rows)
     for i, (x, y, t, h) in enumerate(sites):
-        angle = math.pi * t / 2 + math.radians(rng.uniform(-angle_mix, angle_mix))
+        building = templates.get(i, primary)
+        if mirror:
+            # Mirror the arrangement and heading before composing facades. Preserve handed joinery.
+            x, t = -x, -t
+        jitter = math.radians(rng.uniform(-angle_mix, angle_mix))
+        angle = math.pi * t / 2 + (-jitter if mirror else jitter)
         scale = 1 + rng.uniform(-scale_mix, scale_mix)
         dx, dz = rng.uniform(-scatter, scatter), rng.uniform(-scatter, scatter)
+        if mirror:
+            dx = -dx
         cx, cy = building.centroid_local
         c, s = math.cos(angle), math.sin(angle)
+        # Expand the spacing between plot centres, keeping each footprint
+        # and its seeded offsets unchanged. Sliding one lot east breaks rings.
+        anchors.append((x * (w + xgap), y * (d + ygap)))
         ring = []
         for u, v in building.footprint_local:
             u, v = (u - cx) * scale, (v - cy) * scale
-            a = x * (w + xgap) + u * c - v * s + dx
-            b = y * (d + ygap) + v * c + u * s + (i % 2) * (setback + stagger) + dz
-            ring.append(
-                [
-                    a * math.cos(turn) - b * math.sin(turn),
-                    b * math.cos(turn) + a * math.sin(turn),
-                ]
-            )
-        # Keep every requested lot, moving colliding neighbours outward.
-        while any(Polygon(ring).intersects(p) for p in occupied):
-            step = max(2, w * 0.15)
-            ring = [
-                [a + step * math.cos(turn), b + step * math.sin(turn)] for a, b in ring
-            ]
-        occupied.append(Polygon(ring).buffer(clearance * 0.45 + 0.05))
-        n = max(
-            1,
-            round(
-                building.levels * (1 + height_mix * (h * (ratio if i % 2 else 1) - 1))
-            ),
-        )
-        result.append(
-            stand(
-                ring,
-                building.height * n / building.levels,
-                n,
-                f"{building.id}-plot-{i}",
-            )
-        )
+            ring.append((u*c - v*s + dx, v*c + u*s + (i % 2)*(setback + stagger) + dz))
+        footprints.append(ring)
+        n = max(1, round(building.levels * (1 + height_mix * (h * (ratio if i % 2 else 1) - 1))))
+        heights.append((building.height * n / building.levels, n, f"{building.id}-plot-{i}"))
+
+    pitch = clearance_scale(anchors, [
+        Polygon([(x+a, y+b) for a,b in ring])
+        for (x,y),ring in zip(anchors, footprints)
+    ], clearance * .45 + .05)
+    c, s = math.cos(turn), math.sin(turn)
+    result = []
+    for (x,y),ring,height in zip(anchors, footprints, heights):
+        points = [(x*pitch + a, y*pitch + b) for a,b in ring]
+        result.append(stand([[a*c - b*s, b*c + a*s] for a,b in points], *height))
     return result
+
+
+def clearance_scale(anchors, shapes, gap):
+    """Expand centre spacing uniformly without stretching the buildings."""
+    from shapely.affinity import translate
+    from .cancellation import checkpoint
+
+    if len({tuple(p) for p in anchors}) != len(anchors):
+        raise ValueError("Coincident plot centres")
+    scale = 1.0
+    candidates = shapes
+    while True:
+        checkpoint()
+        left, right = STRtree(candidates).query(candidates, predicate="dwithin", distance=gap)
+        if not (left != right).any():
+            return scale
+        scale *= 1.05
+        candidates = [translate(shape, x*(scale-1), y*(scale-1))
+                      for (x,y),shape in zip(anchors, shapes)]

@@ -1,0 +1,24 @@
+[
+  {
+    "name": "osm_38004445_ASNOM_72_188.glb",
+    "triangles": 47068,
+    "bytes": 4720508,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "275",
+      "281",
+      "1178"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "3ed0f62c5201322072f74b036075e8a0c42c41ddc32003413145577f15efc6de",
+    "osm": "osm_38004445",
+    "address": "Bul. ASNOM 72/188, Skopje",
+    "description": "Ochre tower. Projecting window bays flanking a recessed entrance and corner loggias.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

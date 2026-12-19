@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_127325221_ASNOM_20_148.glb",
+    "triangles": 54372,
+    "bytes": 5459172,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "875",
+      "883"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "17c7ef212a8a8b30f461c0f8b3e0e3df4d90f57ad1e90b4f3fe891cdb8fbc980",
+    "osm": "osm_127325221",
+    "address": "ASNOM 20/148, Skopje",
+    "description": "An exposed stack of corner balconies marks the transition between the narrower end and the recessed centre. The outer caps use the nearby wing pattern. Perspective and tree cover leave the court face uncertain.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

@@ -1,16 +1,56 @@
-import { bake, unpack } from "./mesh_batches.js";
+import { bake, unpack } from "./mesh_batches.js?v=21";
 
 // Split even a single tower into independent work. The shell carries the panels,
 // roof deck and lines. Subsequent packets only contribute fixtures.
+// Group inset panes with their enclosing window before dividing a façade into jobs.
+// A single repeatable byte per glass vertex controls when the room lights up.
+function windowElements(b) {
+  const elements=b.facade_elements.slice();
+  const lengths=new Map((b.facades || []).map(f=>[f.index,f.length]));
+  for(let i=0;i<elements.length;i++){
+    const frame=elements[i];
+    if(frame.family!=="window")continue;
+    let hash=2166136261;
+    for(const c of b.id+"/"+frame.id)hash=Math.imul(hash^c.charCodeAt(0),16777619);
+    const room=1+((hash^(hash>>>16))>>>0)%255;
+    let panes=0;
+    // Fitted assets may list panes before their frame, generated ones after.
+    if(frame.rectangular)for(const step of [-1,1]){
+      for(let j=i+step;elements[j] && Math.abs(j-i)<=16;j+=step){
+        const pane=elements[j];
+        if(pane.facade_index!==frame.facade_index)break;
+        if(pane.family!=="trim")continue;
+        const x=Math.abs(pane.u-frame.u)*lengths.get(frame.facade_index);
+        const y=Math.abs(pane.v-frame.v)*b.height;
+        if(x>frame.width/2 || y>frame.height/2)continue;
+        if(pane.width>.12 && pane.height>frame.height*.2 && pane.width<frame.width && pane.height<frame.height){
+          elements[j]={...pane,room};
+          panes++;
+        }
+      }
+    }
+    if(!panes)elements[i]={...frame,room};
+  }
+  return elements;
+}
+
 function jobsFor(buildings) {
   const shells=[], details=[];
   const total=buildings.reduce((n,b)=>n+b.facade_elements.length,0);
   const size=Math.max(32,Math.min(640,Math.ceil(total/10)));
   for (const b of buildings) {
-    const {facade_elements:elements,...body}=b;
+    const {facade_elements,...body}=b;
+    const elements=windowElements(b);
     shells.push({shell:true,building:{...body,facade_elements:[]}});
-    for(let i=0;i<elements.length;i+=size)
-      details.push({shell:false,building:{...body,facade_elements:elements.slice(i,i+size)}});
+    if(!elements.length)continue;
+    // The full panel grid is already baked into the shell. Only fixtures with
+    // implicit offsets need it again on the worker side.
+    const lean={...body,facades:body.facades.map(({pieces,...face})=>face)};
+    for(let i=0;i<elements.length;i+=size){
+      const chunk=elements.slice(i,i+size);
+      const source=chunk.some(e=>e.surface_offset_m==null && e.mount!=="roof") ? body : lean;
+      details.push({shell:false,building:{...source,facade_elements:chunk}});
+    }
   }
   return shells.concat(details);
 }
@@ -26,7 +66,7 @@ export class PreviewQueue {
     if(!this.parallel) return;
     try {
       while(this.pool.length<Math.min(this.limit,count)) {
-        const worker=new Worker(new URL("./mesh_worker.js",import.meta.url),{type:"module"});
+        const worker=new Worker(new URL("./mesh_worker.js?v=21",import.meta.url),{type:"module"});
         const slot={worker,job:null};
         worker.onerror=event=>{
           event.preventDefault();
@@ -93,7 +133,12 @@ export class PreviewQueue {
       try {
         while(shown<target && (!this.parallel || results.has(shown))) {
           const job=jobs[shown];
-          const packets=this.parallel ? results.get(shown) : bake(job);
+          let packets=this.parallel ? results.get(shown) : bake(job);
+          // An old worker may only know how to bake the plot envelope.
+          if(job.building.novo && job.shell && !packets.some(p=>p.surveyMesh)){
+            packets=bake(job);
+            if(!packets.some(p=>p.surveyMesh))throw Error("Survey renderer unavailable. Restart the library.");
+          }
           results.delete(shown);
           callbacks.add(unpack(packets,job.building.id),job);
           shown++;

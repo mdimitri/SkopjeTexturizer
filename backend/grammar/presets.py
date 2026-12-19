@@ -203,7 +203,7 @@ def donor_bays(face, width):
     return face
 
 
-def apply_preset(preset: Dict[str, Any], building: BuildingPrism, ahead=None) -> Node:
+def apply_preset(preset: Dict[str, Any], building: BuildingPrism, ahead=None, *, mass_only=False) -> Node:
     """Tree of the preset on another building's walls. ``to_v1`` then draws it."""
     role = roles(building)
     if ahead is not None:
@@ -212,6 +212,14 @@ def apply_preset(preset: Dict[str, Any], building: BuildingPrism, ahead=None) ->
     roofed: Dict[str, int] = {}
     for facade in building.facades:
         name = role[facade.index] if role[facade.index] in preset["faces"] else next(iter(preset["faces"]))
+        if mass_only:
+            natural = preset["faces"][name]["size"][0]
+            if name in preset["roofs"] and facade.length >= min(3.0,.45*natural):
+                roof = Node.from_dict(preset["roofs"][name])
+                if roof.layout == "row":
+                    roof.params = {"face": facade.index}
+                    volume.children.append(roof)
+            continue
         face = Node.from_dict(preset["faces"][name])
         natural = face.size[0]
         if building.levels:

@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_38004441_ASNOM_64_180.glb",
+    "triangles": 104736,
+    "bytes": 10506132,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "230",
+      "1163"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "ff3c30cb643a615cf83a17265b7d90b2efbcbe774c3fee89ec2006a10f73a230",
+    "osm": "osm_38004441",
+    "address": "Bul. ASNOM 64/180, Skopje",
+    "description": "Ochre three-section block, recessed landing links and projecting balconies. Rear treatment inferred.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_38004446_ASNOM_74_190.glb",
+    "triangles": 47632,
+    "bytes": 4776888,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "290",
+      "193"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "b509ad72aa1c7a8e724b7d81b0c0fcdf8b5c67b59cf11010c3b346dcee3abb31",
+    "osm": "osm_38004446",
+    "address": "Bul. ASNOM 74/190, Skopje",
+    "description": "Eight levels including ground inferred from the street elevation in frame 290. OSM lists seven. Height needs confirmation.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

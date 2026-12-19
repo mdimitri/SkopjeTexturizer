@@ -1,0 +1,109 @@
+"""Shared Novo Lisice generators. Read numeric fits and tiles, never execute export scripts."""
+import json
+from functools import lru_cache
+from pathlib import Path
+from . import block, low, east, west, screen, bato, tower, details
+
+HERE = Path(__file__).parent
+EXPORTS = HERE.parents[2] / "overfittedExports"
+MEMBERS = json.loads((HERE / "catalog.json").read_bytes())
+FINISHES = json.loads((HERE / "roof_finishes.json").read_bytes())
+ENGINES = dict(block=block, low=low, east=east, west=west, screen=screen)
+
+def entries():
+    for key, spec in MEMBERS.items():
+        if spec["family"] != key:
+            continue
+        members = [dict(id=id, label=v["address"], osm=v["osm"], note=v["note"],
+                        limit=limits(v), inferred=v["inferred"], size=v["size"], levels=[v["levels"]]*2)
+                   for id,v in MEMBERS.items() if v["family"] == key]
+        yield dict(id=key, title=spec["title"], group="from_v1", number=spec["number"],
+                   source="novo", neighbourhood="Novo Lisice", levels=[spec["levels"]]*2, size=spec["size"], members=members,
+                   residential=spec["residential"], limit=limits(spec))
+
+@lru_cache(maxsize=128)
+def recipe(key):
+    spec = MEMBERS[key]
+    model = json.loads((HERE / "recipes" / (spec["stem"] + ".json")).read_bytes())
+    if model["id"] != key or model["osm"] != spec["osm"]:
+        raise ValueError(f"Wrong recipe for {key}")
+    return model
+
+
+def footprint(design, width, depth):
+    from shapely.geometry import Polygon
+    ring = Polygon([(x*width,y*depth) for x,y in design["outline"]])
+    # Suppress sub-metre notches after a large reduction in plan dimensions.
+    clean = ring.simplify(.48, preserve_topology=True)
+    if not clean.is_valid or clean.area < 4:
+        clean = ring.convex_hull
+    return list(clean.exterior.coords)[:-1]
+
+
+def limits(s):
+    if not s["residential"]:
+        return [1, 50]
+    minimum = 5 if s["kind"] in ("tower","bato") else 4 if s["family"]=="nl_attic" else 3
+    return [min(s["levels"],minimum),50]
+
+def storeys(s, count):
+    lo,hi=limits(s)
+    return max(lo,min(hi,round(count)))
+
+def civic_storeys(rows, spec, levels):
+    """Keep roof assemblies and entrances intact. Repeat the last occupied band."""
+    original = spec["levels"]
+    if original == levels:
+        return rows
+    heights = [r[4] for r in rows if r[7]=="wall"]
+    pitch = max(heights, default=3.6) / original
+    delta = (levels-original)*pitch
+    out=[]
+    for r in rows:
+        tag=r[7]
+        if tag=="roofMesh":
+            mesh=r[11]
+            mesh["xyz"][1::3]=[v+delta for v in mesh["xyz"][1::3]]
+        elif tag in ("wall","column") and r[4] > pitch*.65:
+            r[1]+=delta/2
+            r[4]+=delta
+        elif r[1] > pitch*original-.55 or tag in ("fascia","coping","shadow gap","ridge","light","cross"):
+            r[1]+=delta
+        elif r[1] > pitch*(original-1) and tag in ("pane","frame","mullion","reveal","sill","lintel","drip"):
+            if levels<original:
+                continue
+            if original>1 or (r[1]-r[4]*.5>.22 and tag!="drip"):
+                for j in range(1,levels-original+1):
+                    out.append([r[0],r[1]+pitch*j,*r[2:]])
+        out.append(r)
+    return out
+
+
+@lru_cache(maxsize=12)
+def build(id, levels):
+    spec = MEMBERS[id]
+    src = EXPORTS/spec["stem"]/"source"
+    kind=spec["kind"]
+    if not spec["residential"]:
+        rows = json.loads((src.parent/(spec["stem"]+".json")).read_bytes())["boxes"]
+        return civic_storeys(rows, spec, levels)
+    delta=levels-spec["levels"]
+    if kind=="bato":
+        n=int(spec["address"].split()[1])
+        pose=json.loads((src/"bato_review"/f"{n}-pose.json").read_bytes())
+        params=pose["reg"]["params"]
+        params[6]+=delta*(params[6]-params[7])/(spec["levels"]-1)
+        return details.details(bato.build(pose,n,levels)["boxes"])
+    settings=json.loads((src/"settings.json").read_bytes())
+    settings["roof_finishes"] = FINISHES.get(id, {})
+    n=settings["address"]
+    fit=json.loads((src/f"fit{n}.json").read_bytes())
+    for run in fit["runs"]:
+        new=max(3,run[4]+delta) if delta else run[4]
+        if kind!="west":
+            run[5]+=(new-run[4])*fit["pitch"]
+        run[4]=new
+    if kind=="tower":
+        return tower.tower({"studio":{"fit":fit,"address":n}})
+    model=ENGINES[kind].build(n,src,settings,fit)
+    return details.details(model["boxes"])

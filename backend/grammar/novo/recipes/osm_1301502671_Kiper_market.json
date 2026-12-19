@@ -1,0 +1,117 @@
+{
+  "id": "nl_market",
+  "number": 10044,
+  "title": "Kiper market",
+  "osm": "1301502671",
+  "era": "late_socialist",
+  "size": [
+    20,
+    19
+  ],
+  "levels": [
+    1,
+    1
+  ],
+  "storey": 4.5,
+  "outline": [
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ]
+  ],
+  "colors": {
+    "wall": [
+      212,
+      207,
+      197
+    ],
+    "accent": [
+      212,
+      207,
+      197
+    ],
+    "wall2": [
+      212,
+      207,
+      197
+    ],
+    "parapet": [
+      212,
+      207,
+      197
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      107,
+      117,
+      125
+    ],
+    "rail": [
+      76,
+      76,
+      79
+    ],
+    "roof": [
+      182,
+      176,
+      167
+    ],
+    "tile": [
+      182,
+      176,
+      167
+    ],
+    "metal": [
+      182,
+      176,
+      167
+    ]
+  },
+  "front": {
+    "pattern": "(storefront_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ],
+    "ground": "storefront_row"
+  },
+  "back": {
+    "pattern": "(storefront_strip inner_pier)*",
+    "observed": [
+      1,
+      0
+    ]
+  },
+  "side": {
+    "pattern": "(storefront_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(storefront_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "roof": "flat_parapet_coping",
+  "class": "public_building"
+}

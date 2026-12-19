@@ -1,0 +1,149 @@
+{
+  "id": "nl_fuel",
+  "number": 10046,
+  "title": "OKTA canopy",
+  "osm": "670557057",
+  "era": "late_socialist",
+  "size": [
+    41,
+    23
+  ],
+  "levels": [
+    1,
+    1
+  ],
+  "storey": 4.329,
+  "outline": [
+    [
+      -0.045788,
+      0.385595
+    ],
+    [
+      -0.04573,
+      0.20133
+    ],
+    [
+      0.237382,
+      0.201389
+    ],
+    [
+      0.237388,
+      0.5
+    ],
+    [
+      0.5,
+      0.499695
+    ],
+    [
+      0.499981,
+      -0.409903
+    ],
+    [
+      0.202756,
+      -0.409623
+    ],
+    [
+      0.202701,
+      -0.20471
+    ],
+    [
+      -0.021636,
+      -0.204411
+    ],
+    [
+      -0.02173,
+      -0.5
+    ],
+    [
+      -0.499881,
+      -0.5
+    ],
+    [
+      -0.5,
+      0.385454
+    ]
+  ],
+  "colors": {
+    "wall": [
+      211,
+      204,
+      192
+    ],
+    "accent": [
+      192,
+      45,
+      43
+    ],
+    "wall2": [
+      192,
+      45,
+      43
+    ],
+    "parapet": [
+      192,
+      45,
+      43
+    ],
+    "frame": [
+      100,
+      95,
+      89
+    ],
+    "glass": [
+      85,
+      102,
+      113
+    ],
+    "rail": [
+      76,
+      76,
+      79
+    ],
+    "roof": [
+      182,
+      175,
+      161
+    ],
+    "tile": [
+      182,
+      175,
+      161
+    ],
+    "metal": [
+      182,
+      175,
+      161
+    ]
+  },
+  "front": {
+    "pattern": "(gallery_access_deck_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ],
+    "ground": "pilotis_open_ground"
+  },
+  "back": {
+    "pattern": "(gallery_access_deck_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "side": {
+    "pattern": "(gallery_access_deck_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(gallery_access_deck_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "roof": "flat_metal_fascia",
+  "class": "public_building"
+}

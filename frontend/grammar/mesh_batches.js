@@ -3,15 +3,26 @@
 import * as THREE from "../vendor/three.module.js";
 import { BuildingMeshBuilder } from "../js/building_mesh.js";
 
+import { bakeNovo } from "./novo_mesh.js?v=21";
 const builder = new BuildingMeshBuilder();
 Object.assign(builder, {
   state: { selectedBuildingIds: new Set() }, buildingView: "fitted", showInferred: true, showWireframe: false,
 });
 
 export function bake({building, shell}) {
+  if(building.novo && shell) return bakeNovo(building);
   const root = builder._createBuildingMesh(building, shell);
+  if(shell && building.novoRoof){
+    const {xyz,color}=building.novoRoof;
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute("position",new THREE.Float32BufferAttribute(xyz,3));
+    geometry.computeVertexNormals();
+    const rgb=new THREE.Color().setRGB(...color.map(v=>v/255),THREE.SRGBColorSpace);
+    root.add(new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:rgb,side:THREE.DoubleSide})));
+  }
   root.updateMatrixWorld(true);
   const buckets = new Map();
+  const windows = new Map(building.facade_elements.filter(e=>e.room).map(e=>[e.id,e]));
   root.traverse(node => {
     if (!node.isMesh && !node.isLineSegments) return;
     const g = node.geometry;
@@ -30,6 +41,12 @@ export function bake({building, shell}) {
       });
       const dst = buckets.get(key);
       const base = dst.positions.length/3;
+      const window=windows.get(node.userData.elementId);
+      if(window && (window.rectangular || window.outline_uv?.length || m.roughness===.34)){
+        dst.rooms ??= [];
+        dst.rooms.length=base+position.count;
+        dst.rooms.fill(window.room,base);
+      }
       const indexed = !!g.index;
       const first = indexed ? 0 : group.start;
       const end = indexed ? position.count : group.start+group.count;
@@ -43,10 +60,14 @@ export function bake({building, shell}) {
         dst.indices.push(base + (indexed ? g.index.getX(i) : i-first));
     }
   });
-  return [...buckets.values()].map(b=>({
-    ...b, positions:new Float32Array(b.positions), normals:new Float32Array(b.normals),
-    colors:new Float32Array(b.colors), indices:b.positions.length/3>65535 ? new Uint32Array(b.indices) : new Uint16Array(b.indices),
-  }));
+  return [...buckets.values()].map(b=>{
+    if(b.rooms)b.rooms.length=b.positions.length/3;
+    return {
+      ...b, rooms:b.rooms ? new Uint8Array(b.rooms) : null,
+      positions:new Float32Array(b.positions), normals:new Float32Array(b.normals),
+      colors:new Float32Array(b.colors), indices:b.positions.length/3>65535 ? new Uint32Array(b.indices) : new Uint16Array(b.indices),
+    };
+  });
 }
 
 export function unpack(packets,id) {
@@ -56,6 +77,7 @@ export function unpack(packets,id) {
     g.setAttribute("position",new THREE.BufferAttribute(b.positions,3));
     if (b.normals.length) g.setAttribute("normal",new THREE.BufferAttribute(b.normals,3));
     g.setAttribute("color",new THREE.BufferAttribute(b.colors,3));
+    if(b.rooms)g.setAttribute("room",new THREE.BufferAttribute(b.rooms,1,true));
     g.setIndex(new THREE.BufferAttribute(b.indices,1));
     const opts={side:b.side,vertexColors:true,toneMapped:b.toneMapped};
     const obj = b.kind==="line" ? new THREE.LineSegments(g,new THREE.LineBasicMaterial(opts)) :

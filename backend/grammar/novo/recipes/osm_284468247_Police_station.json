@@ -1,0 +1,117 @@
+{
+  "id": "nl_station",
+  "number": 10051,
+  "title": "Police station",
+  "osm": "284468247",
+  "era": "late_socialist",
+  "size": [
+    54,
+    16
+  ],
+  "levels": [
+    2,
+    2
+  ],
+  "storey": 3.195,
+  "outline": [
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ]
+  ],
+  "colors": {
+    "wall": [
+      215,
+      212,
+      203
+    ],
+    "accent": [
+      135,
+      135,
+      126
+    ],
+    "wall2": [
+      135,
+      135,
+      126
+    ],
+    "parapet": [
+      214,
+      205,
+      185
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      133,
+      136,
+      134
+    ],
+    "rail": [
+      76,
+      76,
+      79
+    ],
+    "roof": [
+      182,
+      176,
+      167
+    ],
+    "tile": [
+      182,
+      176,
+      167
+    ],
+    "metal": [
+      182,
+      176,
+      167
+    ]
+  },
+  "front": {
+    "pattern": "(ribbon_window_strip inner_pier)*",
+    "observed": [
+      28,
+      0
+    ],
+    "ground": "lobby_with_canopy_portal"
+  },
+  "back": {
+    "pattern": "(ribbon_window_strip inner_pier)*",
+    "observed": [
+      28,
+      0
+    ]
+  },
+  "side": {
+    "pattern": "(ribbon_window_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(ribbon_window_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "roof": "flat_parapet_coping",
+  "class": "public_building"
+}

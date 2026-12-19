@@ -7,7 +7,7 @@ from shapely.geometry import Polygon
 
 from backend.grammar.compose import outline, preset, recipes, stand
 from backend.grammar.holdout import explained
-from backend.grammar.massing import PATTERNS, plots, revise
+from backend.grammar.massing import PATTERNS, PLACEMENTS, layout_sites, plots, revise, secondary_plots
 from backend.grammar.node import Node
 from backend.grammar.skyline import CROWNS, crown
 from backend.grammar.studio import generate
@@ -21,6 +21,37 @@ class StudioTest(unittest.TestCase):
     def setUp(self):
         self.b = stand(outline("bar", 24, 15), 30, 10)
 
+    def test_roof_profile_without_facade_override(self):
+        _, blocks, _ = preview("blue_metal_crown_tower", roof="flat_parapet_coping")
+        self.assertTrue(blocks)
+
+    def test_dense_ring_stays_ordered_and_mirrored(self):
+        base = stand(outline("bar", 35, 14), 30, 10)
+        pattern = "narrow_lane_ring_stairs"
+        sites = layout_sites(pattern)
+        normal = plots(base, pattern, urban=True)
+        mirrored = plots(base, pattern, urban=True, mirror=True)
+        for lot, opposite, (x, y, *_) in zip(normal, mirrored, sites):
+            u,v = lot.centroid_local
+            self.assertAlmostEqual(opposite.centroid_local[0], -u)
+            self.assertAlmostEqual(opposite.centroid_local[1], v)
+            self.assertAlmostEqual(u, normal[0].centroid_local[0] * x / sites[0][0])
+        for i,lot in enumerate(normal):
+            for other in normal[:i]:
+                self.assertGreater(Polygon(lot.footprint_local).distance(Polygon(other.footprint_local)), .05)
+
+    def test_large_wings_preserve_plot_map(self):
+        tree,blocks,_ = preview(pattern="narrow_lane_parallel", revision=2, mode="wing",
+                                intensity=6, breadth=1.6, projection=2, spacing=.5,
+                                streets=.5, simplified=True)
+        plots = [Polygon(ring) for ring in tree.params["plot_rings"]]
+        self.assertEqual(len(blocks), len(plots))
+        bodies = [Polygon(b.footprint_local) for b in blocks]
+        for i,(lot,body) in enumerate(zip(plots,bodies)):
+            self.assertAlmostEqual(lot.centroid.x, 0)
+            self.assertTrue(body.covers(lot.centroid))
+            self.assertTrue(all(body.distance(b) > .3 for b in bodies[:i]))
+
     def test_patterns(self):
         self.assertGreaterEqual(len(PATTERNS), 150)
         signatures = set()
@@ -30,6 +61,28 @@ class StudioTest(unittest.TestCase):
             self.assertTrue(all(a.disjoint(b) for i, a in enumerate(rings) for b in rings[:i]), name)
             signatures.add(tuple((round(x, 3), round(y, 3), l.height) for l in lots for x, y in l.footprint_local))
         self.assertEqual(len(signatures), len(PATTERNS))
+
+    def test_secondary_plot_placement(self):
+        sites = layout_sites("narrow_lane_cascade_stairs", repeat=2)
+        for placement in PLACEMENTS:
+            with self.subTest(placement=placement):
+                self.assertEqual(secondary_plots(sites, 0, placement, 1), set())
+                self.assertEqual(len(secondary_plots(sites, 1, placement, 1)), len(sites))
+                for share in (.05, .5, .95):
+                    chosen = secondary_plots(sites, share, placement, 1)
+                    self.assertTrue(0 < len(chosen) < len(sites))
+                    self.assertEqual(chosen, secondary_plots(sites, share, placement, 1))
+        line = layout_sites("narrow_lane_ribbon")
+        self.assertEqual(secondary_plots(line, .5, "centre", 1), {1, 2})
+        self.assertEqual(secondary_plots(line, .5, "edge", 1), {0, 3})
+
+    def test_mixed_neighbourhood_uses_distinct_masses(self):
+        tree, _, _ = preview(pattern="narrow_lane_ribbon", secondary="detached_family_house",
+                             placement="edge", mix=.5, simplified=True)
+        self.assertEqual(tree.params["secondary_plots"], [0, 3])
+        rings = [Polygon(ring) for ring in tree.params["plot_rings"]]
+        self.assertNotAlmostEqual(rings[0].area, rings[1].area)
+        self.assertTrue(all(a.disjoint(b) for i, a in enumerate(rings) for b in rings[:i]))
 
     def test_massing(self):
         for mode in ("mixed", "wing", "recess", "chamfer", "block"):

@@ -1,0 +1,501 @@
+idx,file,target,stratum,audit,previous_status,automatic_status,chosen_role,chosen_wall,chosen_height_m,height_source,chosen_coverage,semantic_support,wall_observations,neighbour_walls,reserved_surfaces_hidden
+5653,5653_osm_1292629354.jpg,osm_1292629354,Random,0,candidate,candidate,planned,0,12.0,plan / assumed,0.5659,0.7918,3,2,0
+1067,1067_osm_1224736248.jpg,osm_1224736248,Large residential,0,review,candidate,other target wall,1,12.0,plan / assumed,0.1853,0.4579,1,0,0
+10694,10694_osm_1388754084.jpg,osm_1388754084,Small residential,0,candidate,review,,,,,,,8,8,0
+891,0891_osm_604418672.jpg,osm_604418672,Tall candidate,0,candidate,candidate,planned,16,136.0,plan / OSM,0.9106,0.9147,15,13,0
+10921,10921_osm_1563788391.jpg,osm_1563788391,Irregular plan,0,review,review,,,,,,,2,2,0
+4909,4909_osm_152809021.jpg,osm_152809021,Non-residential,0,candidate,review,,,,,,,6,5,0
+10418,10418_osm_1204915392.jpg,osm_1204915392,Random,0,candidate,candidate,planned,0,12.0,plan / assumed,0.6854,0.8471,5,4,0
+3952,3952_osm_899134879.jpg,osm_899134879,Large residential,0,review,review,,,,,,,3,1,7
+10693,10693_osm_1388754083.jpg,osm_1388754083,Small residential,0,candidate,review,,,,,,,12,12,0
+895,0895_osm_604418673.jpg,osm_604418673,Tall candidate,0,candidate,candidate,planned,16,136.0,plan / OSM,0.6275,0.9374,13,12,0
+12508,12508_osm_475950427.jpg,osm_475950427,Irregular plan,0,review,candidate,other target wall,5,12.0,plan / assumed,0.7753,0.9666,2,1,0
+7449,7449_osm_977826470.jpg,osm_977826470,Non-residential,0,candidate,review,,,,,,,1,1,0
+10506,10506_osm_1388729131.jpg,osm_1388729131,Random,0,candidate,candidate,planned,3,12.0,plan / assumed,0.3288,0.3799,10,9,0
+5798,5798_osm_38001059.jpg,osm_38001059,Large residential,0,candidate,candidate,planned,10,12.0,plan / assumed,0.311,0.255,1,0,0
+10695,10695_osm_1388754085.jpg,osm_1388754085,Small residential,0,candidate,review,,,,,,,7,7,0
+7358,7358_osm_607137498.jpg,osm_607137498,Tall candidate,0,candidate,candidate,planned,4,67.0,plan / levels,0.7605,0.8099,12,11,0
+4473,4473_osm_1342776437.jpg,osm_1342776437,Irregular plan,1,candidate,candidate,planned,17,12.0,plan / assumed,0.2736,0.5789,2,1,0
+1060,1060_osm_1107215049.jpg,osm_1107215049,Non-residential,0,candidate,candidate,other target wall,13,12.0,plan / assumed,0.4193,0.4508,9,5,0
+11990,11990_osm_1572222940.jpg,osm_1572222940,Random,0,review,review,,,,,,,9,8,0
+7779,7779_osm_121101090.jpg,osm_121101090,Large residential,0,review,review,,,,,,,2,1,0
+10639,10639_osm_1388742270.jpg,osm_1388742270,Small residential,0,candidate,review,,,,,,,1,1,0
+5824,5824_osm_38003224.jpg,osm_38003224,Tall candidate,0,review,review,,,,,,,3,2,0
+7929,7929_osm_176513060.jpg,osm_176513060,Irregular plan,0,review,review,,,,,,,2,1,0
+828,0828_osm_187549548.jpg,osm_187549548,Non-residential,1,candidate,candidate,planned,0,12.0,plan / assumed,0.6478,0.6024,6,4,0
+12566,12566_osm_476220935.jpg,osm_476220935,Random,0,candidate,candidate,planned,0,12.0,plan / assumed,0.2864,0.3089,8,7,0
+5908,5908_osm_40012372.jpg,osm_40012372,Large residential,1,review,candidate,other target wall,2,20.8,plan / levels,0.3682,0.4258,2,1,0
+10273,10273_osm_670533475.jpg,osm_670533475,Small residential,0,candidate,review,,,,,,,10,9,0
+6062,6062_osm_136173361.jpg,osm_136173361,Tall candidate,1,candidate,candidate,planned,2,57.1,plan / levels,0.6793,0.5664,5,4,0
+3401,3401_osm_33048458.jpg,osm_33048458,Irregular plan,0,review,review,,,,,,,2,0,0
+5888,5888_osm_38004668.jpg,osm_38004668,Non-residential,0,review,review,,,,,,,6,4,0
+10827,10827_osm_1388762204.jpg,osm_1388762204,Random,0,candidate,review,,,,,,,8,8,0
+4860,4860_osm_38001275.jpg,osm_38001275,Large residential,1,review,candidate,other target wall,0,12.0,plan / assumed,0.1258,0.3321,6,4,0
+10666,10666_osm_1388754031.jpg,osm_1388754031,Small residential,0,candidate,candidate,planned,2,12.0,plan / assumed,0.4477,0.5146,17,15,0
+3347,3347_osm_32660055.jpg,osm_32660055,Tall candidate,1,candidate,review,,,,,,,4,3,0
+11296,11296_osm_177405951.jpg,osm_177405951,Irregular plan,0,review,review,,,,,,,0,0,0
+4832,4832_osm_35867931.jpg,osm_35867931,Non-residential,0,candidate,candidate,planned,14,12.0,plan / assumed,0.7044,0.67,2,1,0
+4808,4808_osm_32689267.jpg,osm_32689267,Random,0,candidate,review,,,,,,,21,21,0
+4887,4887_osm_38081362.jpg,osm_38081362,Large residential,0,review,candidate,other target wall,1,27.4,plan / levels,0.2581,0.4901,23,20,0
+10538,10538_osm_1388730632.jpg,osm_1388730632,Small residential,0,candidate,review,,,,,,,9,9,0
+605,0605_osm_1220073631.jpg,osm_1220073631,Tall candidate,1,review,review,,,,,,,0,0,0
+8646,8646_osm_1434217666.jpg,osm_1434217666,Irregular plan,0,candidate,candidate,planned,11,12.0,plan / assumed,0.7553,0.7412,4,3,0
+7725,7725_osm_32530316.jpg,osm_32530316,Non-residential,1,candidate,candidate,other target wall,2,12.0,plan / assumed,0.3022,0.2974,4,1,0
+1731,1731_osm_471457127.jpg,osm_471457127,Random,1,review,candidate,other target wall,2,12.0,plan / assumed,0.2643,0.3013,2,1,0
+11257,11257_osm_1357150660.jpg,osm_1357150660,Large residential,0,candidate,candidate,planned,4,12.0,plan / assumed,0.6627,0.651,4,3,0
+10665,10665_osm_1388754030.jpg,osm_1388754030,Small residential,1,candidate,candidate,other target wall,3,12.0,plan / assumed,0.4747,0.5877,18,16,0
+7758,7758_osm_38082899.jpg,osm_38082899,Tall candidate,0,review,review,,,,,,,3,1,0
+8849,8849_osm_177017257.jpg,osm_177017257,Irregular plan,0,review,review,,,,,,,1,0,0
+7843,7843_osm_134112719.jpg,osm_134112719,Non-residential,0,candidate,review,,,,,,,4,3,0
+9504,9504_osm_677413435.jpg,osm_677413435,Random,0,candidate,review,,,,,,,6,6,0
+508,0508_osm_982717980.jpg,osm_982717980,Large residential,1,review,review,,,,,,,4,3,0
+10692,10692_osm_1388754081.jpg,osm_1388754081,Small residential,0,candidate,review,,,,,,,9,9,0
+7239,7239_osm_410318013.jpg,osm_410318013,Tall candidate,0,review,review,,,,,,,2,2,0
+12150,12150_osm_156306778.jpg,osm_156306778,Irregular plan,0,candidate,candidate,other target wall,8,12.0,plan / assumed,0.4478,0.6592,2,0,0
+12168,12168_osm_175892203.jpg,osm_175892203,Non-residential,1,candidate,review,,,,,,,2,0,0
+4840,4840_osm_37997213.jpg,osm_37997213,Random,0,candidate,candidate,planned,1,17.5,plan / levels,0.1327,0.6448,1,0,3
+5005,5005_osm_250274769.jpg,osm_250274769,Large residential,0,candidate,candidate,planned,3,12.0,plan / assumed,0.2405,0.4816,3,2,0
+10598,10598_osm_1388739858.jpg,osm_1388739858,Small residential,0,candidate,candidate,planned,3,12.0,plan / assumed,0.4325,0.7639,6,5,0
+7237,7237_osm_410318012.jpg,osm_410318012,Tall candidate,0,candidate,candidate,planned,0,53.8,plan / levels,0.6937,0.6098,4,3,0
+3627,3627_osm_175515221.jpg,osm_175515221,Irregular plan,0,candidate,candidate,other target wall,22,12.0,plan / assumed,0.2612,0.2692,6,0,0
+166,0166_osm_224469844.jpg,osm_224469844,Non-residential,0,candidate,review,,,,,,,2,0,0
+3352,3352_osm_32660542.jpg,osm_32660542,Random,0,candidate,review,,,,,,,6,5,0
+5452,5452_osm_958603649.jpg,osm_958603649,Large residential,0,candidate,candidate,planned,3,12.0,plan / assumed,0.949,0.9501,6,0,0
+12627,12627_osm_670055625.jpg,osm_670055625,Small residential,1,review,candidate,other target wall,2,12.0,plan / assumed,0.8888,0.9254,18,16,0
+5826,5826_osm_38003228.jpg,osm_38003228,Tall candidate,1,review,review,,,,,,,2,1,0
+7001,7001_osm_176353717.jpg,osm_176353717,Irregular plan,1,review,review,,,,,,,0,0,0
+9885,9885_osm_176481168.jpg,osm_176481168,Non-residential,0,candidate,review,,,,,,,5,3,0
+3108,3108_osm_933955257.jpg,osm_933955257,Random,0,candidate,candidate,other target wall,0,12.0,plan / assumed,0.9911,1.0,4,2,0
+6004,6004_osm_127517696.jpg,osm_127517696,Large residential,0,candidate,review,,,,,,,1,0,0
+8623,8623_osm_1327309189.jpg,osm_1327309189,Small residential,0,candidate,candidate,other target wall,2,4.3,plan / levels,0.9542,1.0,18,16,0
+5828,5828_osm_38003235.jpg,osm_38003235,Tall candidate,0,review,review,,,,,,,6,5,0
+2779,2779_osm_315559036.jpg,osm_315559036,Irregular plan,0,review,review,,,,,,,1,1,0
+3297,3297_osm_1434167127.jpg,osm_1434167127,Non-residential,0,candidate,candidate,other target wall,3,3.0,plan / OSM,0.3936,0.4397,9,7,0
+362,0362_osm_942675574.jpg,osm_942675574,Random,0,candidate,candidate,planned,4,12.0,plan / assumed,0.3085,0.2616,4,3,0
+3408,3408_osm_38081109.jpg,osm_38081109,Large residential,0,review,review,,,,,,,3,0,0
+10802,10802_osm_1388760347.jpg,osm_1388760347,Small residential,1,candidate,candidate,planned,2,12.0,plan / assumed,0.301,0.346,10,8,0
+7878,7878_osm_174273486.jpg,osm_174273486,Tall candidate,0,candidate,review,,,,,,,1,0,2
+3624,3624_osm_175515219.jpg,osm_175515219,Irregular plan,0,review,review,,,,,,,1,0,0
+2789,2789_osm_358213046.jpg,osm_358213046,Non-residential,1,review,candidate,other target wall,2,12.0,plan / assumed,0.8457,0.8296,12,11,0
+12406,12406_osm_475068076.jpg,osm_475068076,Random,0,candidate,review,,,,,,,2,1,0
+8072,8072_osm_412445882.jpg,osm_412445882,Large residential,0,review,candidate,other target wall,3,12.0,plan / assumed,0.4742,0.8166,3,2,0
+12365,12365_osm_475067983.jpg,osm_475067983,Small residential,0,review,review,,,,,,,9,8,0
+6924,6924_osm_32899558.jpg,osm_32899558,Tall candidate,0,candidate,candidate,planned,2,47.2,plan / levels,0.4264,0.2891,3,2,0
+12199,12199_osm_175912110.jpg,osm_175912110,Irregular plan,0,candidate,review,,,,,,,1,0,0
+4805,4805_osm_28221187.jpg,osm_28221187,Non-residential,0,review,candidate,planned,18,10.9,plan / levels,0.2338,0.8747,2,0,0
+11453,11453_osm_1204912180.jpg,osm_1204912180,Random,0,candidate,review,,,,,,,11,9,0
+5802,5802_osm_38002606.jpg,osm_38002606,Large residential,1,candidate,candidate,other target wall,0,24.1,plan / levels,0.469,0.4632,6,1,0
+10602,10602_osm_1388739866.jpg,osm_1388739866,Small residential,0,candidate,candidate,planned,3,12.0,plan / assumed,0.5229,1.0,6,5,0
+7019,7019_osm_326348478.jpg,osm_326348478,Tall candidate,0,candidate,review,,,,,,,2,1,0
+7899,7899_osm_176329065.jpg,osm_176329065,Irregular plan,0,candidate,candidate,other target wall,2,12.0,plan / assumed,0.2283,0.2622,5,2,0
+832,0832_osm_231952330.jpg,osm_231952330,Non-residential,1,candidate,candidate,other target wall,3,12.0,plan / assumed,0.374,0.3513,2,0,0
+10276,10276_osm_670540186.jpg,osm_670540186,Random,0,candidate,candidate,planned,3,12.0,plan / assumed,0.5648,0.5994,11,9,0
+3404,3404_osm_38002595.jpg,osm_38002595,Large residential,0,candidate,review,,,,,,,6,4,1
+10603,10603_osm_1388739867.jpg,osm_1388739867,Small residential,0,candidate,review,,,,,,,13,13,0
+4875,4875_osm_38001881.jpg,osm_38001881,Tall candidate,0,candidate,candidate,planned,3,45.0,plan / OSM,0.497,0.3975,5,4,0
+4055,4055_osm_1009679148.jpg,osm_1009679148,Irregular plan,0,review,review,,,,,,,5,3,0
+9908,9908_osm_378122454.jpg,osm_378122454,Non-residential,0,review,candidate,other target wall,14,12.0,plan / assumed,0.7674,0.7806,7,1,0
+11975,11975_osm_1572222877.jpg,osm_1572222877,Random,0,candidate,candidate,other target wall,0,12.0,plan / assumed,0.7534,0.7437,6,4,0
+6241,6241_osm_970921471.jpg,osm_970921471,Large residential,1,candidate,candidate,planned,3,12.0,plan / assumed,0.2272,0.3541,1,0,0
+1887,1887_osm_1388729849.jpg,osm_1388729849,Small residential,0,review,candidate,other target wall,0,12.0,plan / assumed,0.2213,0.7032,5,4,0
+4892,4892_osm_38107826.jpg,osm_38107826,Tall candidate,0,candidate,candidate,planned,22,45.0,plan / OSM,0.5639,0.8565,17,14,0
+9840,9840_osm_175388844.jpg,osm_175388844,Irregular plan,1,candidate,candidate,planned,13,12.0,plan / assumed,0.5075,0.9167,2,1,0
+12211,12211_osm_315099260.jpg,osm_315099260,Non-residential,0,candidate,review,,,,,,,3,2,0
+4017,4017_osm_902213619.jpg,osm_902213619,Random,0,candidate,review,,,,,,,1,1,0
+7363,7363_osm_654237593.jpg,osm_654237593,Large residential,0,candidate,candidate,planned,2,12.0,plan / assumed,0.5095,0.7993,2,0,0
+10696,10696_osm_1388754086.jpg,osm_1388754086,Small residential,0,candidate,review,,,,,,,3,3,0
+4654,4654_osm_1563465694.jpg,osm_1563465694,Tall candidate,0,candidate,candidate,planned,3,45.0,plan / OSM,0.6044,0.6167,6,5,0
+11015,11015_osm_175094125.jpg,osm_175094125,Irregular plan,1,review,review,,,,,,,0,0,0
+11947,11947_osm_620074831.jpg,osm_620074831,Non-residential,1,review,review,,,,,,,0,0,0
+1162,1162_osm_1388732922.jpg,osm_1388732922,Random,0,candidate,candidate,other target wall,0,12.0,plan / assumed,0.6797,0.7101,19,17,0
+6238,6238_osm_958633149.jpg,osm_958633149,Large residential,0,review,review,,,,,,,1,0,0
+12640,12640_osm_670095286.jpg,osm_670095286,Small residential,0,review,review,,,,,,,2,1,0
+4877,4877_osm_38001882.jpg,osm_38001882,Tall candidate,0,review,review,,,,,,,2,1,0
+2104,2104_osm_1388749760.jpg,osm_1388749760,Irregular plan,1,review,candidate,other target wall,1,12.0,plan / assumed,0.0936,0.536,4,1,0
+4528,4528_osm_1454142705.jpg,osm_1454142705,Non-residential,0,candidate,candidate,planned,0,12.0,plan / assumed,0.2146,0.292,6,4,0
+3992,3992_osm_902182327.jpg,osm_902182327,Random,0,review,candidate,planned,0,12.0,plan / assumed,0.3107,0.6932,2,1,0
+5961,5961_osm_127325230.jpg,osm_127325230,Large residential,0,candidate,candidate,planned,3,30.7,plan / levels,0.3393,0.3485,3,2,0
+6781,6781_osm_671286516.jpg,osm_671286516,Small residential,0,candidate,candidate,planned,2,12.0,plan / assumed,0.5148,0.5699,3,1,0
+3427,3427_osm_38106081.jpg,osm_38106081,Tall candidate,0,candidate,candidate,planned,2,45.0,plan / OSM,0.5512,0.6007,4,3,0
+8853,8853_osm_177689969.jpg,osm_177689969,Irregular plan,1,review,candidate,other target wall,16,12.0,plan / assumed,0.7214,0.7447,14,7,0
+2760,2760_osm_175202007.jpg,osm_175202007,Non-residential,0,review,review,,,,,,,4,3,0
+12861,12861_osm_164436143.jpg,osm_164436143,Random,0,candidate,review,,,,,,,2,0,0
+8162,8162_osm_543521885.jpg,osm_543521885,Large residential,1,candidate,candidate,planned,2,24.1,plan / levels,0.4937,0.6898,3,2,0
+10808,10808_osm_1388760799.jpg,osm_1388760799,Small residential,0,candidate,review,,,,,,,7,7,0
+4879,4879_osm_38001884.jpg,osm_38001884,Tall candidate,1,candidate,candidate,planned,0,45.0,plan / OSM,0.7677,0.6594,10,3,0
+9942,9942_osm_442932858.jpg,osm_442932858,Irregular plan,1,candidate,candidate,planned,2,20.8,plan / levels,0.3956,0.5608,12,9,0
+6986,6986_osm_152453354.jpg,osm_152453354,Non-residential,1,candidate,candidate,planned,0,12.0,plan / assumed,0.8303,0.7765,5,4,0
+2977,2977_osm_546883456.jpg,osm_546883456,Random,0,candidate,candidate,other target wall,2,12.0,plan / assumed,0.3629,0.3722,7,5,0
+12005,12005_osm_366670744.jpg,osm_366670744,Large residential,0,candidate,candidate,planned,7,17.5,plan / levels,0.2747,0.6015,1,0,0
+12606,12606_osm_669836089.jpg,osm_669836089,Small residential,0,candidate,candidate,planned,4,12.0,plan / assumed,0.3762,0.6069,8,7,0
+4870,4870_osm_38001874.jpg,osm_38001874,Tall candidate,1,candidate,candidate,planned,1,45.0,plan / OSM,0.857,0.9411,22,21,0
+6085,6085_osm_175463404.jpg,osm_175463404,Irregular plan,1,candidate,review,,,,,,,4,4,0
+8685,8685_osm_32688702.jpg,osm_32688702,Non-residential,1,candidate,candidate,planned,2,12.0,plan / assumed,0.494,0.8472,2,1,0
+5871,5871_osm_38004409.jpg,osm_38004409,Random,1,candidate,candidate,planned,9,27.4,plan / levels,0.1815,0.2768,2,0,0
+7686,7686_osm_1462724000.jpg,osm_1462724000,Large residential,0,candidate,candidate,planned,5,12.0,plan / assumed,0.7896,0.6776,1,0,0
+2109,2109_osm_1388749857.jpg,osm_1388749857,Small residential,0,review,review,,,,,,,3,3,0
+4653,4653_osm_1563465692.jpg,osm_1563465692,Tall candidate,0,candidate,review,,,,,,,4,4,0
+12172,12172_osm_175892207.jpg,osm_175892207,Irregular plan,0,review,review,,,,,,,1,0,0
+43,0043_osm_1076264101.jpg,osm_1076264101,Non-residential,1,review,review,,,,,,,0,0,0
+3445,3445_osm_121511380.jpg,osm_121511380,Random,0,candidate,review,,,,,,,9,8,0
+206,0206_osm_284928819.jpg,osm_284928819,Large residential,0,review,review,,,,,,,1,0,0
+10796,10796_osm_1388758808.jpg,osm_1388758808,Small residential,0,review,candidate,other target wall,3,12.0,plan / assumed,0.4955,0.5723,15,13,0
+4703,4703_osm_1568584493.jpg,osm_1568584493,Tall candidate,0,candidate,candidate,planned,2,45.0,plan / OSM,0.575,0.4902,6,5,0
+5761,5761_osm_34159646.jpg,osm_34159646,Irregular plan,0,review,review,,,,,,,2,0,0
+3560,3560_osm_138698746.jpg,osm_138698746,Non-residential,0,review,review,,,,,,,5,4,0
+636,0636_osm_1220073682.jpg,osm_1220073682,Random,0,candidate,review,,,,,,,8,8,0
+6051,6051_osm_136172518.jpg,osm_136172518,Large residential,0,review,review,,,,,,,1,0,0
+10832,10832_osm_1388762211.jpg,osm_1388762211,Small residential,0,review,review,,,,,,,5,5,0
+5266,5266_osm_445297811.jpg,osm_445297811,Tall candidate,0,candidate,candidate,planned,2,45.0,plan / OSM,0.9407,0.9317,6,4,0
+9793,9793_osm_34321708.jpg,osm_34321708,Irregular plan,1,candidate,review,,,,,,,3,1,0
+860,0860_osm_284663559.jpg,osm_284663559,Non-residential,0,review,review,,,,,,,3,0,0
+11475,11475_osm_1204912215.jpg,osm_1204912215,Random,0,candidate,review,,,,,,,9,7,2
+6358,6358_osm_127324913.jpg,osm_127324913,Large residential,0,review,review,,,,,,,3,1,0
+12680,12680_osm_712214701.jpg,osm_712214701,Small residential,0,review,review,,,,,,,1,0,0
+3692,3692_osm_191605877.jpg,osm_191605877,Tall candidate,0,candidate,candidate,planned,1,45.0,plan / OSM,0.6109,0.5162,4,2,1
+4949,4949_osm_174481179.jpg,osm_174481179,Irregular plan,0,candidate,review,,,,,,,5,3,2
+2764,2764_osm_175202870.jpg,osm_175202870,Non-residential,0,candidate,candidate,planned,1,12.0,plan / assumed,0.9761,1.0,3,2,0
+966,0966_osm_674126651.jpg,osm_674126651,Random,0,candidate,candidate,planned,2,12.0,plan / assumed,0.758,0.7687,2,0,0
+6322,6322_osm_1465497390.jpg,osm_1465497390,Large residential,0,candidate,candidate,other target wall,0,12.0,plan / assumed,0.7033,0.6861,7,5,0
+12643,12643_osm_670095293.jpg,osm_670095293,Small residential,0,review,candidate,other target wall,1,12.0,plan / assumed,0.1032,0.4298,6,5,0
+2741,2741_osm_38082539.jpg,osm_38082539,Tall candidate,0,review,candidate,planned,3,40.6,plan / levels,0.3075,1.0,2,1,0
+11073,11073_osm_175463390.jpg,osm_175463390,Irregular plan,1,candidate,candidate,other target wall,9,12.0,plan / assumed,0.4687,0.4951,3,0,0
+11874,11874_osm_56693929.jpg,osm_56693929,Non-residential,0,review,candidate,other target wall,3,12.0,plan / assumed,0.8606,0.8658,7,1,0
+12502,12502_osm_475950423.jpg,osm_475950423,Random,0,candidate,candidate,planned,3,12.0,plan / assumed,0.6744,1.0,6,4,0
+8857,8857_osm_189939106.jpg,osm_189939106,Large residential,0,candidate,review,,,,,,,4,3,0
+10539,10539_osm_1388730633.jpg,osm_1388730633,Small residential,1,candidate,candidate,planned,1,12.0,plan / assumed,0.8491,0.8442,14,12,0
+3360,3360_osm_32660599.jpg,osm_32660599,Tall candidate,0,review,review,,,,,,,1,0,1
+4970,4970_osm_179747907.jpg,osm_179747907,Irregular plan,0,candidate,candidate,other target wall,15,12.0,plan / assumed,0.9816,0.9899,4,1,1
+11921,11921_osm_425905878.jpg,osm_425905878,Non-residential,1,candidate,review,,,,,,,4,4,0
+5262,5262_osm_445237146.jpg,osm_445237146,Random,0,candidate,candidate,planned,3,12.0,plan / assumed,0.5322,0.6545,7,5,0
+6327,6327_osm_1545139495.jpg,osm_1545139495,Large residential,0,review,review,,,,,,,1,0,0
+4630,4630_osm_1560302282.jpg,osm_1560302282,Small residential,0,review,review,,,,,,,5,5,0
+5779,5779_osm_35822117.jpg,osm_35822117,Tall candidate,1,candidate,candidate,planned,2,40.6,plan / levels,0.6565,0.5911,1,0,0
+4959,4959_osm_175451794.jpg,osm_175451794,Irregular plan,0,candidate,review,,,,,,,6,6,0
+3439,3439_osm_121401144.jpg,osm_121401144,Non-residential,1,candidate,candidate,planned,3,12.0,plan / assumed,0.9639,0.9646,13,12,0
+7250,7250_osm_411007992.jpg,osm_411007992,Random,0,candidate,review,,,,,,,5,3,0
+5959,5959_osm_79989375.jpg,osm_79989375,Large residential,1,candidate,candidate,planned,2,17.5,plan / levels,0.2376,0.3355,2,0,0
+3091,3091_osm_736457942.jpg,osm_736457942,Small residential,1,review,review,,,,,,,0,0,0
+5830,5830_osm_38003238.jpg,osm_38003238,Tall candidate,0,candidate,candidate,planned,0,40.6,plan / levels,0.3536,0.3325,4,3,0
+869,0869_osm_354570870.jpg,osm_354570870,Irregular plan,1,review,review,,,,,,,3,2,0
+6348,6348_osm_38253966.jpg,osm_38253966,Non-residential,1,review,candidate,planned,0,12.0,plan / assumed,0.2212,0.7887,1,0,0
+12524,12524_osm_475951051.jpg,osm_475951051,Random,0,review,review,,,,,,,2,2,0
+8825,8825_osm_176154874.jpg,osm_176154874,Large residential,1,candidate,candidate,planned,4,24.1,plan / levels,0.5769,0.6127,1,0,0
+10281,10281_osm_670576009.jpg,osm_670576009,Small residential,0,candidate,candidate,planned,1,12.0,plan / assumed,0.6396,1.0,4,3,0
+3357,3357_osm_32660586.jpg,osm_32660586,Tall candidate,0,review,review,,,,,,,2,1,0
+8785,8785_osm_175519126.jpg,osm_175519126,Irregular plan,1,candidate,candidate,other target wall,43,10.9,plan / levels,0.4481,0.4606,4,0,0
+4896,4896_osm_75602006.jpg,osm_75602006,Non-residential,0,candidate,candidate,planned,11,12.0,plan / assumed,0.516,0.902,3,2,0
+8671,8671_osm_1572329705.jpg,osm_1572329705,Random,0,candidate,candidate,planned,0,12.0,plan / assumed,0.8019,0.7971,3,2,0
+5792,5792_osm_37977912.jpg,osm_37977912,Large residential,0,review,review,,,,,,,3,0,0
+8472,8472_osm_769036738.jpg,osm_769036738,Small residential,0,candidate,review,,,,,,,7,7,0
+5982,5982_osm_127328380.jpg,osm_127328380,Tall candidate,1,candidate,candidate,other target wall,0,37.3,plan / levels,0.5456,0.4835,7,5,0
+3390,3390_osm_32687828.jpg,osm_32687828,Irregular plan,0,review,review,,,,,,,1,1,0
+11993,11993_osm_1572222950.jpg,osm_1572222950,Non-residential,1,candidate,candidate,other target wall,2,12.0,plan / assumed,0.7473,0.7331,9,7,0
+2256,2256_osm_1388762126.jpg,osm_1388762126,Random,1,candidate,candidate,other target wall,2,12.0,plan / assumed,0.2879,0.331,7,5,0
+11060,11060_osm_175441985.jpg,osm_175441985,Large residential,1,review,candidate,other target wall,11,12.0,plan / assumed,0.8484,0.7987,5,3,0
+2305,2305_osm_1388766255.jpg,osm_1388766255,Small residential,1,review,review,,,,,,,0,0,14
+5976,5976_osm_127328372.jpg,osm_127328372,Tall candidate,0,candidate,candidate,other target wall,0,37.3,plan / levels,0.2391,0.2526,6,4,0
+849,0849_osm_284497938.jpg,osm_284497938,Irregular plan,0,candidate,candidate,planned,8,10.9,plan / levels,0.3084,0.3205,4,2,0
+778,0778_osm_37997207.jpg,osm_37997207,Non-residential,1,candidate,candidate,other target wall,3,12.0,plan / assumed,0.2587,0.2612,3,1,0
+2162,2162_osm_1388753046.jpg,osm_1388753046,Random,0,candidate,review,,,,,,,3,3,0
+11265,11265_osm_1465497391.jpg,osm_1465497391,Large residential,0,candidate,candidate,planned,1,12.0,plan / assumed,0.7555,0.784,7,5,0
+3186,3186_osm_1112323872.jpg,osm_1112323872,Small residential,0,candidate,candidate,other target wall,1,12.0,plan / assumed,0.2683,0.2731,14,13,0
+7782,7782_osm_121220894.jpg,osm_121220894,Tall candidate,0,candidate,candidate,planned,0,37.3,plan / levels,0.3011,0.2568,1,0,0
+6720,6720_osm_1464176655.jpg,osm_1464176655,Irregular plan,0,review,review,,,,,,,1,0,0
+3611,3611_osm_174510458.jpg,osm_174510458,Non-residential,0,candidate,candidate,planned,5,12.0,plan / assumed,0.6032,0.5993,4,3,0
+5406,5406_osm_670943193.jpg,osm_670943193,Random,0,review,review,,,,,,,1,1,0
+8321,8321_osm_623776410.jpg,osm_623776410,Large residential,0,candidate,review,,,,,,,11,11,0
+2522,2522_osm_1391153465.jpg,osm_1391153465,Small residential,0,review,candidate,other target wall,3,12.0,plan / assumed,0.9721,0.9783,13,11,0
+7784,7784_osm_121220899.jpg,osm_121220899,Tall candidate,1,review,review,,,,,,,1,1,0
+9796,9796_osm_34321726.jpg,osm_34321726,Irregular plan,0,candidate,candidate,other target wall,50,12.0,plan / assumed,0.988,1.0,16,5,0
+4104,4104_osm_1100720026.jpg,osm_1100720026,Non-residential,0,candidate,candidate,planned,6,12.0,plan / assumed,0.217,0.287,2,0,1
+1902,1902_osm_1388732332.jpg,osm_1388732332,Random,0,review,candidate,other target wall,2,12.0,plan / assumed,0.5155,0.6229,12,10,0
+7969,7969_osm_189939120.jpg,osm_189939120,Large residential,1,review,review,,,,,,,7,6,0
+11741,11741_osm_420065172.jpg,osm_420065172,Small residential,0,candidate,review,,,,,,,7,6,0
+6072,6072_osm_136175226.jpg,osm_136175226,Tall candidate,0,review,review,,,,,,,4,2,0
+9921,9921_osm_442932269.jpg,osm_442932269,Irregular plan,0,review,review,,,,,,,4,3,0
+8006,8006_osm_408840915.jpg,osm_408840915,Non-residential,0,candidate,candidate,planned,6,12.0,plan / assumed,0.7067,0.7434,1,0,0
+2948,2948_osm_544366641.jpg,osm_544366641,Random,0,review,review,,,,,,,3,1,0
+5911,5911_osm_45421428.jpg,osm_45421428,Large residential,0,candidate,review,,,,,,,4,3,0
+10841,10841_osm_1388762235.jpg,osm_1388762235,Small residential,1,candidate,candidate,other target wall,0,12.0,plan / assumed,0.5616,0.6363,16,14,0
+5849,5849_osm_38003271.jpg,osm_38003271,Tall candidate,0,review,review,,,,,,,1,0,0
+9787,9787_osm_32812963.jpg,osm_32812963,Irregular plan,1,review,review,,,,,,,0,0,0
+9868,9868_osm_175905543.jpg,osm_175905543,Non-residential,0,candidate,review,,,,,,,1,0,0
+2292,2292_osm_1388766230.jpg,osm_1388766230,Random,0,review,candidate,other target wall,3,12.0,plan / assumed,0.6532,0.7521,9,7,0
+11262,11262_osm_1465497388.jpg,osm_1465497388,Large residential,0,candidate,candidate,other target wall,2,12.0,plan / assumed,0.7916,0.777,8,6,0
+12359,12359_osm_475067962.jpg,osm_475067962,Small residential,0,candidate,review,,,,,,,9,9,0
+6343,6343_osm_38004601.jpg,osm_38004601,Tall candidate,0,candidate,candidate,other target wall,1,37.3,plan / levels,0.7158,0.7578,4,2,0
+8024,8024_osm_409026452.jpg,osm_409026452,Irregular plan,1,review,review,,,,,,,3,1,0
+12161,12161_osm_175890713.jpg,osm_175890713,Non-residential,1,candidate,review,,,,,,,3,3,0
+2517,2517_osm_1391153455.jpg,osm_1391153455,Random,0,review,candidate,other target wall,0,12.0,plan / assumed,0.2701,0.3801,6,5,0
+988,0988_osm_907724158.jpg,osm_907724158,Large residential,0,candidate,candidate,planned,1,27.4,plan / levels,0.6588,0.4137,4,3,0
+8422,8422_osm_696523882.jpg,osm_696523882,Small residential,0,review,review,,,,,,,7,7,0
+5843,5843_osm_38003259.jpg,osm_38003259,Tall candidate,1,review,review,,,,,,,5,4,0
+5357,5357_osm_653240903.jpg,osm_653240903,Irregular plan,0,review,review,,,,,,,1,0,0
+8750,8750_osm_172304766.jpg,osm_172304766,Non-residential,1,candidate,review,,,,,,,7,7,2
+2172,2172_osm_1388753071.jpg,osm_1388753071,Random,0,candidate,review,,,,,,,2,2,0
+5874,5874_osm_38004470.jpg,osm_38004470,Large residential,1,candidate,candidate,planned,2,17.5,plan / levels,0.3822,0.4678,3,2,0
+12390,12390_osm_475068043.jpg,osm_475068043,Small residential,0,candidate,candidate,planned,3,12.0,plan / assumed,0.4213,0.498,17,15,0
+8011,8011_osm_408890305.jpg,osm_408890305,Tall candidate,0,candidate,review,,,,,,,5,5,0
+11565,11565_osm_177404394.jpg,osm_177404394,Irregular plan,0,candidate,candidate,other target wall,5,12.0,plan / assumed,0.5959,0.5723,4,0,0
+8694,8694_osm_37901984.jpg,osm_37901984,Non-residential,0,candidate,candidate,other target wall,4,12.0,plan / assumed,0.5922,0.6005,6,3,0
+2834,2834_osm_411396059.jpg,osm_411396059,Random,0,review,candidate,other target wall,4,12.0,plan / assumed,0.1718,0.587,3,2,0
+6325,6325_osm_1465497393.jpg,osm_1465497393,Large residential,0,candidate,candidate,other target wall,0,12.0,plan / assumed,0.9104,0.9214,8,6,0
+10583,10583_osm_1388739821.jpg,osm_1388739821,Small residential,0,candidate,review,,,,,,,20,20,0
+5833,5833_osm_38003245.jpg,osm_38003245,Tall candidate,1,review,candidate,other target wall,0,37.3,plan / levels,0.454,0.5246,4,2,0
+5670,5670_osm_1316804615.jpg,osm_1316804615,Irregular plan,1,review,candidate,planned,7,12.0,plan / assumed,0.1479,0.8217,4,3,0
+11111,11111_osm_288479841.jpg,osm_288479841,Non-residential,0,candidate,candidate,planned,0,12.0,plan / assumed,0.6408,0.7004,3,1,0
+2754,2754_osm_164435840.jpg,osm_164435840,Random,1,review,review,,,,,,,0,0,0
+5821,5821_osm_38003215.jpg,osm_38003215,Large residential,0,candidate,candidate,other target wall,2,27.4,plan / levels,0.2387,0.2666,3,1,0
+12617,12617_osm_670031246.jpg,osm_670031246,Small residential,1,candidate,candidate,planned,3,12.0,plan / assumed,0.7582,0.7759,15,13,0
+5847,5847_osm_38003266.jpg,osm_38003266,Tall candidate,0,review,review,,,,,,,1,1,0
+1592,1592_osm_1390728618.jpg,osm_1390728618,Irregular plan,0,review,candidate,planned,2,12.0,plan / assumed,0.139,0.4743,3,2,0
+6106,6106_osm_279717410.jpg,osm_279717410,Non-residential,0,candidate,candidate,planned,0,27.4,plan / levels,0.4567,0.6208,2,1,0
+715,0715_osm_1273894395.jpg,osm_1273894395,Random,0,candidate,candidate,planned,1,12.0,plan / assumed,0.2273,0.2675,4,3,0
+9179,9179_osm_547150109.jpg,osm_547150109,Large residential,0,candidate,candidate,other target wall,4,12.0,plan / assumed,0.3317,0.3745,6,1,1
+10533,10533_osm_1388730625.jpg,osm_1388730625,Small residential,0,candidate,review,,,,,,,13,11,0
+9812,9812_osm_44038503.jpg,osm_44038503,Tall candidate,0,candidate,candidate,other target wall,6,37.0,plan / OSM,0.6752,0.6018,6,2,0
+10958,10958_osm_129833320.jpg,osm_129833320,Irregular plan,0,candidate,review,,,,,,,2,0,0
+11878,11878_osm_56695194.jpg,osm_56695194,Non-residential,0,review,candidate,other target wall,2,12.0,plan / assumed,0.5271,0.543,6,0,0
+6966,6966_osm_121220915.jpg,osm_121220915,Random,0,review,candidate,other target wall,3,12.0,plan / assumed,0.2948,0.3844,2,1,0
+4936,4936_osm_163026372.jpg,osm_163026372,Large residential,0,candidate,candidate,other target wall,1,12.0,plan / assumed,0.6868,0.6696,5,3,0
+9367,9367_osm_588804352.jpg,osm_588804352,Small residential,0,candidate,review,,,,,,,8,8,0
+3294,3294_osm_1434167126.jpg,osm_1434167126,Tall candidate,0,candidate,review,,,,,,,2,0,0
+11020,11020_osm_175109041.jpg,osm_175109041,Irregular plan,0,review,review,,,,,,,1,0,0
+7985,7985_osm_358508410.jpg,osm_358508410,Non-residential,0,review,candidate,planned,3,12.0,plan / assumed,0.322,0.4353,3,2,0
+6972,6972_osm_134206349.jpg,osm_134206349,Random,0,candidate,review,,,,,,,1,0,0
+12001,12001_osm_315539860.jpg,osm_315539860,Large residential,0,candidate,candidate,planned,8,12.0,plan / assumed,0.2499,0.3895,3,2,0
+10801,10801_osm_1388760345.jpg,osm_1388760345,Small residential,1,candidate,review,,,,,,,6,6,0
+8168,8168_osm_544656029.jpg,osm_544656029,Tall candidate,0,candidate,candidate,planned,9,34.0,plan / levels,0.7291,0.6814,11,6,0
+12489,12489_osm_475949363.jpg,osm_475949363,Irregular plan,0,review,candidate,other target wall,2,12.0,plan / assumed,0.4336,0.4595,2,0,0
+7959,7959_osm_177053093.jpg,osm_177053093,Non-residential,0,candidate,candidate,other target wall,13,7.6,plan / levels,0.9304,0.9402,7,4,0
+5256,5256_osm_445236852.jpg,osm_445236852,Random,0,review,review,,,,,,,5,4,0
+2863,2863_osm_424928706.jpg,osm_424928706,Large residential,0,candidate,review,,,,,,,5,4,0
+10789,10789_osm_1388758787.jpg,osm_1388758787,Small residential,1,review,candidate,other target wall,3,12.0,plan / assumed,0.2706,0.3275,10,9,0
+6229,6229_osm_958603644.jpg,osm_958603644,Tall candidate,1,candidate,review,,,,,,,2,2,0
+6129,6129_osm_476196730.jpg,osm_476196730,Irregular plan,1,candidate,candidate,planned,11,12.0,plan / assumed,0.2604,0.2667,5,0,0
+8391,8391_osm_682520927.jpg,osm_682520927,Non-residential,0,candidate,review,,,,,,,2,1,0
+2175,2175_osm_1388753079.jpg,osm_1388753079,Random,0,candidate,review,,,,,,,5,4,0
+5936,5936_osm_76449655.jpg,osm_76449655,Large residential,0,review,candidate,other target wall,3,27.4,plan / levels,0.1263,0.2979,6,4,0
+12632,12632_osm_670083505.jpg,osm_670083505,Small residential,0,candidate,candidate,planned,3,12.0,plan / assumed,0.6761,0.7048,13,11,0
+8169,8169_osm_544656031.jpg,osm_544656031,Tall candidate,1,candidate,candidate,other target wall,2,34.0,plan / levels,0.7982,0.6747,12,10,0
+10900,10900_osm_1559869021.jpg,osm_1559869021,Irregular plan,0,review,review,,,,,,,1,0,0
+6769,6769_osm_315578780.jpg,osm_315578780,Non-residential,0,candidate,review,,,,,,,1,0,0
+3278,3278_osm_1326101715.jpg,osm_1326101715,Random,0,review,candidate,other target wall,1,12.0,plan / assumed,0.4939,0.5315,4,1,0
+6301,6301_osm_1311119557.jpg,osm_1311119557,Large residential,0,candidate,candidate,planned,1,12.0,plan / assumed,0.9182,0.9272,5,3,0
+10837,10837_osm_1388762223.jpg,osm_1388762223,Small residential,0,candidate,review,,,,,,,16,16,0
+7961,7961_osm_177053094.jpg,osm_177053094,Tall candidate,0,review,review,,,,,,,12,11,0
+9844,9844_osm_175884916.jpg,osm_175884916,Irregular plan,0,candidate,candidate,other target wall,5,14.2,plan / levels,0.2032,0.275,2,0,0
+4789,4789_osm_28212854.jpg,osm_28212854,Non-residential,0,candidate,candidate,other target wall,2,12.0,plan / assumed,0.7623,0.7617,4,2,0
+874,0874_osm_374748420.jpg,osm_374748420,Random,0,candidate,candidate,planned,2,12.0,plan / assumed,0.6377,0.6425,3,2,0
+6317,6317_osm_1465497389.jpg,osm_1465497389,Large residential,0,candidate,candidate,planned,1,12.0,plan / assumed,0.6983,0.6156,8,6,0
+10668,10668_osm_1388754035.jpg,osm_1388754035,Small residential,0,candidate,candidate,other target wall,3,12.0,plan / assumed,0.5285,0.5986,14,12,0
+3326,3326_osm_1570199292.jpg,osm_1570199292,Tall candidate,1,review,candidate,other target wall,2,34.0,plan / levels,0.3394,0.3691,2,0,0
+11288,11288_osm_129835239.jpg,osm_129835239,Irregular plan,1,review,review,,,,,,,0,0,0
+4042,4042_osm_922176253.jpg,osm_922176253,Non-residential,0,candidate,candidate,planned,5,12.0,plan / assumed,0.3114,0.4043,1,0,3
+10853,10853_osm_1390111028.jpg,osm_1390111028,Random,0,review,candidate,other target wall,5,12.0,plan / assumed,0.9852,1.0,16,12,0
+12214,12214_osm_315249815.jpg,osm_315249815,Large residential,0,candidate,candidate,planned,5,17.5,plan / levels,0.7799,0.7991,3,2,0
+10268,10268_osm_670517371.jpg,osm_670517371,Small residential,0,candidate,candidate,other target wall,2,12.0,plan / assumed,0.5039,0.6601,8,6,0
+2722,2722_osm_32674453.jpg,osm_32674453,Tall candidate,0,review,review,,,,,,,2,0,0
+4690,4690_osm_1568402227.jpg,osm_1568402227,Irregular plan,0,candidate,review,,,,,,,4,3,0
+2718,2718_osm_32490361.jpg,osm_32490361,Non-residential,1,candidate,review,,,,,,,5,5,0
+344,0344_osm_933609529.jpg,osm_933609529,Random,0,candidate,review,,,,,,,9,9,0
+8074,8074_osm_412445900.jpg,osm_412445900,Large residential,0,candidate,review,,,,,,,2,1,0
+6784,6784_osm_671288678.jpg,osm_671288678,Small residential,0,candidate,review,,,,,,,4,2,0
+929,0929_osm_660917824.jpg,osm_660917824,Random,1,review,review,,,,,,,0,0,0
+5878,5878_osm_38004472.jpg,osm_38004472,Large residential,0,candidate,review,,,,,,,2,1,0
+10840,10840_osm_1388762228.jpg,osm_1388762228,Small residential,0,candidate,review,,,,,,,6,6,0
+3932,3932_osm_715560737.jpg,osm_715560737,Random,1,candidate,review,,,,,,,5,5,0
+12693,12693_osm_1356783530.jpg,osm_1356783530,Large residential,0,review,review,,,,,,,2,1,0
+10527,10527_osm_1388730616.jpg,osm_1388730616,Small residential,1,candidate,review,,,,,,,7,7,0
+8284,8284_osm_582522292.jpg,osm_582522292,Random,1,candidate,review,,,,,,,11,10,0
+7737,7737_osm_32888348.jpg,osm_32888348,Large residential,0,review,candidate,other target wall,5,12.0,plan / assumed,0.3274,0.4165,3,0,0
+10788,10788_osm_1388758786.jpg,osm_1388758786,Small residential,1,review,review,,,,,,,10,8,0
+7810,7810_osm_122993244.jpg,osm_122993244,Random,0,review,review,,,,,,,5,3,1
+3768,3768_osm_409230479.jpg,osm_409230479,Large residential,0,candidate,candidate,planned,29,12.0,plan / assumed,0.9828,0.9937,5,1,0
+10287,10287_osm_713794894.jpg,osm_713794894,Small residential,1,candidate,candidate,planned,1,12.0,plan / assumed,0.989,1.0,16,14,0
+7352,7352_osm_555476486.jpg,osm_555476486,Random,0,review,review,,,,,,,8,7,0
+8892,8892_osm_233731909.jpg,osm_233731909,Large residential,0,review,candidate,planned,4,20.8,plan / levels,0.3869,0.7796,2,1,0
+12356,12356_osm_475067946.jpg,osm_475067946,Small residential,0,review,candidate,other target wall,0,12.0,plan / assumed,0.2015,0.312,4,3,0
+12727,12727_osm_1513185812.jpg,osm_1513185812,Random,0,candidate,candidate,planned,1,12.0,plan / assumed,0.7535,0.6633,4,3,0
+5876,5876_osm_38004471.jpg,osm_38004471,Large residential,0,candidate,review,,,,,,,3,3,0
+8675,8675_osm_1573514821.jpg,osm_1573514821,Small residential,0,candidate,review,,,,,,,9,8,0
+1243,1243_osm_1388742339.jpg,osm_1388742339,Random,0,candidate,review,,,,,,,4,4,0
+5815,5815_osm_38003209.jpg,osm_38003209,Large residential,1,candidate,review,,,,,,,3,3,0
+12629,12629_osm_670055629.jpg,osm_670055629,Small residential,0,candidate,review,,,,,,,13,13,0
+12018,12018_osm_474265453.jpg,osm_474265453,Random,0,review,candidate,planned,1,12.0,plan / assumed,0.3704,0.3998,1,0,0
+786,0786_osm_120636364.jpg,osm_120636364,Large residential,0,candidate,candidate,planned,0,27.4,plan / levels,0.5859,0.8478,1,0,0
+10771,10771_osm_1388758744.jpg,osm_1388758744,Small residential,0,candidate,review,,,,,,,6,6,0
+11896,11896_osm_386866272.jpg,osm_386866272,Random,0,candidate,review,,,,,,,3,0,0
+5841,5841_osm_38003256.jpg,osm_38003256,Large residential,0,candidate,review,,,,,,,7,6,0
+6884,6884_osm_1204913551.jpg,osm_1204913551,Small residential,0,review,candidate,other target wall,2,12.0,plan / assumed,0.2451,0.2927,6,5,2
+10365,10365_osm_1204914517.jpg,osm_1204914517,Random,0,candidate,candidate,other target wall,3,12.0,plan / assumed,0.5507,0.7083,5,3,0
+6305,6305_osm_1316985097.jpg,osm_1316985097,Large residential,1,candidate,candidate,other target wall,4,12.0,plan / assumed,0.8411,0.8429,3,1,0
+10535,10535_osm_1388730627.jpg,osm_1388730627,Small residential,0,candidate,candidate,planned,0,12.0,plan / assumed,0.1023,0.8702,21,19,0
+5050,5050_osm_284663583.jpg,osm_284663583,Random,0,candidate,review,,,,,,,4,3,0
+12188,12188_osm_175896987.jpg,osm_175896987,Large residential,0,candidate,candidate,planned,0,12.0,plan / assumed,0.2608,0.5279,1,0,0
+2655,2655_osm_543275577.jpg,osm_543275577,Small residential,0,review,review,,,,,,,4,2,0
+2386,2386_osm_1390719110.jpg,osm_1390719110,Random,0,review,review,,,,,,,1,0,0
+8269,8269_osm_580969921.jpg,osm_580969921,Large residential,0,candidate,candidate,other target wall,2,12.0,plan / assumed,0.765,0.7483,7,5,0
+10529,10529_osm_1388730618.jpg,osm_1388730618,Small residential,0,candidate,review,,,,,,,11,11,0
+11799,11799_osm_704267970.jpg,osm_704267970,Random,0,review,review,,,,,,,1,0,0
+6071,6071_osm_136174339.jpg,osm_136174339,Large residential,1,review,review,,,,,,,1,1,0
+10267,10267_osm_670500858.jpg,osm_670500858,Small residential,0,candidate,review,,,,,,,6,4,0
+8657,8657_osm_1504430875.jpg,osm_1504430875,Random,0,review,review,,,,,,,2,2,0
+8160,8160_osm_543521883.jpg,osm_543521883,Large residential,0,candidate,candidate,planned,3,37.3,plan / levels,0.527,0.8326,2,1,0
+8622,8622_osm_1327309188.jpg,osm_1327309188,Small residential,0,candidate,candidate,planned,0,4.3,plan / levels,0.6002,1.0,9,8,0
+4923,4923_osm_163023492.jpg,osm_163023492,Random,0,review,candidate,other target wall,3,12.0,plan / assumed,0.2846,0.274,2,1,0
+6057,6057_osm_136172523.jpg,osm_136172523,Large residential,0,review,review,,,,,,,3,2,0
+10537,10537_osm_1388730629.jpg,osm_1388730629,Small residential,1,candidate,review,,,,,,,3,3,0
+6259,6259_osm_1204911477.jpg,osm_1204911477,Random,0,review,review,,,,,,,1,0,0
+5984,5984_osm_127328381.jpg,osm_127328381,Large residential,0,candidate,review,,,,,,,1,1,0
+9363,9363_osm_588783267.jpg,osm_588783267,Small residential,0,candidate,candidate,planned,1,12.0,plan / assumed,0.4866,0.4465,7,6,0
+6730,6730_osm_1464176692.jpg,osm_1464176692,Random,0,candidate,candidate,other target wall,1,12.0,plan / assumed,0.9483,0.9478,6,4,1
+5861,5861_osm_38003581.jpg,osm_38003581,Large residential,1,candidate,review,,,,,,,5,4,0
+10269,10269_osm_670517375.jpg,osm_670517375,Small residential,1,candidate,candidate,other target wall,1,12.0,plan / assumed,0.2178,1.0,13,11,0
+12760,12760_osm_129835245.jpg,osm_129835245,Random,0,candidate,review,,,,,,,3,2,0
+9149,9149_osm_544140171.jpg,osm_544140171,Large residential,0,review,review,,,,,,,1,0,0
+10600,10600_osm_1388739861.jpg,osm_1388739861,Small residential,0,candidate,review,,,,,,,5,5,0
+2809,2809_osm_410925007.jpg,osm_410925007,Random,0,candidate,candidate,planned,0,12.0,plan / assumed,0.4744,0.4472,5,4,0
+3096,3096_osm_842205217.jpg,osm_842205217,Large residential,0,candidate,candidate,planned,1,27.4,plan / levels,0.3942,0.585,2,1,0
+10594,10594_osm_1388739853.jpg,osm_1388739853,Small residential,0,candidate,candidate,other target wall,2,12.0,plan / assumed,0.6153,0.6407,13,11,0
+3232,3232_osm_1195631530.jpg,osm_1195631530,Random,0,candidate,review,,,,,,,8,6,0
+10443,10443_osm_1224736209.jpg,osm_1224736209,Large residential,0,candidate,candidate,other target wall,3,12.0,plan / assumed,0.8825,0.9058,6,4,0
+1869,1869_osm_1388728141.jpg,osm_1388728141,Small residential,0,review,review,,,,,,,4,3,0
+435,0435_osm_981304492.jpg,osm_981304492,Random,0,review,review,,,,,,,1,0,0
+5855,5855_osm_38003578.jpg,osm_38003578,Large residential,0,candidate,candidate,planned,0,12.0,plan / assumed,0.3589,0.569,3,2,0
+3182,3182_osm_1112323869.jpg,osm_1112323869,Small residential,0,review,candidate,other target wall,3,12.0,plan / assumed,0.4048,0.4932,4,3,0
+3521,3521_osm_121512595.jpg,osm_121512595,Random,0,candidate,candidate,planned,3,12.0,plan / assumed,0.6222,0.6856,10,9,0
+5914,5914_osm_45421432.jpg,osm_45421432,Large residential,0,review,review,,,,,,,2,0,0
+10579,10579_osm_1388739815.jpg,osm_1388739815,Small residential,1,candidate,review,,,,,,,8,8,0
+12472,12472_osm_475947253.jpg,osm_475947253,Random,0,candidate,candidate,planned,3,12.0,plan / assumed,0.2134,0.2816,6,5,0
+4847,4847_osm_38001269.jpg,osm_38001269,Large residential,0,candidate,review,,,,,,,4,2,0
+10866,10866_osm_1390744632.jpg,osm_1390744632,Small residential,0,candidate,candidate,planned,2,12.0,plan / assumed,0.8937,0.9393,10,8,0
+8021,8021_osm_409026451.jpg,osm_409026451,Random,0,candidate,candidate,planned,5,12.0,plan / assumed,0.4812,0.6963,9,8,0
+6064,6064_osm_136174325.jpg,osm_136174325,Large residential,0,review,review,,,,,,,1,0,0
+1855,1855_osm_1388727321.jpg,osm_1388727321,Small residential,1,candidate,candidate,planned,2,12.0,plan / assumed,0.9772,0.9636,18,16,0
+5053,5053_osm_284663588.jpg,osm_284663588,Random,1,review,review,,,,,,,11,10,0
+5967,5967_osm_127328365.jpg,osm_127328365,Random,0,review,review,,,,,,,2,1,0
+6427,6427_osm_284497959.jpg,osm_284497959,Random,0,review,review,,,,,,,4,4,0
+6929,6929_osm_32899953.jpg,osm_32899953,Random,0,review,review,,,,,,,1,0,0
+7630,7630_osm_1326102099.jpg,osm_1326102099,Random,0,candidate,candidate,planned,2,12.0,plan / assumed,0.5031,0.4999,2,1,0
+617,0617_osm_1220073649.jpg,osm_1220073649,Random,0,candidate,candidate,planned,3,12.0,plan / assumed,0.0979,0.9631,14,12,0
+8037,8037_osm_410772436.jpg,osm_410772436,Random,0,review,candidate,other target wall,2,7.6,plan / levels,0.5902,0.6373,4,3,0
+11034,11034_osm_175199075.jpg,osm_175199075,Random,0,review,review,,,,,,,1,0,0
+2831,2831_osm_411396055.jpg,osm_411396055,Random,0,candidate,review,,,,,,,3,2,0
+6960,6960_osm_121220907.jpg,osm_121220907,Random,0,candidate,candidate,planned,3,12.0,plan / assumed,0.3955,0.449,2,1,0
+12655,12655_osm_670338674.jpg,osm_670338674,Random,0,candidate,candidate,planned,2,12.0,plan / assumed,0.6862,0.5904,7,5,0
+6895,6895_osm_1204913572.jpg,osm_1204913572,Random,0,review,candidate,planned,3,12.0,plan / assumed,0.5408,0.985,1,0,0
+12830,12830_osm_476225596.jpg,osm_476225596,Random,0,candidate,candidate,other target wall,1,12.0,plan / assumed,0.4346,0.4562,6,4,0
+7421,7421_osm_920239140.jpg,osm_920239140,Random,0,review,candidate,planned,0,12.0,plan / assumed,0.3357,0.7554,1,0,0
+9751,9751_osm_1388765684.jpg,osm_1388765684,Random,0,candidate,review,,,,,,,18,17,0
+7472,7472_osm_1154357855.jpg,osm_1154357855,Random,0,review,review,,,,,,,5,4,0
+10844,10844_osm_1390111016.jpg,osm_1390111016,Random,1,review,review,,,,,,,0,0,0
+1583,1583_osm_1390236467.jpg,osm_1390236467,Random,0,candidate,candidate,other target wall,2,12.0,plan / assumed,0.6042,0.5906,10,8,0
+7121,7121_osm_409278487.jpg,osm_409278487,Random,0,candidate,review,,,,,,,1,1,0
+4415,4415_osm_1231158367.jpg,osm_1231158367,Random,0,candidate,review,,,,,,,3,2,0
+5022,5022_osm_284497927.jpg,osm_284497927,Random,0,candidate,candidate,planned,3,12.0,plan / assumed,0.6028,0.6734,7,4,0
+7830,7830_osm_122996719.jpg,osm_122996719,Random,0,review,review,,,,,,,1,1,0
+4411,4411_osm_1224736221.jpg,osm_1224736221,Random,0,review,review,,,,,,,8,7,4
+12514,12514_osm_475951043.jpg,osm_475951043,Random,0,review,review,,,,,,,5,4,0
+5105,5105_osm_284928823.jpg,osm_284928823,Random,0,candidate,candidate,planned,1,12.0,plan / assumed,0.3171,0.3742,2,1,0
+5362,5362_osm_669008857.jpg,osm_669008857,Random,0,candidate,candidate,planned,1,12.0,plan / assumed,0.4516,0.4926,2,1,0
+10968,10968_osm_130081233.jpg,osm_130081233,Random,1,candidate,candidate,other target wall,3,12.0,plan / assumed,0.2686,0.269,8,1,0
+10606,10606_osm_1388739872.jpg,osm_1388739872,Random,0,candidate,candidate,planned,2,12.0,plan / assumed,0.3105,0.5378,5,4,0
+10151,10151_osm_476365145.jpg,osm_476365145,Random,0,candidate,candidate,planned,1,12.0,plan / assumed,0.9803,0.9931,10,8,0
+300,0300_osm_471084821.jpg,osm_471084821,Random,0,review,review,,,,,,,1,0,0
+7957,7957_osm_177053092.jpg,osm_177053092,Random,0,candidate,candidate,other target wall,1,34.0,plan / levels,0.9363,0.9091,10,7,0
+3362,3362_osm_32660604.jpg,osm_32660604,Random,0,review,review,,,,,,,2,2,0
+629,0629_osm_1220073676.jpg,osm_1220073676,Random,0,candidate,review,,,,,,,8,8,0
+594,0594_osm_1213926693.jpg,osm_1213926693,Random,0,review,candidate,other target wall,2,12.0,plan / assumed,0.3413,0.5214,11,9,2
+5710,5710_osm_1496318360.jpg,osm_1496318360,Random,0,candidate,candidate,other target wall,1,12.0,plan / assumed,0.6247,0.6118,5,3,0
+1983,1983_osm_1388739484.jpg,osm_1388739484,Random,0,candidate,candidate,planned,0,12.0,plan / assumed,0.6677,0.7034,20,18,0
+10047,10047_osm_474826300.jpg,osm_474826300,Random,0,candidate,candidate,planned,0,12.0,plan / assumed,0.992,1.0,9,8,0
+7983,7983_osm_344078717.jpg,osm_344078717,Random,1,candidate,candidate,planned,3,27.0,plan / OSM,0.7901,0.8172,3,2,0
+12106,12106_osm_670812519.jpg,osm_670812519,Random,0,review,candidate,planned,5,12.0,plan / assumed,0.5284,0.9312,1,0,0
+9852,9852_osm_175888061.jpg,osm_175888061,Random,0,review,review,,,,,,,1,0,0
+4180,4180_osm_1213924804.jpg,osm_1213924804,Random,0,candidate,candidate,other target wall,6,12.0,plan / assumed,0.5747,0.6428,4,1,0
+3076,3076_osm_687056088.jpg,osm_687056088,Random,0,candidate,candidate,planned,1,12.0,plan / assumed,0.3361,0.9297,6,4,0
+6382,6382_osm_224738509.jpg,osm_224738509,Random,1,review,review,,,,,,,1,1,0
+6192,6192_osm_660789864.jpg,osm_660789864,Random,0,candidate,candidate,planned,1,12.0,plan / assumed,0.8112,0.7176,3,2,0
+11934,11934_osm_431760400.jpg,osm_431760400,Random,0,candidate,candidate,planned,3,12.0,plan / assumed,0.4311,0.4229,1,0,0
+6838,6838_osm_1204912762.jpg,osm_1204912762,Random,0,candidate,candidate,other target wall,6,12.0,plan / assumed,0.6094,0.6211,11,7,0
+3228,3228_osm_1113746983.jpg,osm_1113746983,Random,0,review,candidate,other target wall,0,12.0,plan / assumed,0.7056,0.693,11,10,0
+2375,2375_osm_1390236483.jpg,osm_1390236483,Random,0,review,review,,,,,,,6,6,0
+187,0187_osm_251701682.jpg,osm_251701682,Random,1,candidate,candidate,planned,1,12.0,plan / assumed,0.6,0.5708,18,16,0
+689,0689_osm_1224736261.jpg,osm_1224736261,Random,0,candidate,review,,,,,,,7,7,0
+5374,5374_osm_669417578.jpg,osm_669417578,Random,0,candidate,candidate,planned,3,12.0,plan / assumed,0.3586,0.3639,8,7,0
+3523,3523_osm_121512599.jpg,osm_121512599,Random,0,review,candidate,planned,4,12.0,plan / assumed,0.5833,0.829,7,6,0
+5479,5479_osm_976055840.jpg,osm_976055840,Random,0,review,review,,,,,,,1,0,0
+6496,6496_osm_1204912619.jpg,osm_1204912619,Random,0,candidate,review,,,,,,,3,2,0
+6079,6079_osm_136175232.jpg,osm_136175232,Random,0,review,review,,,,,,,3,1,0
+368,0368_osm_942675583.jpg,osm_942675583,Random,0,candidate,review,,,,,,,8,7,0
+12590,12590_osm_477551692.jpg,osm_477551692,Random,0,candidate,candidate,planned,4,12.0,plan / assumed,0.5316,0.9944,1,0,0
+12527,12527_osm_475951053.jpg,osm_475951053,Random,0,candidate,review,,,,,,,2,1,0
+11837,11837_osm_753409102.jpg,osm_753409102,Random,0,candidate,candidate,planned,1,12.0,plan / assumed,0.4011,0.4532,10,8,0
+9218,9218_osm_548021548.jpg,osm_548021548,Random,0,candidate,candidate,planned,2,12.0,plan / assumed,0.5656,0.6131,3,2,0
+2485,2485_osm_1390780860.jpg,osm_1390780860,Random,0,candidate,review,,,,,,,5,5,1
+12661,12661_osm_670515368.jpg,osm_670515368,Random,0,candidate,candidate,planned,2,12.0,plan / assumed,0.2673,0.295,1,0,0
+1409,1409_osm_1388760405.jpg,osm_1388760405,Random,1,candidate,candidate,other target wall,2,12.0,plan / assumed,0.5802,0.5999,14,12,0
+2954,2954_osm_544366657.jpg,osm_544366657,Random,0,review,review,,,,,,,2,2,0
+6110,6110_osm_284468247.jpg,osm_284468247,Random,0,review,review,,,,,,,4,2,0
+8835,8835_osm_176330620.jpg,osm_176330620,Random,0,candidate,candidate,planned,0,12.0,plan / assumed,0.6956,0.6848,2,0,2
+7592,7592_osm_1315290040.jpg,osm_1315290040,Random,0,review,review,,,,,,,4,4,0
+8599,8599_osm_1319318731.jpg,osm_1319318731,Random,0,candidate,candidate,planned,8,12.0,plan / assumed,0.2116,0.2756,2,0,0
+7587,7587_osm_1314141920.jpg,osm_1314141920,Random,1,candidate,candidate,planned,5,12.0,plan / assumed,0.3718,0.4096,5,4,0
+6185,6185_osm_492441632.jpg,osm_492441632,Random,0,review,review,,,,,,,3,3,0
+7400,7400_osm_671593258.jpg,osm_671593258,Random,0,candidate,review,,,,,,,1,0,0
+7566,7566_osm_1310828853.jpg,osm_1310828853,Random,0,candidate,review,,,,,,,4,4,0
+11847,11847_osm_753409334.jpg,osm_753409334,Random,0,candidate,candidate,planned,0,12.0,plan / assumed,0.4325,0.4639,4,3,0
+4827,4827_osm_35867880.jpg,osm_35867880,Random,0,candidate,candidate,planned,5,12.0,plan / assumed,0.1485,0.2612,4,1,0
+10372,10372_osm_1204914529.jpg,osm_1204914529,Random,0,candidate,review,,,,,,,3,3,0
+8828,8828_osm_176158368.jpg,osm_176158368,Random,0,review,candidate,other target wall,5,12.0,plan / assumed,0.9079,0.8706,8,4,0
+2986,2986_osm_546886237.jpg,osm_546886237,Random,0,candidate,candidate,planned,0,12.0,plan / assumed,0.4652,0.4577,3,2,0
+9548,9548_osm_1213922463.jpg,osm_1213922463,Random,0,candidate,review,,,,,,,5,5,0
+11216,11216_osm_1086936063.jpg,osm_1086936063,Random,0,candidate,candidate,planned,0,12.0,plan / assumed,0.904,0.8997,3,2,0
+1146,1146_osm_1388728243.jpg,osm_1388728243,Random,0,review,review,,,,,,,4,3,0
+6855,6855_osm_1204913118.jpg,osm_1204913118,Random,0,review,review,,,,,,,3,2,0
+5432,5432_osm_844391809.jpg,osm_844391809,Random,0,candidate,candidate,planned,3,12.0,plan / assumed,0.4371,0.4399,6,4,2
+8412,8412_osm_696507610.jpg,osm_696507610,Random,0,candidate,candidate,planned,3,7.6,plan / levels,0.2946,0.263,11,8,0
+2510,2510_osm_1391046966.jpg,osm_1391046966,Random,0,candidate,review,,,,,,,11,9,0
+11890,11890_osm_361226163.jpg,osm_361226163,Random,0,candidate,review,,,,,,,10,8,0
+6114,6114_osm_284663613.jpg,osm_284663613,Random,0,review,candidate,other target wall,1,20.8,plan / levels,0.2225,0.3918,2,1,0
+6012,6012_osm_127517711.jpg,osm_127517711,Random,0,candidate,candidate,other target wall,3,12.0,plan / assumed,0.2338,0.463,7,5,0
+8290,8290_osm_582522299.jpg,osm_582522299,Random,1,review,review,,,,,,,6,6,0
+10055,10055_osm_474868820.jpg,osm_474868820,Random,1,review,review,,,,,,,0,0,0
+9927,9927_osm_442932277.jpg,osm_442932277,Random,0,candidate,candidate,planned,0,12.0,plan / assumed,0.6661,0.657,4,3,0
+275,0275_osm_444190665.jpg,osm_444190665,Random,0,candidate,candidate,planned,1,12.0,plan / assumed,0.4224,0.4976,4,3,1
+8233,8233_osm_575701964.jpg,osm_575701964,Random,0,candidate,candidate,planned,2,14.2,plan / levels,0.2261,0.3231,5,4,0
+9278,9278_osm_579895864.jpg,osm_579895864,Random,0,candidate,candidate,planned,3,12.0,plan / assumed,0.9067,0.8912,10,8,0
+11861,11861_osm_1079092732.jpg,osm_1079092732,Random,0,candidate,candidate,planned,1,12.0,plan / assumed,0.4552,0.4631,3,2,0
+10970,10970_osm_130081238.jpg,osm_130081238,Random,1,review,review,,,,,,,0,0,0
+10432,10432_osm_1204915413.jpg,osm_1204915413,Random,0,candidate,candidate,planned,0,12.0,plan / assumed,0.5819,0.5966,8,6,0
+7083,7083_osm_409278357.jpg,osm_409278357,Random,0,review,review,,,,,,,4,4,0
+12208,12208_osm_315099259.jpg,osm_315099259,Random,1,candidate,candidate,other target wall,3,12.0,plan / assumed,0.1334,0.6228,3,0,0
+9291,9291_osm_582319138.jpg,osm_582319138,Random,1,candidate,candidate,planned,5,12.0,plan / assumed,0.3513,0.5113,4,3,0
+9925,9925_osm_442932274.jpg,osm_442932274,Random,0,candidate,review,,,,,,,3,3,0
+423,0423_osm_981304469.jpg,osm_981304469,Random,0,review,review,,,,,,,4,3,0
+11039,11039_osm_175199090.jpg,osm_175199090,Random,0,candidate,candidate,other target wall,9,12.0,plan / assumed,0.1399,0.3354,6,4,0
+8926,8926_osm_248508279.jpg,osm_248508279,Random,0,candidate,candidate,other target wall,3,12.0,plan / assumed,0.2687,0.3151,4,2,0
+1838,1838_osm_1388725255.jpg,osm_1388725255,Random,0,candidate,review,,,,,,,3,3,0
+1665,1665_osm_1391046895.jpg,osm_1391046895,Random,0,candidate,review,,,,,,,4,4,0
+12281,12281_osm_467467299.jpg,osm_467467299,Random,0,review,review,,,,,,,1,0,0
+12405,12405_osm_475068075.jpg,osm_475068075,Random,0,candidate,review,,,,,,,7,7,0
+2169,2169_osm_1388753067.jpg,osm_1388753067,Random,0,review,review,,,,,,,8,6,0
+8876,8876_osm_223409736.jpg,osm_223409736,Random,0,candidate,candidate,planned,1,12.0,plan / assumed,0.7982,0.7236,13,11,0
+3027,3027_osm_571603153.jpg,osm_571603153,Random,0,candidate,candidate,planned,0,7.6,plan / levels,0.6699,0.6188,6,5,0
+73,0073_osm_391805345.jpg,osm_391805345,Random,0,candidate,review,,,,,,,4,3,0
+7414,7414_osm_917490362.jpg,osm_917490362,Random,0,candidate,candidate,other target wall,3,12.0,plan / assumed,0.4904,0.4332,9,7,0
+11999,11999_osm_315249817.jpg,osm_315249817,Random,0,review,review,,,,,,,3,2,0
+1864,1864_osm_1388727895.jpg,osm_1388727895,Random,0,review,review,,,,,,,7,7,0
+5312,5312_osm_475231144.jpg,osm_475231144,Random,0,candidate,review,,,,,,,4,4,0
+5987,5987_osm_127328386.jpg,osm_127328386,Random,0,review,review,,,,,,,4,1,0
+12512,12512_osm_475950428.jpg,osm_475950428,Random,0,candidate,candidate,planned,2,12.0,plan / assumed,0.6203,0.6397,8,7,0
+11566,11566_osm_228746727.jpg,osm_228746727,Random,0,candidate,candidate,planned,2,12.0,plan / assumed,0.5696,0.5964,4,3,0
+3006,3006_osm_548000315.jpg,osm_548000315,Random,0,candidate,review,,,,,,,1,1,0
+9766,9766_osm_1474491673.jpg,osm_1474491673,Random,0,review,candidate,planned,0,12.0,plan / assumed,0.5569,0.8907,7,6,0
+5869,5869_osm_38004409.jpg,osm_38004409,Random,0,candidate,candidate,planned,9,27.4,plan / levels,0.1398,0.2829,1,0,0
+4064,4064_osm_1009679489.jpg,osm_1009679489,Random,0,candidate,candidate,other target wall,1,30.7,plan / levels,0.2347,0.8731,4,3,0
+10784,10784_osm_1388758771.jpg,osm_1388758771,Random,0,review,review,,,,,,,9,7,0
+2728,2728_osm_32888441.jpg,osm_32888441,Random,0,candidate,candidate,planned,0,12.0,plan / assumed,0.9345,0.9274,6,4,0
+9435,9435_osm_654331681.jpg,osm_654331681,Random,0,candidate,review,,,,,,,4,4,0

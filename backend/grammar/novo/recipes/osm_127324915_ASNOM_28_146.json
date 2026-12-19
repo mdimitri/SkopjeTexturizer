@@ -1,0 +1,141 @@
+{
+  "id": "nl_asnom_court",
+  "number": 10005,
+  "title": "ASNOM 28/146",
+  "osm": "127324915",
+  "era": "late_socialist",
+  "size": [
+    42,
+    22
+  ],
+  "levels": [
+    6,
+    6
+  ],
+  "storey": 3.277,
+  "outline": [
+    [
+      0.166667,
+      0.221021
+    ],
+    [
+      0.166667,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      0.166667,
+      -0.5
+    ],
+    [
+      0.166667,
+      -0.444204
+    ],
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      -0.166667,
+      0.5
+    ],
+    [
+      -0.166667,
+      0.221021
+    ]
+  ],
+  "colors": {
+    "wall": [
+      230,
+      223,
+      206
+    ],
+    "accent": [
+      191,
+      169,
+      137
+    ],
+    "wall2": [
+      191,
+      169,
+      137
+    ],
+    "parapet": [
+      200,
+      192,
+      174
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      76,
+      84,
+      97
+    ],
+    "rail": [
+      96,
+      89,
+      81
+    ],
+    "roof": [
+      172,
+      168,
+      153
+    ],
+    "tile": [
+      172,
+      168,
+      153
+    ],
+    "metal": [
+      172,
+      168,
+      153
+    ]
+  },
+  "front": {
+    "pattern": "(window.twin planter_terrace_strip)*",
+    "observed": [
+      52,
+      67
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.twin planter_terrace_strip)*",
+    "observed": [
+      52,
+      67
+    ]
+  },
+  "side": {
+    "pattern": "(window.single)*",
+    "observed": [
+      20,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(window.single)*",
+    "observed": [
+      20,
+      0
+    ]
+  },
+  "roof": "hip",
+  "class": "long_slab_block"
+}

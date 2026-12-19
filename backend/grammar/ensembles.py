@@ -158,14 +158,20 @@ SECTIONS = {
 }
 
 
-def ensembles(base):
+def ensembles(base, selection=None):
     result = {}
     ids = {v["number"]: k for k, v in base.items()}
     for i, (axis, (plan, w, d, h, ref)) in enumerate(PLANS.items()):
+        if selection and axis != selection[0]:
+            continue
         for j, (bay, bays) in enumerate(BAYS.items()):
+            if selection and bay != selection[1]:
+                continue
             for k, (section, (roof, ground, core, finish)) in enumerate(
                 SECTIONS.items()
             ):
+                if selection and section != selection[2]:
+                    continue
                 housing = k == 0
                 # Early modernist cores use channel glazing within masonry piers.
                 if core == "curtain_wall_strip" and ref in (30, 31, 19, 23):
@@ -181,7 +187,7 @@ def ensembles(base):
                 ][j % 3]
                 floors = max(3, h + (j % 5) - 2 + (k % 4))
                 result[name] = {
-                    "number": 317 + len(result),
+                    "number": 317 + (i * len(BAYS) + j) * len(SECTIONS) + k,
                     "title": name.replace("_", " ").title(),
                     "group": "post_earthquake_and_late_socialist_housing"
                     if housing

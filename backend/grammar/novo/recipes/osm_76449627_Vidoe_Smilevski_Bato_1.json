@@ -1,0 +1,117 @@
+{
+  "id": "nl_brick_point",
+  "number": 10013,
+  "title": "Bato 1",
+  "osm": "76449627",
+  "era": "late_socialist",
+  "size": [
+    27,
+    20
+  ],
+  "levels": [
+    9,
+    9
+  ],
+  "storey": 3.208,
+  "outline": [
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      -0.434915
+    ]
+  ],
+  "colors": {
+    "wall": [
+      172,
+      87,
+      64
+    ],
+    "accent": [
+      172,
+      87,
+      64
+    ],
+    "wall2": [
+      172,
+      87,
+      64
+    ],
+    "parapet": [
+      200,
+      192,
+      174
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      98,
+      109,
+      117
+    ],
+    "rail": [
+      96,
+      89,
+      81
+    ],
+    "roof": [
+      172,
+      168,
+      153
+    ],
+    "tile": [
+      172,
+      168,
+      153
+    ],
+    "metal": [
+      172,
+      168,
+      153
+    ]
+  },
+  "front": {
+    "pattern": "(window.single recessed_terrace_loggia_strip brick_strip_with_slab_lines)*",
+    "observed": [
+      44,
+      36
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.twin planter_terrace_strip brick_strip_with_slab_lines)*",
+    "observed": [
+      54,
+      72
+    ]
+  },
+  "side": {
+    "pattern": "(window.single brick_strip_with_slab_lines)*",
+    "observed": [
+      24,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(window.single brick_strip_with_slab_lines)*",
+    "observed": [
+      24,
+      0
+    ]
+  },
+  "roof": "hip",
+  "class": "point_tower"
+}

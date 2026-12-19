@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_76449627_Vidoe_Smilevski_Bato_1.glb",
+    "triangles": 40288,
+    "bytes": 4040912,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "498",
+      "517"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "70daac9539f47d359fdf73551112e70f31a25d468e61c77954a271af54fd50ab",
+    "osm": "osm_76449627",
+    "address": "Bato 1, Skopje",
+    "description": "A red side wall rises above a shaded base. The narrow end changes direction at the balcony line. The roof is divided over the two runs. Tree cover limits the street-level detail and the corner setback.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

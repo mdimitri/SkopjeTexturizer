@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_127318045_Vidoe_Smilevski_Bato_89.glb",
+    "triangles": 39600,
+    "bytes": 3966132,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "638",
+      "639"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "3b377a37348cfbb0f72a4f73b45a4d4316cc9bef3c30bc7fc2edde75ce0cfd19",
+    "osm": "osm_127318045",
+    "address": "Bul. Vidoe Smilevski Bato 89, Skopje",
+    "description": "Lowest coverage. Offset wings with end slit and balcony return. Nine levels inferred from 91. Registration uncertain.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

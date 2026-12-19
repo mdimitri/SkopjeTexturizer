@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_173694038_School_main.glb",
+    "triangles": 22534,
+    "bytes": 2269992,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "961",
+      "971"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "bc5f6e6e43b40e87e6b573b4c39a42dafef1d8df5d0788f18d0643e459c9e409",
+    "osm": "osm_173694038",
+    "address": "School main, Skopje",
+    "description": "A central hall connects two returning classroom wings. The tile records several crossing ridges. The perimeter follows the mapped polygon. Classroom openings are inferred because trees block both views.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

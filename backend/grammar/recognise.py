@@ -2,7 +2,7 @@
 
     .venv\\Scripts\\python.exe -m backend.grammar.recognise
 
-Tries all 96 types on saved buildings that are not among the 22 review buildings, with each type's colours matched to
+Tries family representatives on saved buildings outside the review set, with each type's colours matched to
 the photo, so that only the layout decides. Writes ``cache/grammar/recognise.json`` and a picture.
 """
 from __future__ import annotations
@@ -14,7 +14,8 @@ import cv2
 import numpy as np
 
 from ..config import CACHE_DIR
-from .compose import compose, preset, recipes
+from .compose import compose, preset
+from .families import representatives, refine_candidates, scale_range
 from .evidence import Judge, load_views, parallel, register, usable
 from .fitter import cut_to, find_floors, fuse, preset_faces, raster, recolor, sized
 from .layout import LayoutError
@@ -40,22 +41,31 @@ def rank(job: Tuple[str, str]) -> Dict[str, Any]:
         return {}
     building = building.model_copy(update={"height": grid.height, "levels": grid.count})
     designs = preset_faces(load_library(), building, grid.count)
-    for key in recipes():
-        spec = preset(key)
-        low, high = spec["levels"]
-        if 0.5 * low <= grid.count <= 1.8 * high:
-            tree = compose({**spec, "volumes": None}, building)
-            designs[key] = {f.params["index"]: f for f in tree.children[0].children if f.level == "face"}
-            for face in designs[key].values():
-                face.palette = {**tree.palette, **face.palette}
     weight = {i: lengths[i] * photos[i][1].mean() for i in judges}
     scores, flat = {}, {}
-    for key, faces in designs.items():
+    def evaluate(key):
         try:
+            faces = designs.get(key)
+            if faces is None:
+                spec = preset(key)
+                (low, high), _ = scale_range(key,spec)
+                if not 0.5 * low <= grid.count <= 1.8 * high:
+                    return None
+                tree = compose({**spec, "volumes": None}, building)
+                faces = {f.params["index"]: f for f in tree.children[0].children if f.level == "face"}
+                for face in faces.values():
+                    face.palette = {**tree.palette, **face.palette}
             parts = {i: judges[i].total(raster(recolor(faces[i], *photos[i], lengths[i], grid.height), lengths[i], grid.height)) for i in judges}
         except (LayoutError, KeyError):
-            continue
-        scores[key] = sum(parts[i] * weight[i] for i in judges) / sum(weight.values())
+            return None
+        return sum(parts[i] * weight[i] for i in judges) / sum(weight.values()), faces
+    for key in [*designs, *representatives()]:
+        result = evaluate(key)
+        if result:
+            scores[key], designs[key] = result
+    if not scores:
+        return {}
+    refine_candidates(designs, scores, evaluate)
     for i, judge in judges.items():
         rgb, seen = photos[i]
         flat[i] = judge.total(np.broadcast_to(np.median(rgb[seen], 0), rgb.shape).astype(np.uint8))

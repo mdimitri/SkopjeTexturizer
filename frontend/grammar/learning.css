@@ -1,0 +1,69 @@
+#ax-learning {color:var(--mark);white-space:nowrap;cursor:pointer;font-weight:600}
+#atlas-learning {
+  width:min(1400px,96vw);height:min(900px,94vh);max-height:96vh;max-width:98vw;margin:auto;
+  padding:0;background:var(--card);color:var(--ink);font:13px/1.45 "Segoe UI",sans-serif;
+  border:1px solid var(--line);border-radius:10px;font-variant-numeric:tabular-nums;box-shadow:0 12px 50px #12263138
+}
+#atlas-learning[open]{display:flex;flex-direction:column}
+#atlas-learning::backdrop{background:#10233278}
+#atlas-learning [hidden]{display:none!important}
+#atlas-learning :is(header,nav,footer,.lr-tools,.lr-source,.lr-audit,form){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#atlas-learning header{border-bottom:1px solid var(--line);padding:10px 14px;gap:10px}
+#atlas-learning header strong{font-size:17px}
+#atlas-learning .lr-spacer{flex:1}
+#atlas-learning :is(button,input,select){border-radius:5px;border:1px solid var(--line);font:inherit;background:white;color:var(--ink);min-width:0;padding:4px 8px;max-width:100%}
+#atlas-learning label{display:flex;align-items:center;gap:4px}
+#atlas-learning button{cursor:pointer;font-weight:600}
+#atlas-learning button:disabled{opacity:.5;cursor:default}
+#atlas-learning :is(button:hover:enabled,button[aria-pressed=true],.lr-primary){background:var(--mark);color:white;border-color:var(--mark)}
+#atlas-learning .lr-flow{display:flex;padding:7px 14px 0;gap:4px}
+#atlas-learning .lr-flow span{flex:1;color:var(--soft);font-weight:600;text-align:center;padding:3px;border-radius:4px}
+#atlas-learning .lr-flow [data-active=done]{color:var(--mark);background:var(--wash)}
+#atlas-learning .lr-flow [data-active=now]{color:white;background:var(--mark)}
+#lr-bar{width:calc(100% - 28px);margin:5px 14px 0;accent-color:var(--mark);height:7px}
+#lr-status,#lr-error:not(:empty){padding:4px 14px 6px}
+#lr-error{color:#982a12;max-height:65px;overflow:auto}
+#atlas-learning main{display:grid;min-height:0;flex:1;grid-template-columns:clamp(280px,25vw,335px) minmax(0,1fr);border-block:1px solid var(--line)}
+#atlas-learning :is(aside,article){position:static;width:auto;min-width:0;padding:10px 14px;overflow:auto;background:white}
+#atlas-learning aside{border-right:1px solid var(--line);background:#f7fafb}
+#atlas-learning :is(h3,p){margin:4px 0 7px}
+#atlas-learning :is(p,small,footer){color:#536874;font-size:12px}
+#atlas-learning small{font-weight:400}
+#lr-coverage>div{display:flex;justify-content:space-between;padding:2px 0}
+#lr-coverage,#lr-levels,#lr-holdout,#lr-compression{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+#lr-levels{display:grid;grid-template-columns:auto repeat(4,1fr);align-items:center;gap:4px;text-align:right;font-size:12px}
+#lr-levels button{text-align:left}
+#lr-levels small:first-child{text-align:left}
+#lr-holdout{color:var(--mark);font-weight:600}
+#atlas-learning nav{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+#atlas-learning :is(.lr-tools,form){margin:8px 0}
+#atlas-learning .lr-images{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#atlas-learning figure{margin:0;min-width:0;position:relative;background:#dce7ec;border-radius:6px;overflow:hidden}
+#atlas-learning figure :is(img,canvas){display:block;width:100%;height:auto;object-fit:contain}
+#atlas-learning figcaption{position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:4px;background:#102633ca;color:white;pointer-events:none}
+#lr-overlay{position:absolute;inset:0;pointer-events:none;opacity:0}
+#lr-name{text-transform:capitalize}
+#lr-wall{flex:1}
+#lr-benchmark:not(:empty){display:flex;gap:12px;flex-wrap:wrap;padding:6px 0;font-size:12px;border-bottom:1px solid var(--line)}
+#lr-benchmark b{color:var(--mark)}
+#lr-score{font-weight:600;color:var(--mark);background:var(--wash);padding:6px 9px;border-radius:4px}
+#lr-edit{margin-left:auto}
+#lr-blend{width:88px;padding:0!important}
+#atlas-learning :is(.lr-source,.lr-audit,#lr-library details){padding:6px 0;border-bottom:1px solid var(--line)}
+#atlas-learning .lr-source b{min-width:74px}
+#atlas-learning details summary{font-weight:600;cursor:pointer;color:var(--mark)}
+#atlas-learning .lr-audit small{flex-basis:100%}
+#atlas-learning .lr-audit [data-pass=true]{color:var(--mark)}
+#atlas-learning footer{padding:7px 14px;justify-content:space-between}
+#atlas-learning footer a{color:inherit}
+#lr-empty{padding:12px 0;color:var(--soft)}
+#lr-feedback input[name=note]{flex:1;min-width:120px}
+#lr-form input{width:125px}
+#lr-form input[name=number]{width:60px}
+#atlas-learning #lr-find{flex:1}
+#grammar-studio [data-source=Refit]{background:#e5e3fc;color:#4437a1}
+@media(max-width:850px){
+  #atlas-learning main{display:block;overflow:auto}
+  #atlas-learning .lr-images{grid-template-columns:1fr}
+  #ax-learning{display:none}
+}

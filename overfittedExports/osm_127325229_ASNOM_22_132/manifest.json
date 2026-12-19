@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_127325229_ASNOM_22_132.glb",
+    "triangles": 46188,
+    "bytes": 4651852,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "15",
+      "0"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "dd2eb07ef4daebdd5677ec7ceef8802a557b24ea70745810ead664611655f8c7",
+    "osm": "osm_127325229",
+    "address": "ASNOM 22/132, Skopje",
+    "description": "Separate light and dark roof patches run across a staggered site. Taller street-facing blocks obscure the target. The five-level model borrows its cadence from 16. The exact window count is an assumption.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

@@ -1,0 +1,165 @@
+{
+  "id": "nl_court_127318570",
+  "number": 10032,
+  "title": "Bato 81",
+  "osm": "127318570",
+  "era": "late_socialist",
+  "size": [
+    63,
+    27
+  ],
+  "levels": [
+    4,
+    4
+  ],
+  "storey": 3.309,
+  "outline": [
+    [
+      0.5,
+      -0.409091
+    ],
+    [
+      0.274194,
+      -0.409091
+    ],
+    [
+      0.274194,
+      -0.5
+    ],
+    [
+      0.193548,
+      -0.5
+    ],
+    [
+      0.193548,
+      -0.090909
+    ],
+    [
+      -0.209677,
+      -0.090909
+    ],
+    [
+      -0.209677,
+      -0.454545
+    ],
+    [
+      -0.290323,
+      -0.454545
+    ],
+    [
+      -0.290323,
+      -0.272727
+    ],
+    [
+      -0.5,
+      -0.272727
+    ],
+    [
+      -0.5,
+      0.181818
+    ],
+    [
+      -0.290323,
+      0.181818
+    ],
+    [
+      -0.290323,
+      0.5
+    ],
+    [
+      0.274194,
+      0.5
+    ],
+    [
+      0.274194,
+      0.181818
+    ],
+    [
+      0.5,
+      0.181818
+    ]
+  ],
+  "colors": {
+    "wall": [
+      226,
+      222,
+      209
+    ],
+    "accent": [
+      178,
+      163,
+      152
+    ],
+    "wall2": [
+      178,
+      163,
+      152
+    ],
+    "parapet": [
+      200,
+      192,
+      174
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      66,
+      74,
+      81
+    ],
+    "rail": [
+      96,
+      89,
+      81
+    ],
+    "roof": [
+      134,
+      84,
+      70
+    ],
+    "tile": [
+      134,
+      84,
+      70
+    ],
+    "metal": [
+      134,
+      84,
+      70
+    ]
+  },
+  "front": {
+    "pattern": "(window.single recessed_terrace_loggia_strip divider_fin)*",
+    "observed": [
+      49,
+      41
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.twin recessed_terrace_loggia_strip divider_fin)*",
+    "observed": [
+      78,
+      65
+    ]
+  },
+  "side": {
+    "pattern": "(window.single divider_fin)*",
+    "observed": [
+      8,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(window.single divider_fin)*",
+    "observed": [
+      8,
+      0
+    ]
+  },
+  "roof": "flat_parapet_coping",
+  "class": "long_slab_block"
+}

@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import inspect
 import json
 import re
@@ -12,12 +13,13 @@ from collections import Counter
 from functools import lru_cache
 from typing import Any, Dict, List, Optional, Tuple
 
-from fastapi import Depends, APIRouter, HTTPException, Query
+from fastapi import Header, Depends, APIRouter, HTTPException, Query
 from fastapi.responses import Response
 
 from ..models import BuildingPrism
 from .compose import compose, outline, preset, recipes, stand
 from .designs import full_name, parse, source
+from .families import FAMILIES, AXES, default_id, family_id, parse_variant, representatives
 from .library import PARENT_LEVELS, load_library
 from .modifications import catalogue, modify
 from .node import Node
@@ -27,8 +29,8 @@ from .surroundings import catalogue as around, surround
 from .volumes import to_prisms
 from .craft import FINISH, TREATMENTS, DETAILS
 from .skyline import CROWNS, METALS, REFERENCES
-from .massing import PATTERNS
-from .cancellation import checkpoint, monitor_preview
+from .massing import PATTERNS, LAYOUTS, PLACEMENTS, secondary_plots
+from .cancellation import checkpoint, monitor_preview, report, latest_progress
 from .constellations import OUTLINES
 from .estates import ROUTES
 from .assemblies import KITS, PROFILES, components
@@ -37,9 +39,10 @@ from .materials import intent
 from .districts import PLANS, ZONES, valid_zones
 from .commons import YARDS
 from .programmes import REGISTERS
-from .massing import MODES, STEPPING
+from .massing import MODES, STEPPING, PROFILES as MASSING_PROFILES
 from .atlas import FINISHES
 from .observations import MOTIFS,SOURCES
+from . import novo
 
 router = APIRouter(prefix="/api/grammar", tags=["grammar"])
 SHOWN = {"id", "footprint_local", "fitted_footprint_local", "height", "osm_height", "facades", "facade_elements", "fitted_axes", "centroid_local"}
@@ -56,9 +59,9 @@ def names_of(token: str) -> List[str]:
 
 
 def learned_neighbours() -> List[Dict[str, Any]]:
-    """Strips and bays that stand side by side in the building types, counted over types."""
+    """Only base configurations vote. Synthetic siblings are not independent samples."""
     pairs: Counter = Counter()
-    for name in recipes():
+    for name in representatives():
         found = set()
         for pattern in patterns(preset(name)):
             flat: List[str] = []
@@ -68,6 +71,33 @@ def learned_neighbours() -> List[Dict[str, Any]]:
             found |= {tuple(sorted(p)) for p in zip(flat, flat[1:]) if p[0] != p[1] and "@" not in "".join(p)}
         pairs.update(found)
     return [{"a": a, "kind": "next-to", "b": b, "used": n} for (a, b), n in pairs.items()]
+
+
+def recipe_fields(name):
+    spec = preset(name)
+    entry = {k: spec.get(k) for k in ("era", "class", "levels", "size", "storey", "front",
+                                      "side", "back", "volumes", "roof", "colors", "plan")}
+    parts = {n for p in patterns(spec) for i in parse(p)
+             for t in ([i] if isinstance(i, str) else i[1]) for n in names_of(t)}
+    for volume in [spec, *(spec.get("volumes") or [])]:
+        for role in ("front", "side", "back"):
+            wall = volume.get(role)
+            if isinstance(wall, dict):
+                parts.update(f"row.{k}.{wall[k]}" for k in ("ground","crown") if wall.get(k))
+        roofs = volume.get("roof") or []
+        parts.update(f"roof.{r}" for r in ([roofs] if isinstance(roofs,str) else roofs))
+        if volume.get("type"):
+            parts.add(volume["type"])
+    return dict(entry, like=recipes()[name].get("like"), source="recipe", components=sorted(parts))
+
+
+@router.get("/configuration")
+def configuration(id: str):
+    """Resolve one saved combination without shipping every combination to Chrome."""
+    selection = parse_variant(id)
+    if not selection:
+        raise HTTPException(404, "Unknown configuration")
+    return dict(recipe_fields(id), id=id, family=selection[0], selection=selection[1:])
 
 
 @lru_cache(maxsize=1)
@@ -81,27 +111,22 @@ def library_json() -> str:
             drawings[key]={"width":3,"parts":[[key,*[v*3 for v in part["uv"]],.018,part["thick"],part["color"]] for part in components(kit,profile)]}
     shapes={**shapes,"cells":{**shapes["cells"],**drawings}}
     used: Dict[str, List[str]] = {}
-    types = []
+    types = list(novo.entries())
     for name, item in {p["id"]: p for p in library.lists["presets"]}.items():
         entry = {"id": name, "number": item["number"], "title": item["title"], "group": item["group"]}
         if name in recipes():
-            spec = preset(name)
-            entry.update({k: spec.get(k) for k in ("era", "class", "levels", "size", "storey", "front", "side", "back", "volumes", "roof", "colors")},
-                         like=recipes()[name].get("like"), source="recipe")
-            parts = {n for p in patterns(spec) for i in parse(p) for t in ([i] if isinstance(i, str) else i[1]) for n in names_of(t)}
-            walls = [v[k] for v in [spec, *(spec.get("volumes") or [])] for k in ("front", "side", "back") if isinstance(v.get(k), dict)]
-            parts |= {f"row.ground.{w['ground']}" for w in walls if w.get("ground")} | {f"row.crown.{w['crown']}" for w in walls if w.get("crown")}
-            for v in [spec, *(spec.get("volumes") or [])]:
-                roofs = v.get("roof") or []
-                parts |= {f"roof.{r}" for r in ([roofs] if isinstance(roofs, str) else roofs)} | ({v["type"]} if v.get("type") else set())
-            for part in sorted(parts):
-                used.setdefault(part, []).append(name)
+            entry.update(recipe_fields(name))
+            if entry["group"] == "from_v1":
+                entry["group"] = "City recipes"
+            key = family_id(name)
+            if key in FAMILIES:
+                family = FAMILIES[key]
+                entry.update(id=key, axes=family.axes, default=name)
+            for part in entry["components"]:
+                used.setdefault(part, []).append(key)
         elif name in library.presets:
-            learned = library.presets[name]
-            entry.update(levels=learned["levels"], source="v1", learned_from=len(learned["learned_from"]), note=learned.get("note"),
-                         size=[round(learned["faces"]["front"]["size"][0], 1) if "front" in learned["faces"] else 22, 14])
-            for part in sorted({n.type for f in learned["faces"].values() for n in Node.from_dict(f).walk()}):
-                used.setdefault(part, []).append(name)
+            # Retired from the picker. Legacy survey fits still reference the old IDs.
+            continue
         types.append(entry)
     declared = [dict(e) for e in library.edges.values()]
     known = {(e["a"], e["b"]) for e in declared} | {(e["b"], e["a"]) for e in declared}
@@ -111,6 +136,11 @@ def library_json() -> str:
     changes = [{"id": n, "title": titles.get(n, n), "section": n.rsplit(".", 1)[0], **{k: r.get(k) for k in ("on", "scope", "rate", "choice", "excludes", "requires", "needs", "era")},
                 "parts": len(r.get("parts", [])) + (1 if r.get("box") else 0), "colours": sum(r.get("paint", {}).values(), [])} for n, r in rules.items()]
     data = {
+        "massingProfiles": MASSING_PROFILES, "plotLayouts": LAYOUTS,
+        "suggestedSecondary": {key: sorted(secondary_plots(sites, .5, "interleave", 0))
+                               for key, sites in LAYOUTS.items()},
+        "configurationAxes": AXES,
+        "configurationCount": len(recipes()) + len(novo.MEMBERS),
         "outlines":OUTLINES,"routes":list(ROUTES),"kits":list(KITS),"profiles":PROFILES,"zones":ZONES,"districts":PLANS,"yards":YARDS,"registers":REGISTERS,"modes":MODES,"motifs":MOTIFS, "studies":SOURCES,"sectionsOfWork":FINISHES,"references":REFERENCES, "patterns":PATTERNS, "crowns":CROWNS, "metals":METALS, "finishes":FINISH, "treatments":TREATMENTS, "details":DETAILS,
         "parts": {n: {k: v for k, v in library.spec(n).items() if k in ("level", "title", "section", "gate", "constraints")} | (
             {"used": used[n]} if n in used else {}) for n in library.types},
@@ -130,14 +160,26 @@ def arguments(function: Any) -> List[str]:
     return [p for p in inspect.signature(inner).parameters if p not in ("root", "path", "library", "context", "rng")]
 
 
+@lru_cache(maxsize=1)
+def _catalog_tag(payload: str) -> str:
+    return '"' + hashlib.sha256(payload.encode()).hexdigest() + '"'
+
+
 @router.get("/library")
-def library_endpoint() -> Response:
-    return Response(library_json(), media_type="application/json")
+def library_endpoint(if_none_match: Optional[str] = Header(None)) -> Response:
+    payload = library_json()
+    tag = _catalog_tag(payload)
+    if if_none_match == tag:
+        return Response(status_code=304, headers={"ETag": tag})
+    return Response(payload, media_type="application/json", headers={"ETag": tag})
 
 
 def build(name: str, levels: Optional[int] = None, width: Optional[float] = None, depth: Optional[float] = None, changes: float = 0.0,
           around_it: bool = False, seed: int = 0) -> Tuple[Node, List[BuildingPrism], List[Dict[str, Any]]]:
     """A building type on its usual footprint, or one of another size."""
+    name = default_id(name)
+    if name in novo.MEMBERS:
+        return generate(name, levels, width, depth, changes, around_it, seed)
     library = load_library()
     if name in recipes():
         spec = preset(name)
@@ -162,14 +204,19 @@ def build(name: str, levels: Optional[int] = None, width: Optional[float] = None
     return tree, to_prisms(tree, building), records
 
 
+@router.get("/preview-progress/{token}")
+async def preview_progress(token: str, since: int = 0):
+    return latest_progress(token, max(0, since))
+
+
 @router.get("/preview", dependencies=[Depends(monitor_preview)])
-def preview(type: str, levels: Optional[int] = Query(None, ge=1, le=50), width: Optional[float] = Query(None, ge=3, le=140),
+def preview(type: str, adaptive_recipe: bool = False, levels: Optional[int] = Query(None, ge=1, le=50), width: Optional[float] = Query(None, ge=3, le=140),
             depth: Optional[float] = Query(None, ge=3, le=80), changes: float = Query(0, ge=0, le=4), around: bool = False,
             seed: int = Query(0, ge=0, le=9999), revision:int=Query(0,ge=0,le=9999), mode:str="mixed",
             stepping:str="natural", intensity:int=Query(2,ge=1,le=10), roof:str="", rise:float=Query(1,ge=.5,le=2),finish:str="graphite",
             detail:int=Query(0,ge=0,le=4),joinery:str="original",treatment:str="baseline",site:str="baseline",
             kit:str="",profile:str="slim",interval:int=Query(1,ge=1,le=20),pattern:str="",simplified:bool=False,mix:float=Query(0,ge=0,le=1),density:float=Query(1,ge=0,le=2),
-            coherence:float=Query(.2,ge=0,le=1), secondary:str="",rear:str="",side:str="",construction:str="",
+            coherence:float=Query(.2,ge=0,le=1), secondary:str="",placement:str="random",plot_types:str="",rear:str="",side:str="",construction:str="",
             front_angle:Optional[float]=Query(None,ge=0,le=360),spacing:float=Query(1,ge=.1,le=3),
             streets:float=Query(1,ge=.1,le=3),rotation:float=Query(0,ge=0,le=360),stagger:float=Query(0,ge=-20,le=20),
             height_mix:float=Query(1,ge=0,le=1.5),scatter:float=Query(0,ge=0,le=10),repeat:int=Query(1,ge=1,le=4),
@@ -179,33 +226,69 @@ def preview(type: str, levels: Optional[int] = Query(None, ge=1, le=50), width: 
             annex_height:float=Query(0,ge=0,le=1.5),face_start:int=Query(0,ge=0,le=20),
             road:float=Query(6,ge=2,le=20),walk:float=Query(1.8,ge=.6,le=5),green:float=Query(.4,ge=0,le=1),
             zones:str=Query("",max_length=32),spine:int=Query(0,ge=0,le=4),cross_axis:float=Query(1,ge=1,le=3),
-            access:str="",edge:str="contour",parking:int=Query(0,ge=0,le=120),garage:int=Query(0,ge=0,le=6),outbuildings:int=Query(0,ge=0,le=24),
+            access:str="",edge:str="contour",parking:int=Query(0,ge=0,le=120),parking_ratio:Optional[float]=Query(None,ge=0,le=1),single_access:bool=False,garage:int=Query(0,ge=0,le=6),outbuildings:int=Query(0,ge=0,le=24),
             links:int=Query(2,ge=0,le=6),plaza:float=Query(0,ge=0,le=50),grade:float=Query(0,ge=-1,le=1),bend:float=Query(0,ge=-1,le=1),
-            district:str="",boulevard:float=Query(18,ge=10,le=36),median:float=Query(3,ge=0,le=10),
+            district:str="",district_fit:str="adaptive",district_rows:int=Query(1,ge=1,le=3),skyline:str="avenue",boulevard:float=Query(18,ge=10,le=36),median:float=Query(3,ge=0,le=10),
             service:float=Query(5,ge=3,le=9),margin:float=Query(7,ge=4,le=25),stretch:float=Query(1,ge=1,le=2),
             amenity:str="",yard_detail:int=Query(5,ge=1,le=5),yard_scale:float=Query(1,ge=.8,le=1.5),
             lift:float=Query(0,ge=0,le=6),register:str="",tiers:int=Query(5,ge=1,le=5),
             modules:int=Query(2,ge=1,le=8),setback:float=Query(.12,ge=.05,le=.36),
             street_detail:int=Query(1,ge=0,le=3),tree_spacing:float=Query(8,ge=4,le=16)) -> Response:
     options = locals().copy()
-    options["name"] = options.pop("type")
+    type = options["name"] = default_id(options.pop("type"))
+    if secondary:
+        secondary = options["secondary"] = default_id(secondary)
     for value in (type,secondary or type):
-        if value not in recipes() and value not in load_library().presets:
+        if value not in novo.MEMBERS and value not in recipes() and value not in load_library().presets:
             raise HTTPException(404, f"No building type {value!r}")
-    for value,allowed in ((access,["",*ROUTES]),(edge,["contour","forest","river","rectangle","ridge"]),(kit,["",*KITS]),(profile,PROFILES),(mode,MODES),(stepping,STEPPING),(district,["",*PLANS]),(amenity,["","off",*YARDS]),(register,["",*REGISTERS]),(joinery,FINISH),(construction,["",*FINISHES]),(treatment,TREATMENTS),
+    for value,allowed in ((placement,PLACEMENTS),(access,["",*ROUTES]),(edge,["contour","forest","river","rectangle","ridge"]),(kit,["",*KITS]),(profile,PROFILES),(stepping,STEPPING),(district,["",*PLANS]),(amenity,["","off",*YARDS]),(register,["",*REGISTERS]),(joinery,FINISH),(construction,["",*FINISHES]),(treatment,TREATMENTS),
                           (motif,["",*MOTIFS]),(site,TREATMENTS),(finish,METALS),(pattern,["",*PATTERNS]),
                           (roof,["",*CROWNS,*(n[5:] for n in source()["roofs"])]),
                           (rear,["",*source()["strips"]]),(side,["",*source()["strips"]])):
         if value not in allowed:
             raise HTTPException(422, f"Unknown design option {value!r}")
+    if plot_types and (not pattern or not secondary or not re.fullmatch("[12]+",plot_types)
+                       or len(plot_types) != PATTERNS[pattern]["plots"] * repeat):
+        raise HTTPException(422, "Assign one building type to each neighbourhood plot.")
+    if district_fit not in ("adaptive","paired","aligned") or skyline not in ("avenue","crest","terraces","original"):
+        raise HTTPException(422, "Unknown district arrangement")
+    if mode != "mixed" and any(part not in MODES for part in mode.split(",")):
+        raise HTTPException(422, f"Unknown design option {mode!r}")
     if not valid_zones(district,zones):
         raise HTTPException(422,"Keep at least one housing or civic plot and match the district grid.")
     adjustments=[]
     tree,blocks,records = generate(**options,adjustments=adjustments)
+    site=tree.params.get("site",{})
+    if "building_stats" not in site:
+        from .parking import selection_stats
+        tree.params["building_stats"]=selection_stats(blocks,options,site)
+    report("Preparing building geometry for the renderer")
     def serialized():
+        sent = set()
         for b in blocks:
             checkpoint()
-            yield b.model_dump_json(include=SHOWN)
+            hip = getattr(b, "_hip", None)
+            geometry = None
+            if hip:
+                from .novo.hip import mesh
+                profile = source()["roofs"]["roof.hip"]
+                geometry = mesh(b, profile["rise"] * hip[0], profile["overhang"], hip[1])
+            if geometry:
+                retained = [e for e in b.facade_elements if e.model_id != "roof.hip"]
+                data = b.model_copy(update={"facade_elements": retained}).model_dump_json(include=SHOWN)
+                data = data[:-1] + ',"novoRoof":' + json.dumps(geometry, allow_nan=False) + '}'
+            else:
+                data = b.model_dump_json(include=SHOWN)
+            ref = getattr(b, "_novo", None)
+            if ref:
+                key, count = ref
+                spec = novo.MEMBERS[key]
+                model = dict(key=f"{key}/{count}", size=spec["size"], centre=spec["centre"])
+                if ref not in sent:
+                    model["boxes"] = novo.build(key, count)
+                    sent.add(ref)
+                data = data[:-1] + ',"novo":' + json.dumps(model, separators=(",", ":"),allow_nan=False) + '}'
+            yield data
     buildings = ",".join(serialized())
     counts = Counter(r["id"] for r in records)
     meta = dict(material_intent=intent(blocks),parts=tree.complexity(),changes=counts.most_common(),summary={**tree.params,"adjustments":adjustments})

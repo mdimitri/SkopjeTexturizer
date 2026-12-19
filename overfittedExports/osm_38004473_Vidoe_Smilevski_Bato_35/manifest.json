@@ -1,0 +1,17 @@
+[
+  {
+    "name": "osm_38004473_Vidoe_Smilevski_Bato_35.glb",
+    "triangles": 47184,
+    "bytes": 4848616,
+    "sha256": "f90bcc319793b26e0fbd4cb5e9600aa684773b1e3325c33aa9eb15a9ff960e53",
+    "osm": "osm_38004473",
+    "address": "Bul. Vidoe Smilevski Bato 35, Skopje",
+    "description": "Offset lower wings with punched attic apertures and staggered cladding.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03"
+  }
+]

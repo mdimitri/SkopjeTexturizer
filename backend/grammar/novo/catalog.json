@@ -1,0 +1,2420 @@
+{
+ "nl_asnom_wings": {
+  "family": "nl_asnom_wings",
+  "title": "Stepped wings · ASNOM",
+  "number": 1,
+  "address": "ASNOM 18/136",
+  "osm": "127325222",
+  "stem": "osm_127325222_ASNOM_18_136",
+  "levels": 10,
+  "native": [
+   73.1948,
+   26.3196
+  ],
+  "centre": [
+   0.0,
+   0.9799999999999995
+  ],
+  "size": [
+   73,
+   26
+  ],
+  "height": 33.37,
+  "kind": "block",
+  "residential": true,
+  "note": "The middle projection divides two recessed window fields. The upper grey-blue panels stop short of the pale balcony edges. The roof is split by wing. The lower wall behind the parked vehicles and the exact attic heights remain uncertain.",
+  "inferred": false
+ },
+ "nl_asnom_wings_37997016": {
+  "family": "nl_asnom_wings",
+  "title": "Stepped wings · ASNOM",
+  "number": 1,
+  "address": "ASNOM 14/118",
+  "osm": "37997016",
+  "stem": "osm_37997016_ASNOM_14_118",
+  "levels": 10,
+  "native": [
+   50.3628,
+   26.613799999999998
+  ],
+  "centre": [
+   0.0,
+   0.47999999999999954
+  ],
+  "size": [
+   50,
+   27
+  ],
+  "height": 33.87,
+  "kind": "block",
+  "residential": true,
+  "note": "A pitched end cap projects above a band of cool cladding. An adjacent block competes for the same view. The three main volumes follow the roof breaks. Depth of the corner return needs a closer oblique view.",
+  "inferred": false
+ },
+ "nl_asnom_long": {
+  "family": "nl_asnom_long",
+  "title": "Long stepped slabs · ASNOM",
+  "number": 2,
+  "address": "ASNOM 8/122",
+  "osm": "127325230",
+  "stem": "osm_127325230_ASNOM_8_122",
+  "levels": 9,
+  "native": [
+   90.749,
+   23.6924
+  ],
+  "centre": [
+   0.0,
+   0.7664999999999997
+  ],
+  "size": [
+   91,
+   24
+  ],
+  "height": 30.84,
+  "kind": "block",
+  "residential": true,
+  "note": "The pale apartment bays project beyond a darker vertical strip. The roof rises above the central balconies in view 1385. The end groups step back. Trees hide the ground line, so the entrance positions follow the bay spacing.",
+  "inferred": false
+ },
+ "nl_asnom_long_37997017": {
+  "family": "nl_asnom_long",
+  "title": "Long stepped slabs · ASNOM",
+  "number": 2,
+  "address": "ASNOM 16/134",
+  "osm": "37997017",
+  "stem": "osm_37997017_ASNOM_16_134",
+  "levels": 9,
+  "native": [
+   93.13719999999999,
+   22.0882
+  ],
+  "centre": [
+   0.0,
+   0.9800000000000004
+  ],
+  "size": [
+   93,
+   22
+  ],
+  "height": 31.23,
+  "kind": "block",
+  "residential": true,
+  "note": "Blue panels run across two upper floors and turn into the gap between the pale projecting wings. The roof has separate returns and unequal eaves. The large trees obscure most of the lower balcony fronts.",
+  "inferred": false
+ },
+ "nl_asnom_pair": {
+  "family": "nl_asnom_pair",
+  "title": "Twin bays · ASNOM",
+  "number": 3,
+  "address": "ASNOM 12/120",
+  "osm": "127325219",
+  "stem": "osm_127325219_ASNOM_12_120",
+  "levels": 9,
+  "native": [
+   32.159000000000006,
+   21.7377
+  ],
+  "centre": [
+   0.0,
+   0.9557500000000001
+  ],
+  "size": [
+   32,
+   22
+  ],
+  "height": 30.67,
+  "kind": "block",
+  "residential": true,
+  "note": "The narrow end presents pale panels, ochre slab edges and a taller central bay below a projecting roof. The long face extends out of frame. Its repeated openings are a reconstruction from the visible corner.",
+  "inferred": false
+ },
+ "nl_asnom_pair_127325221": {
+  "family": "nl_asnom_pair",
+  "title": "Twin bays · ASNOM",
+  "number": 3,
+  "address": "ASNOM 20/148",
+  "osm": "127325221",
+  "stem": "osm_127325221_ASNOM_20_148",
+  "levels": 10,
+  "native": [
+   38.7072,
+   26.951999999999998
+  ],
+  "centre": [
+   0.0,
+   0.47999999999999954
+  ],
+  "size": [
+   39,
+   27
+  ],
+  "height": 33.87,
+  "kind": "block",
+  "residential": true,
+  "note": "An exposed stack of corner balconies marks the transition between the narrower end and the recessed centre. The outer caps use the nearby wing pattern. Perspective and tree cover leave the court face uncertain.",
+  "inferred": false
+ },
+ "nl_slot": {
+  "family": "nl_slot",
+  "title": "Recessed yellow entrance",
+  "number": 4,
+  "address": "ASNOM 4/124",
+  "osm": "38004418",
+  "stem": "osm_38004418_ASNOM_4_124",
+  "levels": 8,
+  "native": [
+   31.6358,
+   26.5178
+  ],
+  "centre": [
+   0.0,
+   -0.020000000000000462
+  ],
+  "size": [
+   32,
+   27
+  ],
+  "height": 27.87,
+  "kind": "block",
+  "residential": true,
+  "note": "The entrance sits at the back of a tall narrow slot. The two flanking walls carry a buff strip and pale outer return. The full-height slot and separate inclined caps distinguish this pair from the blue-clad blocks.",
+  "inferred": false
+ },
+ "nl_slot_38004419": {
+  "family": "nl_slot",
+  "title": "Recessed yellow entrance",
+  "number": 4,
+  "address": "ASNOM 2/126",
+  "osm": "38004419",
+  "stem": "osm_38004419_ASNOM_2_126",
+  "levels": 8,
+  "native": [
+   28.9258,
+   26.886200000000002
+  ],
+  "centre": [
+   0.0,
+   -0.020000000000000462
+  ],
+  "size": [
+   29,
+   27
+  ],
+  "height": 27.87,
+  "kind": "block",
+  "residential": true,
+  "note": "The paired buff wings are visible in fragments between leaves. The overhead plan supports a short recessed centre. The entrance recess follows the much clearer view of number 4. Window spacing is an estimate.",
+  "inferred": false
+ },
+ "nl_asnom_court": {
+  "family": "nl_asnom_court",
+  "title": "Compact stepped court",
+  "number": 5,
+  "address": "ASNOM 28/146",
+  "osm": "127324915",
+  "stem": "osm_127324915_ASNOM_28_146",
+  "levels": 6,
+  "native": [
+   42.096000000000004,
+   22.449599999999997
+  ],
+  "centre": [
+   0.01550000000000118,
+   -0.020000000000000462
+  ],
+  "size": [
+   42,
+   22
+  ],
+  "height": 20.66,
+  "kind": "block",
+  "residential": true,
+  "note": "A broad overhang shelters white balconies with thin horizontal bands. Two wider roof areas flank a notch. The narrower middle run leaves an opening at the back. A tree masks the exact transition between sections.",
+  "inferred": false
+ },
+ "nl_tile_end": {
+  "family": "nl_tile_end",
+  "title": "Tile roof end wings",
+  "number": 6,
+  "address": "ASNOM 6/128",
+  "osm": "127325231",
+  "stem": "osm_127325231_ASNOM_6_128",
+  "levels": 4,
+  "native": [
+   50.9926,
+   20.506999999999998
+  ],
+  "centre": [
+   0.0,
+   0.9157000000000002
+  ],
+  "size": [
+   51,
+   21
+  ],
+  "height": 14.41,
+  "kind": "block",
+  "residential": true,
+  "note": "The satellite tile shows a deep notch and several changes in roof finish. Little wall is exposed at street level. The four low sections follow that notch. The red end panel is an estimate from the overhead colour.",
+  "inferred": true
+ },
+ "nl_tile_end_127325225": {
+  "family": "nl_tile_end",
+  "title": "Tile roof end wings",
+  "number": 6,
+  "address": "ASNOM 24/138",
+  "osm": "127325225",
+  "stem": "osm_127325225_ASNOM_24_138",
+  "levels": 5,
+  "native": [
+   60.781800000000004,
+   18.4185
+  ],
+  "centre": [
+   -0.01550000000000118,
+   3.55885
+  ],
+  "size": [
+   61,
+   18
+  ],
+  "height": 17.61,
+  "kind": "block",
+  "residential": true,
+  "note": "A darker centre and pale projecting end distinguish the roof. Most visible street pixels belong to neighbours. The roof steps are traced separately. The facade uses the nearby wing proportions at a lower height.",
+  "inferred": true
+ },
+ "nl_tile_end_40552036": {
+  "family": "nl_tile_end",
+  "title": "Tile roof end wings",
+  "number": 6,
+  "address": "ASNOM 26/140",
+  "osm": "40552036",
+  "stem": "osm_40552036_ASNOM_26_140",
+  "levels": 4,
+  "native": [
+   38.750600000000006,
+   18.506999999999998
+  ],
+  "centre": [
+   0.0,
+   3.8348000000000004
+  ],
+  "size": [
+   39,
+   19
+  ],
+  "height": 14.510000000000002,
+  "kind": "block",
+  "residential": true,
+  "note": "The roof has two strong offsets and different finishes. Only the upper edge is visible through foliage. The short central link follows the satellite plan. The lower floors and paint are contextual.",
+  "inferred": true
+ },
+ "nl_low_link": {
+  "family": "nl_low_link",
+  "title": "Linked low wings",
+  "number": 7,
+  "address": "ASNOM 10/130",
+  "osm": "127325217",
+  "stem": "osm_127325217_ASNOM_10_130",
+  "levels": 4,
+  "native": [
+   50.4564,
+   22.506999999999998
+  ],
+  "centre": [
+   0.0,
+   0.7242000000000006
+  ],
+  "size": [
+   50,
+   23
+  ],
+  "height": 14.41,
+  "kind": "block",
+  "residential": true,
+  "note": "The long block is split by a pronounced rear offset. Only a narrow gap is available between taller buildings. The stepped plan carries more weight than the street image. Neither entrance nor balcony layout is confirmed.",
+  "inferred": true
+ },
+ "nl_low_link_127325229": {
+  "family": "nl_low_link",
+  "title": "Linked low wings",
+  "number": 7,
+  "address": "ASNOM 22/132",
+  "osm": "127325229",
+  "stem": "osm_127325229_ASNOM_22_132",
+  "levels": 5,
+  "native": [
+   65.6364,
+   21.4185
+  ],
+  "centre": [
+   0.0,
+   3.698949999999999
+  ],
+  "size": [
+   66,
+   21
+  ],
+  "height": 17.91,
+  "kind": "block",
+  "residential": true,
+  "note": "Separate light and dark roof patches run across a staggered site. Taller street-facing blocks obscure the target. The five-level model borrows its cadence from 16. The exact window count is an assumption.",
+  "inferred": true
+ },
+ "nl_long_court": {
+  "family": "nl_long_court",
+  "title": "Long courtyard slab",
+  "number": 8,
+  "address": "ASNOM 30/142",
+  "osm": "127324914",
+  "stem": "osm_127324914_ASNOM_30_142",
+  "levels": 4,
+  "native": [
+   76.09519999999999,
+   17.506999999999998
+  ],
+  "centre": [
+   0.0,
+   3.7678000000000003
+  ],
+  "size": [
+   76,
+   18
+  ],
+  "height": 14.510000000000002,
+  "kind": "block",
+  "residential": true,
+  "note": "The low building runs behind the taller row. Gaps in the roofline define several separate sections. The five runs vary in height and depth. The visible foreground building is not used as a direct facade match.",
+  "inferred": true
+ },
+ "nl_long_court_127324913": {
+  "family": "nl_long_court",
+  "title": "Long courtyard slab",
+  "number": 8,
+  "address": "ASNOM 32/144",
+  "osm": "127324913",
+  "stem": "osm_127324913_ASNOM_32_144",
+  "levels": 6,
+  "native": [
+   82.3348,
+   22.7618
+  ],
+  "centre": [
+   0.0,
+   0.47999999999999954
+  ],
+  "size": [
+   82,
+   23
+  ],
+  "height": 20.51,
+  "kind": "block",
+  "residential": true,
+  "note": "Repeated pale blades project in front of the window strips. A wide eave crosses the most visible stair bay. Different roof depths follow the satellite breaks. The central recess and the end bay widths remain estimates.",
+  "inferred": false
+ },
+ "nl_grey_court": {
+  "family": "nl_grey_court",
+  "title": "Grey roof terraces",
+  "number": 9,
+  "address": "ASNOM 50/166",
+  "osm": "38004436",
+  "stem": "osm_38004436_ASNOM_50_166",
+  "levels": 4,
+  "native": [
+   56.849000000000004,
+   19.0585
+  ],
+  "centre": [
+   -0.01550000000000118,
+   -0.8842499999999998
+  ],
+  "size": [
+   57,
+   19
+  ],
+  "height": 13.510000000000002,
+  "kind": "low",
+  "residential": true,
+  "note": "Four floors. Dark staggered roofs with vent rows, pale infill and green courtyard fronts based on 48.",
+  "inferred": true
+ },
+ "nl_grey_court_38004437": {
+  "family": "nl_grey_court",
+  "title": "Grey roof terraces",
+  "number": 9,
+  "address": "ASNOM 46/162",
+  "osm": "38004437",
+  "stem": "osm_38004437_ASNOM_46_162",
+  "levels": 4,
+  "native": [
+   58.849000000000004,
+   18.8585
+  ],
+  "centre": [
+   0.01550000000000118,
+   1.0157499999999997
+  ],
+  "size": [
+   59,
+   19
+  ],
+  "height": 13.770000000000001,
+  "kind": "low",
+  "residential": true,
+  "note": "Four floors inferred from OSM. Offset end, pale and grey pitched caps and green facade based on 44.",
+  "inferred": true
+ },
+ "nl_linear_court": {
+  "family": "nl_linear_court",
+  "title": "Shallow courtyard bar",
+  "number": 10,
+  "address": "ASNOM 52/168",
+  "osm": "38004438",
+  "stem": "osm_38004438_ASNOM_52_168",
+  "levels": 3,
+  "native": [
+   62.818,
+   20.0585
+  ],
+  "centre": [
+   0.0,
+   -0.38424999999999976
+  ],
+  "size": [
+   63,
+   20
+  ],
+  "height": 10.950000000000001,
+  "kind": "low",
+  "residential": true,
+  "note": "Three floors. Stepped pale west end, long dark metal roof, restrained slate and cream palette based on 54.",
+  "inferred": true
+ },
+ "nl_linear_court_38004442": {
+  "family": "nl_linear_court",
+  "title": "Shallow courtyard bar",
+  "number": 10,
+  "address": "ASNOM 66/182",
+  "osm": "38004442",
+  "stem": "osm_38004442_ASNOM_66_182",
+  "levels": 3,
+  "native": [
+   56.88,
+   19.0585
+  ],
+  "centre": [
+   0.0,
+   0.11575000000000024
+  ],
+  "size": [
+   57,
+   19
+  ],
+  "height": 10.63,
+  "kind": "low",
+  "residential": true,
+  "note": "Three floors. No assigned view. Light metal roof with grey centre and ochre facade based on 64.",
+  "inferred": true
+ },
+ "nl_red_court": {
+  "family": "nl_red_court",
+  "title": "Red roof terraces",
+  "number": 11,
+  "address": "ASNOM 62/178",
+  "osm": "38004440",
+  "stem": "osm_38004440_ASNOM_62_178",
+  "levels": 4,
+  "native": [
+   64.849,
+   19.527
+  ],
+  "centre": [
+   -0.01549999999999585,
+   -0.6499999999999995
+  ],
+  "size": [
+   65,
+   20
+  ],
+  "height": 13.99,
+  "kind": "low",
+  "residential": true,
+  "note": "Four floors. Segmented red and grey roofs. Blue window panels and ochre terrace edges based on 56 and 58.",
+  "inferred": true
+ },
+ "nl_red_court_38004444": {
+  "family": "nl_red_court",
+  "title": "Red roof terraces",
+  "number": 11,
+  "address": "ASNOM 70/186",
+  "osm": "38004444",
+  "stem": "osm_38004444_ASNOM_70_186",
+  "levels": 3,
+  "native": [
+   52.88,
+   18.058500000000002
+  ],
+  "centre": [
+   0.0,
+   0.6157499999999994
+  ],
+  "size": [
+   53,
+   18
+  ],
+  "height": 10.9478,
+  "kind": "low",
+  "residential": true,
+  "note": "Three floors. Partial end visible in 274. Cream walls and mixed roof panels. Balcony rhythm inferred from 68.",
+  "inferred": true
+ },
+ "nl_brick": {
+  "family": "nl_brick",
+  "title": "Brick and concrete balconies",
+  "number": 12,
+  "address": "ASNOM 34/152",
+  "osm": "38004423",
+  "stem": "osm_38004423_ASNOM_34_152",
+  "levels": 6,
+  "native": [
+   50.0966,
+   18.59
+  ],
+  "centre": [
+   0.0,
+   0.17999999999999972
+  ],
+  "size": [
+   50,
+   19
+  ],
+  "height": 20.45,
+  "kind": "block",
+  "residential": true,
+  "note": "Red brick surrounds lighter window reveals. View 84 shows the pale end panel under a pitched roof. The roof ridge and balcony caps are distinct. The rhythm behind the trees is inferred from visible stacks.",
+  "inferred": false
+ },
+ "nl_brick_38004424": {
+  "family": "nl_brick",
+  "title": "Brick and concrete balconies",
+  "number": 12,
+  "address": "ASNOM 36/150",
+  "osm": "38004424",
+  "stem": "osm_38004424_ASNOM_36_150",
+  "levels": 6,
+  "native": [
+   47.828,
+   20.6804
+  ],
+  "centre": [
+   0.01550000000000118,
+   -0.020000000000000462
+  ],
+  "size": [
+   48,
+   21
+  ],
+  "height": 20.85,
+  "kind": "block",
+  "residential": true,
+  "note": "Brick appears on the return behind dense foliage. The long clay roof is better supported from above. The clearer end of 34 guides the return. The number of open bays on the long side remains uncertain.",
+  "inferred": false
+ },
+ "nl_brick_point": {
+  "family": "nl_brick_point",
+  "title": "Brick point tower",
+  "number": 13,
+  "address": "Bato 1",
+  "osm": "76449627",
+  "stem": "osm_76449627_Vidoe_Smilevski_Bato_1",
+  "levels": 9,
+  "native": [
+   27.2166,
+   20.2431
+  ],
+  "centre": [
+   0.0,
+   -0.1957500000000003
+  ],
+  "size": [
+   27,
+   20
+  ],
+  "height": 29.87,
+  "kind": "block",
+  "residential": true,
+  "note": "A red side wall rises above a shaded base. The narrow end changes direction at the balcony line. The roof is divided over the two runs. Tree cover limits the street-level detail and the corner setback.",
+  "inferred": false
+ },
+ "nl_brick_slab": {
+  "family": "nl_brick_slab",
+  "title": "Brick gallery slab",
+  "number": 14,
+  "address": "Bato 7",
+  "osm": "76449638",
+  "stem": "osm_76449638_Vidoe_Smilevski_Bato_7",
+  "levels": 7,
+  "native": [
+   54.458400000000005,
+   17.772
+  ],
+  "centre": [
+   0.0,
+   -0.020000000000000462
+  ],
+  "size": [
+   54,
+   18
+  ],
+  "height": 24.17,
+  "kind": "block",
+  "residential": true,
+  "note": "Dense foliage dominates both views. The roof shows a chain of narrower projections along the street edge. The brick palette and stacked terraces are contextual, transferred from 9. Individual bays are unconfirmed.",
+  "inferred": true
+ },
+ "nl_brick_slab_76449657": {
+  "family": "nl_brick_slab",
+  "title": "Brick gallery slab",
+  "number": 14,
+  "address": "Bato 9",
+  "osm": "76449657",
+  "stem": "osm_76449657_Vidoe_Smilevski_Bato_9",
+  "levels": 7,
+  "native": [
+   54.028800000000004,
+   17.495800000000003
+  ],
+  "centre": [
+   0.0,
+   -0.020000000000000462
+  ],
+  "size": [
+   54,
+   17
+  ],
+  "height": 24.27,
+  "kind": "block",
+  "residential": true,
+  "note": "The exposed end shows orange brick and light balcony slabs. The main frontage is largely behind trees. The horizontal joints and projecting terrace caps follow the end view. The balcony count is provisional.",
+  "inferred": false
+ },
+ "nl_metal_tower": {
+  "family": "nl_metal_tower",
+  "title": "Tall metal crown",
+  "number": 15,
+  "address": "ASNOM 40/156",
+  "osm": "38004420",
+  "stem": "osm_38004420_ASNOM_40_156",
+  "levels": 16,
+  "native": [
+   27.3278,
+   28.998
+  ],
+  "centre": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   27,
+   29
+  ],
+  "height": 50.334999999999994,
+  "kind": "tower",
+  "residential": true,
+  "note": "The tall stair slit is flanked by ribbed blue-grey projections. Paired loggias cut into the side elevations below deep upper rooms. The rear and exact roof pitches remain inferred.",
+  "inferred": false
+ },
+ "nl_silver": {
+  "family": "nl_silver",
+  "title": "Stepped metal towers",
+  "number": 16,
+  "address": "ASNOM 42/158",
+  "osm": "38004421",
+  "stem": "osm_38004421_ASNOM_42_158",
+  "levels": 12,
+  "native": [
+   29.7464,
+   25.7326
+  ],
+  "centre": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   30,
+   26
+  ],
+  "height": 38.175,
+  "kind": "tower",
+  "residential": true,
+  "note": "Paired terrace stacks sit behind flanking window bays. A tall glazed stair slot turns onto the side. Unequal silver crowns project over the top balconies. Rear glazing is inferred.",
+  "inferred": false
+ },
+ "nl_silver_38004422": {
+  "family": "nl_silver",
+  "title": "Stepped metal towers",
+  "number": 16,
+  "address": "ASNOM 38/154",
+  "osm": "38004422",
+  "stem": "osm_38004422_ASNOM_38_154",
+  "levels": 9,
+  "native": [
+   26.8598,
+   31.6496
+  ],
+  "centre": [
+   0.0,
+   0.8500000000000005
+  ],
+  "size": [
+   27,
+   32
+  ],
+  "height": 29.955000000000002,
+  "kind": "tower",
+  "residential": true,
+  "note": "A projecting twin-window core separates recessed terraces. The side loggias sit between two narrow blades. A metal-clad brow shelters the top rooms below a stepped roof.",
+  "inferred": false
+ },
+ "nl_green": {
+  "family": "nl_green",
+  "title": "Green screened balconies",
+  "number": 17,
+  "address": "ASNOM 48/164",
+  "osm": "38004426",
+  "stem": "osm_38004426_ASNOM_48_164",
+  "levels": 6,
+  "native": [
+   47.02,
+   19.747
+  ],
+  "centre": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   47,
+   20
+  ],
+  "height": 17.1015,
+  "kind": "screen",
+  "residential": true,
+  "note": "Two connected wings. Green treatment based on 44. Heavy tree cover, low confidence.",
+  "inferred": false
+ },
+ "nl_green_38004425": {
+  "family": "nl_green",
+  "title": "Green screened balconies",
+  "number": 17,
+  "address": "ASNOM 44/160",
+  "osm": "38004425",
+  "stem": "osm_38004425_ASNOM_44_160",
+  "levels": 6,
+  "native": [
+   105.02,
+   29.738500000000002
+  ],
+  "centre": [
+   -1.0,
+   -0.004249999999999865
+  ],
+  "size": [
+   105,
+   30
+  ],
+  "height": 17.0,
+  "kind": "screen",
+  "residential": true,
+  "note": "Two stepped pairs of parallel wings, pale green infill, screened balconies and a ground extension. Best reference. Height prior hit the lower bound.",
+  "inferred": false
+ },
+ "nl_screen": {
+  "family": "nl_screen",
+  "title": "Blue screened wings",
+  "number": 18,
+  "address": "ASNOM 54/170",
+  "osm": "38004427",
+  "stem": "osm_38004427_ASNOM_54_170",
+  "levels": 9,
+  "native": [
+   48.254,
+   24.817
+  ],
+  "centre": [
+   -0.5,
+   1.4585000000000008
+  ],
+  "size": [
+   48,
+   25
+  ],
+  "height": 29.065,
+  "kind": "screen",
+  "residential": true,
+  "note": "Blue upper cladding and asymmetric roof sections. Incomplete view of lower storeys.",
+  "inferred": false
+ },
+ "nl_screen_38004428": {
+  "family": "nl_screen",
+  "title": "Blue screened wings",
+  "number": 18,
+  "address": "ASNOM 56/172",
+  "osm": "38004428",
+  "stem": "osm_38004428_ASNOM_56_172",
+  "levels": 10,
+  "native": [
+   43.254,
+   25.867
+  ],
+  "centre": [
+   0.0,
+   0.9335000000000004
+  ],
+  "size": [
+   43,
+   26
+  ],
+  "height": 32.519999999999996,
+  "kind": "screen",
+  "residential": true,
+  "note": "Recessed central stair, blue cladding, projecting wings and angled end caps.",
+  "inferred": false
+ },
+ "nl_screen_38004429": {
+  "family": "nl_screen",
+  "title": "Blue screened wings",
+  "number": 18,
+  "address": "ASNOM 58/174",
+  "osm": "38004429",
+  "stem": "osm_38004429_ASNOM_58_174",
+  "levels": 10,
+  "native": [
+   43.254,
+   25.867
+  ],
+  "centre": [
+   0.0,
+   0.9335000000000004
+  ],
+  "size": [
+   43,
+   26
+  ],
+  "height": 32.519999999999996,
+  "kind": "screen",
+  "residential": true,
+  "note": "Paired projecting wings with red rear roof sheets. Trees obscure podium.",
+  "inferred": false
+ },
+ "nl_red_screen": {
+  "family": "nl_red_screen",
+  "title": "Brick end screens",
+  "number": 19,
+  "address": "ASNOM 60/176",
+  "osm": "38004430",
+  "stem": "osm_38004430_ASNOM_60_176",
+  "levels": 9,
+  "native": [
+   46.96,
+   23.817
+  ],
+  "centre": [
+   0.0,
+   0.9585000000000008
+  ],
+  "size": [
+   47,
+   24
+  ],
+  "height": 27.4717,
+  "kind": "screen",
+  "residential": true,
+  "note": "Brick and blue end block. Lower storeys and terrace positions inferred.",
+  "inferred": false
+ },
+ "nl_red_screen_38004441": {
+  "family": "nl_red_screen",
+  "title": "Brick end screens",
+  "number": 19,
+  "address": "ASNOM 64/180",
+  "osm": "38004441",
+  "stem": "osm_38004441_ASNOM_64_180",
+  "levels": 8,
+  "native": [
+   77.11999999999999,
+   23.087
+  ],
+  "centre": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   77,
+   23
+  ],
+  "height": 23.759,
+  "kind": "screen",
+  "residential": true,
+  "note": "Ochre three-section block, recessed landing links and projecting balconies. Rear treatment inferred.",
+  "inferred": false
+ },
+ "nl_red_screen_38004443": {
+  "family": "nl_red_screen",
+  "title": "Brick end screens",
+  "number": 19,
+  "address": "ASNOM 68/184",
+  "osm": "38004443",
+  "stem": "osm_38004443_ASNOM_68_184",
+  "levels": 8,
+  "native": [
+   82.11999999999999,
+   33.087
+  ],
+  "centre": [
+   -5.5,
+   -1.0000000000000009
+  ],
+  "size": [
+   82,
+   33
+  ],
+  "height": 27.6337,
+  "kind": "screen",
+  "residential": true,
+  "note": "Stepped brick ends with opposing inclined roof slabs and glazed staircase. Cornice separation inferred.",
+  "inferred": false
+ },
+ "nl_square": {
+  "family": "nl_square",
+  "title": "Square corner balconies",
+  "number": 20,
+  "address": "ASNOM 72/188",
+  "osm": "38004445",
+  "stem": "osm_38004445_ASNOM_72_188",
+  "levels": 8,
+  "native": [
+   23.127,
+   25.307
+  ],
+  "centre": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   23,
+   25
+  ],
+  "height": 25.052500000000002,
+  "kind": "screen",
+  "residential": true,
+  "note": "Ochre tower. Projecting window bays flanking a recessed entrance and corner loggias.",
+  "inferred": false
+ },
+ "nl_square_38004446": {
+  "family": "nl_square",
+  "title": "Square corner balconies",
+  "number": 20,
+  "address": "ASNOM 74/190",
+  "osm": "38004446",
+  "stem": "osm_38004446_ASNOM_74_190",
+  "levels": 7,
+  "native": [
+   23.127,
+   25.307
+  ],
+  "centre": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   23,
+   25
+  ],
+  "height": 24.9938,
+  "kind": "screen",
+  "residential": true,
+  "note": "Eight levels including ground inferred from the street elevation in frame 290. OSM lists seven. Height needs confirmation.",
+  "inferred": false
+ },
+ "nl_shops": {
+  "family": "nl_shops",
+  "title": "Shopfront apartments",
+  "number": 21,
+  "address": "Bato 3",
+  "osm": "76449623",
+  "stem": "osm_76449623_Vidoe_Smilevski_Bato_3",
+  "levels": 6,
+  "native": [
+   55.2914,
+   21.37
+  ],
+  "centre": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   55,
+   21
+  ],
+  "height": 19.92,
+  "kind": "block",
+  "residential": true,
+  "note": "A long light frontage has a rhythm of punched windows over separate shopfronts. The roof breaks near the centre. Two translated masses share a shop sill line. Storefront signs are represented by panels without lettering.",
+  "inferred": false
+ },
+ "nl_notch": {
+  "family": "nl_notch",
+  "title": "Notched shopfront wings",
+  "number": 22,
+  "address": "Bato 5",
+  "osm": "76449671",
+  "stem": "osm_76449671_Vidoe_Smilevski_Bato_5",
+  "levels": 6,
+  "native": [
+   50.864000000000004,
+   25.37
+  ],
+  "centre": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   51,
+   25
+  ],
+  "height": 19.92,
+  "kind": "block",
+  "residential": true,
+  "note": "The end steps towards the street and carries a shallower upper section. Wide windows sit over a commercial base. The plan reverses the offset seen at 3. Shop divisions and the rear roof edge are approximate.",
+  "inferred": false
+ },
+ "nl_notch_38004475": {
+  "family": "nl_notch",
+  "title": "Notched shopfront wings",
+  "number": 22,
+  "address": "Bato 51",
+  "osm": "38004475",
+  "stem": "osm_38004475_Vidoe_Smilevski_Bato_51",
+  "levels": 8,
+  "native": [
+   52.7912,
+   29.37
+  ],
+  "centre": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   53,
+   29
+  ],
+  "height": 27.02,
+  "kind": "block",
+  "residential": true,
+  "note": "The two parts shift across the site. Horizontal bands sit above a darker commercial ground floor. The model retains the large offset and separate entrances. Shop boundaries and the hidden corner are provisional.",
+  "inferred": false
+ },
+ "nl_shop_point": {
+  "family": "nl_shop_point",
+  "title": "Compact shopfront tower",
+  "number": 23,
+  "address": "Bato 55",
+  "osm": "38004474",
+  "stem": "osm_38004474_Vidoe_Smilevski_Bato_55",
+  "levels": 8,
+  "native": [
+   22.3958,
+   24.394199999999998
+  ],
+  "centre": [
+   0.0,
+   0.1299999999999999
+  ],
+  "size": [
+   22,
+   24
+  ],
+  "height": 28.21,
+  "kind": "block",
+  "residential": true,
+  "note": "Two unequal shoulders rise beside a narrow central opening. Shops sit below the projecting residential floors. The central slot and inclined caps are modelled separately. The retail units have simplified glazing.",
+  "inferred": false
+ },
+ "nl_offset": {
+  "family": "nl_offset",
+  "title": "Offset wings · Bato",
+  "number": 24,
+  "address": "Bato 11",
+  "osm": "38004471",
+  "stem": "osm_38004471_Vidoe_Smilevski_Bato_11",
+  "levels": 7,
+  "native": [
+   67.2427,
+   31.3976
+  ],
+  "centre": [
+   8.91205,
+   1.9913000000000007
+  ],
+  "size": [
+   67,
+   31
+  ],
+  "height": 21.8842,
+  "kind": "west",
+  "residential": true,
+  "note": "Stepped wings with short attic and screened balconies. The central wing has limited landmark coverage and fit bounds were reached.",
+  "inferred": false
+ },
+ "nl_offset_38004472": {
+  "family": "nl_offset",
+  "title": "Offset wings · Bato",
+  "number": 24,
+  "address": "Bato 13",
+  "osm": "38004472",
+  "stem": "osm_38004472_Vidoe_Smilevski_Bato_13",
+  "levels": 6,
+  "native": [
+   59.9232,
+   29.905
+  ],
+  "centre": [
+   -4.460100000000001,
+   -0.8579999999999997
+  ],
+  "size": [
+   60,
+   30
+  ],
+  "height": 20.8048,
+  "kind": "west",
+  "residential": true,
+  "note": "Recessed commercial stair with red display bays, canopy and stepped landing.",
+  "inferred": false
+ },
+ "nl_blue_roof": {
+  "family": "nl_blue_roof",
+  "title": "Twin attic wings",
+  "number": 25,
+  "address": "Bato 15",
+  "osm": "76449228",
+  "stem": "osm_76449228_Vidoe_Smilevski_Bato_15",
+  "levels": 9,
+  "native": [
+   47.1368,
+   20.555
+  ],
+  "centre": [
+   -2.6933000000000007,
+   0.09579999999999966
+  ],
+  "size": [
+   47,
+   21
+  ],
+  "height": 29.5616,
+  "kind": "west",
+  "residential": true,
+  "note": "Twin sections with a recessed stair, pink window infill, variable balcony enclosures and sun screens.",
+  "inferred": false
+ },
+ "nl_blue_roof_76449223": {
+  "family": "nl_blue_roof",
+  "title": "Twin attic wings",
+  "number": 25,
+  "address": "Bato 17",
+  "osm": "76449223",
+  "stem": "osm_76449223_Vidoe_Smilevski_Bato_17",
+  "levels": 9,
+  "native": [
+   43.5616,
+   21.912
+  ],
+  "centre": [
+   0.41999999999999993,
+   -2.3705999999999996
+  ],
+  "size": [
+   44,
+   22
+  ],
+  "height": 30.939,
+  "kind": "west",
+  "residential": true,
+  "note": "Two offset wings refitted against two corner views. Relative depth remains uncertain.",
+  "inferred": false
+ },
+ "nl_offset_long": {
+  "family": "nl_offset_long",
+  "title": "Recessed balcony slab",
+  "number": 26,
+  "address": "Bato 19",
+  "osm": "76449655",
+  "stem": "osm_76449655_Vidoe_Smilevski_Bato_19",
+  "levels": 9,
+  "native": [
+   77.66749999999999,
+   20.625
+  ],
+  "centre": [
+   0.4667500000000011,
+   0.5243000000000002
+  ],
+  "size": [
+   78,
+   21
+  ],
+  "height": 30.625799999999998,
+  "kind": "west",
+  "residential": true,
+  "note": "Four sections with mixed depth balcony banks, enclosures and screens.",
+  "inferred": false
+ },
+ "nl_bay_point": {
+  "family": "nl_bay_point",
+  "title": "Brick bay towers",
+  "number": 27,
+  "address": "Bato 21",
+  "osm": "76449221",
+  "stem": "osm_76449221_Vidoe_Smilevski_Bato_21",
+  "levels": 9,
+  "native": [
+   26.407600000000002,
+   20.756999999999998
+  ],
+  "centre": [
+   0.1875,
+   -1.3854999999999995
+  ],
+  "size": [
+   26,
+   21
+  ],
+  "height": 30.2893,
+  "kind": "west",
+  "residential": true,
+  "note": "Ochre balconies and projecting corner strips with side returns.",
+  "inferred": false
+ },
+ "nl_bay_point_76449218": {
+  "family": "nl_bay_point",
+  "title": "Brick bay towers",
+  "number": 27,
+  "address": "Bato 23",
+  "osm": "76449218",
+  "stem": "osm_76449218_Vidoe_Smilevski_Bato_23",
+  "levels": 9,
+  "native": [
+   25.400000000000002,
+   21.14
+  ],
+  "centre": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   25,
+   21
+  ],
+  "height": 29.6832,
+  "kind": "west",
+  "residential": true,
+  "note": "Tall ochre sibling of 21. Nine levels from OSM and partial visual support at the edge of frame 437.",
+  "inferred": true
+ },
+ "nl_link_low": {
+  "family": "nl_link_low",
+  "title": "Staggered mid-rise wings",
+  "number": 28,
+  "address": "Bato 35",
+  "osm": "38004473",
+  "stem": "osm_38004473_Vidoe_Smilevski_Bato_35",
+  "levels": 6,
+  "native": [
+   59.754099999999994,
+   27.564999999999998
+  ],
+  "centre": [
+   -1.9400500000000012,
+   -1.9625999999999992
+  ],
+  "size": [
+   60,
+   28
+  ],
+  "height": 20.952199999999998,
+  "kind": "west",
+  "residential": true,
+  "note": "Offset lower wings with punched attic apertures and staggered cladding.",
+  "inferred": false
+ },
+ "nl_link_low_38004470": {
+  "family": "nl_link_low",
+  "title": "Staggered mid-rise wings",
+  "number": 28,
+  "address": "Bato 37",
+  "osm": "38004470",
+  "stem": "osm_38004470_Vidoe_Smilevski_Bato_37",
+  "levels": 6,
+  "native": [
+   75.7131,
+   23.0126
+  ],
+  "centre": [
+   0.027550000000001518,
+   -2.6663999999999994
+  ],
+  "size": [
+   76,
+   23
+  ],
+  "height": 21.650299999999998,
+  "kind": "west",
+  "residential": true,
+  "note": "Stepped roofline, varied opening sizes, planters and weathered tile courses.",
+  "inferred": false
+ },
+ "nl_long_low": {
+  "family": "nl_long_low",
+  "title": "Low gallery wings",
+  "number": 29,
+  "address": "Bato 25",
+  "osm": "76449224",
+  "stem": "osm_76449224_Vidoe_Smilevski_Bato_25",
+  "levels": 4,
+  "native": [
+   88.52,
+   22.299999999999997
+  ],
+  "centre": [
+   -3.6499999999999986,
+   -0.20000000000000018
+  ],
+  "size": [
+   89,
+   22
+  ],
+  "height": 14.692499999999999,
+  "kind": "west",
+  "residential": true,
+  "note": "Long stepped plan with a narrower return.",
+  "inferred": true
+ },
+ "nl_court_west": {
+  "family": "nl_court_west",
+  "title": "Short linked courtyard",
+  "number": 30,
+  "address": "Bato 27",
+  "osm": "76449217",
+  "stem": "osm_76449217_Vidoe_Smilevski_Bato_27",
+  "levels": 4,
+  "native": [
+   54.91,
+   22.9236
+  ],
+  "centre": [
+   0.0,
+   -0.4118000000000004
+  ],
+  "size": [
+   55,
+   23
+  ],
+  "height": 14.692499999999999,
+  "kind": "west",
+  "residential": true,
+  "note": "Long low block with three linked sections.",
+  "inferred": true
+ },
+ "nl_court_west_76449637": {
+  "family": "nl_court_west",
+  "title": "Short linked courtyard",
+  "number": 30,
+  "address": "Bato 33",
+  "osm": "76449637",
+  "stem": "osm_76449637_Vidoe_Smilevski_Bato_33",
+  "levels": 4,
+  "native": [
+   53.11,
+   22.599999999999998
+  ],
+  "centre": [
+   -3.6999999999999993,
+   0.75
+  ],
+  "size": [
+   53,
+   23
+  ],
+  "height": 14.692499999999999,
+  "kind": "west",
+  "residential": true,
+  "note": "Three short staggered sections along the courtyard.",
+  "inferred": true
+ },
+ "nl_court_end": {
+  "family": "nl_court_end",
+  "title": "Offset courtyard pair",
+  "number": 31,
+  "address": "Bato 29",
+  "osm": "76449666",
+  "stem": "osm_76449666_Vidoe_Smilevski_Bato_29",
+  "levels": 4,
+  "native": [
+   43.209999999999994,
+   25.1236
+  ],
+  "centre": [
+   -1.6500000000000004,
+   0.6882000000000001
+  ],
+  "size": [
+   43,
+   25
+  ],
+  "height": 14.692499999999999,
+  "kind": "west",
+  "residential": true,
+  "note": "Two staggered low wings.",
+  "inferred": true
+ },
+ "nl_court_end_76449668": {
+  "family": "nl_court_end",
+  "title": "Offset courtyard pair",
+  "number": 31,
+  "address": "Bato 31",
+  "osm": "76449668",
+  "stem": "osm_76449668_Vidoe_Smilevski_Bato_31",
+  "levels": 4,
+  "native": [
+   39.91,
+   24.5236
+  ],
+  "centre": [
+   1.8000000000000007,
+   0.31179999999999986
+  ],
+  "size": [
+   40,
+   25
+  ],
+  "height": 14.692499999999999,
+  "kind": "west",
+  "residential": true,
+  "note": "Low two-part offset building with unequal bays.",
+  "inferred": true
+ },
+ "nl_court": {
+  "family": "nl_court",
+  "title": "Red attic courtyard",
+  "number": 32,
+  "address": "Bato 67",
+  "osm": "127318303",
+  "stem": "osm_127318303_Vidoe_Smilevski_Bato_67",
+  "levels": 4,
+  "native": [
+   63.59,
+   27.6735
+  ],
+  "centre": [
+   0.5000000000000018,
+   -0.8367500000000003
+  ],
+  "size": [
+   64,
+   28
+  ],
+  "height": 14.237599999999999,
+  "kind": "east",
+  "residential": true,
+  "note": "Four inferred levels replace the eight on the map. The five staggered runs, roof finishes and paired corner returns follow the court plan. The height is inferred from 63, 71, 73, 79, 81 and 85.",
+  "inferred": true
+ },
+ "nl_court_127318307": {
+  "family": "nl_court",
+  "title": "Red attic courtyard",
+  "number": 32,
+  "address": "Bato 63",
+  "osm": "127318307",
+  "stem": "osm_127318307_Vidoe_Smilevski_Bato_63",
+  "levels": 4,
+  "native": [
+   63.59,
+   25.6735
+  ],
+  "centre": [
+   1.5000000000000018,
+   -0.8367500000000003
+  ],
+  "size": [
+   64,
+   26
+  ],
+  "height": 14.237599999999999,
+  "kind": "east",
+  "residential": true,
+  "note": "Four levels with red pitched roofs, paired rear returns and a shallow court. Obscured by trees.",
+  "inferred": true
+ },
+ "nl_court_127318570": {
+  "family": "nl_court",
+  "title": "Red attic courtyard",
+  "number": 32,
+  "address": "Bato 81",
+  "osm": "127318570",
+  "stem": "osm_127318570_Vidoe_Smilevski_Bato_81",
+  "levels": 4,
+  "native": [
+   62.589999999999996,
+   26.560000000000002
+  ],
+  "centre": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   63,
+   27
+  ],
+  "height": 14.237599999999999,
+  "kind": "east",
+  "residential": true,
+  "note": "Four levels with long courtyard recess between projecting wings. Red and grey roof finishes.",
+  "inferred": true
+ },
+ "nl_terrace": {
+  "family": "nl_terrace",
+  "title": "Deep terrace block",
+  "number": 33,
+  "address": "Bato 71",
+  "osm": "127318306",
+  "stem": "osm_127318306_Vidoe_Smilevski_Bato_71",
+  "levels": 4,
+  "native": [
+   28.59,
+   30.697000000000003
+  ],
+  "centre": [
+   0.0,
+   -0.9314999999999998
+  ],
+  "size": [
+   29,
+   31
+  ],
+  "height": 15.1776,
+  "kind": "east",
+  "residential": true,
+  "note": "Four levels with separate roof planes and a low glazed extension. Extension height and use are uncertain.",
+  "inferred": true
+ },
+ "nl_court_east": {
+  "family": "nl_court_east",
+  "title": "Pale attic courtyard",
+  "number": 34,
+  "address": "Bato 73",
+  "osm": "127318569",
+  "stem": "osm_127318569_Vidoe_Smilevski_Bato_73",
+  "levels": 4,
+  "native": [
+   53.589999999999996,
+   24.4835
+  ],
+  "centre": [
+   -1.5,
+   0.7582500000000003
+  ],
+  "size": [
+   54,
+   24
+  ],
+  "height": 14.237599999999999,
+  "kind": "east",
+  "residential": true,
+  "note": "Four levels in two staggered groups with rear projections. Rhythm inferred from 75 and 77.",
+  "inferred": true
+ },
+ "nl_court_east_127318572": {
+  "family": "nl_court_east",
+  "title": "Pale attic courtyard",
+  "number": 34,
+  "address": "Bato 79",
+  "osm": "127318572",
+  "stem": "osm_127318572_Vidoe_Smilevski_Bato_79",
+  "levels": 4,
+  "native": [
+   54.589999999999996,
+   25.7635
+  ],
+  "centre": [
+   0.0,
+   1.3982500000000009
+  ],
+  "size": [
+   55,
+   26
+  ],
+  "height": 14.237599999999999,
+  "kind": "east",
+  "residential": true,
+  "note": "Four levels with reversed stepped plan and varied roof finishes. Rear projections inferred.",
+  "inferred": true
+ },
+ "nl_court_east_127318681": {
+  "family": "nl_court_east",
+  "title": "Pale attic courtyard",
+  "number": 34,
+  "address": "Bato 85",
+  "osm": "127318681",
+  "stem": "osm_127318681_Vidoe_Smilevski_Bato_85",
+  "levels": 4,
+  "native": [
+   62.59,
+   25.560000000000002
+  ],
+  "centre": [
+   -1.0000000000000018,
+   -0.5
+  ],
+  "size": [
+   63,
+   26
+  ],
+  "height": 14.237599999999999,
+  "kind": "east",
+  "residential": true,
+  "note": "Four levels with staggered courtyard wings, pale hipped roofs and open loggias.",
+  "inferred": true
+ },
+ "nl_core": {
+  "family": "nl_core",
+  "title": "Brick core high-rise",
+  "number": 35,
+  "address": "Bato 41",
+  "osm": "38004600",
+  "stem": "osm_38004600_Vidoe_Smilevski_Bato_41",
+  "levels": 16,
+  "native": [
+   31.251199999999997,
+   26.233500000000003
+  ],
+  "centre": [
+   0.0,
+   -0.07324999999999982
+  ],
+  "size": [
+   31,
+   26
+  ],
+  "height": 46.24,
+  "kind": "bato",
+  "residential": true,
+  "note": "Stepped concrete residential tower with paired recessed balconies, brick service core, stair glazing and capped terrace bays. Tall central tower with mixed balcony closures and coloured shades.",
+  "inferred": false
+ },
+ "nl_core_light": {
+  "family": "nl_core_light",
+  "title": "Pale core towers",
+  "number": 36,
+  "address": "Bato 39",
+  "osm": "38004599",
+  "stem": "osm_38004599_Vidoe_Smilevski_Bato_39",
+  "levels": 13,
+  "native": [
+   31.247,
+   25.8235
+  ],
+  "centre": [
+   0.0,
+   0.07324999999999982
+  ],
+  "size": [
+   31,
+   26
+  ],
+  "height": 42.426,
+  "kind": "bato",
+  "residential": true,
+  "note": "Stepped concrete residential tower with paired recessed balconies, brick service core, stair glazing and capped terrace bays. Antenna above roof. Lower bays heavily obscured by trees.",
+  "inferred": false
+ },
+ "nl_core_light_38004601": {
+  "family": "nl_core_light",
+  "title": "Pale core towers",
+  "number": 36,
+  "address": "Bato 43",
+  "osm": "38004601",
+  "stem": "osm_38004601_Vidoe_Smilevski_Bato_43",
+  "levels": 11,
+  "native": [
+   30.854999999999997,
+   25.19135
+  ],
+  "centre": [
+   0.0,
+   0.07327499999999976
+  ],
+  "size": [
+   31,
+   25
+  ],
+  "height": 33.535000000000004,
+  "kind": "bato",
+  "residential": true,
+  "note": "Stepped concrete residential tower with paired recessed balconies, brick service core, stair glazing and capped terrace bays. Lower tower with glazed commercial frontage.",
+  "inferred": false
+ },
+ "nl_attic": {
+  "family": "nl_attic",
+  "title": "Setback attics · Bato",
+  "number": 37,
+  "address": "Bato 65",
+  "osm": "127318302",
+  "stem": "osm_127318302_Vidoe_Smilevski_Bato_65",
+  "levels": 7,
+  "native": [
+   73.11695,
+   23.56
+  ],
+  "centre": [
+   1.2876750000000001,
+   -4.2781
+  ],
+  "size": [
+   73,
+   24
+  ],
+  "height": 23.642200000000003,
+  "kind": "east",
+  "residential": true,
+  "note": "Three linked sections with wine red setback top floors. Upper storeys at the end are best supported.",
+  "inferred": false
+ },
+ "nl_attic_127318305": {
+  "family": "nl_attic",
+  "title": "Setback attics · Bato",
+  "number": 37,
+  "address": "Bato 61",
+  "osm": "127318305",
+  "stem": "osm_127318305_Vidoe_Smilevski_Bato_61",
+  "levels": 7,
+  "native": [
+   71.26884999999999,
+   23.2765
+  ],
+  "centre": [
+   -0.3710249999999995,
+   -2.19175
+  ],
+  "size": [
+   71,
+   23
+  ],
+  "height": 22.312900000000003,
+  "kind": "east",
+  "residential": true,
+  "note": "Three linked sections. Trees hide most windows, so the balcony rhythm and red setback are informed by 65.",
+  "inferred": false
+ },
+ "nl_dark_attic": {
+  "family": "nl_dark_attic",
+  "title": "Dark attic cap",
+  "number": 38,
+  "address": "Bato 69",
+  "osm": "127318304",
+  "stem": "osm_127318304_Vidoe_Smilevski_Bato_69",
+  "levels": 6,
+  "native": [
+   30.8741,
+   19.175
+  ],
+  "centre": [
+   3.0,
+   -3.4099000000000004
+  ],
+  "size": [
+   31,
+   19
+  ],
+  "height": 18.9569,
+  "kind": "east",
+  "residential": true,
+  "note": "Shorter block with graphite roof. Tree cover limits the central bay interpretation.",
+  "inferred": false
+ },
+ "nl_high_attic": {
+  "family": "nl_high_attic",
+  "title": "Long high attic wings",
+  "number": 39,
+  "address": "Bato 75",
+  "osm": "127317976",
+  "stem": "osm_127317976_Vidoe_Smilevski_Bato_75",
+  "levels": 11,
+  "native": [
+   106.23140000000001,
+   25.0604
+  ],
+  "centre": [
+   -0.41444999999999865,
+   -1.4242
+  ],
+  "size": [
+   106,
+   25
+  ],
+  "height": 33.8895,
+  "kind": "east",
+  "residential": true,
+  "note": "Four stepped sections. Reference for storey spacing and balcony proportions. Enclosure changes by floor are approximate.",
+  "inferred": false
+ },
+ "nl_high_attic_127317977": {
+  "family": "nl_high_attic",
+  "title": "Long high attic wings",
+  "number": 39,
+  "address": "Bato 77",
+  "osm": "127317977",
+  "stem": "osm_127317977_Vidoe_Smilevski_Bato_77",
+  "levels": 11,
+  "native": [
+   105.32410000000002,
+   25.0058
+  ],
+  "centre": [
+   2.056000000000001,
+   0.008700000000000152
+  ],
+  "size": [
+   105,
+   25
+  ],
+  "height": 33.1967,
+  "kind": "east",
+  "residential": true,
+  "note": "Four offset sections with high second stair and lower eastern end. Open terraces and enclosed balconies are mixed.",
+  "inferred": false
+ },
+ "nl_linked": {
+  "family": "nl_linked",
+  "title": "Linked wings · Bato",
+  "number": 40,
+  "address": "Bato 83",
+  "osm": "127317975",
+  "stem": "osm_127317975_Vidoe_Smilevski_Bato_83",
+  "levels": 8,
+  "native": [
+   88.15174999999999,
+   24.5576
+  ],
+  "centre": [
+   -1.9540250000000015,
+   -1.5648999999999997
+  ],
+  "size": [
+   88,
+   25
+  ],
+  "height": 28.0266,
+  "kind": "east",
+  "residential": true,
+  "note": "Opposite progression of section widths to 87, metal shaft and red canopy. Close views constrain the first wing better than the far end.",
+  "inferred": false
+ },
+ "nl_linked_127318046": {
+  "family": "nl_linked",
+  "title": "Linked wings · Bato",
+  "number": 40,
+  "address": "Bato 87",
+  "osm": "127318046",
+  "stem": "osm_127318046_Vidoe_Smilevski_Bato_87",
+  "levels": 8,
+  "native": [
+   81.9608,
+   30.886500000000005
+  ],
+  "centre": [
+   -2.0458999999999996,
+   -2.5907500000000008
+  ],
+  "size": [
+   82,
+   31
+  ],
+  "height": 27.511699999999998,
+  "kind": "east",
+  "residential": true,
+  "note": "Parallel wings, connected landings and three staggered sections. Narrow balcony banks and raised roof caps.",
+  "inferred": false
+ },
+ "nl_compact": {
+  "family": "nl_compact",
+  "title": "Compact towers · Bato",
+  "number": 41,
+  "address": "Bato 89",
+  "osm": "127318045",
+  "stem": "osm_127318045_Vidoe_Smilevski_Bato_89",
+  "levels": 9,
+  "native": [
+   30.796300000000002,
+   26.56
+  ],
+  "centre": [
+   -1.9657499999999999,
+   -3.313699999999999
+  ],
+  "size": [
+   31,
+   27
+  ],
+  "height": 28.5666,
+  "kind": "east",
+  "residential": true,
+  "note": "Lowest coverage. Offset wings with end slit and balcony return. Nine levels inferred from 91. Registration uncertain.",
+  "inferred": false
+ },
+ "nl_compact_127318047": {
+  "family": "nl_compact",
+  "title": "Compact towers · Bato",
+  "number": 41,
+  "address": "Bato 91",
+  "osm": "127318047",
+  "stem": "osm_127318047_Vidoe_Smilevski_Bato_91",
+  "levels": 9,
+  "native": [
+   29.9145,
+   26.06
+  ],
+  "centre": [
+   0.3948499999999999,
+   -5.4
+  ],
+  "size": [
+   30,
+   26
+  ],
+  "height": 29.6299,
+  "kind": "east",
+  "residential": true,
+  "note": "Offset tower wings around a central core. Partial view behind trees. Balcony positions and roof heights are uncertain.",
+  "inferred": false
+ },
+ "nl_portal": {
+  "family": "nl_portal",
+  "title": "Glazed retail portals",
+  "number": 42,
+  "address": "Tehnomarket",
+  "osm": "1174836237",
+  "stem": "osm_1174836237_Tehnomarket",
+  "levels": 2,
+  "native": [
+   20.6902,
+   20.5392
+  ],
+  "centre": [
+   0.0,
+   -0.5659999999999998
+  ],
+  "size": [
+   21,
+   21
+  ],
+  "height": 10.5885,
+  "kind": "fixed",
+  "residential": false,
+  "note": "Dark panels frame a glazed frontage interrupted by a tall red portal. The red band continues across the roof. The portal projects beyond the glass. Promotional graphics and internal retail layouts are omitted.",
+  "inferred": false
+ },
+ "nl_portal_1174836238": {
+  "family": "nl_portal",
+  "title": "Glazed retail portals",
+  "number": 42,
+  "address": "Pnevmatik",
+  "osm": "1174836238",
+  "stem": "osm_1174836238_Pnevmatik",
+  "levels": 2,
+  "native": [
+   22.3988,
+   20.836199999999998
+  ],
+  "centre": [
+   0.0,
+   -0.5659999999999998
+  ],
+  "size": [
+   22,
+   21
+  ],
+  "height": 10.1885,
+  "kind": "fixed",
+  "residential": false,
+  "note": "A red projecting end adjoins a darker glazed frontage. The shared roof line links the two retail units. The red element changes sides relative to Tehnomarket. The angled edge is simplified.",
+  "inferred": false
+ },
+ "nl_restaurant": {
+  "family": "nl_restaurant",
+  "title": "Low retail canopy",
+  "number": 43,
+  "address": "KFC",
+  "osm": "1301506398",
+  "stem": "osm_1301506398_KFC",
+  "levels": 1,
+  "native": [
+   16.26,
+   20.5685
+  ],
+  "centre": [
+   0.0,
+   -0.9792499999999995
+  ],
+  "size": [
+   16,
+   21
+  ],
+  "height": 5.35,
+  "kind": "fixed",
+  "residential": false,
+  "note": "The mapped restaurant sits by the service station. Red awnings and a light roof appear in the nearby imagery. The image may include adjoining businesses. The model omits brand lettering and assumes the storefront divisions.",
+  "inferred": true
+ },
+ "nl_market": {
+  "family": "nl_market",
+  "title": "Single-storey shops",
+  "number": 44,
+  "address": "Kiper market",
+  "osm": "1301502671",
+  "stem": "osm_1301502671_Kiper_market",
+  "levels": 1,
+  "native": [
+   19.7092,
+   18.9184
+  ],
+  "centre": [
+   0.0,
+   -1.0084999999999997
+  ],
+  "size": [
+   20,
+   19
+  ],
+  "height": 8.450000000000001,
+  "kind": "fixed",
+  "residential": false,
+  "note": "A pale, largely blank wall has a small red sign and service equipment. The satellite roof is nearly white. The service wall is kept sparse. The concealed entrance and roof equipment are approximate.",
+  "inferred": false
+ },
+ "nl_market_410925021": {
+  "family": "nl_market",
+  "title": "Single-storey shops",
+  "number": 44,
+  "address": "Lukoil shop",
+  "osm": "410925021",
+  "stem": "osm_410925021_Lukoil_shop",
+  "levels": 1,
+  "native": [
+   16.7512,
+   14.9542
+  ],
+  "centre": [
+   0.0,
+   -1.0084999999999997
+  ],
+  "size": [
+   17,
+   15
+  ],
+  "height": 5.45,
+  "kind": "fixed",
+  "residential": false,
+  "note": "Closely spaced horizontal ribs appear below a broad white fascia. The service side has very few openings. The ribbed screen is geometric. The rear face and rooftop equipment remain schematic.",
+  "inferred": false
+ },
+ "nl_wash": {
+  "family": "nl_wash",
+  "title": "Glazed service bays",
+  "number": 45,
+  "address": "OKTA wash",
+  "osm": "1301505191",
+  "stem": "osm_1301505191_OKTA_wash",
+  "levels": 1,
+  "native": [
+   14.7672,
+   8.8972
+  ],
+  "centre": [
+   0.0,
+   -0.8434999999999997
+  ],
+  "size": [
+   15,
+   9
+  ],
+  "height": 4.55,
+  "kind": "fixed",
+  "residential": false,
+  "note": "The wash building is a narrow rectangle next to the forecourt. Trees screen most of its low roof. The open-bay rhythm is a contextual proposal. Canopy lighting and signage are simplified.",
+  "inferred": true
+ },
+ "nl_fuel": {
+  "family": "nl_fuel",
+  "title": "Filling station canopies",
+  "number": 46,
+  "address": "OKTA canopy",
+  "osm": "670557057",
+  "stem": "osm_670557057_OKTA_canopy",
+  "levels": 1,
+  "native": [
+   41.04686441588561,
+   22.67582137353904
+  ],
+  "centre": [
+   0.0003147380378276665,
+   -4.068676928881132e-05
+  ],
+  "size": [
+   41,
+   23
+  ],
+  "height": 5.3285,
+  "kind": "fixed",
+  "residential": false,
+  "note": "A red fascia turns around a white soffit. The satellite footprint narrows where the canopy links to the shop. The canopy follows its polygon. Column and pump spacing are illustrative.",
+  "inferred": false
+ },
+ "nl_fuel_410925002": {
+  "family": "nl_fuel",
+  "title": "Filling station canopies",
+  "number": 46,
+  "address": "Lukoil canopy",
+  "osm": "410925002",
+  "stem": "osm_410925002_Lukoil_canopy",
+  "levels": 1,
+  "native": [
+   21.47548380931794,
+   22.07859476588836
+  ],
+  "centre": [
+   0.39285809534102967,
+   -3.738294417932053e-05
+  ],
+  "size": [
+   21,
+   22
+  ],
+  "height": 5.1785,
+  "kind": "fixed",
+  "residential": false,
+  "note": "The forecourt roof projects far beyond its supports. A narrower neck links the broad canopy to the service side. The roof follows the mapped outline. Equipment positions are approximate.",
+  "inferred": false
+ },
+ "nl_campus": {
+  "family": "nl_campus",
+  "title": "School campus",
+  "number": 47,
+  "address": "School main",
+  "osm": "173694038",
+  "stem": "osm_173694038_School_main",
+  "levels": 2,
+  "native": [
+   79.06338800903688,
+   44.67557756318074
+  ],
+  "centre": [
+   -1.476096187147391e-05,
+   0.0007212184096303531
+  ],
+  "size": [
+   79,
+   45
+  ],
+  "height": 10.100000000000001,
+  "kind": "fixed",
+  "residential": false,
+  "note": "A central hall connects two returning classroom wings. The tile records several crossing ridges. The perimeter follows the mapped polygon. Classroom openings are inferred because trees block both views.",
+  "inferred": true
+ },
+ "nl_classroom": {
+  "family": "nl_classroom",
+  "title": "Classroom wings",
+  "number": 48,
+  "address": "School wing",
+  "osm": "173694045",
+  "stem": "osm_173694045_School_wing",
+  "levels": 2,
+  "native": [
+   21.594330300021063,
+   35.222895596245564
+  ],
+  "centre": [
+   0.00028557168385656695,
+   0.0007422018772160754
+  ],
+  "size": [
+   22,
+   35
+  ],
+  "height": 8.332,
+  "kind": "fixed",
+  "residential": false,
+  "note": "Two short cross wings connect to a narrow spine. Their corners remain distinct in the satellite tile. Separate ridges follow the cross wings. The distribution of openings is contextual.",
+  "inferred": true
+ },
+ "nl_classroom_173694041": {
+  "family": "nl_classroom",
+  "title": "Classroom wings",
+  "number": 48,
+  "address": "School link",
+  "osm": "173694041",
+  "stem": "osm_173694041_School_link",
+  "levels": 2,
+  "native": [
+   27.93061797407305,
+   17.6711323727302
+  ],
+  "centre": [
+   0.00018507065789474808,
+   -0.00016200598544635625
+  ],
+  "size": [
+   28,
+   18
+  ],
+  "height": 9.19,
+  "kind": "fixed",
+  "residential": false,
+  "note": "A dark regular grid covers part of the light roof between the adjoining school volumes. The grid is represented as panel modules. Its function and the precise panel count are unverified.",
+  "inferred": true
+ },
+ "nl_nursery": {
+  "family": "nl_nursery",
+  "title": "Kindergarten court",
+  "number": 49,
+  "address": "Kindergarten",
+  "osm": "1174844533",
+  "stem": "osm_1174844533_Kindergarten",
+  "levels": 2,
+  "native": [
+   79.81486815444572,
+   49.36077178729731
+  ],
+  "centre": [
+   -0.06054572322932472,
+   0.00802978178050573
+  ],
+  "size": [
+   80,
+   49
+  ],
+  "height": 8.372,
+  "kind": "fixed",
+  "residential": false,
+  "note": "A diagonal wing turns away from the long courtyard edge. The photo shows a blue entrance hood on a cream elevation. The model keeps the diagonal edge and adds the entrance canopy. The internal courtyard elevations are inferred.",
+  "inferred": false
+ },
+ "nl_hall": {
+  "family": "nl_hall",
+  "title": "Low halls and annexes",
+  "number": 50,
+  "address": "School annex",
+  "osm": "173694044",
+  "stem": "osm_173694044_School_annex",
+  "levels": 1,
+  "native": [
+   31.0496,
+   20.0905
+  ],
+  "centre": [
+   0.0,
+   -0.9732500000000002
+  ],
+  "size": [
+   31,
+   20
+  ],
+  "height": 9.48,
+  "kind": "fixed",
+  "residential": false,
+  "note": "The broad light roof has a smaller dark array at one edge. The street view is almost entirely vegetation. A high single hall with clerestory glazing is proposed. Clear height and equipment are uncertain.",
+  "inferred": true
+ },
+ "nl_hall_1414503893": {
+  "family": "nl_hall",
+  "title": "Low halls and annexes",
+  "number": 50,
+  "address": "Neighbourhood annex",
+  "osm": "1414503893",
+  "stem": "osm_1414503893_Neighbourhood_annex",
+  "levels": 1,
+  "native": [
+   11.393999999999998,
+   16.5805
+  ],
+  "centre": [
+   8.5,
+   -0.9732499999999993
+  ],
+  "size": [
+   11,
+   17
+  ],
+  "height": 5.815,
+  "kind": "fixed",
+  "residential": false,
+  "note": "The mapped rectangle partly covers an open-looking area beside an existing low building. Only the eastern roof strip is represented to avoid filling the apparent void. The use and remaining mass are uncertain.",
+  "inferred": true
+ },
+ "nl_station": {
+  "family": "nl_station",
+  "title": "Police station",
+  "number": 51,
+  "address": "Police station",
+  "osm": "284468247",
+  "stem": "osm_284468247_Police_station",
+  "levels": 2,
+  "native": [
+   54.26,
+   16.153
+  ],
+  "centre": [
+   -2.0,
+   12.5
+  ],
+  "size": [
+   54,
+   16
+  ],
+  "height": 7.39,
+  "kind": "fixed",
+  "residential": false,
+  "note": "The mapped construction outline includes an open area. A long dark roof and two rows of windows identify the visible structure. The exterior uses a reduced bar and two levels despite a single mapped level. The captured condition includes scaffolding.",
+  "inferred": false
+ },
+ "nl_chapel": {
+  "family": "nl_chapel",
+  "title": "Nativity church",
+  "number": 52,
+  "address": "Nativity church",
+  "osm": "1549348387",
+  "stem": "osm_1549348387_Nativity_church",
+  "levels": 1,
+  "native": [
+   11.6042,
+   11.164100000000001
+  ],
+  "centre": [
+   0.0,
+   1.0007500000000005
+  ],
+  "size": [
+   12,
+   11
+  ],
+  "height": 12.379999999999999,
+  "kind": "fixed",
+  "residential": false,
+  "note": "The map identifies a small church. A circular highlight in the tree canopy suggests a compact raised centre. The drum and dome are a contextual interpretation. There is no assigned street photograph.",
+  "inferred": true
+ }
+}

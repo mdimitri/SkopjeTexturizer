@@ -1,0 +1,157 @@
+{
+  "id": "nl_attic_127318305",
+  "number": 10037,
+  "title": "Bato 61",
+  "osm": "127318305",
+  "era": "late_socialist",
+  "size": [
+    71,
+    23
+  ],
+  "levels": [
+    7,
+    7
+  ],
+  "storey": 3.045,
+  "outline": [
+    [
+      -0.381997,
+      -0.111375
+    ],
+    [
+      -0.381997,
+      0.134225
+    ],
+    [
+      -0.5,
+      0.134225
+    ],
+    [
+      -0.5,
+      0.472332
+    ],
+    [
+      0.167254,
+      0.5
+    ],
+    [
+      0.167254,
+      0.448471
+    ],
+    [
+      0.5,
+      0.448471
+    ],
+    [
+      0.5,
+      0.099995
+    ],
+    [
+      0.382877,
+      0.099995
+    ],
+    [
+      0.382877,
+      -0.151523
+    ],
+    [
+      0.5,
+      -0.151523
+    ],
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.449482
+    ],
+    [
+      -0.5,
+      -0.111375
+    ]
+  ],
+  "colors": {
+    "wall": [
+      226,
+      222,
+      209
+    ],
+    "accent": [
+      178,
+      163,
+      152
+    ],
+    "wall2": [
+      178,
+      163,
+      152
+    ],
+    "parapet": [
+      200,
+      192,
+      174
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      133,
+      136,
+      134
+    ],
+    "rail": [
+      96,
+      89,
+      81
+    ],
+    "roof": [
+      112,
+      105,
+      101
+    ],
+    "tile": [
+      112,
+      105,
+      101
+    ],
+    "metal": [
+      112,
+      105,
+      101
+    ]
+  },
+  "front": {
+    "pattern": "(window.twin recessed_terrace_loggia_strip divider_fin)*",
+    "observed": [
+      126,
+      114
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.twin recessed_terrace_loggia_strip divider_fin)*",
+    "observed": [
+      126,
+      114
+    ]
+  },
+  "side": {
+    "pattern": "(blind_wall_strip tall_narrow_window_strip divider_fin)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(blind_wall_strip tall_narrow_window_strip divider_fin)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "roof": "terraced_setback_roof",
+  "class": "long_slab_block"
+}

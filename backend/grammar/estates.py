@@ -6,7 +6,7 @@ from math import cos, pi, sin
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import nearest_points, unary_union
 
-from .cancellation import checkpoint
+from .cancellation import checkpoint, report
 from .commons import frame, sitekit, yard
 
 ROUTES = {
@@ -50,12 +50,39 @@ def draw(site, key, shape):
     )
 
 
+def street_lamps(site, street, free, spacing):
+    """Place lights along clear verges, keeping poles out of routes and parking."""
+    from shapely.prepared import prep
+
+    if street.is_empty or free.is_empty:
+        return
+    put = frame(site)
+    safe = prep(free.buffer(-0.2))
+    nearby = set()
+    grid = spacing / 2
+    border = street.buffer(0.55).boundary
+    for ring in getattr(border, "geoms", [border]):
+        count = int(ring.length / spacing)
+        for i in range(count):
+            point = ring.interpolate((i + 0.5) / count, normalized=True)
+            x, y = point.coords[0]
+            key = (int(x // grid), int(y // grid))
+            if key in nearby or not safe.contains(point):
+                continue
+            nearby.update((key[0]+u, key[1]+v) for u in (-1,0,1) for v in (-1,0,1))
+            put("lamp", "steel", x, y, 0.12, 0.12, 4.5)
+            put("lamp head", "paint", x, y, 0.4, 0.4, 0.18, 4.5)
+
+
 def estate(buildings, opts, parks=(), district=False):
     from shapely.ops import polylabel
 
+    report("Routing streets and reserving courts")
     site = sitekit()
     put = frame(site)
     rng = random.Random(opts["seed"])
+    from .parking import demand, allocate, selection_stats
+    parking = site["parking_summary"] = demand(buildings,opts)
     blocks = [Polygon(b.footprint_local).buffer(0) for b in buildings]
     reserved = [
         box(x - 26 * s, y - 16 * s, x + 26 * s, y + 16 * s) for x, y, s, key in parks
@@ -66,7 +93,15 @@ def estate(buildings, opts, parks=(), district=False):
     major = opts["boulevard"] if district else road
     median = opts["median"] if district else 0
     edge = opts["edge"]
+    grid = district and opts.get("urban_grid")
     margin = opts["margin"] + walk + road + 10
+    if district:
+        margin = walk + opts["margin"]*.55 + (4 if opts["parking"] or opts["garage"] else 0)
+        if grid:
+            major,median=opts["service"],0
+    # The same site must have the same land budget as the resident ratio changes.
+    if opts.get("parking_ratio") is not None or parking["requested"]:
+        margin += 6
     envelope = solid.convex_hull
     if edge == "rectangle":
         envelope = envelope.envelope
@@ -106,7 +141,18 @@ def estate(buildings, opts, parks=(), district=False):
     def link(*points):
         routes.append(LineString(points).buffer(lane))
 
-    if kind == "loop":
+    if grid:
+        # The fitter has reserved both corridors before packing the street fronts.
+        length=extent*3+abs(cx)+abs(cy)
+        cross=road*opts["cross_axis"]/2
+        routes.append(box(-cross,-length,cross,length))
+        middle=opts["median"]/2
+        side=opts["boulevard"]/2
+        routes.extend([box(-length,middle,length,middle+side),
+                       box(-length,-middle-side,length,-middle)])
+    if grid and not opts["access"]:
+        pass
+    elif kind == "loop":
         routes.append(inner.buffer(-margin * 0.48).boundary.buffer(lane))
         link(gate, radial(0))
     elif kind == "dogleg":
@@ -169,7 +215,7 @@ def estate(buildings, opts, parks=(), district=False):
     # A bypass around each exclusion keeps through routes connected at obstacles.
     avoid = solid.buffer(walk + 1)
     raw = unary_union(routes).intersection(inner)
-    if district:
+    if district and not grid:
         # Give each cluster a service approach from the nearer of the perimeter
         # and the access roads. Terminate before the protected pedestrian strip.
         access = raw.union(inner.boundary)
@@ -182,7 +228,7 @@ def estate(buildings, opts, parks=(), district=False):
             link(start, tip)
             routes.append(tip.buffer(lane * 1.65))
         raw = unary_union(routes).intersection(inner)
-    for p in getattr(avoid, "geoms", [avoid]):
+    for p in (() if grid else getattr(avoid, "geoms", [avoid])):
         if raw.intersects(p):
             routes.append(p.buffer(service).difference(p))
     roads.append(unary_union(routes).intersection(inner).difference(avoid))
@@ -200,11 +246,15 @@ def estate(buildings, opts, parks=(), district=False):
     available = inner.buffer(-walk).difference(
         unary_union([street.buffer(0.4), solid.buffer(0.55)])
     )
+    shared = district or bool(opts.get("pattern")) or opts.get("parking_ratio") is not None
+    if shared:
+        from .pedestrian import connect
+        paths.extend(connect(site,solid,inner,street,opts))
     plaza = None
     for polygon in sorted(
         getattr(available, "geoms", [available]), key=lambda p: -p.area
     )[:8]:
-        if not opts["plaza"] or polygon.is_empty:
+        if shared or not opts["plaza"] or polygon.is_empty:
             break
         center = polylabel(polygon, tolerance=1)
         radius = min(opts["plaza"], center.distance(polygon.boundary))
@@ -253,7 +303,7 @@ def estate(buildings, opts, parks=(), district=False):
             for i in range(3):
                 put("climbing bar", "canopy", x, y + 1.5, 4, 0.12, 0.1, 0.7 + i * 0.65)
         break
-    for i, p in enumerate(blocks + reserved):
+    for i, p in enumerate([] if shared else blocks + reserved):
         checkpoint()
         near = sorted((q for q in blocks + reserved if q is not p), key=p.distance)
         destinations = [street, *near[: opts["links"]]]
@@ -264,17 +314,19 @@ def estate(buildings, opts, parks=(), district=False):
             if a.distance(b) > 0.05:
                 paths.append(LineString([a, b]).buffer(walk * 0.52))
     paving = unary_union(paths).difference(street.union(solid))
-    occupied = unary_union([solid.buffer(0.8), paving, street])
+    report("Fitting parking bays and access aisles")
+    bays,paving,street = allocate(site,parking,inner,street,solid,paving,opts)
+    occupied = unary_union([solid.buffer(0.8), paving, street,bays])
     # Locate service strips against a street with enough clear depth for the whole bay.
-    stalls = opts["parking"]
+    stalls = parking["requested"]-parking["provided"]
     garage = opts["garage"]
     sheds = opts["outbuildings"]
     for p in getattr(street, "geoms", [street]):
-        if not (stalls or garage or sheds):
+        if not (garage or sheds):
             break
         for ring in [*p.interiors, p.exterior]:
             for n in range(0, int(ring.length), 3):
-                if not (stalls or garage or sheds):
+                if not (garage or sheds):
                     break
                 if n % 60 == 0:
                     checkpoint()
@@ -282,7 +334,8 @@ def estate(buildings, opts, parks=(), district=False):
                 for dx, dy in [(0, 1), (0, -1), (1, 0), (-1, 0)]:
                     a = pi / 2 if dx else 0
                     w, d = (10, 8) if garage else (6, 4) if sheds else (2.6, 5)
-                    x, y = pt.x + dx * (d / 2 + 0.24), pt.y + dy * (d / 2 + 0.24)
+                    offset = d/2 + .24 + (walk if shared else 0)
+                    x, y = pt.x + dx*offset, pt.y + dy*offset
                     u, v = (d / 2, w / 2) if dx else (w / 2, d / 2)
                     bay = box(x - u, y - v, x + u, y + v)
                     if not inner.contains(bay) or occupied.intersects(bay):
@@ -398,21 +451,6 @@ def estate(buildings, opts, parks=(), district=False):
                                     a,
                                 )
                         sheds -= 1
-                    else:
-                        put("parking pad", "concrete", x, y, w, d, 0.04, 0, a)
-                        for sign in (-1, 1):
-                            put(
-                                "bay stripe",
-                                "paint",
-                                x + sign * dy * 1.23,
-                                y + sign * dx * 1.23,
-                                0.08,
-                                d,
-                                0.018,
-                                0.04,
-                                a,
-                            )
-                        stalls -= 1
                     break
     if edge == "forest":
         outer = outer.buffer(12)
@@ -427,6 +465,16 @@ def estate(buildings, opts, parks=(), district=False):
         outer = outer.union(promenade.buffer(5))
         occupied = occupied.union(promenade)
         paving = paving.union(promenade)
+    # Resolve surfaces after the last parking flare and river connection. Aisles
+    # touch their bays, and painted crossings remain on the road by design.
+    # The grass layer is the continuous ground datum used for site area.
+    plazas = unary_union([Polygon(r[0], r[1:]) for r in site.get("plazas", [])])
+    if not bays.is_empty:
+        street = street.difference(bays)
+    if not plazas.is_empty:
+        paving = paving.difference(plazas)
+    if edge == "river":
+        paving = paving.difference(unary_union([street, bays, solid]))
     draw(site, "grass", outer)
     draw(site, "road", street)
     draw(site, "walk", paving)
@@ -436,13 +484,26 @@ def estate(buildings, opts, parks=(), district=False):
     step = opts["tree_spacing"]
     from shapely.prepared import prep
 
-    green = prep(outer.difference(occupied.buffer(1.6)))
+    planting = outer.difference(occupied.buffer(1.6))
+    green = prep(planting)
     for _ in range(min(12000, int(outer.area / step**2))):
         x, y = rng.uniform(left, right), rng.uniform(bottom, top)
         if green.contains(Point(x, y)) and rng.random() < opts["green"] * (
             2 if edge == "forest" else 1
         ):
             site["trees"].append([x, y, rng.uniform(3, 8), rng.randrange(4)])
+    if opts["green"]>0 and not site["trees"] and not planting.is_empty:
+        # A sparse random sample may miss every safe pocket in a compact district.
+        pocket=max(getattr(planting,"geoms",[planting]),key=lambda p:p.area)
+        if pocket.area>0:
+            pt=pocket.representative_point()
+            if green.contains(pt):
+                site["trees"].append([pt.x,pt.y,3.2,0])
+    if opts.get("street_detail", 1) >= 2:
+        # Perimeter lights sit on the outer pavement, 55 cm behind the curb.
+        verge = belt.buffer(walk + 3).difference(belt)
+        free = outer.difference(occupied).union(verge).difference(unary_union([plazas, bays, solid, street]))
+        street_lamps(site, street, free, 24 if opts["street_detail"] == 2 else 16)
     for kind, n in (
         ("parking", stalls),
         ("garage_decks", garage),
@@ -450,5 +511,6 @@ def estate(buildings, opts, parks=(), district=False):
     ):
         if n:
             opts["adjustments"].append({"id": "fit.unplaced_" + kind, "parts": n})
+    site["building_stats"]=selection_stats(buildings,opts,site)
     site["unplaced"] = {"parking": stalls, "garage": garage, "outbuildings": sheds}
     return site

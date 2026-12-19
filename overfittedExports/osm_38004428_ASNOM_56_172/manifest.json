@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_38004428_ASNOM_56_172.glb",
+    "triangles": 103448,
+    "bytes": 10356552,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "147",
+      "155"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "7113129c58d66f609a6b9a2358e9e0eb34d855d8800ec554085281e8f43a6c51",
+    "osm": "osm_38004428",
+    "address": "Bul. ASNOM 56/172, Skopje",
+    "description": "Recessed central stair, blue cladding, projecting wings and angled end caps.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

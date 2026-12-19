@@ -1,0 +1,133 @@
+{
+  "id": "nl_red_screen",
+  "number": 10019,
+  "title": "ASNOM 60/176",
+  "osm": "38004430",
+  "era": "late_socialist",
+  "size": [
+    47,
+    24
+  ],
+  "levels": [
+    9,
+    9
+  ],
+  "storey": 2.941,
+  "outline": [
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.447202
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      -0.217391,
+      0.5
+    ],
+    [
+      -0.217391,
+      0.236008
+    ],
+    [
+      0.217391,
+      0.236008
+    ],
+    [
+      0.217391,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ]
+  ],
+  "colors": {
+    "wall": [
+      170,
+      113,
+      92
+    ],
+    "accent": [
+      133,
+      165,
+      179
+    ],
+    "wall2": [
+      133,
+      165,
+      179
+    ],
+    "parapet": [
+      200,
+      192,
+      174
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      133,
+      136,
+      134
+    ],
+    "rail": [
+      96,
+      89,
+      81
+    ],
+    "roof": [
+      172,
+      168,
+      153
+    ],
+    "tile": [
+      172,
+      168,
+      153
+    ],
+    "metal": [
+      172,
+      168,
+      153
+    ]
+  },
+  "front": {
+    "pattern": "(window.twin recessed_terrace_loggia_strip metal_clad_strip)*",
+    "observed": [
+      130,
+      102
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.twin recessed_terrace_loggia_strip metal_clad_strip)*",
+    "observed": [
+      130,
+      102
+    ]
+  },
+  "side": {
+    "pattern": "(window.single metal_clad_strip)*",
+    "observed": [
+      24,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(window.single metal_clad_strip)*",
+    "observed": [
+      24,
+      0
+    ]
+  },
+  "roof": "sloped_metal_crown_roof",
+  "class": "long_slab_block"
+}

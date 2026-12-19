@@ -1,0 +1,12 @@
+{
+  "id": "skopje-global",
+  "name": "Skopje global",
+  "bounds": {
+    "south": 41.96518177852929,
+    "west": 21.36621376090758,
+    "north": 42.028907952154626,
+    "east": 21.510193069351697,
+    "allow_large_area": true
+  },
+  "saved_at": "2026-12-16T13:35:52.798609+00:00"
+}

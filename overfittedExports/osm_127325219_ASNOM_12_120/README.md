@@ -1,0 +1,9 @@
+# ASNOM 12/120 · osm_127325219
+
+The narrow end presents pale panels, ochre slab edges and a taller central bay below a projecting roof. The long face extends out of frame. Its repeated openings are a reconstruction from the visible corner.
+
+Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.
+
+Revision 03. Run `python source/rebuild.py` with NumPy to regenerate the GLB. The input snapshot in source/input.json.gz preserves the pre-detail model and fitting parameters. The mesh exporter and refinement code are included. Earlier study scripts are retained for reference. Review images of prior cycles are historical.
+
+Map data © OpenStreetMap contributors. https://www.openstreetmap.org/copyright

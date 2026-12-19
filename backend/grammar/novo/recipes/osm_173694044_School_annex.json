@@ -1,0 +1,117 @@
+{
+  "id": "nl_hall",
+  "number": 10050,
+  "title": "School annex",
+  "osm": "173694044",
+  "era": "late_socialist",
+  "size": [
+    31,
+    20
+  ],
+  "levels": [
+    1,
+    1
+  ],
+  "storey": 4.5,
+  "outline": [
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ]
+  ],
+  "colors": {
+    "wall": [
+      223,
+      216,
+      198
+    ],
+    "accent": [
+      223,
+      216,
+      198
+    ],
+    "wall2": [
+      223,
+      216,
+      198
+    ],
+    "parapet": [
+      223,
+      216,
+      198
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      107,
+      117,
+      125
+    ],
+    "rail": [
+      76,
+      76,
+      79
+    ],
+    "roof": [
+      172,
+      168,
+      153
+    ],
+    "tile": [
+      172,
+      168,
+      153
+    ],
+    "metal": [
+      172,
+      168,
+      153
+    ]
+  },
+  "front": {
+    "pattern": "(window_wing inner_pier)*",
+    "observed": [
+      8,
+      0
+    ],
+    "ground": "lobby_with_canopy_portal"
+  },
+  "back": {
+    "pattern": "(window_wing inner_pier)*",
+    "observed": [
+      1,
+      0
+    ]
+  },
+  "side": {
+    "pattern": "(window_wing inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(window_wing inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "roof": "flat_parapet_coping",
+  "class": "public_building"
+}

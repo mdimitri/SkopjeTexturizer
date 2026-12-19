@@ -1,0 +1,141 @@
+{
+  "id": "nl_red_court",
+  "number": 10011,
+  "title": "ASNOM 62/178",
+  "osm": "38004440",
+  "era": "late_socialist",
+  "size": [
+    65,
+    20
+  ],
+  "levels": [
+    4,
+    4
+  ],
+  "storey": 3.248,
+  "outline": [
+    [
+      0.171875,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.493103
+    ],
+    [
+      -0.5,
+      0.224138
+    ],
+    [
+      0.0,
+      0.224138
+    ],
+    [
+      0.0,
+      0.293103
+    ],
+    [
+      0.171875,
+      0.293103
+    ],
+    [
+      0.171875,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      -0.258621
+    ],
+    [
+      0.171875,
+      -0.258621
+    ]
+  ],
+  "colors": {
+    "wall": [
+      226,
+      218,
+      207
+    ],
+    "accent": [
+      101,
+      127,
+      146
+    ],
+    "wall2": [
+      101,
+      127,
+      146
+    ],
+    "parapet": [
+      200,
+      192,
+      174
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      66,
+      74,
+      81
+    ],
+    "rail": [
+      96,
+      89,
+      81
+    ],
+    "roof": [
+      172,
+      168,
+      153
+    ],
+    "tile": [
+      172,
+      168,
+      153
+    ],
+    "metal": [
+      172,
+      168,
+      153
+    ]
+  },
+  "front": {
+    "pattern": "(window.twin planter_terrace_strip metal_clad_strip)*",
+    "observed": [
+      69,
+      84
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.twin recessed_terrace_loggia_strip metal_clad_strip)*",
+    "observed": [
+      60,
+      39
+    ]
+  },
+  "side": {
+    "pattern": "(window.single metal_clad_strip)*",
+    "observed": [
+      8,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(window.single metal_clad_strip)*",
+    "observed": [
+      8,
+      0
+    ]
+  },
+  "roof": "sloped_metal_crown_roof",
+  "class": "long_slab_block"
+}

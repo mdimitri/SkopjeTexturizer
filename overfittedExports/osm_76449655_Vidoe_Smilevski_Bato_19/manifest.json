@@ -1,0 +1,17 @@
+[
+  {
+    "name": "osm_76449655_Vidoe_Smilevski_Bato_19.glb",
+    "triangles": 91348,
+    "bytes": 9260992,
+    "sha256": "ffe0a5914f9aed2b7e74ccb2b2c2bf8b17ade554a7e8103466708de716b10de1",
+    "osm": "osm_76449655",
+    "address": "Bul. Vidoe Smilevski Bato 19, Skopje",
+    "description": "Four sections with mixed depth balcony banks, enclosures and screens.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03"
+  }
+]

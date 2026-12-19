@@ -7,7 +7,7 @@ let frame;
 
 button.onclick = () => {
   if (!frame) {
-    frame = Object.assign(document.createElement("iframe"), { title: "Building library", src: "/static/grammar/explorer.html?v=library-ui-3", hidden: true });
+    frame = Object.assign(document.createElement("iframe"), { title: "Building library", src: "/static/grammar/explorer.html?v=library-ui-28", hidden: true });
     frame.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:0;z-index:30;background:#fff";
     workspace.style.position = "relative";
     workspace.append(frame);

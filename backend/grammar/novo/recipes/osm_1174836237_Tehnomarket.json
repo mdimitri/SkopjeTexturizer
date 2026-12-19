@@ -1,0 +1,117 @@
+{
+  "id": "nl_portal",
+  "number": 10042,
+  "title": "Tehnomarket",
+  "osm": "1174836237",
+  "era": "late_socialist",
+  "size": [
+    21,
+    21
+  ],
+  "levels": [
+    2,
+    2
+  ],
+  "storey": 4.5,
+  "outline": [
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ]
+  ],
+  "colors": {
+    "wall": [
+      81,
+      85,
+      89
+    ],
+    "accent": [
+      179,
+      38,
+      41
+    ],
+    "wall2": [
+      179,
+      38,
+      41
+    ],
+    "parapet": [
+      179,
+      38,
+      41
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      66,
+      74,
+      81
+    ],
+    "rail": [
+      76,
+      76,
+      79
+    ],
+    "roof": [
+      182,
+      176,
+      167
+    ],
+    "tile": [
+      182,
+      176,
+      167
+    ],
+    "metal": [
+      182,
+      176,
+      167
+    ]
+  },
+  "front": {
+    "pattern": "(curtain_wall_strip inner_pier)*",
+    "observed": [
+      12,
+      0
+    ],
+    "ground": "glazed_showroom"
+  },
+  "back": {
+    "pattern": "(curtain_wall_strip inner_pier)*",
+    "observed": [
+      13,
+      0
+    ]
+  },
+  "side": {
+    "pattern": "(curtain_wall_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(curtain_wall_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "roof": "flat_parapet_coping",
+  "class": "public_building"
+}

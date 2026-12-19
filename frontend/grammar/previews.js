@@ -1,13 +1,22 @@
-import { Stage } from "./stage.js?v=library-ui-5";
+import { portraits } from "./portraits.js?v=25";
+import { bakedOptions, optionCamera, optionLabels, optionQuery } from "./option_views.js";
+import { linkPlans } from "./plan_groups.js?v=24";
+import { menuIcon } from "./menu_icons.js";
+import { Stage } from "./stage.js?v=library-ui-30";
 
 // A separate, on-demand renderer keeps reference images out of the editor scene.
-export function references(lib, form, assign, inSite) {
-  const title = new Map(lib.types.map(t=>[t.id,t.title]));
+export function references(lib, form, assign, inSite, currentDesign) {
+
   const field = name=>form.elements.namedItem(name);
+  const baked=bakedOptions(lib);
+  const isOption=kind=>Object.hasOwn(optionLabels,kind);
   const tip=document.createElement("aside");
   tip.id="reference-tip";
   tip.hidden=true;
   tip.innerHTML='<strong></strong><div class="reference-image"><img alt=""><span>Rendering…</span></div><small></small><div class="assign-actions" hidden><button type="button">Use as primary</button><button type="button">Use as secondary</button></div>';
+  const sketch=document.createElement("div");
+  sketch.className="plan-sketch";
+  tip.querySelector("small").after(sketch);
   const pic=tip.querySelector("img"), state=tip.querySelector("span");
   const actions=tip.querySelector(".assign-actions");
   const popup=document.createElement("div");
@@ -40,7 +49,8 @@ export function references(lib, form, assign, inSite) {
     owner=null;
   }
   function show(target,kind,id,pin=false) {
-    if(!id || (pinned&&!pin)) return;
+    const option=isOption(kind);
+    if((!id && !option) || (pinned&&!pin)) return;
     if(target===anchor&&!pin) return;
     hide();
     const token=serial;
@@ -48,9 +58,31 @@ export function references(lib, form, assign, inSite) {
     pinned=pin;
     const building=kind==="types";
     const district=kind==="plans";
-    const key=kind+"/"+id;
-    const name=building?title.get(id):id.replaceAll("_"," ");
-    const rect=target.getBoundingClientRect();
+    const neighbourhood = kind === "districts";
+    const query=option ? optionQuery(kind,id,currentDesign()) : neighbourhood || district ? currentDesign() :
+      new URLSearchParams({type:building?id:"plaza_attic_tower_axial",seed:1,amenity:"off"});
+    if(neighbourhood){
+      // Isolate the neighbourhood from any district programme and only reuse
+      // manual assignments when the plot layout stays compatible.
+      query.delete("district");
+      query.delete("zones");
+      if(lib.patterns[query.get("pattern")]?.layout!==lib.patterns[id].layout)
+        query.delete("plot_types");
+      query.set("pattern",id);
+    }
+    if(district){
+      if(query.get("district")!==id)query.delete("zones");
+      query.set("district",id);
+    }
+    if(!building && !option){
+      query.set("simplified","true");
+      query.set("street_detail","0");
+    }
+    const key=kind+"/"+query.toString();
+    const name=option ? target.textContent.trim() : (building && lib.types.find(t=>t.id===id)?.title) || id.replaceAll("_"," ");
+    const grid=target.closest(".portrait-grid");
+    const rect=(grid ? target.closest("#library-content") : target).getBoundingClientRect();
+    if(grid)rect.y=target.getBoundingClientRect().top;
     const place=()=>position(tip,popup.contains(target)?{...popup.getBoundingClientRect().toJSON(),top:rect.top}:rect);
     const display=url=>{
       pic.src=url;
@@ -60,7 +92,19 @@ export function references(lib, form, assign, inSite) {
     const start=async()=>{
       if(token!==serial)return;
       tip.querySelector("strong").textContent=name;
-      tip.querySelector("small").textContent=pin?"Apply without resetting this layout":building?"Base building":"Base layout · "+(district?"district":"neighbourhood");
+      tip.querySelector("small").textContent=pin?"Apply without resetting this layout":building?"Base building":district?"District · "+field("skyline").selectedOptions[0].textContent:
+        "Neighbourhood · "+(lib.types.find(t=>t.id===field("primary").value)?.title || query.get("type").replaceAll("_"," "));
+      if(option){
+        const note=kind==="access" ? "North at top" :
+          kind==="profile" && !field("kit").value ? "Shown on shade fins" :
+          kind==="finish" && !field("roof").value ? "Sample metal crown" :
+          kind==="joinery" && !+field("detail").value ? "Hardware detail 2" :
+          kind==="treatment" && !+field("changes").value ? "Sample alterations" : "Full detail";
+        tip.querySelector("small").textContent=optionLabels[kind]+" · "+note;
+      }
+      sketch.hidden=kind!=="districts";
+      if(!sketch.hidden) sketch.innerHTML=menuIcon(lib,kind,id)+
+        '<div>Suggested mix<br><span>Type 1</span> · <span>Type 2</span></div>';
       actions.hidden=!pin;
       tip.classList.toggle("pinned",pin);
       actions.children[0].onclick=()=>{close();assign("primary",id);};
@@ -71,15 +115,12 @@ export function references(lib, form, assign, inSite) {
       pic.hidden=true;
       pic.alt=name;
       place();
-      if(cache.has(key)) return display(cache.get(key));
-      pending=new AbortController();
-      const query=new URLSearchParams({type:building?id:"plaza_attic_tower_axial",seed:1,amenity:"off"});
-      if(!building) {
-        query.set(district?"district":"pattern",id);
-        query.set("simplified","true");
-        query.set("street_detail","0");
-        query.set("levels","6");
+      if(cache.has(key)){
+        const {url,incompatible}=cache.get(key);
+        if(incompatible)tip.querySelector("small").textContent="No compatible bays on this building";
+        return display(url);
       }
+      pending=new AbortController();
       try {
         const response=await fetch("/api/grammar/preview?"+query,{signal:pending.signal});
         if(!response.ok) throw new Error(response.statusText);
@@ -98,12 +139,21 @@ export function references(lib, form, assign, inSite) {
         renderer.show(data.buildings,data.summary.site,{on:false},{
           onComplete:()=>{
             if(token!==serial)return;
-            renderer.look(212,building?25:54,1.14);
             const {renderer:gl,scene,camera}=renderer.viewer;
-            gl.render(scene,camera);
+            const incompatible=option && data.summary.adjustments?.some(a=>a.id.startsWith("fit.no_compatible_bays_for_"));
+            renderer.environment.visible=!option;
+            if(option){
+              scene.background.set(0xf0f4f5);
+              gl.render(scene,optionCamera(renderer,data.buildings,kind,query,1.5));
+              if(incompatible)
+                tip.querySelector("small").textContent="No compatible bays on this building";
+            }else{
+              renderer.look(212,building?25:54,1.14);
+              gl.render(scene,camera);
+            }
             const url=renderer.canvas.toDataURL("image/webp",.9);
             if(cache.size>=100) cache.delete(cache.keys().next().value);
-            cache.set(key,url);
+            cache.set(key,{url,incompatible});
             display(url);
           },
           onError:()=>{ if(token===serial)state.textContent="Preview unavailable"; },
@@ -113,14 +163,15 @@ export function references(lib, form, assign, inSite) {
       }
     };
     if(pin) start();
-    else timer=setTimeout(start,cache.has(key)?45:230);
+    else timer=setTimeout(start,building && target.querySelector(".portrait") ? 550 : cache.has(key)?45:230);
   }
 
   function browse(e) {
     const button=e.target.closest("[data-go],[data-reference]");
-    if(!button || button===anchor) return;
-    const [kind,id]=(button.dataset.go||button.dataset.reference).split("/");
-    if(!["types","districts","plans"].includes(kind)||!id) return;
+    if(!button || button===anchor || button.id==="current-portrait") return;
+    if(button.closest(".portrait-grid") && innerWidth<1100)return;
+    const [kind,id]=(button.dataset.reference||button.dataset.go).split("/");
+    if(!isOption(kind) && (!["types","districts","plans"].includes(kind)||!id)) return;
     button.removeAttribute("title");
     show(button,kind,id);
   }
@@ -151,7 +202,29 @@ export function references(lib, form, assign, inSite) {
     if(anchor&&!anchor.matches(":hover,:focus"))close();
   },true);
 
-  function openPicker(button,select,kind) {
+  const watchChoices=portraits(list);
+  const watchFields=portraits(form.closest("#layout") || form,".reference-select[data-portrait]");
+  function illustrate(row,kind,id,label,key) {
+    const ref=kind+"/"+id;
+    if(row.dataset.reference===ref && row.textContent===label)return;
+    row.textContent=label;
+    row.dataset.reference=ref;
+    row.insertAdjacentHTML("afterbegin",menuIcon(lib,kind,id));
+    delete row.dataset.portrait;
+    const option=isOption(kind);
+    if(!option && (!id || (!key && kind!=="types")))return;
+    row.dataset.portrait=ref;
+    if(option && !baked[kind].includes(id))return;
+    const image=new Image();
+    image.alt="";
+    image.className="portrait";
+    image.loading="lazy";
+    image.dataset.static="";
+    const file=option ? "option-"+kind+"-"+(id||"default") : key ? kind+"-"+key : id;
+    image.src="portraits/"+encodeURIComponent(file)+".webp"+(key?"?v=26":"");
+    row.prepend(image);
+  }
+  function openPicker(button,select,kind,resolve) {
     const toggle=button===owner;
     close();
     if(toggle)return;
@@ -164,19 +237,22 @@ export function references(lib, form, assign, inSite) {
     search.value="";
     list.replaceChildren();
     for(const option of select.options) {
+      if(option.dataset.configured)continue;
       const row=document.createElement("button");
       row.type="button";
-      row.textContent=option.textContent;
-      row.dataset.reference=kind+"/"+option.value;
+      const id=resolve ? resolve(option.value) : option.value;
+      illustrate(row,kind,id,option.textContent,resolve && option.value);
+      if(!id && !isOption(kind))row.title=option.textContent;
       row.setAttribute("aria-current",String(option.selected));
       row.onclick=()=>{
         close();
-        if(select.value===option.value)return;
+        if(select.value===option.value && (resolve || kind!=="districts"))return;
         select.value=option.value;
         select.dispatchEvent(new Event("input",{bubbles:true}));
       };
       list.append(row);
     }
+    watchChoices();
     popup.style.top=(rect.bottom+popup.offsetHeight+6<innerHeight?rect.bottom+4:Math.max(6,rect.top-popup.offsetHeight-4))+"px";
     search.focus({preventScroll:true});
     const current=list.querySelector('[aria-current=true]');
@@ -195,7 +271,9 @@ export function references(lib, form, assign, inSite) {
       rows[Math.max(0,Math.min(rows.length-1,i+(e.key==="ArrowDown"?1:-1)))]?.focus();
     }
   };
-  for (const [name,kind] of Object.entries({primary:"types",secondary:"types",pattern:"districts",district:"plans"})) {
+  const pickers={primary:"types",secondary:"types",pattern:"districts",district:"plans"};
+  for(const name of Object.keys(optionLabels))pickers[name]=name;
+  for (const [name,kind] of Object.entries(pickers)) {
     const select=field(name);
     const button=document.createElement("button");
     button.type="button";
@@ -204,11 +282,29 @@ export function references(lib, form, assign, inSite) {
     button.setAttribute("aria-controls",popup.id);
     select.hidden=true;
     select.after(button);
-    button.onclick=()=>openPicker(button,select,kind);
+    const linked = ["districts","plans"].includes(kind) ? linkPlans(lib,kind,select) : null;
+    const choices = linked?.layouts || select;
+    const first = linked && button.cloneNode(false);
+    if(first){
+      first.classList.add("plan-group");
+      first.dataset.label=linked.group.getAttribute("aria-label");
+      button.before(first);
+      first.onclick=()=>openPicker(first,linked.group,kind,linked.resolve);
+    }
+    button.onclick=()=>openPicker(button,choices,kind);
     const sync=()=>{
-      button.textContent=select.selectedOptions[0]?.textContent||"Choose…";
-      button.dataset.reference=kind+"/"+select.value;
-      button.setAttribute("aria-label",select.parentElement.firstChild.textContent+" · "+button.textContent);
+      const previous=button.dataset.reference;
+      linked?.sync();
+      button.disabled = !choices.options.length;
+      if(first){
+        const {group}=linked;
+        illustrate(first,kind,select.value,group.selectedOptions[0].textContent,group.value);
+        first.setAttribute("aria-label",first.dataset.label+" · "+first.textContent);
+        if(!select.value)first.title="Choose "+first.dataset.label.toLowerCase();
+      }
+      illustrate(button,kind,select.value,choices.selectedOptions[0]?.textContent||"Choose first",null);
+      if(previous!==button.dataset.reference && isOption(kind) && !button.querySelector("img"))watchFields();
+      button.setAttribute("aria-label",(linked ? "Layout" : select.parentElement.firstChild.textContent)+" · "+button.textContent);
     };
     buttons.set(name,sync);
     select.addEventListener("input",sync);

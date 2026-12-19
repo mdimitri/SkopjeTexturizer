@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_38004475_Vidoe_Smilevski_Bato_51.glb",
+    "triangles": 77308,
+    "bytes": 7746620,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "366",
+      "370"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "833c7131166ecbd4d520caae6295e791c07d48de6f131231728bdf89ab07c489",
+    "osm": "osm_38004475",
+    "address": "Bato 51, Skopje",
+    "description": "The two parts shift across the site. Horizontal bands sit above a darker commercial ground floor. The model retains the large offset and separate entrances. Shop boundaries and the hidden corner are provisional.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

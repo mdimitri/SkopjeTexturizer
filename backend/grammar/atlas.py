@@ -134,11 +134,13 @@ def decorate(pattern, style):
     )
 
 
-def extensions(base):
+def extensions(base, selection=None):
     names = {row["number"]: name for name, row in base.items()}
     result = {}
-    for line in BRIEFS.strip().splitlines():
+    for index, line in enumerate(BRIEFS.strip().splitlines()):
         family, ref, w, d, low, high, bays, ground, roof = line.split()
+        if selection and family != selection[0]:
+            continue
         group = int(ref)
         rear = (
             "window.single stair_core_strip window.twin"
@@ -146,6 +148,8 @@ def extensions(base):
             else "blind_wall_strip ventilation_louvre_strip"
         )
         for i, (reading, (plan, core, edge, boxes)) in enumerate(READINGS.items()):
+            if selection and reading != selection[1]:
+                continue
             name = family + "_" + reading
             motif = bays.replace(",", " ")
             if i in (1, 2, 3):
@@ -164,7 +168,7 @@ def extensions(base):
             result[name] = {
                 "id": name,
                 "title": name.replace("_", " "),
-                "number": 97 + len(result),
+                "number": 97 + index * len(READINGS) + i,
                 "like": names[group],
                 "size": [int(w), int(d)],
                 "levels": [int(low), int(high)],
@@ -300,17 +304,20 @@ def register(lib):
                     "title": key.replace("_", " ") + " " + finish,
                 }
     from .compose import recipes
+    from .families import representatives, family_of
     from .designs import source
 
     known = {p["id"] for p in lib.lists["presets"]}
-    for name, item in recipes().items():
+    for name in representatives():
+        item = recipes()[name]
+        family = family_of(name)
         if item["number"] >= 97 and name not in known:
             lib.lists["presets"].append(
                 {
                     "id": name,
-                    "title": item["title"],
+                    "title": family.title if family else item["title"],
                     "number": item["number"],
-                    "group": item.get("group", "design studies"),
+                    "group": family.group if family else item.get("group", "design studies"),
                 }
             )
     for group in ("cells", "strips", "rows", "roofs"):

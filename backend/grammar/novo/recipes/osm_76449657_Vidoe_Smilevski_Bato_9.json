@@ -1,0 +1,125 @@
+{
+  "id": "nl_brick_slab_76449657",
+  "number": 10014,
+  "title": "Bato 9",
+  "osm": "76449657",
+  "era": "late_socialist",
+  "size": [
+    54,
+    17
+  ],
+  "levels": [
+    7,
+    7
+  ],
+  "storey": 3.324,
+  "outline": [
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      0.166667,
+      -0.5
+    ],
+    [
+      0.166667,
+      -0.422892
+    ],
+    [
+      -0.5,
+      -0.5
+    ]
+  ],
+  "colors": {
+    "wall": [
+      186,
+      105,
+      80
+    ],
+    "accent": [
+      186,
+      105,
+      80
+    ],
+    "wall2": [
+      186,
+      105,
+      80
+    ],
+    "parapet": [
+      200,
+      192,
+      174
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      107,
+      117,
+      125
+    ],
+    "rail": [
+      96,
+      89,
+      81
+    ],
+    "roof": [
+      172,
+      168,
+      153
+    ],
+    "tile": [
+      172,
+      168,
+      153
+    ],
+    "metal": [
+      172,
+      168,
+      153
+    ]
+  },
+  "front": {
+    "pattern": "(window.twin planter_terrace_strip brick_strip_with_slab_lines)*",
+    "observed": [
+      124,
+      160
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.twin planter_terrace_strip brick_strip_with_slab_lines)*",
+    "observed": [
+      124,
+      160
+    ]
+  },
+  "side": {
+    "pattern": "(window.single brick_strip_with_slab_lines)*",
+    "observed": [
+      18,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(window.single brick_strip_with_slab_lines)*",
+    "observed": [
+      18,
+      0
+    ]
+  },
+  "roof": "hip",
+  "class": "long_slab_block"
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_127324913_ASNOM_32_144.glb",
+    "triangles": 105572,
+    "bytes": 10593784,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "798",
+      "815"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "bd444e55e259a63003bcb239013415640d36c4c4229e724e10cac5bcf638a636",
+    "osm": "osm_127324913",
+    "address": "ASNOM 32/144, Skopje",
+    "description": "Repeated pale blades project in front of the window strips. A wide eave crosses the most visible stair bay. Different roof depths follow the satellite breaks. The central recess and the end bay widths remain estimates.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

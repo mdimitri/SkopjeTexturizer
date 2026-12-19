@@ -1,0 +1,24 @@
+[
+  {
+    "name": "osm_127317975_Vidoe_Smilevski_Bato_83.glb",
+    "triangles": 154252,
+    "bytes": 15448948,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "593",
+      "590",
+      "1276"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "10a0b9fbc1891ae28947e038802875ebcd0c3d68b3f8acf0538ce5f2e6d35e43",
+    "osm": "osm_127317975",
+    "address": "Bul. Vidoe Smilevski Bato 83, Skopje",
+    "description": "Opposite progression of section widths to 87, metal shaft and red canopy. Close views constrain the first wing better than the far end.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

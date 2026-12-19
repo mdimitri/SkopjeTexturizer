@@ -1,0 +1,20 @@
+[
+  {
+    "name": "osm_127318681_Vidoe_Smilevski_Bato_85.glb",
+    "triangles": 45252,
+    "bytes": 4531336,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "a5ea217c5feeeb3b2f576a1855df3f740505c37568087efada7b8f049f401fee",
+    "osm": "osm_127318681",
+    "address": "Bul. Vidoe Smilevski Bato 85, Skopje",
+    "description": "Four levels with staggered courtyard wings, pale hipped roofs and open loggias.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from outer Bato blocks, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

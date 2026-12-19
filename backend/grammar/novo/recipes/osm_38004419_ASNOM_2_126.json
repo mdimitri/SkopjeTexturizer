@@ -1,0 +1,133 @@
+{
+  "id": "nl_slot_38004419",
+  "number": 10004,
+  "title": "ASNOM 2/126",
+  "osm": "38004419",
+  "era": "late_socialist",
+  "size": [
+    29,
+    27
+  ],
+  "levels": [
+    8,
+    8
+  ],
+  "storey": 3.359,
+  "outline": [
+    [
+      -0.084267,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      0.084267,
+      -0.5
+    ],
+    [
+      0.084267,
+      -0.274695
+    ],
+    [
+      -0.084267,
+      -0.274695
+    ]
+  ],
+  "colors": {
+    "wall": [
+      204,
+      174,
+      119
+    ],
+    "accent": [
+      204,
+      174,
+      119
+    ],
+    "wall2": [
+      204,
+      174,
+      119
+    ],
+    "parapet": [
+      200,
+      192,
+      174
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      98,
+      109,
+      117
+    ],
+    "rail": [
+      96,
+      89,
+      81
+    ],
+    "roof": [
+      172,
+      168,
+      153
+    ],
+    "tile": [
+      172,
+      168,
+      153
+    ],
+    "metal": [
+      172,
+      168,
+      153
+    ]
+  },
+  "front": {
+    "pattern": "(window.single)*",
+    "observed": [
+      38,
+      0
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.twin planter_terrace_strip)*",
+    "observed": [
+      56,
+      62
+    ]
+  },
+  "side": {
+    "pattern": "(window.single)*",
+    "observed": [
+      35,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(window.single)*",
+    "observed": [
+      35,
+      0
+    ]
+  },
+  "roof": "hip",
+  "class": "point_tower"
+}

@@ -1,0 +1,133 @@
+{
+  "id": "nl_offset_38004472",
+  "number": 10024,
+  "title": "Bato 13",
+  "osm": "38004472",
+  "era": "late_socialist",
+  "size": [
+    60,
+    30
+  ],
+  "levels": [
+    6,
+    6
+  ],
+  "storey": 3.301,
+  "outline": [
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      0.157388
+    ],
+    [
+      0.143426,
+      0.162741
+    ],
+    [
+      0.143426,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      -0.098501
+    ],
+    [
+      0.135459,
+      -0.098501
+    ],
+    [
+      0.135459,
+      -0.494647
+    ]
+  ],
+  "colors": {
+    "wall": [
+      226,
+      221,
+      207
+    ],
+    "accent": [
+      216,
+      207,
+      192
+    ],
+    "wall2": [
+      216,
+      207,
+      192
+    ],
+    "parapet": [
+      210,
+      188,
+      179
+    ],
+    "frame": [
+      228,
+      224,
+      212
+    ],
+    "glass": [
+      87,
+      99,
+      106
+    ],
+    "rail": [
+      84,
+      79,
+      73
+    ],
+    "roof": [
+      188,
+      186,
+      179
+    ],
+    "tile": [
+      188,
+      186,
+      179
+    ],
+    "metal": [
+      188,
+      186,
+      179
+    ]
+  },
+  "front": {
+    "pattern": "(window.single cantilever_balcony_strip)*",
+    "observed": [
+      46,
+      40
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.single cantilever_balcony_strip)*",
+    "observed": [
+      59,
+      52
+    ]
+  },
+  "side": {
+    "pattern": "(window.single cantilever_balcony_strip window.single)*",
+    "observed": [
+      13,
+      4
+    ]
+  },
+  "left": {
+    "pattern": "(window.single cantilever_balcony_strip window.single)*",
+    "observed": [
+      13,
+      4
+    ]
+  },
+  "roof": "terraced_setback_roof",
+  "class": "long_slab_block"
+}

@@ -1,0 +1,157 @@
+{
+  "id": "nl_attic",
+  "number": 10037,
+  "title": "Bato 65",
+  "osm": "127318302",
+  "era": "late_socialist",
+  "size": [
+    73,
+    24
+  ],
+  "levels": [
+    7,
+    7
+  ],
+  "storey": 3.235,
+  "outline": [
+    [
+      -0.387512,
+      -0.131171
+    ],
+    [
+      -0.387512,
+      0.131171
+    ],
+    [
+      -0.5,
+      0.131171
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      -0.179013,
+      0.5
+    ],
+    [
+      -0.179013,
+      0.403645
+    ],
+    [
+      0.5,
+      0.466528
+    ],
+    [
+      0.5,
+      0.120683
+    ],
+    [
+      0.373402,
+      0.120683
+    ],
+    [
+      0.373402,
+      -0.12854
+    ],
+    [
+      0.5,
+      -0.12854
+    ],
+    [
+      0.5,
+      -0.474386
+    ],
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.131171
+    ]
+  ],
+  "colors": {
+    "wall": [
+      226,
+      222,
+      209
+    ],
+    "accent": [
+      178,
+      163,
+      152
+    ],
+    "wall2": [
+      178,
+      163,
+      152
+    ],
+    "parapet": [
+      200,
+      192,
+      174
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      66,
+      74,
+      81
+    ],
+    "rail": [
+      96,
+      89,
+      81
+    ],
+    "roof": [
+      99,
+      92,
+      91
+    ],
+    "tile": [
+      99,
+      92,
+      91
+    ],
+    "metal": [
+      99,
+      92,
+      91
+    ]
+  },
+  "front": {
+    "pattern": "(window.twin recessed_terrace_loggia_strip divider_fin)*",
+    "observed": [
+      128,
+      110
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.twin recessed_terrace_loggia_strip divider_fin)*",
+    "observed": [
+      128,
+      110
+    ]
+  },
+  "side": {
+    "pattern": "(blind_wall_strip tall_narrow_window_strip divider_fin)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(blind_wall_strip tall_narrow_window_strip divider_fin)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "roof": "terraced_setback_roof",
+  "class": "long_slab_block"
+}

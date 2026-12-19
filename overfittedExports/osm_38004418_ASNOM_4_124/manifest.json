@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_38004418_ASNOM_4_124.glb",
+    "triangles": 31836,
+    "bytes": 3203976,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "34",
+      "38"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "03a07f67a3b179bc625237e2f17fc6eb8519d5d309d511d8d518e4d3ee29ef34",
+    "osm": "osm_38004418",
+    "address": "ASNOM 4/124, Skopje",
+    "description": "The entrance sits at the back of a tall narrow slot. The two flanking walls carry a buff strip and pale outer return. The full-height slot and separate inclined caps distinguish this pair from the blue-clad blocks.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

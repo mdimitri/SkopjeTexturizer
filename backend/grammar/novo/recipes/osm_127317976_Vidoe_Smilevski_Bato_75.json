@@ -1,0 +1,149 @@
+{
+  "id": "nl_high_attic",
+  "number": 10039,
+  "title": "Bato 75",
+  "osm": "127317976",
+  "era": "late_socialist",
+  "size": [
+    106,
+    25
+  ],
+  "levels": [
+    11,
+    11
+  ],
+  "storey": 2.99,
+  "outline": [
+    [
+      -0.5,
+      0.37752
+    ],
+    [
+      -0.260273,
+      0.37752
+    ],
+    [
+      -0.260273,
+      0.5
+    ],
+    [
+      -0.005708,
+      0.5
+    ],
+    [
+      -0.005708,
+      0.242606
+    ],
+    [
+      0.252283,
+      0.242606
+    ],
+    [
+      0.252283,
+      0.385591
+    ],
+    [
+      0.5,
+      0.385591
+    ],
+    [
+      0.5,
+      -0.454257
+    ],
+    [
+      -0.005707,
+      -0.5
+    ],
+    [
+      -0.005707,
+      -0.266917
+    ],
+    [
+      -0.5,
+      -0.340776
+    ]
+  ],
+  "colors": {
+    "wall": [
+      226,
+      222,
+      209
+    ],
+    "accent": [
+      178,
+      163,
+      152
+    ],
+    "wall2": [
+      178,
+      163,
+      152
+    ],
+    "parapet": [
+      200,
+      192,
+      174
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      133,
+      136,
+      134
+    ],
+    "rail": [
+      96,
+      89,
+      81
+    ],
+    "roof": [
+      133,
+      79,
+      66
+    ],
+    "tile": [
+      133,
+      79,
+      66
+    ],
+    "metal": [
+      133,
+      79,
+      66
+    ]
+  },
+  "front": {
+    "pattern": "(window.twin planter_terrace_strip divider_fin)*",
+    "observed": [
+      380,
+      409
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.twin recessed_terrace_loggia_strip window.twin divider_fin)*",
+    "observed": [
+      262,
+      143
+    ]
+  },
+  "side": {
+    "pattern": "(window.single divider_fin)*",
+    "observed": [
+      8,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(window.single divider_fin)*",
+    "observed": [
+      8,
+      0
+    ]
+  },
+  "roof": "terraced_setback_roof",
+  "class": "long_slab_block"
+}

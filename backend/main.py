@@ -21,6 +21,7 @@ from .capture_planner import camera_too_close, write_capture_plan
 from .extra_views import extra_plan
 from .element_catalog import ELEMENT_BY_ID, ELEMENT_CATALOG, ELEMENT_CATEGORIES, get_element_variants
 from .grammar.api import router as grammar_router
+from .facade_atlas.fit_review import catalog_router
 from .job_manager import PipelineJobManager
 from .manifest_loader import generate_skopje_demo_dataset, load_manifest
 from .models import (
@@ -62,6 +63,7 @@ app.include_router(region_boxes_router)
 app.include_router(satellite_ground_router)
 app.include_router(osm_roads_router)
 app.include_router(grammar_router)
+app.include_router(catalog_router, prefix="/atlas")
 
 
 def _optional_defaults(model) -> Dict[str, Any]:

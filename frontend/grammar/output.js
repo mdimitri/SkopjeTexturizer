@@ -63,33 +63,89 @@ end_header
 
 export function outputs(getStage){
   const $=s=>document.querySelector(s), boxes=new Map();
-  let down;
+  let down, focusedId=null;
+  const byId=new Map();
+  const panel=document.createElement("details");
+  panel.id="selection-metrics";
+  panel.hidden=true;
+  panel.setAttribute("aria-live","polite");
+  panel.innerHTML=`<summary><span></span><button type="button" aria-label="Clear building selection">×</button></summary>
+    <div class="selection-grid">
+      <div>Gross floor area<strong></strong></div><div>Est. residents<strong></strong></div>
+      <div>Parking provided<strong></strong></div><div>Parking unmet<strong></strong></div>
+    </div><div class="selection-bar"><i></i></div><footer></footer>`;
+  $("#host").append(panel);
+  panel.querySelector("button").onclick=event=>{event.preventDefault();refresh([],null);};
+  const format=new Intl.NumberFormat(undefined,{maximumFractionDigits:0});
+  function setStats(stats){
+    byId.clear();
+    for(const entry of stats)for(const id of entry.ids)byId.set(id,entry);
+    metrics();
+  }
+  function metrics(){
+    const all=new Set(byId.values());
+    const selected=new Set([...boxes.keys()].map(id=>byId.get(id)).filter(Boolean));
+    const hasSelection=selected.size>0;
+    const items=hasSelection?selected:all;
+    const pointed=byId.get(focusedId);
+    const focus=hasSelection?(selected.has(pointed)?pointed:[...selected].at(-1)):null;
+    panel.hidden=!items.size;
+    if(!items.size)return;
+    const sum=(records,key)=>[...records].reduce((n,s)=>n+(s[key]||0),0);
+    const requested=hasSelection?focus.requested:sum(items,"requested");
+    const fit=hasSelection?focus.provided:sum(items,"provided");
+    const area=hasSelection?focus.gross_m2:sum(items,"gross_m2");
+    const residents=hasSelection?focus.residents:sum(items,"residents");
+    const unmet=Math.max(0,requested-fit);
+    if (hasSelection && panel.dataset.mode !== "selection") panel.open = true;
+    panel.dataset.mode=hasSelection?"selection":"all";
+    panel.querySelector("button").hidden=!hasSelection;
+    panel.querySelector("summary span").textContent=hasSelection
+      ?(selected.size>1?`Last clicked building · ${selected.size} selected`:"Selected building")
+      :`Building stats · ${all.size}`;
+    const values=[format.format(area)+" m²",format.format(residents),format.format(fit),requested?Math.round(100*unmet/requested)+"%":"—"];
+    panel.querySelectorAll("strong").forEach((el,i)=>el.textContent=values[i]);
+    panel.querySelector(".selection-bar").hidden=!requested;
+    panel.querySelector("i").style.width=(requested?100*fit/requested:0)+"%";
+    panel.querySelector("footer").textContent=!requested?"No residential parking demand":
+      `${format.format(fit)} of ${format.format(requested)} spaces fitted · ${format.format(unmet)} unmet`;
+    panel.title="Estimated gross area across storeys. Parking spaces are assigned once to nearby buildings with unmet demand. When multiple buildings are selected, the latest click determines the displayed building.";
+  }
   const ready=()=>getStage()&&!getStage().pending&&$("#stop-preview").disabled;
-  function refresh(ids=[]){
+  function refresh(ids=[],focusId){
+    getStage()?.invalidate();
     for(const box of boxes.values()){box.removeFromParent();box.geometry.dispose();box.material.dispose();}
     boxes.clear();
     const viewer=getStage()?.viewer;
-    for(const id of ids){
+    const expanded=new Set();
+    for(const id of ids)for(const part of byId.get(id)?.ids||[id])expanded.add(part);
+    focusedId=focusId===undefined?[...expanded].reverse().find(id=>byId.has(id))??null:focusId;
+    for(const id of expanded){
       const group=viewer?.buildingGroups.get(id);
       if(!group)continue;
       const box=new T.BoxHelper(group,0xff9836);
       boxes.set(id,box);viewer.scene.add(box);
     }
+    metrics();
     $("#selectedMesh").disabled=!boxes.size;
     $("#selectedMesh").textContent="Selected PLY ("+boxes.size+")";
   }
-  $("#host").addEventListener("pointerdown",e=>{down=e.button===0?[e.clientX,e.clientY]:null;},true);
+  $("#host").addEventListener("pointerdown",e=>{down=e.button===0&&e.target.tagName==="CANVAS"?[e.clientX,e.clientY,e.shiftKey]:null;},true);
   $("#host").addEventListener("pointerup",e=>{
-    if(!ready()||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;
+    const start=down;
+    down=null;
+    if(!ready()||!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>4)return;
     const viewer=getStage().viewer, r=viewer.renderer.domElement.getBoundingClientRect();
     const ray=new T.Raycaster();
     ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},viewer.camera);
     let obj=ray.intersectObject(viewer.buildingsRoot,true).find(h=>h.object.isMesh)?.object;
     while(obj&&obj.parent!==viewer.buildingsRoot)obj=obj.parent;
-    if(!obj)return refresh();
-    const ids=new Set(boxes.keys()),id=obj.userData.buildingId;
-    if(!ids.delete(id))ids.add(id);
-    refresh(ids);
+    if(!obj)return refresh([],null);
+    const ids=new Set(start[2]||e.shiftKey?boxes.keys():[]),id=obj.userData.buildingId,entry=byId.get(id);
+    const remove=entry?.ids.some(part=>ids.has(part))??ids.has(id);
+    for(const part of entry?.ids||[id])remove?ids.delete(part):ids.add(part);
+    const nextFocus=remove?[...ids].reverse().find(part=>byId.get(part)!==entry)??null:id;
+    refresh(ids,nextFocus);
   },true);
   for(const key of ["selectedMesh","sceneMesh","snapshot"]){
     $("#"+key).onclick=()=>{
@@ -117,5 +173,5 @@ export function outputs(getStage){
       }catch(e){$("#stats").textContent=e.message;}
     };
   }
-  return {refresh,ids:()=>Array.from(boxes.keys())};
+  return {refresh,setStats,ids:()=>Array.from(boxes.keys())};
 }

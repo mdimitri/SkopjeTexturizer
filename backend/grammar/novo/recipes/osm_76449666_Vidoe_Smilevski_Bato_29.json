@@ -1,0 +1,133 @@
+{
+  "id": "nl_court_end",
+  "number": 10031,
+  "title": "Bato 29",
+  "osm": "76449666",
+  "era": "late_socialist",
+  "size": [
+    43,
+    25
+  ],
+  "levels": [
+    4,
+    4
+  ],
+  "storey": 3.423,
+  "outline": [
+    [
+      -0.5,
+      -0.081633
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      0.011222,
+      0.5
+    ],
+    [
+      0.011222,
+      0.193878
+    ],
+    [
+      0.5,
+      0.193878
+    ],
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      0.043641,
+      -0.5
+    ],
+    [
+      0.043641,
+      -0.081633
+    ]
+  ],
+  "colors": {
+    "wall": [
+      226,
+      221,
+      207
+    ],
+    "accent": [
+      195,
+      164,
+      144
+    ],
+    "wall2": [
+      195,
+      164,
+      144
+    ],
+    "parapet": [
+      195,
+      164,
+      144
+    ],
+    "frame": [
+      228,
+      224,
+      212
+    ],
+    "glass": [
+      82,
+      97,
+      106
+    ],
+    "rail": [
+      84,
+      79,
+      73
+    ],
+    "roof": [
+      106,
+      107,
+      111
+    ],
+    "tile": [
+      106,
+      107,
+      111
+    ],
+    "metal": [
+      106,
+      107,
+      111
+    ]
+  },
+  "front": {
+    "pattern": "(window.single cantilever_balcony_strip)*",
+    "observed": [
+      13,
+      16
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.single cantilever_balcony_strip)*",
+    "observed": [
+      30,
+      23
+    ]
+  },
+  "side": {
+    "pattern": "(window.single cantilever_balcony_strip window.single)*",
+    "observed": [
+      9,
+      3
+    ]
+  },
+  "left": {
+    "pattern": "(window.single cantilever_balcony_strip window.single)*",
+    "observed": [
+      9,
+      3
+    ]
+  },
+  "roof": "terraced_setback_roof",
+  "class": "long_slab_block"
+}

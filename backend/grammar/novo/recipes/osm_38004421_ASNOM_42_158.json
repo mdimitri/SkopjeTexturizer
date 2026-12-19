@@ -1,0 +1,181 @@
+{
+  "id": "nl_silver",
+  "number": 10016,
+  "title": "ASNOM 42/158",
+  "osm": "38004421",
+  "era": "late_socialist",
+  "size": [
+    30,
+    26
+  ],
+  "levels": [
+    12,
+    12
+  ],
+  "storey": 3.098,
+  "outline": [
+    [
+      -0.438569,
+      -0.268534
+    ],
+    [
+      -0.438569,
+      0.268534
+    ],
+    [
+      -0.5,
+      0.268534
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      -0.299717,
+      0.5
+    ],
+    [
+      -0.299717,
+      0.429004
+    ],
+    [
+      0.299717,
+      0.429004
+    ],
+    [
+      0.299717,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.268534
+    ],
+    [
+      0.438569,
+      0.268534
+    ],
+    [
+      0.438569,
+      -0.268534
+    ],
+    [
+      0.5,
+      -0.268534
+    ],
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      0.299717,
+      -0.5
+    ],
+    [
+      0.299717,
+      -0.429004
+    ],
+    [
+      -0.299717,
+      -0.429004
+    ],
+    [
+      -0.299717,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.268534
+    ]
+  ],
+  "colors": {
+    "wall": [
+      225,
+      220,
+      209
+    ],
+    "accent": [
+      130,
+      149,
+      161
+    ],
+    "wall2": [
+      130,
+      149,
+      161
+    ],
+    "parapet": [
+      225,
+      220,
+      209
+    ],
+    "frame": [
+      228,
+      224,
+      212
+    ],
+    "glass": [
+      69,
+      81,
+      93
+    ],
+    "rail": [
+      68,
+      75,
+      80
+    ],
+    "roof": [
+      158,
+      156,
+      148
+    ],
+    "tile": [
+      158,
+      156,
+      148
+    ],
+    "metal": [
+      158,
+      156,
+      148
+    ]
+  },
+  "front": {
+    "pattern": "(window.twin cantilever_balcony_strip window.twin metal_clad_strip)*",
+    "observed": [
+      135,
+      76
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.twin cantilever_balcony_strip window.twin metal_clad_strip)*",
+    "observed": [
+      134,
+      78
+    ]
+  },
+  "side": {
+    "pattern": "(blind_wall_strip tall_narrow_window_strip metal_clad_strip)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(blind_wall_strip tall_narrow_window_strip metal_clad_strip)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "roof": "sloped_metal_crown_roof",
+  "class": "point_tower"
+}

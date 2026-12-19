@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_127325225_ASNOM_24_138.glb",
+    "triangles": 45928,
+    "bytes": 4624972,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1366",
+      "862"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "5d0cf8d70450ddd7bc411557868a8efd7129a4677ab3281b1936115be4ce10c8",
+    "osm": "osm_127325225",
+    "address": "ASNOM 24/138, Skopje",
+    "description": "A darker centre and pale projecting end distinguish the roof. Most visible street pixels belong to neighbours. The roof steps are traced separately. The facade uses the nearby wing proportions at a lower height.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

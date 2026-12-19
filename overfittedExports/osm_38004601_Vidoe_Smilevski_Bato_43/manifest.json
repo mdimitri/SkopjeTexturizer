@@ -1,0 +1,18 @@
+[
+  {
+    "name": "osm_38004601_Vidoe_Smilevski_Bato_43.glb",
+    "triangles": 59484,
+    "bytes": 5949808,
+    "osm": "osm_38004601",
+    "address": "Bul. Vidoe Smilevski Bato 43, Skopje",
+    "sha256": "8179f28dcc78f750fa0a9a73c671e491165d1e81d390907411f5f2b5e78fae8b",
+    "description": "Stepped concrete residential tower with paired recessed balconies, brick service core, stair glazing and capped terrace bays. Lower tower with glazed commercial frontage.",
+    "units": "metres",
+    "up": "Y",
+    "origin": "building centre at grade",
+    "material": "Linear vertex colours with opaque nonmetallic PBR, roughness 0.85",
+    "uncertainty": "Roof details and obscured openings are inferred. Estimated face indices are in studio.estimatedFaces.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03"
+  }
+]

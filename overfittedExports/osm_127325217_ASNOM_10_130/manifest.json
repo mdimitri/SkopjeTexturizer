@@ -1,0 +1,22 @@
+[
+  {
+    "name": "osm_127325217_ASNOM_10_130.glb",
+    "triangles": 29116,
+    "bytes": 2937960,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "920"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "b8ebb799526cf900ec5af5bda17f057fb4114a266164df49a4d92f4a4d6591dc",
+    "osm": "osm_127325217",
+    "address": "ASNOM 10/130, Skopje",
+    "description": "The long block is split by a pronounced rear offset. Only a narrow gap is available between taller buildings. The stepped plan carries more weight than the street image. Neither entrance nor balcony layout is confirmed.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

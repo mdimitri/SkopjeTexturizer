@@ -1,0 +1,20 @@
+[
+  {
+    "name": "osm_38004442_ASNOM_66_182.glb",
+    "triangles": 26888,
+    "bytes": 2717448,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "c15bde7f0da0751b78b8fde0838963af1ec64d2a80dfe08977713e3dd2380de3",
+    "osm": "osm_38004442",
+    "address": "Bul. ASNOM 66/182, Skopje",
+    "description": "Three floors. No assigned view. Light metal roof with grey centre and ochre facade based on 64.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from outer ASNOM blocks, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

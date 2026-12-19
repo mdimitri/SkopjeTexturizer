@@ -1,0 +1,60 @@
+import * as T from "../vendor/three.module.js";
+
+// Local Y-up metres, with the front at +Z. Plot coordinates are east/north.
+const cube = new T.BoxGeometry();
+const glazing = new Set(["pane","window","end window","side window","end glazing","stair glazing","glazing","glass","light"]);
+export function bakeNovo({novo,footprint_local:ring}) {
+  const {size,centre,boxes} = novo;
+  const [x,y]=ring[0], [a,b]=ring[1], [c,d]=ring[3];
+  const plot = new T.Matrix4().set(
+    (a-x)/size[0],0,(x-c)/size[1],(a+c)/2,
+    0,1,0,0,
+    (y-b)/size[0],0,(d-y)/size[1],-(b+d)/2,
+    0,0,0,1
+  ).multiply(new T.Matrix4().makeTranslation(-centre[0],0,-centre[1]));
+  let count=0, length=0;
+  for(const row of boxes) {
+    if(row[7]==="roofMesh") {
+      const n=row[11].xyz.length/3;
+      count+=n; length+=n;
+    } else {count+=24; length+=36;}
+  }
+  const positions=new Float32Array(count*3), colors=new Float32Array(count*3),
+    normals=new Float32Array(count*3), rooms=new Uint8Array(count), indices=new Uint32Array(length);
+  const matrix=new T.Matrix4(), normal=new T.Matrix3(), rot=new T.Euler(),
+    p=new T.Vector3(), n=new T.Vector3(), scale=new T.Vector3(), palette=new Map();
+  function color(hex) {
+    if(!palette.has(hex))palette.set(hex,new T.Color(hex));
+    return palette.get(hex);
+  }
+  let v=0, k=0;
+  for(const [i,row] of boxes.entries()){
+    if(row[7]==="roofMesh"){
+      const roof=row[11];
+      for(let j=0;j<roof.xyz.length;j+=9){
+        const tri=[0,3,6].map(offset=>new T.Vector3().fromArray(roof.xyz,j+offset).applyMatrix4(plot));
+        T.Triangle.getNormal(...tri,n);
+        for(const point of tri){
+          point.toArray(positions,v*3);
+          n.toArray(normals,v*3);
+          color(roof.colors[j/9]).toArray(colors,v*3);
+          indices[k++]=v++;
+        }
+      }
+      continue;
+    }
+    const rgb=color(row[6]);
+    matrix.makeRotationFromEuler(rot.set(0,row[10]||0,row[9]||0,"YXZ"))
+      .scale(scale.fromArray(row,3)).setPosition(row[0],row[1],row[2]).premultiply(plot);
+    normal.getNormalMatrix(matrix);
+    if(glazing.has(row[7])) rooms.fill(1+((Math.imul(i+1,2654435761)>>>0)%240),v,v+24);
+    for(const index of cube.index.array) indices[k++]=v+index;
+    for(let j=0;j<24;j++,v++){
+      p.fromBufferAttribute(cube.attributes.position,j).applyMatrix4(matrix).toArray(positions,v*3);
+      n.fromBufferAttribute(cube.attributes.normal,j).applyNormalMatrix(normal).toArray(normals,v*3);
+      rgb.toArray(colors,v*3);
+    }
+  }
+  return [{surveyMesh:true,positions,normals,colors,rooms,indices,kind:"standard",side:T.FrontSide,
+    roughness:.85,metalness:0,toneMapped:true}];
+}

@@ -1,0 +1,32 @@
+{
+  "skopje_region_20261218_120750_345353": {
+    "count": 1066,
+    "targets": 87,
+    "hash": "8cf89d605e5012a709c4d4c69898b943647e404cd929b021a8b0fb5bad2fde07",
+    "towers": {
+      "osm_38004599": 12,
+      "osm_38004600": 13,
+      "osm_38004601": 13
+    }
+  },
+  "skopje_region_20261218_152913_324959": {
+    "count": 1237,
+    "targets": 101,
+    "hash": "a5843de33fc0cd3f453995f54fea9321650d85e88397af06f78f41902dc9845d",
+    "towers": {
+      "osm_38004599": 0,
+      "osm_38004600": 0,
+      "osm_38004601": 0
+    }
+  },
+  "skopje_region_20261218_171541_407309": {
+    "count": 4771,
+    "targets": 378,
+    "hash": "eff3d49bfad2d1fb2bd43b0eb57187956781a2a1842565abf743596e86fd9da9",
+    "towers": {
+      "osm_38004599": 0,
+      "osm_38004600": 0,
+      "osm_38004601": 0
+    }
+  }
+}

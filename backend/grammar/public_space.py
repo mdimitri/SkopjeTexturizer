@@ -20,7 +20,7 @@ def landscape(blocks, road, walk, green, tree_spacing, seed, street_detail=1):
 
         a, b = nearest_points(polygon, estate.exterior)
         links.append(LineString([a, b]).buffer(walk * 0.45, cap_style=2))
-    paths = unary_union([pedestrian, body.buffer(walk, join_style=2), *links]).difference(body)
+    paths = unary_union([pedestrian, body.buffer(walk, join_style=2), *links]).intersection(estate).difference(body)
     planting = estate.difference(paths.union(body)).buffer(-1.25)
 
     def rings(shape):

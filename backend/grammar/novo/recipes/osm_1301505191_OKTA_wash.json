@@ -1,0 +1,117 @@
+{
+  "id": "nl_wash",
+  "number": 10045,
+  "title": "OKTA wash",
+  "osm": "1301505191",
+  "era": "late_socialist",
+  "size": [
+    15,
+    9
+  ],
+  "levels": [
+    1,
+    1
+  ],
+  "storey": 3.55,
+  "outline": [
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ]
+  ],
+  "colors": {
+    "wall": [
+      214,
+      211,
+      198
+    ],
+    "accent": [
+      190,
+      46,
+      42
+    ],
+    "wall2": [
+      190,
+      46,
+      42
+    ],
+    "parapet": [
+      190,
+      46,
+      42
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      66,
+      74,
+      81
+    ],
+    "rail": [
+      76,
+      76,
+      79
+    ],
+    "roof": [
+      182,
+      176,
+      167
+    ],
+    "tile": [
+      182,
+      176,
+      167
+    ],
+    "metal": [
+      182,
+      176,
+      167
+    ]
+  },
+  "front": {
+    "pattern": "(curtain_wall_strip inner_pier)*",
+    "observed": [
+      5,
+      0
+    ],
+    "ground": "garage_doors_row"
+  },
+  "back": {
+    "pattern": "(curtain_wall_strip inner_pier)*",
+    "observed": [
+      6,
+      0
+    ]
+  },
+  "side": {
+    "pattern": "(curtain_wall_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(curtain_wall_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "roof": "flat_parapet_coping",
+  "class": "public_building"
+}

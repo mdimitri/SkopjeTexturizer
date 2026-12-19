@@ -1,0 +1,25 @@
+[
+  {
+    "name": "osm_127317976_Vidoe_Smilevski_Bato_75.glb",
+    "triangles": 159418,
+    "bytes": 15968996,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "606",
+      "608",
+      "1286",
+      "1287"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "0c8bbe896de9975dd41bd0070ad836afa813cee5c9285ce88e229b7cd49779cd",
+    "osm": "osm_127317976",
+    "address": "Bul. Vidoe Smilevski Bato 75, Skopje",
+    "description": "Four stepped sections. Reference for storey spacing and balcony proportions. Enclosure changes by floor are approximate.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

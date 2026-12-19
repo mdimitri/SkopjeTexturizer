@@ -1,0 +1,133 @@
+{
+  "id": "nl_link_low",
+  "number": 10028,
+  "title": "Bato 35",
+  "osm": "38004473",
+  "era": "late_socialist",
+  "size": [
+    60,
+    28
+  ],
+  "levels": [
+    6,
+    6
+  ],
+  "storey": 3.325,
+  "outline": [
+    [
+      -0.5,
+      0.488426
+    ],
+    [
+      0.138888,
+      0.5
+    ],
+    [
+      0.138888,
+      0.158565
+    ],
+    [
+      0.5,
+      0.158565
+    ],
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      0.194844,
+      -0.5
+    ],
+    [
+      0.194844,
+      -0.141204
+    ],
+    [
+      -0.5,
+      -0.158565
+    ]
+  ],
+  "colors": {
+    "wall": [
+      226,
+      221,
+      207
+    ],
+    "accent": [
+      211,
+      168,
+      157
+    ],
+    "wall2": [
+      211,
+      168,
+      157
+    ],
+    "parapet": [
+      211,
+      168,
+      157
+    ],
+    "frame": [
+      228,
+      224,
+      212
+    ],
+    "glass": [
+      87,
+      99,
+      106
+    ],
+    "rail": [
+      84,
+      79,
+      73
+    ],
+    "roof": [
+      155,
+      147,
+      140
+    ],
+    "tile": [
+      155,
+      147,
+      140
+    ],
+    "metal": [
+      155,
+      147,
+      140
+    ]
+  },
+  "front": {
+    "pattern": "(window.single cantilever_balcony_strip)*",
+    "observed": [
+      44,
+      42
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.single cantilever_balcony_strip)*",
+    "observed": [
+      64,
+      52
+    ]
+  },
+  "side": {
+    "pattern": "(window.single cantilever_balcony_strip window.single)*",
+    "observed": [
+      13,
+      4
+    ]
+  },
+  "left": {
+    "pattern": "(window.single cantilever_balcony_strip window.single)*",
+    "observed": [
+      13,
+      4
+    ]
+  },
+  "roof": "terraced_setback_roof",
+  "class": "long_slab_block"
+}

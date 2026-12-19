@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_76449638_Vidoe_Smilevski_Bato_7.glb",
+    "triangles": 84380,
+    "bytes": 8458220,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "523",
+      "544"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "2090ecf78406a5bc1be278c58f8732286a635a096b1ac899551fe085826d2efb",
+    "osm": "osm_76449638",
+    "address": "Bato 7, Skopje",
+    "description": "Dense foliage dominates both views. The roof shows a chain of narrower projections along the street edge. The brick palette and stacked terraces are contextual, transferred from 9. Individual bays are unconfirmed.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

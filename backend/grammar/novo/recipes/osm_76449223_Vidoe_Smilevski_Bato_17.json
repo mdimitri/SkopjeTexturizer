@@ -1,0 +1,133 @@
+{
+  "id": "nl_blue_roof_76449223",
+  "number": 10025,
+  "title": "Bato 17",
+  "osm": "76449223",
+  "era": "late_socialist",
+  "size": [
+    44,
+    22
+  ],
+  "levels": [
+    9,
+    9
+  ],
+  "storey": 3.327,
+  "outline": [
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      0.370925
+    ],
+    [
+      0.009938,
+      0.370925
+    ],
+    [
+      0.009938,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      -0.334126
+    ],
+    [
+      -0.079787,
+      -0.334126
+    ],
+    [
+      -0.079787,
+      -0.5
+    ]
+  ],
+  "colors": {
+    "wall": [
+      226,
+      221,
+      207
+    ],
+    "accent": [
+      211,
+      168,
+      157
+    ],
+    "wall2": [
+      211,
+      168,
+      157
+    ],
+    "parapet": [
+      211,
+      168,
+      157
+    ],
+    "frame": [
+      228,
+      224,
+      212
+    ],
+    "glass": [
+      98,
+      101,
+      102
+    ],
+    "rail": [
+      84,
+      79,
+      73
+    ],
+    "roof": [
+      132,
+      132,
+      136
+    ],
+    "tile": [
+      132,
+      132,
+      136
+    ],
+    "metal": [
+      132,
+      132,
+      136
+    ]
+  },
+  "front": {
+    "pattern": "(window.single recessed_terrace_loggia_strip)*",
+    "observed": [
+      73,
+      60
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.single recessed_terrace_loggia_strip)*",
+    "observed": [
+      72,
+      60
+    ]
+  },
+  "side": {
+    "pattern": "(window.single)*",
+    "observed": [
+      15,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(window.single)*",
+    "observed": [
+      14,
+      0
+    ]
+  },
+  "roof": "terraced_setback_roof",
+  "class": "long_slab_block"
+}

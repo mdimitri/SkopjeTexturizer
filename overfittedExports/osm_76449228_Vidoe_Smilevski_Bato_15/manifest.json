@@ -1,0 +1,17 @@
+[
+  {
+    "name": "osm_76449228_Vidoe_Smilevski_Bato_15.glb",
+    "triangles": 47640,
+    "bytes": 4840888,
+    "sha256": "5e1cbd60def1ff4a43681a19a52dcfdb2256dae0b769d28714507abe914bb5ba",
+    "osm": "osm_76449228",
+    "address": "Bul. Vidoe Smilevski Bato 15, Skopje",
+    "description": "Twin sections with a recessed stair, pink window infill, variable balcony enclosures and sun screens.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03"
+  }
+]

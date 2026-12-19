@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_38004429_ASNOM_58_174.glb",
+    "triangles": 103592,
+    "bytes": 10370952,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "205",
+      "174"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "ec95f1f38d4fac0ca51763b579b88e60b0268cfae5070b17ec3da530b703edee",
+    "osm": "osm_38004429",
+    "address": "Bul. ASNOM 58/174, Skopje",
+    "description": "Paired projecting wings with red rear roof sheets. Trees obscure podium.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

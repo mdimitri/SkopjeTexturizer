@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_127325231_ASNOM_6_128.glb",
+    "triangles": 28864,
+    "bytes": 2912760,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "42",
+      "31"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "a6936c2b37a6999270e3515fd3bd80331a8f0a8338009659a428a3b337fa9c59",
+    "osm": "osm_127325231",
+    "address": "ASNOM 6/128, Skopje",
+    "description": "The satellite tile shows a deep notch and several changes in roof finish. Little wall is exposed at street level. The four low sections follow that notch. The red end panel is an estimate from the overhead colour.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

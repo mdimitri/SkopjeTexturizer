@@ -1,0 +1,149 @@
+{
+  "id": "nl_tile_end_127325225",
+  "number": 10006,
+  "title": "ASNOM 24/138",
+  "osm": "127325225",
+  "era": "late_socialist",
+  "size": [
+    61,
+    18
+  ],
+  "levels": [
+    5,
+    5
+  ],
+  "storey": 3.322,
+  "outline": [
+    [
+      -0.1,
+      -0.356938
+    ],
+    [
+      -0.5,
+      -0.428469
+    ],
+    [
+      -0.5,
+      0.356938
+    ],
+    [
+      -0.1,
+      0.428469
+    ],
+    [
+      -0.1,
+      0.285408
+    ],
+    [
+      0.1,
+      0.285408
+    ],
+    [
+      0.1,
+      0.5
+    ],
+    [
+      0.5,
+      0.428469
+    ],
+    [
+      0.5,
+      -0.356938
+    ],
+    [
+      0.1,
+      -0.285408
+    ],
+    [
+      0.1,
+      -0.5
+    ],
+    [
+      -0.1,
+      -0.5
+    ]
+  ],
+  "colors": {
+    "wall": [
+      222,
+      222,
+      213
+    ],
+    "accent": [
+      222,
+      222,
+      213
+    ],
+    "wall2": [
+      222,
+      222,
+      213
+    ],
+    "parapet": [
+      200,
+      192,
+      174
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      76,
+      84,
+      97
+    ],
+    "rail": [
+      96,
+      89,
+      81
+    ],
+    "roof": [
+      172,
+      168,
+      153
+    ],
+    "tile": [
+      172,
+      168,
+      153
+    ],
+    "metal": [
+      172,
+      168,
+      153
+    ]
+  },
+  "front": {
+    "pattern": "(window.twin planter_terrace_strip)*",
+    "observed": [
+      70,
+      90
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.twin planter_terrace_strip)*",
+    "observed": [
+      70,
+      90
+    ]
+  },
+  "side": {
+    "pattern": "(window.single)*",
+    "observed": [
+      12,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(window.single)*",
+    "observed": [
+      12,
+      0
+    ]
+  },
+  "roof": "hip",
+  "class": "long_slab_block"
+}

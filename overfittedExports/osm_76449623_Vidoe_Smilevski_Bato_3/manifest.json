@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_76449623_Vidoe_Smilevski_Bato_3.glb",
+    "triangles": 57772,
+    "bytes": 5793548,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "518",
+      "579"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "519da517bfe2dcefd8e40b1cdf62d334531bc06716f05857e7df1050263cd8a5",
+    "osm": "osm_76449623",
+    "address": "Bato 3, Skopje",
+    "description": "A long light frontage has a rhythm of punched windows over separate shopfronts. The roof breaks near the centre. Two translated masses share a shop sill line. Storefront signs are represented by panels without lettering.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

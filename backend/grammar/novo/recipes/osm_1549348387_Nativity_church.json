@@ -1,0 +1,117 @@
+{
+  "id": "nl_chapel",
+  "number": 10052,
+  "title": "Nativity church",
+  "osm": "1549348387",
+  "era": "late_socialist",
+  "size": [
+    12,
+    11
+  ],
+  "levels": [
+    1,
+    1
+  ],
+  "storey": 4.5,
+  "outline": [
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ]
+  ],
+  "colors": {
+    "wall": [
+      225,
+      201,
+      161
+    ],
+    "accent": [
+      225,
+      201,
+      161
+    ],
+    "wall2": [
+      225,
+      201,
+      161
+    ],
+    "parapet": [
+      225,
+      201,
+      161
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      133,
+      136,
+      134
+    ],
+    "rail": [
+      76,
+      76,
+      79
+    ],
+    "roof": [
+      172,
+      168,
+      153
+    ],
+    "tile": [
+      172,
+      168,
+      153
+    ],
+    "metal": [
+      172,
+      168,
+      153
+    ]
+  },
+  "front": {
+    "pattern": "(tall_narrow_window_strip pilaster)*",
+    "observed": [
+      3,
+      0
+    ],
+    "ground": "arcade_of_arches"
+  },
+  "back": {
+    "pattern": "(tall_narrow_window_strip pilaster)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "side": {
+    "pattern": "(tall_narrow_window_strip pilaster)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(tall_narrow_window_strip pilaster)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "roof": "dome",
+  "class": "public_building"
+}

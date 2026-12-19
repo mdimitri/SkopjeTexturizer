@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_127318047_Vidoe_Smilevski_Bato_91.glb",
+    "triangles": 39564,
+    "bytes": 3962552,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "782",
+      "1302"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "e8c25f06e3e01779fea51865fc4cca5fc214fdc9cb61b9b7613bb81aefc19bf2",
+    "osm": "osm_127318047",
+    "address": "Bul. Vidoe Smilevski Bato 91, Skopje",
+    "description": "Offset tower wings around a central core. Partial view behind trees. Balcony positions and roof heights are uncertain.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

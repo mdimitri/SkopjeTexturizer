@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_410925002_Lukoil_canopy.glb",
+    "triangles": 624,
+    "bytes": 64280,
+    "survey": "skopje_region_20261218_152913_324959",
+    "frames": [
+      "110876",
+      "110877"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "8f239a0a49d337d7b22b34a3281ef2a1da816b9552fe3a6739d509a6c8341780",
+    "osm": "osm_410925002",
+    "address": "Lukoil canopy, Skopje",
+    "description": "The forecourt roof projects far beyond its supports. A narrower neck links the broad canopy to the service side. The roof follows the mapped outline. Equipment positions are approximate.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

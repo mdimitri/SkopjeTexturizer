@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_38004424_ASNOM_36_150.glb",
+    "triangles": 68840,
+    "bytes": 6913188,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "94",
+      "93"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "64550c3fd68bc18ae78bf9acf4b4420e14d6c39a789b5138911ca4de0c126395",
+    "osm": "osm_38004424",
+    "address": "ASNOM 36/150, Skopje",
+    "description": "Brick appears on the return behind dense foliage. The long clay roof is better supported from above. The clearer end of 34 guides the return. The number of open bays on the long side remains uncertain.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

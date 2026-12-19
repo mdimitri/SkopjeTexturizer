@@ -1,0 +1,133 @@
+{
+  "id": "nl_link_low_38004470",
+  "number": 10028,
+  "title": "Bato 37",
+  "osm": "38004470",
+  "era": "late_socialist",
+  "size": [
+    76,
+    23
+  ],
+  "levels": [
+    6,
+    6
+  ],
+  "storey": 3.442,
+  "outline": [
+    [
+      -0.5,
+      0.492743
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      -0.412917
+    ],
+    [
+      0.261724,
+      -0.412917
+    ],
+    [
+      0.261724,
+      -0.5
+    ],
+    [
+      0.030689,
+      -0.5
+    ],
+    [
+      0.030689,
+      -0.40566
+    ],
+    [
+      -0.5,
+      -0.40566
+    ]
+  ],
+  "colors": {
+    "wall": [
+      226,
+      221,
+      207
+    ],
+    "accent": [
+      216,
+      207,
+      192
+    ],
+    "wall2": [
+      216,
+      207,
+      192
+    ],
+    "parapet": [
+      199,
+      160,
+      151
+    ],
+    "frame": [
+      228,
+      224,
+      212
+    ],
+    "glass": [
+      73,
+      84,
+      88
+    ],
+    "rail": [
+      84,
+      79,
+      73
+    ],
+    "roof": [
+      195,
+      185,
+      183
+    ],
+    "tile": [
+      195,
+      185,
+      183
+    ],
+    "metal": [
+      195,
+      185,
+      183
+    ]
+  },
+  "front": {
+    "pattern": "(window.single recessed_terrace_loggia_strip)*",
+    "observed": [
+      89,
+      66
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.single recessed_terrace_loggia_strip)*",
+    "observed": [
+      88,
+      66
+    ]
+  },
+  "side": {
+    "pattern": "(window.single recessed_terrace_loggia_strip window.single)*",
+    "observed": [
+      9,
+      3
+    ]
+  },
+  "left": {
+    "pattern": "(window.single recessed_terrace_loggia_strip window.single)*",
+    "observed": [
+      12,
+      4
+    ]
+  },
+  "roof": "terraced_setback_roof",
+  "class": "long_slab_block"
+}

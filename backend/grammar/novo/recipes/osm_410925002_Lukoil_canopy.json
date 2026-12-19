@@ -1,0 +1,133 @@
+{
+  "id": "nl_fuel_410925002",
+  "number": 10046,
+  "title": "Lukoil canopy",
+  "osm": "410925002",
+  "era": "late_socialist",
+  "size": [
+    21,
+    22
+  ],
+  "levels": [
+    1,
+    1
+  ],
+  "storey": 4.178,
+  "outline": [
+    [
+      -0.5,
+      0.038743
+    ],
+    [
+      -0.224543,
+      0.038996
+    ],
+    [
+      -0.224356,
+      0.499777
+    ],
+    [
+      0.188027,
+      0.5
+    ],
+    [
+      0.187922,
+      0.027638
+    ],
+    [
+      0.499858,
+      0.027666
+    ],
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      -0.499889,
+      -0.5
+    ]
+  ],
+  "colors": {
+    "wall": [
+      211,
+      204,
+      192
+    ],
+    "accent": [
+      177,
+      38,
+      39
+    ],
+    "wall2": [
+      177,
+      38,
+      39
+    ],
+    "parapet": [
+      177,
+      38,
+      39
+    ],
+    "frame": [
+      100,
+      95,
+      89
+    ],
+    "glass": [
+      85,
+      102,
+      113
+    ],
+    "rail": [
+      76,
+      76,
+      79
+    ],
+    "roof": [
+      182,
+      175,
+      161
+    ],
+    "tile": [
+      182,
+      175,
+      161
+    ],
+    "metal": [
+      182,
+      175,
+      161
+    ]
+  },
+  "front": {
+    "pattern": "(gallery_access_deck_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ],
+    "ground": "pilotis_open_ground"
+  },
+  "back": {
+    "pattern": "(gallery_access_deck_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "side": {
+    "pattern": "(gallery_access_deck_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(gallery_access_deck_strip inner_pier)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "roof": "flat_metal_fascia",
+  "class": "public_building"
+}

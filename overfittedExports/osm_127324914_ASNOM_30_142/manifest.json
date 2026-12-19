@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_127324914_ASNOM_30_142.glb",
+    "triangles": 65172,
+    "bytes": 6552900,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "799",
+      "1348"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "5a6e20f6fb5eb8fcf9225b5687ca57ae12cc6cb16f18669b8ecbea29101f3ffe",
+    "osm": "osm_127324914",
+    "address": "ASNOM 30/142, Skopje",
+    "description": "The low building runs behind the taller row. Gaps in the roofline define several separate sections. The five runs vary in height and depth. The visible foreground building is not used as a direct facade match.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

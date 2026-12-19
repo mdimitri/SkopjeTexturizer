@@ -1,0 +1,173 @@
+{
+  "id": "nl_linked",
+  "number": 10040,
+  "title": "Bato 83",
+  "osm": "127317975",
+  "era": "late_socialist",
+  "size": [
+    88,
+    25
+  ],
+  "levels": [
+    8,
+    8
+  ],
+  "storey": 3.378,
+  "outline": [
+    [
+      -0.400094,
+      -0.15748
+    ],
+    [
+      -0.400094,
+      0.087878
+    ],
+    [
+      -0.5,
+      0.087878
+    ],
+    [
+      -0.5,
+      0.430399
+    ],
+    [
+      -0.088825,
+      0.430399
+    ],
+    [
+      -0.088825,
+      0.5
+    ],
+    [
+      0.23639,
+      0.5
+    ],
+    [
+      0.23639,
+      0.398753
+    ],
+    [
+      0.5,
+      0.398753
+    ],
+    [
+      0.5,
+      0.078347
+    ],
+    [
+      0.429177,
+      0.078347
+    ],
+    [
+      0.429177,
+      -0.15439
+    ],
+    [
+      0.5,
+      -0.15439
+    ],
+    [
+      0.5,
+      -0.474796
+    ],
+    [
+      -0.088826,
+      -0.430394
+    ],
+    [
+      -0.088826,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.15748
+    ]
+  ],
+  "colors": {
+    "wall": [
+      226,
+      222,
+      209
+    ],
+    "accent": [
+      178,
+      163,
+      152
+    ],
+    "wall2": [
+      178,
+      163,
+      152
+    ],
+    "parapet": [
+      200,
+      192,
+      174
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      133,
+      136,
+      134
+    ],
+    "rail": [
+      96,
+      89,
+      81
+    ],
+    "roof": [
+      101,
+      101,
+      112
+    ],
+    "tile": [
+      101,
+      101,
+      112
+    ],
+    "metal": [
+      101,
+      101,
+      112
+    ]
+  },
+  "front": {
+    "pattern": "(window.twin recessed_terrace_loggia_strip divider_fin)*",
+    "observed": [
+      234,
+      218
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.twin recessed_terrace_loggia_strip divider_fin)*",
+    "observed": [
+      222,
+      218
+    ]
+  },
+  "side": {
+    "pattern": "(blind_wall_strip tall_narrow_window_strip divider_fin)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(blind_wall_strip tall_narrow_window_strip divider_fin)*",
+    "observed": [
+      0,
+      0
+    ]
+  },
+  "roof": "terraced_setback_roof",
+  "class": "long_slab_block"
+}

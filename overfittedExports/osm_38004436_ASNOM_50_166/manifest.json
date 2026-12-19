@@ -1,0 +1,20 @@
+[
+  {
+    "name": "osm_38004436_ASNOM_50_166.glb",
+    "triangles": 36524,
+    "bytes": 3679464,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "ca6aeb621d0f88d86786d01b030690bc04bbfca8e8361a8844e29fe75fe7cd7c",
+    "osm": "osm_38004436",
+    "address": "Bul. ASNOM 50/166, Skopje",
+    "description": "Four floors. Dark staggered roofs with vent rows, pale infill and green courtyard fronts based on 48.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from outer ASNOM blocks, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

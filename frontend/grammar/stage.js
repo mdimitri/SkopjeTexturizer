@@ -1,7 +1,10 @@
+import { Construction } from "./construction.js?v=28";
+import { horizon } from "./horizon.js?v=23";
+import { installFlare } from "./lens_flare.js";
 // The library's Three.js preview. Geometry and site details are added over animation frames
 // so the previous drawing remains usable while a new one is assembled.
 import * as THREE from "three";
-import { PreviewQueue } from "./preview_queue.js";
+import { PreviewQueue } from "./preview_queue.js?v=21";
 import { Viewer3D } from "/static/js/viewer3d.js?v=library-ui-4";
 
 const PLAIN = {
@@ -22,6 +25,7 @@ function disposeObject(root) {
   for (const geometry of geometries) geometry.dispose();
   for (const material of materials) {
     material.map?.dispose();
+    material.emissiveMap?.dispose();
     material.dispose();
   }
 }
@@ -41,8 +45,45 @@ function temperatureColor(kelvin) {
   );
 }
 
+// Bake soft lamp footprints into one bounded texture shared by all ground layers.
+// ShapeGeometry's default UVs are the original site coordinates in metres.
+function streetLighting(site) {
+  const lamps=[];
+  site.furniture?.forEach(([x,y,,w,d,h,z,color],i)=>{
+    // Older perimeter roads only supply box dimensions and a material colour.
+    if(site.parts?.[i]?.[0]==="lamp head" || (color===0xd1cdbd && z===5 && h===.14))
+      lamps.push({x,y,z,i});
+  });
+  if(!lamps.length)return null;
+  const bounds=new THREE.Box2().setFromPoints(lamps).expandByScalar(10);
+  const size=bounds.getSize(new THREE.Vector2());
+  const scale=Math.min(5,1024/Math.max(size.x,size.y));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.ceil(size.x*scale);
+  canvas.height=Math.ceil(size.y*scale);
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="black";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.scale(scale,scale);
+  ctx.globalCompositeOperation="lighter";
+  for(const lamp of lamps){
+    const x=lamp.x-bounds.min.x,y=lamp.y-bounds.min.y,r=lamp.z*1.65;
+    const pool=ctx.createRadialGradient(x,y,0,x,y,r);
+    pool.addColorStop(0,"#ffffff");
+    pool.addColorStop(.45,"#818181");
+    pool.addColorStop(1,"#000000");
+    ctx.fillStyle=pool;
+    ctx.fillRect(x-r,y-r,2*r,2*r);
+  }
+  const map=new THREE.CanvasTexture(canvas);
+  map.flipY=false;
+  map.repeat.set(scale/canvas.width,scale/canvas.height);
+  map.offset.copy(bounds.min).multiply(map.repeat).negate();
+  return {map,lamps,ground:[]};
+}
+
 export class Stage {
-  constructor(canvas, onPick, powerPreference = "high-performance") {
+  constructor(canvas, onPick, powerPreference = "high-performance", interactive=false) {
     this.state = { buildings: new Map(), cameras: new Map(), selectedBuildingIds: new Set(), activeCameraId: null };
     this.onPick = onPick;
     this.powerPreference = powerPreference;
@@ -54,30 +95,56 @@ export class Stage {
     this.lastShow = null;
     this.lastLook = null;
     this.lighting = null;
-    this.lightingWasOn = false;
+    this.occupancy = {value:0};
+    this.lampPower = {value:0};
+    if(interactive)this.construction=new Construction(this);
     this._createViewer(canvas);
-    this.resizeObserver = new ResizeObserver(() => this.viewer.resize());
+    this.resizeObserver = new ResizeObserver(() => {this.viewer.resize();this.invalidate();});
     this.resizeObserver.observe(canvas.parentElement);
   }
 
   _createViewer(canvas) {
     this.canvas = canvas;
     this.viewer = new Viewer3D(canvas, this.state, { onPickBuilding: this.onPick }, { powerPreference: this.powerPreference });
+    if(this.construction){
+      cancelAnimationFrame(this.viewer.animationFrame);
+      this.viewer.controls.addEventListener("change",()=>this.invalidate());
+      this.invalidate();
+    }
     this.interactions=0;
     this.viewer.controls.addEventListener("start",()=>this.interactions++);
     this.viewer.setDisplayOptions({ showCameras: false, showSightlines: false });
     this.viewer.scene.background = new THREE.Color(0xdfe6ec);
     this.viewer.scene.fog = null;
     (this.viewer.plainGround || []).forEach((object) => { object.visible = false; });
-    this.lawn = new THREE.Mesh(new THREE.CircleGeometry(400, 48), new THREE.MeshLambertMaterial({ color: 0xc9cdc8, toneMapped: false }));
-    this.lawn.rotation.x = -Math.PI / 2;
-    this.lawn.position.y = -0.25;
-    this.viewer.scene.add(this.lawn);
+    this.environment = horizon();
+    this.viewer.scene.add(this.environment);
+    if(this.construction)installFlare(this.viewer.scene,this.environment);
     this.sun = this.viewer.scene.children.find((object) => object.isDirectionalLight);
     this.viewer.scene.add(this.sun.target);
   }
 
-  stop() {
+  // Orbit damping, geometry packets, lighting and selection share one scheduled frame.
+  invalidate() {
+    if(!this.construction || this.frame)return;
+    this.frame=requestAnimationFrame(now=>{
+      this.frame=null;
+      const v=this.viewer;
+      v.controls.update();
+      const moving=this.construction.animate(now);
+      v.renderer.render(v.scene,v.camera);
+      if(moving)this.invalidate();
+      else if(this.finishRise){
+        const finish=this.finishRise;
+        this.finishRise=null;
+        finish();
+      }
+    });
+  }
+
+  stop(keepShells=false) {
+    this.finishRise=null;
+    this.construction?.release(keepShells);
     ++this.renderGeneration;
     this.queue.cancel();
     cancelAnimationFrame(this.siteBuildFrame);
@@ -108,13 +175,15 @@ export class Stage {
   }
 
   show(buildings, site, lighting, callbacks = {}) {
-    this.stop();
+    const saved=this.construction?.saved;
+    if(saved)this.construction.prepareFinal(buildings);
+    this.stop(Boolean(saved));
     const generation = this.renderGeneration;
     const viewer=this.viewer;
     // Keep ownership of the complete scene until BOTH the site and the mesh queue finish.
     this.pending={site:this.site,root:viewer.buildingsRoot,groups:viewer.buildingGroups,
       buildings:this.state.buildings,show:this.lastShow,centre:this.lightCentre,radius:this.lightRadius,
-      camera:viewer.camera.clone(),target:viewer.controls.target.clone(),maxDistance:viewer.controls.maxDistance};
+      camera:saved?.camera || viewer.camera.clone(),target:saved?.target || viewer.controls.target.clone(),maxDistance:saved?.max ?? viewer.controls.maxDistance};
     viewer.scene.remove(viewer.buildingsRoot);
     viewer.buildingsRoot=new THREE.Group();
     viewer.buildingGroups=new Map();
@@ -123,6 +192,11 @@ export class Stage {
     this.site=null;
     this.lastShow = { buildings, site, lighting };
     const normalized = buildings.map((building) => ({ ...PLAIN, ...building }));
+    const sources = new Map();
+    for(const b of normalized) if(b.novo) {
+      if(b.novo.boxes) sources.set(b.novo.key,b.novo.boxes);
+      else b.novo={...b.novo,boxes:sources.get(b.novo.key)};
+    }
     this.state.buildings = new Map(normalized.map((building) => [building.id, building]));
     this._setLightingBounds(normalized);
     for(const layer of ["road","grass","walk"]) {
@@ -137,6 +211,7 @@ export class Stage {
     let siteDone = false, buildingsDone = false, siteStep = 0, buildingStep = 0;
     const report = (source, progress) => {
       if (generation !== this.renderGeneration) return;
+      this.invalidate();
       if (source === "site") siteStep = Math.max(siteStep, progress.step || 0);
       else buildingStep = Math.max(buildingStep, progress.step || 0);
       const step = site ? Math.floor((siteStep + buildingStep*9) / 10) : buildingStep;
@@ -144,10 +219,16 @@ export class Stage {
     };
     const finish = () => {
       if (generation !== this.renderGeneration || !siteDone || !buildingsDone) return;
+      if(this.construction?.rising.size){
+        this.finishRise=finish;
+        this.invalidate();
+        return;
+      }
+      this.construction?.release();
       disposeObject(this.pending.root);
       disposeObject(this.pending.site);
       this.pending=null;
-      this.daylight(lighting);
+      this.daylight(this.lighting);
       callbacks.onComplete?.();
     };
 
@@ -160,7 +241,8 @@ export class Stage {
       progress: progress => report("buildings",progress),
       add: (packet,{building,shell}) => {
         if(generation!==this.renderGeneration) return;
-        if(this.lighting?.on) this._lightMaterials(packet);
+        this._lightMaterials(packet);
+        this.invalidate();
         if(!shell) {
           viewer.buildingGroups.get(building.id).add(packet);
           return;
@@ -171,6 +253,8 @@ export class Stage {
         viewer.buildingGroups.set(building.id,group);
         viewer.buildingsRoot.add(group);
         group.add(packet);
+        if(this.construction && !this.construction.remove(building.id) && callbacks.animate)
+          this.construction.rise(group,Math.min(120,viewer.buildingGroups.size*16));
         if (site?.base_m) {
           group.position.y = site.base_m;
           const shape = new THREE.Shape(building.footprint_local.map(([x,y])=>new THREE.Vector2(x,y)));
@@ -179,7 +263,7 @@ export class Stage {
           soffit.rotateX(-Math.PI/2);
           const floor = new THREE.Mesh(soffit,new THREE.MeshStandardMaterial({color:0xb6b2a7}));
           floor.position.y=-depth;
-          if(this.lighting?.on) this._lightMaterials(floor);
+          this._lightMaterials(floor);
           group.add(floor);
         }
       },
@@ -214,13 +298,27 @@ export class Stage {
     this.siteWork = group;
     this.viewer.scene.add(group);
     const tasks = [];
-    for (const [key, color, y] of [["grass", 0xabb998, -0.042], ["road", 0x747b80, -0.032], ["walk", 0xcac6ba, -0.016]]) {
-      for (const [outer, ...holes] of site[key] || []) {
+    const lights=group.userData.lights=streetLighting(site);
+    for (const [key, color, y] of [["grass", 0xabb998, -0.042], ["road", 0x747b80, -0.032], ["walk", 0xcac6ba, -0.016], ["plazas", 0xc9a781, -0.008], ["parking", 0x888d90, -0.021]]) {
+      // Merge same-material islands in bounded jobs so dense parking and path
+      // networks do not dispatch a draw for every polygon.
+      const rings=site[key] || [];
+      for(let first=0;first<rings.length;first+=64){
         tasks.push(() => {
           const path = ring => ring.map(([x, z]) => new THREE.Vector2(x, z));
-          const shape = new THREE.Shape(path(outer));
-          shape.holes = holes.map(hole => new THREE.Path(path(hole)));
-          const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshLambertMaterial({ color, toneMapped: false }));
+          const shapes=rings.slice(first,first+64).map(([outer,...holes])=>{
+            const shape=new THREE.Shape(path(outer));
+            shape.holes=holes.map(hole=>new THREE.Path(path(hole)));
+            return shape;
+          });
+          const geometry=new THREE.ShapeGeometry(shapes);
+          geometry.clearGroups();
+          const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ color, toneMapped: false }));
+          if(lights){
+            mesh.material.emissiveMap=lights.map;
+            mesh.material.emissive.set(0xffc578);
+            lights.ground.push(mesh.material);
+          }
           mesh.rotation.x = -Math.PI / 2;
           mesh.position.y = y;
           mesh.receiveShadow = true;
@@ -239,6 +337,18 @@ export class Stage {
         mesh.setMatrixAt(index, dummy.matrix);
         mesh.setColorAt(index, new THREE.Color(color));
       });
+      if(lights){
+        const bulbs=new Float32Array(mesh.count);
+        for(const lamp of lights.lamps)bulbs[lamp.i]=1;
+        mesh.geometry.setAttribute("bulb",new THREE.InstancedBufferAttribute(bulbs,1));
+        mesh.material.onBeforeCompile=shader=>{
+          shader.uniforms.lampPower=this.lampPower;
+          shader.vertexShader="attribute float bulb; varying float litBulb;\n"+shader.vertexShader.replace(
+            "#include <begin_vertex>", "#include <begin_vertex>\n litBulb=bulb;");
+          shader.fragmentShader="uniform float lampPower; varying float litBulb;\n"+shader.fragmentShader.replace(
+            "#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance+=litBulb*lampPower*vec3(3.,1.85,.72);");
+        };
+      }
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       group.add(mesh);
@@ -306,7 +416,7 @@ export class Stage {
   _lightMaterials(root) {
     root?.traverse((object) => {
       if (!object.isMesh) return;
-      object.castShadow = object !== this.lawn;
+      object.castShadow = object !== this.environment;
       object.receiveShadow = true;
       const convert = material => {
         if (!material?.isMeshBasicMaterial || material.map) return material;
@@ -318,37 +428,62 @@ export class Stage {
         return lit;
       };
       object.material = Array.isArray(object.material) ? object.material.map(convert) : convert(object.material);
+      if(!object.geometry.hasAttribute("room"))return;
+      // Evaluate occupancy per vertex inside the existing batch, with no light objects.
+      object.material.onBeforeCompile=shader=>{
+        shader.uniforms.occupancy=this.occupancy;
+        shader.vertexShader="attribute float room; uniform float occupancy; varying vec3 glow;\n"+shader.vertexShader.replace(
+          "#include <begin_vertex>", `#include <begin_vertex>
+          float lit=step(.001,room)*smoothstep(room,room+.055,occupancy);
+          glow=lit*mix(vec3(.92,.43,.12),vec3(.88,.77,.53),fract(room*73.));
+          `);
+        shader.fragmentShader="varying vec3 glow;\n"+shader.fragmentShader.replace(
+          "#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance+=glow;");
+      };
     });
   }
 
   daylight(lighting) {
     if (!lighting || !this.lightCentre) return;
+    this.invalidate();
     this.lighting = { ...lighting };
     const { scene, renderer } = this.viewer;
     const sky = scene.children.find(object => object.isHemisphereLight);
     const sun = this.sun;
-    const time = Math.max(5, Math.min(21, Number(lighting.time ?? 12)));
+    const time = Number(lighting.time ?? 12);
+    if(this.lastShow)this.lastShow.lighting=this.lighting;
+    const distance=Math.abs(time-12);
+    const night=THREE.MathUtils.smoothstep(distance,5.25,7.25);
+    this.lampPower.value=THREE.MathUtils.smoothstep(distance,5.25,6.75);
+    for(const material of this.site?.userData.lights?.ground || [])
+      material.emissiveIntensity=.32*this.lampPower.value;
+    const moon=distance>6 || time===18;
+    this.occupancy.value=THREE.MathUtils.smoothstep(distance,4.75,9)*(.78-.55*THREE.MathUtils.smoothstep(distance,10,12));
+    if(time<12)this.occupancy.value=.23*THREE.MathUtils.smoothstep(distance,5.25,8);
     const day = Math.max(0, Math.min(1, (time - 6) / 12));
     const altitude = Math.max(0, Math.min(85, Number(lighting.alt ?? 55)));
     const kelvin = Math.round(2400 + 3300 * Math.pow(Math.max(0, Math.sin(Math.PI * day)), .65));
-    const sunColor = temperatureColor(kelvin);
+    const sunColor = temperatureColor(kelvin).lerp(new THREE.Color(0x9bbfff),moon?1:night*.3);
     const altitudeRatio = Math.max(0, Math.min(1, altitude / 72));
     const warmAmount = 1 - altitudeRatio;
     const ambientColor = new THREE.Color(0xdfe6ec).lerp(new THREE.Color(0xf1c49b), warmAmount * .38);
+    ambientColor.lerp(new THREE.Color(0x273652),night);
+    const uniforms=this.environment.material.uniforms;
+    uniforms.night.value=night;
+    uniforms.moon.value=moon?1:0;
     scene.background.copy(ambientColor);
+    this.environment.material.uniforms.warmth.value = warmAmount;
     const enabled = Boolean(lighting.on);
     renderer.shadowMap.enabled = enabled;
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = enabled;
     sun.castShadow = enabled;
     sun.color.copy(sunColor);
-    sun.intensity = .55 + altitudeRatio * 1.7;
-    sky.intensity = .7 + altitudeRatio * 1.0;
-    sky.color.copy(new THREE.Color(0xc8dafa).lerp(sunColor, warmAmount * .22));
-    sky.groundColor.set(0xa9a198);
-    scene.fog = lighting.fogEnabled
-      ? new THREE.FogExp2(ambientColor, Math.max(0, Number(lighting.fogDensity) || 0))
-      : null;
+    // Increase the key-to-fill ratio by 40% while keeping highlights in range.
+    sun.intensity = 1.12*THREE.MathUtils.lerp(.55 + altitudeRatio * 1.7,.58,night);
+    sky.intensity = .8*THREE.MathUtils.lerp(.7 + altitudeRatio,.36,night);
+    sky.color.copy(new THREE.Color(0xc8dafa).lerp(sunColor, warmAmount * .22)).lerp(new THREE.Color(0x758fcc),night);
+    sky.groundColor.set(0xa9a198).lerp(new THREE.Color(0x434a6a),night);
 
     const azimuth = Number(lighting.az ?? 180) * Math.PI / 180;
     const elevation = altitude * Math.PI / 180;
@@ -356,14 +491,14 @@ export class Stage {
       new THREE.Vector3(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), -Math.cos(azimuth) * Math.cos(elevation)),
       this.lightRadius * 3,
     );
+    this.environment.setLightDirection(sun.position.clone().sub(this.lightCentre).normalize(),time);
     sun.target.position.copy(this.lightCentre);
     Object.assign(sun.shadow.camera, { left: -this.lightRadius, right: this.lightRadius, top: this.lightRadius, bottom: -this.lightRadius, near: .1, far: this.lightRadius * 6 });
     sun.shadow.camera.updateProjectionMatrix();
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.normalBias = .035;
     sun.shadow.bias = -.00015;
-    if (enabled && !this.lightingWasOn) this._lightMaterials(this.viewer.buildingsRoot);
-    this.lightingWasOn = enabled;
+
   }
 
   getGpuName() {
@@ -393,7 +528,6 @@ export class Stage {
     oldCanvas.replaceWith(canvas);
     this.site = null;
     this.siteWork = null;
-    this.lightingWasOn = false;
     this._createViewer(canvas);
     const last = this.lastShow;
     if (!last) { onReady?.(this.getGpuName()); return; }
@@ -411,6 +545,11 @@ export class Stage {
         onReady?.(this.getGpuName());
       },
     });
+  }
+
+  frameLots([x0,y0,x1,y1,h]){
+    const box=new THREE.Box3(new THREE.Vector3(x0-28,0,-y1-28),new THREE.Vector3(x1+28,h,-y0+28));
+    this.look(215,43,.98,box);
   }
 
   /** Look at everything from a compass direction (degrees, 0 = from the north) and height angle. */
@@ -433,6 +572,7 @@ export class Stage {
     camera.updateProjectionMatrix();
     this.viewer.controls.target.copy(centre);
     this.viewer.controls.update();
+    this.invalidate();
     this.lastLook = { azimuth, elevation, zoom };
   }
 }

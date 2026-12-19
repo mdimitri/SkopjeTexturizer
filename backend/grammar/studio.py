@@ -6,12 +6,14 @@ import random
 import numpy as np
 from shapely.geometry import LineString, Polygon, box
 
-from .cancellation import checkpoint
+from . import novo
+from .cancellation import checkpoint, publish_blocks, report, preview_extent
 from .compose import compose, outline, preset, recipes, stand, wall
+from .families import representatives, family_id, default_id
 from .craft import section, trim
 from .designs import source
 from .library import load_library
-from .massing import plots, revise
+from .massing import clearance_scale, layout_sites, plots, revise, secondary_plots
 from .modifications import modify_with_finish
 from .node import Node
 from .observations import apply as apply_study
@@ -107,6 +109,8 @@ def generate(
     interval=1,
     simplified=False,
     mix=0.0,
+    placement="random",
+    plot_types="",
     density=1.0,
     coherence=0.2,
     secondary="",
@@ -133,6 +137,8 @@ def generate(
     access="",
     edge="contour",
     parking=0,
+    parking_ratio=None,
+    single_access=False,
     outbuildings=0,
     garage=0,
     links=2,
@@ -140,6 +146,8 @@ def generate(
     grade=0,
     bend=0,
     district="",
+    district_fit="adaptive",
+    skyline="avenue",
     boulevard=18,
     median=3,
     service=5,
@@ -154,10 +162,12 @@ def generate(
     modules=2,
     setback=0.12,
     _cell=False,
+    _skyline=None,
     adjustments=None,
     **layout,
 ):
     # Detail-dependent diagnostics are external to the shared site parameters.
+    name, secondary = default_id(name), default_id(secondary)
     if adjustments is None:
         adjustments = []
     if district:
@@ -169,19 +179,41 @@ def generate(
     from .programmes import BRIEFS, REGISTERS
 
     lib = load_library()
-    spec = preset(name) if name in recipes() else lib.presets[name]
-    if name in recipes():
-        w, d = spec["size"]
-    else:
-        w = max(spec["faces"].get("front", {"size": [22]})["size"][0], 8)
-        d = min(w, 16)
-    n = levels or round(sum(spec["levels"]) / 2)
-    base = stand(
-        outline(spec.get("plan", "bar"), width or w, depth or d),
-        n * spec.get("storey", 3.0),
-        n,
-        name,
-    )
+    # Retain exact survey parts when the requested design fits the native generator.
+    adaptive = set()
+    redesign = (revision or changes or around or kit or lift or register or rear or side or roof
+                or rise != 1 or construction or motif or detail or front_angle is not None
+                or joinery != "original" or treatment != "baseline" or finish != "graphite"
+                or layout.get("scale_mix") or layout.get("adaptive_recipe"))
+    def prototype(key, floors=None, span=None, length=None):
+        if key in novo.MEMBERS:
+            s = novo.MEMBERS[key]
+            w, d = s["size"]
+            target = int(floors or s["levels"])
+            if redesign:
+                adaptive.add(key)
+                design = novo.recipe(key)
+                ring = novo.footprint(design, span or w, length or d)
+                return design, stand(ring, design["storey"]*target, target, key), w, d
+            n = novo.storeys(s, target)
+            if n != target:
+                adjustments.append({"id": "fit.minimum_storeys_for_survey_style", "parts": n})
+            height = s["height"] + 3 * (n - s["levels"])
+            design = {"class": "point_tower" if n >= 10 else "long_slab_block"}
+            return design, stand(outline("bar", span or w, length or d), height, n, key), w, d
+        design = preset(key) if key in recipes() else lib.presets[key]
+        if key in recipes():
+            w, d = design["size"]
+        else:
+            w = max(design["faces"].get("front", {"size": [22]})["size"][0], 8)
+            d = min(w, 16)
+        n = floors or round(sum(design["levels"]) / 2)
+        building = stand(outline(design.get("plan", "bar"), span or w, length or d),
+                         n * design.get("storey", 3.0), n, key)
+        return design, building, w, d
+
+    spec, base, w, d = prototype(name, levels, width, depth)
+    layout.pop("adaptive_recipe", None)
     rng = random.Random(seed)
     root = Node(
         "generic_neighbourhood",
@@ -189,65 +221,65 @@ def generate(
         params={"pattern": pattern, "seed": seed},
     )
     buildings, records = [], []
+    alternatives = (
+        [
+            key
+            for key in representatives()
+            if preset(key)["class"] == spec.get("class", "point_tower") and family_id(key) != family_id(name)
+        ]
+        if mix and not secondary
+        else []
+    )
+    templates = {}
+    if pattern and (mix or plot_types) and (secondary or alternatives):
+        partner = secondary or rng.choice(alternatives)
+        sites = layout_sites(pattern, layout.get("repeat", 1), layout.get("urban", False),
+                             layout.get("district_rows", 1))
+        if plot_types:
+            # District bands repeat the same local assignment on mirrored rows.
+            assigned = {i for i in range(len(sites)) if plot_types[i % len(plot_types)] == "2"}
+        else:
+            assigned = secondary_plots(sites, mix, placement, seed)
+        other = prototype(partner)[1]
+        templates = dict.fromkeys(assigned, other)
+        root.params["secondary_plots"] = sorted(assigned)
     lots = plots(
         base,
         pattern,
         seed=seed,
         clearance=min(width or w, depth or d) * 0.7 if revision else 0,
+        templates=templates,
         **layout,
     )
-    alternatives = (
-        [
-            key
-            for key in recipes()
-            if preset(key)["class"] == spec.get("class", "point_tower") and key != name
-        ]
-        if mix and not secondary
-        else []
-    )
-    occupied = []
-    for k, lot in enumerate(lots):
+    if _skyline:
+        _skyline(lots)
+    groups = []
+    for index, lot in enumerate(lots):
         checkpoint()
-        selected = name
-        if k and rng.random() < mix:
-            selected = secondary or (rng.choice(alternatives) if alternatives else name)
-        parts, features = (
-            revise(
-                lot,
-                mode,
-                intensity,
-                revision,
-                breadth,
-                projection,
-                annex_height,
-                face_start,
-                stepping,
-            )
-            if revision
-            else ([lot], [])
-        )
-        # Large projections can outgrow the gap reserved in the original lot plan.
-        if pattern and revision:
-            from shapely.affinity import translate
-            from shapely.ops import unary_union
+        groups.append(revise(lot, mode, intensity, revision, breadth, projection,
+                             annex_height, face_start, stepping) if revision else ([lot], []))
+    if pattern and revision:
+        from shapely.ops import unary_union
 
-            union = unary_union([Polygon(p.footprint_local) for p in parts])
-            shift = 0.0
-            while any(union.intersects(neighbour) for neighbour in occupied):
-                distance = max(w * 0.1, 1.0)
-                union = translate(union, xoff=distance)
-                shift += distance
-            if shift:
-                parts = [
-                    stand(
-                        [[x + shift, y] for x, y in p.footprint_local],
-                        p.height,
-                        p.levels,
-                        p.id,
-                    )
-                    for p in parts
-                ]
-            occupied.append(union.buffer(0.3))
+        # A large wing can exceed the initial reserve. Space entire groups
+        # together so the plot map, camera extent and annexes remain aligned.
+        bodies = [unary_union([Polygon(p.footprint_local) for p in parts]) for parts,_ in groups]
+        extra = clearance_scale([lot.centroid_local for lot in lots], bodies, .3) - 1
+        if extra:
+            for i,lot in enumerate(lots):
+                dx,dy = (v*extra for v in lot.centroid_local)
+                def moved(p):
+                    return stand([[x+dx,y+dy] for x,y in p.footprint_local], p.height, p.levels, p.id)
+                lots[i] = moved(lot)
+                parts,features = groups[i]
+                groups[i] = ([moved(p) for p in parts], features)
+    if pattern and not _cell:
+        preview_extent([p for parts,_ in groups for p in parts])
+        root.params["plot_rings"] = [lot.footprint_local for lot in lots]
+    for k, (parts,features) in enumerate(groups):
+        checkpoint()
+        lot = lots[k]
+        selected = templates.get(k, base).id
         if revision and len(features) < intensity:
             adjustments.append(
                 {"id": "fit.skipped_intersection", "parts": intensity - len(features)}
@@ -255,15 +287,35 @@ def generate(
         records.extend({"id": f"structure.{feature}"} for feature in features)
         for j, building in enumerate(parts):
             checkpoint()
+            if selected in novo.MEMBERS:
+                s = novo.MEMBERS[selected]
+                root.params.setdefault("survey_models", {})[selected] = (
+                    "recipe" if selected in adaptive else "survey")
+            if selected in novo.MEMBERS and selected not in adaptive:
+                n = novo.storeys(s, building.levels)
+                building.levels = n
+                building.height = building.osm_height = s["height"] + 3 * (n - s["levels"])
+                root.children.append(Node("generic_building", "building", params=dict(study=selected, lot=k, levels=n)))
+                if not simplified:
+                    object.__setattr__(building, "_novo", (selected, n))
+                buildings.append(building)
+                if pattern and not _cell:
+                    report("Building plots", k + 1, len(lots))
+                continue
             local_seed = seed + 97 * k + j
-            if selected in recipes():
-                design = preset(selected)
+            if selected in adaptive or selected in recipes():
+                design = dict(novo.recipe(selected)) if selected in adaptive else preset(selected)
+                if selected in adaptive and finish != "graphite":
+                    from .skyline import METALS
+                    design["colors"] = dict(design["colors"], roof=METALS[finish], metal=METALS[finish], tile=METALS[finish])
                 era, kind = design["era"], design["class"]
                 if j:
                     design = dict(design, volumes=None)
                 for role, override in (("back", rear), ("side", side)):
                     if override:
                         design[role] = {"pattern": f"({override})*"}
+                        if role == "side":
+                            design.pop("left", None)
                         design["volumes"] = [
                             {**v, role: design[role]}
                             for v in design.get("volumes") or []
@@ -305,7 +357,7 @@ def generate(
                         -math.cos(math.radians(front_angle)),
                     ]
                 )
-                tree = compose(design, building, front=direction)
+                tree = compose(design, building, front=direction, mass_only=simplified)
                 if design.get("volumes") and (
                     not tree.children or (revision and mode != "block")
                 ):
@@ -322,7 +374,7 @@ def generate(
                         > 0.05
                     ):
                         tree = compose(
-                            dict(design, volumes=None), building, front=direction
+                            dict(design, volumes=None), building, front=direction, mass_only=simplified
                         )
                         adjustments.append({"id": "fit.continuous_envelope"})
             else:
@@ -335,7 +387,10 @@ def generate(
                         -math.cos(math.radians(front_angle)),
                     ]
                 )
-                tree = apply_preset(lib.presets[selected], building, direction)
+                tree = apply_preset(lib.presets[selected], building, direction, mass_only=simplified)
+                if register or side or rear or front_angle is not None or (roof and roof not in CROWNS):
+                    # Library wall strips and roof profiles share palette roles absent from some presets.
+                    tree.palette = {**source()["palette"], **tree.palette}
                 if register or side or rear or front_angle is not None:
                     ahead = (
                         np.array(max(building.facades, key=lambda f: f.length).normal)
@@ -347,7 +402,6 @@ def generate(
                             ]
                         )
                     )
-                    tree.palette = {**source()["palette"], **tree.palette}
                     volume = tree.children[0]
                     for pos, node in enumerate(volume.children):
                         if node.level != "face":
@@ -414,7 +468,7 @@ def generate(
                 )
                 records.extend(items)
             if not simplified and (
-                detail or treatment != "baseline" or site != "baseline"
+                detail or treatment != "baseline" or site != "baseline" or joinery != "original"
             ):
                 trim(tree, detail, joinery, site)
             section(tree, construction, lib)
@@ -426,6 +480,8 @@ def generate(
             checkpoint()
             blocks = to_prisms(tree, building)
             for block in blocks:
+                if selected in adaptive and design.get("roof") == "hip" and not simplified:
+                    object.__setattr__(block, "_hip", (rise, tree.palette["roof"]))
                 if roof in CROWNS:
                     block.facade_elements.extend(
                         crown(
@@ -439,7 +495,7 @@ def generate(
                             setback,
                         )
                     )
-                if revision and not simplified and selected in recipes():
+                if revision and not simplified and (selected in adaptive or selected in recipes()):
                     from .guards import returns
 
                     n_filled = returns(block)
@@ -457,6 +513,9 @@ def generate(
                     for f in block.facades:
                         f.main_color_rgb = tree.palette.get("wall", [192, 188, 179])
             buildings.extend(blocks)
+            if pattern and not _cell:
+                report("Building plots", k + 1, len(lots))
+                publish_blocks(len(buildings), blocks)
     root.params["exposed_m2"] = contacts(buildings)
     from .guards import fixtures
 
@@ -470,12 +529,15 @@ def generate(
         fixed = fixtures(block)
         if fixed:
             adjustments.append({"id": "fit.fixture_clearance", "parts": fixed})
-    if pattern and not _cell:
+    if (pattern or single_access) and not _cell:
         from .public_space import landscape
 
         if (
-            access
+            pattern
+            or access
+            or single_access
             or parking
+            or parking_ratio is not None
             or outbuildings
             or garage
             or plaza
@@ -503,7 +565,8 @@ def generate(
                 from shapely.geometry import MultiPoint
 
                 pts = [p for b in buildings for p in b.footprint_local] + [
-                    pt for r in public["road"] for pt in r[0]
+                    pt for layer in ("road", "walk", "parking", "plazas", "grass")
+                    for r in public.get(layer, []) for pt in r[0]
                 ]
                 a, b, c, d = MultiPoint(pts).bounds
                 yard(

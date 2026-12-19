@@ -1,0 +1,20 @@
+[
+  {
+    "name": "osm_1549348387_Nativity_church.glb",
+    "triangles": 836,
+    "bytes": 99556,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "80dc4141da2c0d22e7a306f56c2d9e3b2710c268fd838aa54ceca2a4a853523f",
+    "osm": "osm_1549348387",
+    "address": "Nativity church, Skopje",
+    "description": "The map identifies a small church. A circular highlight in the tree canopy suggests a compact raised centre. The drum and dome are a contextual interpretation. There is no assigned street photograph.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_173694041_School_link.glb",
+    "triangles": 7232,
+    "bytes": 727552,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "986",
+      "946"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "0fe1a8282ff1e857aa994058ede0d54947d988be110d739846b09c92736da145",
+    "osm": "osm_173694041",
+    "address": "School link, Skopje",
+    "description": "A dark regular grid covers part of the light roof between the adjoining school volumes. The grid is represented as panel modules. Its function and the precise panel count are unverified.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

@@ -1,0 +1,117 @@
+{
+  "id": "nl_bay_point_76449218",
+  "number": 10027,
+  "title": "Bato 23",
+  "osm": "76449218",
+  "era": "late_socialist",
+  "size": [
+    25,
+    21
+  ],
+  "levels": [
+    9,
+    9
+  ],
+  "storey": 3.187,
+  "outline": [
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      -0.5
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ]
+  ],
+  "colors": {
+    "wall": [
+      226,
+      221,
+      207
+    ],
+    "accent": [
+      162,
+      86,
+      66
+    ],
+    "wall2": [
+      162,
+      86,
+      66
+    ],
+    "parapet": [
+      162,
+      86,
+      66
+    ],
+    "frame": [
+      228,
+      224,
+      212
+    ],
+    "glass": [
+      98,
+      101,
+      102
+    ],
+    "rail": [
+      84,
+      79,
+      73
+    ],
+    "roof": [
+      160,
+      119,
+      118
+    ],
+    "tile": [
+      160,
+      119,
+      118
+    ],
+    "metal": [
+      160,
+      119,
+      118
+    ]
+  },
+  "front": {
+    "pattern": "(window.single cantilever_balcony_strip window.single)*",
+    "observed": [
+      45,
+      26
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.single cantilever_balcony_strip window.single)*",
+    "observed": [
+      45,
+      26
+    ]
+  },
+  "side": {
+    "pattern": "(window.single)*",
+    "observed": [
+      15,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(window.single)*",
+    "observed": [
+      15,
+      0
+    ]
+  },
+  "roof": "terraced_setback_roof",
+  "class": "point_tower"
+}

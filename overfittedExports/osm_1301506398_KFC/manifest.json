@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_1301506398_KFC.glb",
+    "triangles": 1976,
+    "bytes": 199824,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1013",
+      "1012"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "7efc0b20ee67ea5a01253705193f4e786f3ebb510aa8ca77a7f1815d67182b94",
+    "osm": "osm_1301506398",
+    "address": "KFC, Skopje",
+    "description": "The mapped restaurant sits by the service station. Red awnings and a light roof appear in the nearby imagery. The image may include adjoining businesses. The model omits brand lettering and assumes the storefront divisions.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

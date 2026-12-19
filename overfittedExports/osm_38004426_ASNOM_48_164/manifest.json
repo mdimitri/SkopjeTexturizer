@@ -1,0 +1,24 @@
+[
+  {
+    "name": "osm_38004426_ASNOM_48_164.glb",
+    "triangles": 55188,
+    "bytes": 5530756,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "129",
+      "1132",
+      "192"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "07dac27b811428b537fece10a38c2acc31b1775b060ef5b23b87ca8b3b39d3a7",
+    "osm": "osm_38004426",
+    "address": "Bul. ASNOM 48/164, Skopje",
+    "description": "Two connected wings. Green treatment based on 44. Heavy tree cover, low confidence.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

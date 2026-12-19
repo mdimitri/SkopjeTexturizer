@@ -18,3 +18,7 @@ cache/
 __pycache__/
 *.pt
 satellite/
+work/facade_atlas/
+work/facade_atlas_archive_*/
+work/geometry-qa/
+work/learning-500/

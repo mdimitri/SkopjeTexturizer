@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_1301505191_OKTA_wash.glb",
+    "triangles": 1880,
+    "bytes": 190228,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1064",
+      "1063"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "1df0b03e2d3ecf6cf6190dc7a78849244fd4d847036f81b57d5274098fec7ac8",
+    "osm": "osm_1301505191",
+    "address": "OKTA wash, Skopje",
+    "description": "The wash building is a narrow rectangle next to the forecourt. Trees screen most of its low roof. The open-bay rhythm is a contextual proposal. Canopy lighting and signage are simplified.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

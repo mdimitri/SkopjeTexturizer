@@ -19,6 +19,7 @@ from ..models import BuildingPrism
 from .designs import STOREY, face as make_face, source
 from .layout import LayoutError, resolve, slack
 from .library import DATA_DIR
+from .families import RecipeCatalogue, default_id
 from .node import Node, Provenance
 from .presets import squeeze
 from .roofs import roof as make_roof
@@ -27,16 +28,14 @@ MERGED = ("colors", "front", "side", "back")
 
 
 @lru_cache(maxsize=1)
-def recipes() -> Dict[str, Dict[str, Any]]:
-    from .atlas import extensions
+def recipes() -> RecipeCatalogue:
     base = json.loads((DATA_DIR / "80_city_presets.json").read_text(encoding="utf-8"))["recipes"]
-    from .programmes import programmes
-    from .ensembles import ensembles
-    return {**base, **extensions(base), **programmes(base), **ensembles(base)}
+    return RecipeCatalogue(base)
 
 
 def preset(name: str) -> Dict[str, Any]:
     """A recipe with everything it takes over from its parents filled in."""
+    name = default_id(name)
     own, seen = recipes()[name], [name]
     while own.get("like"):
         parent = own["like"]
@@ -132,6 +131,8 @@ def wall(spec: Dict[str, Any], facade: Any, front: np.ndarray, floors: int, stor
     side = float(np.array(facade.normal) @ front)
     role = "front" if side > 0.6 else "back" if side < -0.6 else "side"
     design = spec.get(role) or spec["front"]
+    if role == "side" and spec.get("left") and np.dot(facade.normal, [-front[1],front[0]]) < 0:
+        design = spec["left"]
     if facade.length < 2.4:
         design = {"pattern": design.get("narrow", "tall_narrow_window_strip" if facade.length >= 1.45 else "blind_wall_strip"), "crown": design.get("crown", "none")}
     node = make_face(design, facade.length, floors, storey)
@@ -193,7 +194,7 @@ def count_levels(rule: Any, levels: int) -> int:
     return max(1, round(value))
 
 
-def compose(spec: Dict[str, Any], building: BuildingPrism, levels: Optional[int] = None, front: Optional[Sequence[float]] = None) -> Node:
+def compose(spec: Dict[str, Any], building: BuildingPrism, levels: Optional[int] = None, front: Optional[Sequence[float]] = None, *, mass_only: bool = False) -> Node:
     """Lay a recipe out on a building. ``front`` is the direction of the street side; default: the longest wall."""
     from shapely.geometry import Polygon
     main = max(building.facades, key=lambda f: f.length)
@@ -242,7 +243,8 @@ def compose(spec: Dict[str, Any], building: BuildingPrism, levels: Optional[int]
                 node.params = {"outline": ring, "height": height, "levels": floors, "name": f"{building.id}#{len(root.children) + 1}"}
             if ring is None:
                 root.params["height"]=height
-            node.children = [wall(mine, f, ahead, floors, storey, height) for f in facades]
+            if not mass_only:
+                node.children = [wall(mine, f, ahead, floors, storey, height) for f in facades]
             for name in [mine["roof"]] if isinstance(mine.get("roof"), str) else (mine.get("roof") or []):
                 node.children.append(make_roof(f"roof.{name}"))
             root.children.append(node)

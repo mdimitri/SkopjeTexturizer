@@ -1,0 +1,23 @@
+[
+  {
+    "name": "osm_38004430_ASNOM_60_176.glb",
+    "triangles": 74740,
+    "bytes": 7484004,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "168",
+      "227"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "18f91abb3eb2f3b1178310bd057245c9382a1f154e4becdac1c3717da875969f",
+    "osm": "osm_38004430",
+    "address": "Bul. ASNOM 60/176, Skopje",
+    "description": "Brick and blue end block. Lower storeys and terrace positions inferred.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "\u00a9 OpenStreetMap contributors, https://www.openstreetmap.org/copyright"
+  }
+]

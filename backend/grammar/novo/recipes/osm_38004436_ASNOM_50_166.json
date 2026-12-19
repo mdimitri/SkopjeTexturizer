@@ -1,0 +1,141 @@
+{
+  "id": "nl_grey_court",
+  "number": 10009,
+  "title": "ASNOM 50/166",
+  "osm": "38004436",
+  "era": "late_socialist",
+  "size": [
+    57,
+    19
+  ],
+  "levels": [
+    4,
+    4
+  ],
+  "storey": 3.128,
+  "outline": [
+    [
+      -0.5,
+      0.307143
+    ],
+    [
+      0.017857,
+      0.307143
+    ],
+    [
+      0.017857,
+      0.357143
+    ],
+    [
+      0.196429,
+      0.357143
+    ],
+    [
+      0.196429,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      -0.214286
+    ],
+    [
+      0.196429,
+      -0.214286
+    ],
+    [
+      0.196429,
+      -0.464286
+    ],
+    [
+      -0.5,
+      -0.5
+    ]
+  ],
+  "colors": {
+    "wall": [
+      225,
+      223,
+      201
+    ],
+    "accent": [
+      225,
+      223,
+      201
+    ],
+    "wall2": [
+      225,
+      223,
+      201
+    ],
+    "parapet": [
+      200,
+      192,
+      174
+    ],
+    "frame": [
+      232,
+      228,
+      218
+    ],
+    "glass": [
+      66,
+      74,
+      81
+    ],
+    "rail": [
+      96,
+      89,
+      81
+    ],
+    "roof": [
+      172,
+      168,
+      153
+    ],
+    "tile": [
+      172,
+      168,
+      153
+    ],
+    "metal": [
+      172,
+      168,
+      153
+    ]
+  },
+  "front": {
+    "pattern": "(window.twin planter_terrace_strip)*",
+    "observed": [
+      69,
+      84
+    ],
+    "ground": "residential_entrance_windows"
+  },
+  "back": {
+    "pattern": "(window.twin recessed_terrace_loggia_strip)*",
+    "observed": [
+      60,
+      39
+    ]
+  },
+  "side": {
+    "pattern": "(window.single)*",
+    "observed": [
+      8,
+      0
+    ]
+  },
+  "left": {
+    "pattern": "(window.single)*",
+    "observed": [
+      8,
+      0
+    ]
+  },
+  "roof": "hip",
+  "class": "long_slab_block"
+}

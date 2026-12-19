@@ -499,28 +499,41 @@ def preset_faces(library: Library, building: BuildingPrism, floors: int, exclude
     return out
 
 
-def housing_faces(building: BuildingPrism, floors: int, front=None) -> Dict[str, Dict[int, Node]]:
-    """Walls of every city-wide housing type that suits the storey count."""
-    from .compose import compose, preset, recipes
+def housing_faces(building: BuildingPrism, floors: int, front=None, score=None) -> Dict[str, Dict[int, Node]]:
+    """Shortlist by family, then tune the strongest street-facing matches."""
+    from .compose import compose, preset
+    from .families import representatives, refine_candidates, scale_range
     target, out = building.model_copy(update={"levels": floors}), {}
     # Keep every family eligible but shortlist added variants by scale before rasterizing.
     span = max(f.length for f in building.facades)
     candidates = []
-    for name in recipes():
+    for name in representatives():
         spec = preset(name)
-        low, high = spec["levels"]
+        (low, high), size = scale_range(name,spec)
         if spec.get("class") not in HOUSING or not 0.7 * low <= floors <= 1.4 * high:
             continue
-        distance = abs(math.log(span/max(spec["size"]))) + abs(math.log(floors/((low+high)*.5)))
+        distance = abs(math.log(span/max(size))) + abs(math.log(floors/((low+high)*.5)))
         candidates.append((distance, name, spec))
+    def faces_for(spec):
+        tree = compose({**spec, "volumes": None}, target,front=front)
+        faces = {f.params["index"]: f for f in tree.children[0].children if f.level == "face"}
+        for face in faces.values():
+            face.palette = {**tree.palette, **face.palette}
+        return faces
+
     for _, name, spec in sorted(candidates)[:32]:
         try:
-            tree = compose({**spec, "volumes": None}, target,front=front)
+            out[name] = faces_for(spec)
         except LayoutError:
             continue
-        out[name] = {f.params["index"]: f for f in tree.children[0].children if f.level == "face"}
-        for face in out[name].values():
-            face.palette = {**tree.palette, **face.palette}
+    if score:
+        def evaluate(key):
+            try:
+                faces = faces_for(preset(key))
+                return score(faces), faces
+            except LayoutError:
+                return None
+        refine_candidates(out, {k:score(f) for k,f in out.items()}, evaluate)
     return out
 
 
@@ -732,7 +745,11 @@ def fit_building(building: BuildingPrism, views: Dict[int, List[View]], library:
     stored = preset_faces(library or load_library(), building, floors, exclude) if use_presets and photos else {}
     if clean and use_presets and photos:
         street = max((f for f in building.facades if f.index in photos),key=lambda f: photos[f.index][1].sum())
-        stored.update(housing_faces(building, floors, street.normal))
+        def street_score(faces):
+            index = street.index
+            face = recolor(faces[index], *photos[index], street.length, building.height)
+            return value(judges[index], face, street.length, building.height)
+        stored.update(housing_faces(building, floors, street.normal, street_score))
     facades = {f.index: f for f in building.facades}
     parts = strip_library(library or load_library(), exclude) if use_presets and photos and not clean else []
     beams: Dict[int, Dict[str, Tuple[float, Node]]] = {}
