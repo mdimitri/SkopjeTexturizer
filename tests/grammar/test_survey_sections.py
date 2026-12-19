@@ -34,6 +34,36 @@ class SurveySectionsTest(unittest.TestCase):
         notch=stand([(0,0),(17,0),(17,15),(9,15),(9,6),(8,6),(8,15),(0,15)],12,4,"court")
         self.assertEqual(sorted(conflicts(notch,[],8).values()),[1,1])
 
+    def test_structural_court_and_existing_voids(self):
+        from backend.grammar.studio import generate
+        from backend.grammar.novo.court import plan
+        for key,depth,expected in [("nl_offset_long",21,False),("nl_offset_long",46,True),
+                                   ("nl_attic",52,False)]:
+            s=MEMBERS[key]
+            block=generate(key,s["levels"],s["size"][0],depth,0,False,1)[1][0]
+            court=plan(block,key,s["levels"])
+            self.assertEqual(bool(court),expected,key)
+            if court:
+                self.assertGreaterEqual(min(court["size"]),court["clear"])
+                self.assertEqual(len(court["cut"]),2)
+
+    def test_parent_sections_and_shorter_commercial_frames(self):
+        from backend.grammar.studio import generate
+        from backend.grammar.novo.wings import payload
+        key="nl_offset_long"
+        blocks=generate(key,9,107,21,0,False,1,revision=1,mode="wing,annex_bow")[1]
+        self.assertEqual(len(blocks),2)
+        for i,b in enumerate(blocks):
+            data=payload(b._wings)
+            self.assertEqual(data["separate"],bool(i))
+            item=data["items"][0]
+            self.assertEqual(item["key"],key)
+            tags={r[7] for r in data["models"][item["source"]]["boxes"]}
+            self.assertTrue({"wall","pane","rail"}<=tags)
+        rows=build("nl_portal_1174836238",1)
+        self.assertTrue(all(r[1]>=0 for r in rows if r[7]=="shadow gap"))
+        self.assertTrue(all(r[1]+r[4]/2<6 for r in rows if r[7] in ("mullion","portal")))
+
     def test_reject_incomplete_recipe(self):
         model=copy.deepcopy(recipe("nl_attic"))
         model["layout"]["segments"]["repeat"]=[]

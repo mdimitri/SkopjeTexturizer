@@ -130,11 +130,15 @@ def compile_one(key):
         n=json.loads((src/"settings.json").read_bytes())["address"]
         fit=json.loads((src/f"fit{n}.json").read_bytes())
         pitch=fit["pitch"]
-    layout=dict(segments=describe(s,fit if home and s['kind']!='bato' else {},rows),width=axis_layout(0),depth=axis_layout(2),
+    sections=describe(s,fit if home and s['kind']!='bato' else {},rows)
+    layout_depth=sections["maxProjection"]
+    layout=dict(segments=sections,width=axis_layout(0),depth=axis_layout(2),
         storeys=dict(generator=s["kind"],original=s["levels"],pitch=round(pitch,5)),
         balcony=dict(nominalWidth=signature["bay"],barPitch=round(signature["bay"]/max(4,signature["bars_per_bay"]-1),3)),
         roofParts=sorted(set(tags)&{"roof","eaves","ridge","chimney","roof flue","flue","coping","roof edge","sheet","roof seam","tile seam","standing seam","vent gap","flashing","gutter","exhaust","roof screen","outlet","stair head","hatch"}),
-        interventions=dict(retainParent=True,inheritAnnex=True,hostOverlap=.015,returnDepth=round(max(1.0,signature["bay"]*.8),3)))
+        interventions=dict(retainParent=True,inheritAnnex=True,hostOverlap=.015,
+                           partyLap=round(min(3,max(1.2,signature["bay"]*.76)),3),
+                           minimumBayScale=.8,outerBand=round(max(2,layout_depth+.45),3),returnDepth=round(max(1.0,signature["bay"]*.8),3)))
     recipe=dict(layout=layout,assembly=signature,id=key,number=10000+s["number"],title=s["address"],osm=s["osm"],era="late_socialist",
                 size=s["size"],levels=[s["levels"]]*2,storey=round(min(4.5,max(2.85,(s["height"]-1)/s["levels"])),3),
                 outline=plan(rows,s),colors=colors,front=front,back=elevation(1,-1),side=elevation(0,1),left=elevation(0,-1),roof=roof)

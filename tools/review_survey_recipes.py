@@ -22,6 +22,7 @@ def cases(spec):
     yield "narrow", dict(width=max(7, round(w*.34)))
     yield "reduced", dict(width=max(7, round(w*.66)))
     yield "long", dict(width=min(140, round(w*1.86)), depth=max(7, round(d*.57)), levels=min(50, max(n*2, 8)))
+    yield "atrium", dict(width=min(140,round(max(48,w))),depth=min(80,round(max(60,d*2.15))))
     yield "court", dict(depth=min(80, round(d*2.15)), levels=limits(spec)[0], revision=1, mode="recess")
     yield "extension", dict(width=min(140, round(w*1.37)), revision=1, mode="wing,annex_bow")
     yield "compound", dict(width=min(140, round(w*1.42)), depth=min(80, round(d*1.2)),
@@ -32,6 +33,7 @@ def cases(spec):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("revision", help="Unique label per code revision. Reusing the label resumes it.")
+    parser.add_argument("--view",choices=["front","rear","roof"],default="front")
     parser.add_argument("--port", type=int, default=8192)
     parser.add_argument("--only", nargs="+", choices=list(MEMBERS))
     parser.add_argument("--case", choices=[k for k,_ in cases(next(iter(MEMBERS.values())))])
@@ -57,7 +59,7 @@ def main():
         browser = pw.chromium.launch(channel="chrome", args=["--force_high_performance_gpu"])
         page = browser.new_page()
         page.goto(f"http://127.0.0.1:{args.port}/audit")
-        page.evaluate(RENDER)
+        page.evaluate(RENDER, args.view)
         for i, key in enumerate(keys, 1):
             spec = MEMBERS[key]
             for label, opts in cases(spec):
@@ -65,7 +67,8 @@ def main():
                     continue
                 params = dict(type=key, seed=1, **opts)
                 digest = hashlib.sha256(json.dumps([recipe(key), params],sort_keys=True).encode()).hexdigest()[:12]
-                path = target / f'{key}-{label}-{digest}.jpg'
+                suffix = "" if args.view=="front" else "-"+args.view
+                path = target / f'{key}-{label}{suffix}-{digest}.jpg'
                 if path.is_file() and path.stat().st_size:
                     continue
                 print(f'{i}/{len(keys)} {spec["address"]} {label}', flush=True)
@@ -84,7 +87,7 @@ def main():
         raise RuntimeError(f"{len(failures)} previews failed. Rerun to retry.")
 
 
-RENDER = """async()=>{
+RENDER = """async view=>{
  const T=await import('/static/vendor/three.module.js'),{bake,unpack}=await import('/static/grammar/mesh_batches.js');
  const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
  r.setSize(840,600);r.setClearColor(0xe7ebee);
@@ -94,7 +97,7 @@ RENDER = """async()=>{
  for(const building of buildings)group.add(unpack(bake({building,shell:true}),building.id));
  if(!group.children.length)throw Error('Missing model'); const box=new T.Box3().setFromObject(group,true),centre=box.getCenter(new T.Vector3());
  if(box.isEmpty()||!centre.toArray().every(Number.isFinite))throw Error('Invalid model'); group.position.sub(centre);scene.add(group);
- const camera=new T.OrthographicCamera(-1,1,1,-1,.1,1200);camera.position.set(-.56,query.revision?1.12:.59,1).setLength(400);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+ const camera=new T.OrthographicCamera(-1,1,1,-1,.1,1200);camera.position.set(...(view==="roof"?[.12,1,.28]:view==="rear"?[.57,.82,-1]:[-.56,query.revision?1.12:.59,1])).setLength(400);camera.lookAt(0,0,0);camera.updateMatrixWorld();
  const v=box.translate(group.position).applyMatrix4(camera.matrixWorldInverse).getSize(new T.Vector3()),h=Math.max(v.y,v.x/1.4)*.515;
  Object.assign(camera,{top:h,bottom:-h,left:-1.4*h,right:1.4*h});camera.updateProjectionMatrix();
  scene.add(new T.HemisphereLight(0xfffaff,0xaaa79f,1.66));

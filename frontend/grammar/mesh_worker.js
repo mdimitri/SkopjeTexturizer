@@ -1,4 +1,4 @@
-import { bake } from "./mesh_batches.js?v=23";
+import { bake } from "./mesh_batches.js?v=24";
 
 self.onmessage = ({data}) => {
   const packets = bake(data);

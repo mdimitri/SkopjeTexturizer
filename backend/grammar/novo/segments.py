@@ -168,6 +168,8 @@ def validate(model):
             m["maxLevels"]>=layout["storeys"]["original"] and
             0<m["windowClearance"]<m["terraceClearance"] and
             layout["interventions"]["retainParent"] and layout["interventions"]["inheritAnnex"] and
+            0<layout["interventions"].get("minimumBayScale",0)<=1 and
+            positive([layout["interventions"].get(k,0) for k in ("partyLap","outerBand","returnDepth")]) and
             positive([*widths,*m["minimumPlan"],m["maxProjection"],m["maxCut"],m["nominalSpan"],
                       m["eave"],layout["storeys"]["pitch"],layout["balcony"]["barPitch"],
                       layout["width"]["pitch"],layout["depth"]["pitch"]])):

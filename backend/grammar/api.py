@@ -267,7 +267,8 @@ def preview(type: str, adaptive_recipe: bool = False, levels: Optional[int] = Qu
         sent = set()
         for b in blocks:
             checkpoint()
-            hip = getattr(b, "_hip", None)
+            wing_plan=getattr(b,"_wings",None)
+            hip = None if wing_plan and wing_plan["separate"] else getattr(b, "_hip", None)
             geometry = None
             if hip:
                 from .novo.hip import mesh
@@ -279,6 +280,13 @@ def preview(type: str, adaptive_recipe: bool = False, levels: Optional[int] = Qu
                 data = data[:-1] + ',"novoRoof":' + json.dumps(geometry, allow_nan=False) + '}'
             else:
                 data = b.model_dump_json(include=SHOWN)
+            if wing_plan:
+                from .novo.wings import payload
+                retained=[e for e in b.facade_elements if
+                          (not wing_plan["separate"] and e.facade_index not in wing_plan["faces"])
+                          or e.category=="Surroundings" or e.model_id.startswith(("alteration.","study."))]
+                data=b.model_copy(update={"facade_elements":retained}).model_dump_json(include=SHOWN)
+                data=data[:-1]+',"surveyWings":'+json.dumps(payload(wing_plan),separators=(",",":"),allow_nan=False)+'}'
             ref = getattr(b, "_novo", None)
             if ref:
                 key, count = ref
@@ -290,6 +298,9 @@ def preview(type: str, adaptive_recipe: bool = False, levels: Optional[int] = Qu
                 if "splice" in model and model["splice"]["add"]:
                     from .novo.hip import extensions
                     model["extensions"]=extensions(model["splice"],recipe["layout"]["segments"]["extensionRoof"],b.height)
+                from .novo.court import plan as courtyard
+                court=courtyard(b,key,count)
+                if court:model["court"]=court
                 model["rules"]=dict(recipe["layout"],frame=recipe["colors"]["frame"])
                 sequence=getattr(b,"_sequence",())
                 if sequence:

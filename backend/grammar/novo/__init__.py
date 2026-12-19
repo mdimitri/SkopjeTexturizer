@@ -85,9 +85,13 @@ def civic_storeys(rows, spec, levels):
         if tag=="roofMesh":
             mesh=r[11]
             mesh["xyz"][1::3]=[v+delta for v in mesh["xyz"][1::3]]
-        elif tag in ("wall","column") and r[4] > pitch*.65:
+        elif (tag in ("wall","column") and r[4] > pitch*.65 or
+              tag in ("mullion","portal","pier","frame") and
+              r[1]-r[4]/2 < .25 and r[4] >= pitch*original-.25):
             r[1]+=delta/2
             r[4]+=delta
+        elif tag=="shadow gap" and r[1]<.2:
+            pass  # The portal's plinth stays at grade.
         elif r[1] > pitch*original-.55 or tag in ("fascia","coping","shadow gap","ridge","light","cross"):
             r[1]+=delta
         elif r[1] > pitch*(original-1) and tag in ("pane","frame","mullion","reveal","sill","lintel","drip"):

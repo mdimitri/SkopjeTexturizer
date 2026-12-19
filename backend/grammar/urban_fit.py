@@ -218,6 +218,8 @@ def place(cell,nx):
             node.params["outline"]=list(map(move,node.params["outline"]))
     for b in cell["parts"]:
         b.id=f"{i}-{j}-{b.id}"
+        for wing in getattr(b,"_wings",{}).get("items",[]):
+            wing["frame"]=list(map(move,wing["frame"]))
         splice=getattr(b,"_splice",None)
         if splice:
             splice["frame"]=list(map(move,splice["frame"]))

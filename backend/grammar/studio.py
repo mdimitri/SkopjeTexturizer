@@ -580,6 +580,10 @@ def generate(
                     block._splice.update(hardware=detail, trim=FINISH[joinery][2] if joinery!="original" else None,
                                          metal=design["colors"]["roof"] if finish!="graphite" else None)
                     root.params["survey_models"][selected]="edited"
+                if (revision and parent_splice and not change_roof and not simplified
+                        and not (register or side or rear or construction or front_angle is not None)):
+                    from .novo.wings import prepare
+                    prepare(block,lot,selected,bool(j),parent_splice)
                 if simplified:
                     for f in block.facades:
                         f.main_color_rgb = tree.palette.get("wall", [192, 188, 179])

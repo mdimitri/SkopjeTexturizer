@@ -3,7 +3,8 @@
 import * as THREE from "../vendor/three.module.js";
 import { BuildingMeshBuilder } from "../js/building_mesh.js";
 
-import { bakeNovo } from "./novo_mesh.js?v=23";
+import { bakeNovo } from "./novo_mesh.js?v=24";
+import { bakeWing } from "./novo_wing.js?v=24";
 const builder = new BuildingMeshBuilder();
 Object.assign(builder, {
   state: { selectedBuildingIds: new Set() }, buildingView: "fitted", showInferred: true, showWireframe: false,
@@ -61,6 +62,10 @@ function roofExtension(root,part,height){
 }
 export function bake({building, shell}) {
   const survey=building.novo && shell ? bakeNovo(building) : [];
+  if(shell && building.surveyWings){
+    const {items,models}=building.surveyWings;
+    for(const wing of items)survey.push(bakeWing(models[wing.source],wing));
+  }
   const splice=building.novo?.splice;
   if(survey.length && !splice)return survey;
   const root = builder._createBuildingMesh(building, shell && !splice);

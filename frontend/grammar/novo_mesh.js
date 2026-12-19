@@ -1,6 +1,7 @@
 import * as T from "../vendor/three.module.js";
 
 // Local Y-up metres, with the front at +Z. Plot coordinates are east/north.
+import { lining } from "./novo_court.js";
 import { cutMesh } from "./novo_cut.js?v=23";
 import { reflow, dress } from "./novo_layout.js?v=23";
 const cube = new T.BoxGeometry();
@@ -63,5 +64,11 @@ export function bakeNovo({novo,footprint_local,height}) {
   }
   const packet={surveyMesh:true,positions,normals,colors,rooms,indices,kind:"standard",side:T.FrontSide,
     roughness:.85,metalness:0,toneMapped:true};
-  return [splice?cutMesh(packet,splice,height):packet];
+  const host=splice?cutMesh(packet,splice,height):packet;
+  const court=novo.court;
+  if(!court)return [host];
+  const edges=court.frame.map((p,i)=>[p,court.frame[(i+1)%4]]);
+  const body=cutMesh(host,{cut:court.cut,masks:[],edges},court.eave);
+  const inner={size:court.size,centre:[0,0],boxes:lining(court)};
+  return [body,...bakeNovo({novo:inner,footprint_local:court.frame,height:court.eave})];
 }

@@ -67,6 +67,9 @@
       "retainParent": true,
       "inheritAnnex": true,
       "hostOverlap": 0.015,
+      "partyLap": 3,
+      "minimumBayScale": 0.8,
+      "outerBand": 3.194,
       "returnDepth": 4.2
     }
   },
