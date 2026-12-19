@@ -1,6 +1,6 @@
 """Local-only review. Compare each camera independently, never blend source views."""
 from pathlib import Path
-import math, json, sys, hashlib
+import math, json, sys, hashlib, base64
 from PIL import Image,ImageDraw
 from playwright.sync_api import sync_playwright
 from backend.facade_atlas.tower_asset import export
@@ -94,11 +94,12 @@ def pose(v):
         x-=6
         z+=4
     return [x,2.45,z,float(h)-35.87,float(p),float(f)]
-def review(stages, *, generator=build, project=pose, extra=None, finish=None, baseline=None):
+def review(stages, *, generator=build, project=pose, extra=None, finish=None, baseline=None, capture_canvas=False, selected=None):
     overhead()
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel="chrome",args=["--force_high_performance_gpu"])
         page=browser.new_page(viewport=dict(width=960,height=540))
+        page.set_default_timeout(120000)
         def route(req):
             name=req.request.url.split('review.local/')[-1]
             if not name:return req.fulfill(body=html,content_type='text/html')
@@ -118,14 +119,30 @@ def review(stages, *, generator=build, project=pose, extra=None, finish=None, ba
             page.evaluate("name=>setup(name)",f.as_posix())
             cams=[project(v) for v in r['views']]+(extra or [[58,145,80,None,0,34],[-49,49,-85,None,0,40],[0,155,.01,None,0,27]])
             for i,c in enumerate(cams):
+                if selected is not None and i not in selected:continue
                 if stage==0 and i not in (baseline or (0,3,8,11,36,37,38)):continue
                 dst=root/f'{stage}_{i}.jpg'
                 sig=hashlib.sha256((str(c)+str(meta)+html+hashlib.sha256(f.read_bytes()).hexdigest()).encode()).hexdigest()
                 stamp=dst.with_suffix('.sha')
                 if dst.exists() and stamp.exists() and stamp.read_text()==sig:continue
-                page.evaluate('c=>show(c)',c)
-                page.screenshot(path=str(dst),quality=94)
+                if capture_canvas:
+                    # Capture synchronously before WebGL discards the drawing buffer.
+                    encoded=page.evaluate('''camera=>{
+                        window.show(camera);
+                        return document.querySelector("canvas").toDataURL("image/jpeg",.94).split(",")[1];
+                    }''',c)
+                    tmp=dst.with_suffix('.jpg.tmp')
+                    tmp.write_bytes(base64.b64decode(encoded,validate=True))
+                    with Image.open(tmp) as frame:
+                        if frame.width<480 or frame.height<270:raise ValueError("Invalid render size")
+                        frame.verify()
+                    tmp.replace(dst)
+                else:
+                    page.evaluate('c=>show(c)',c)
+                    page.screenshot(path=str(dst),quality=94)
                 stamp.write_text(sig)
+                if capture_canvas and (i%5==0 or i+1==len(cams)):
+                    print(root.name,stage,i+1,'/',len(cams),flush=True)
             (finish or sheets)(stage)
         browser.close()
 def sheets(stage):
