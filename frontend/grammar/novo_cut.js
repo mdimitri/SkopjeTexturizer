@@ -1,3 +1,4 @@
+import {roofSection} from "./novo_roof_section.js";
 // Triangle subtraction in the mesh worker. Preserve every untouched vertex,
 // its original hard normal, colour and night occupancy. Coordinates are ENU.
 function mask(tri,ceiling){
@@ -39,21 +40,23 @@ export function cutMesh(packet,plan,height){
   // diagonal of the triangulated clipping mask is never a roof boundary.
   const boundaries=(plan.edges||[]).map(([[x,y],[u,v]])=>{
     const dx=u-x,dz=y-v,len=Math.hypot(dx,dz);
-    return p=>len>.0001 && Math.abs((p[0]-x)*dz-(p[2]+y)*dx)<.00015*len &&
-      (p[0]-x)*(p[0]-u)+(p[2]+y)*(p[2]+v)<.001;
+    const along=p=>((p[0]-x)*dx+(p[2]+y)*dz)/len;
+    const on=p=>len>.0001 && Math.abs((p[0]-x)*dz-(p[2]+y)*dx)<.00015*len &&
+      along(p)>=-.001 && along(p)<=len+.001;
+    const point=(t,h)=>[x+dx*t/len,h,-y+dz*t/len];
+    return {on,along,point,len,lines:[],normal:[dz/len,0,-dx/len]};
   });
   function closeSection(poly,i){
-    if(packet.normals[i*3+1]<.2 || !boundaries.length)return;
+    if(Math.abs(packet.normals[i*3+1])<.2 || !boundaries.length)return;
     for(let k=0;k<poly.length;k++){
       const a=poly[k],b=poly[(k+1)%poly.length];
-      if(Math.max(a[1],b[1])<height-.6 || !boundaries.some(on=>on(a)&&on(b)))continue;
-      const dx=b[0]-a[0],dz=b[2]-a[2],len=Math.hypot(dx,dz);
-      if(len<.002)continue;
-      const low=p=>[p[0],height-.035,p[2]],normal=[dz/len,0,-dx/len];
-      for(const pt of [b,a,low(a),low(a),low(b),b]){
-        kept.push(p.length/3+extra.length);
-        extra.push([pt,i,normal]);
-      }
+      if(Math.max(a[1],b[1])<height-.6)continue;
+      const edge=boundaries.find(e=>e.on(a)&&e.on(b));
+      if(!edge)continue;
+      const u=edge.along(a),v=edge.along(b);
+      if(Math.abs(u-v)<.0001)continue;
+      edge.lines.push({id:i,lo:Math.min(u,v),hi:Math.max(u,v),
+        y:t=>a[1]+(b[1]-a[1])*(t-u)/(v-u)});
     }
   }
   const point=i=>[p[i*3],p[i*3+1],p[i*3+2]];
@@ -75,6 +78,18 @@ export function cutMesh(packet,plan,height){
       for(const pt of [poly[0],poly[t-1],poly[t]]){
         kept.push(p.length/3+extra.length);
         extra.push([pt,i]);
+      }
+    }
+  }
+  // One outward fascia per visible span, including intersecting pitches.
+  for(const {lines,len,point,normal} of boundaries){
+    for(const {l,r,top} of roofSection(lines,len)){
+      const a=point(l,top.y(l)),b=point(r,top.y(r));
+      const c=point(l,height-.035),d=point(r,height-.035);
+      const vertices=top.y((l+r)/2)>=height-.035?[a,b,c,c,b,d]:[a,c,b,c,d,b];
+      for(const pt of vertices){
+        kept.push(p.length/3+extra.length);
+        extra.push([pt,top.id,normal]);
       }
     }
   }

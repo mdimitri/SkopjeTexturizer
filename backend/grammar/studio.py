@@ -194,11 +194,22 @@ def generate(
             rule=novo.recipe(key)["layout"]["segments"]
             requested=(span or w,length or d)
             span,length=segments.dimensions(rule,*requested)
+            if rule["special"]=="dome":
+                # Drum and cross are fixed-size assemblies. Keep the nave
+                # within their supported extent instead of swallowing them.
+                span,length=min(span,w*1.65),min(length,d*1.65)
             if (span,length)!=requested:
                 adjustments.append(dict(id="fit.minimum_core_dimensions",parts=1,width=span,depth=length))
             indices=sequences[key]=segments.order(rule,span)
             target = int(floors or s["levels"])
             n = min(rule["maxLevels"],novo.storeys(s, target))
+            # Keep the requested lot. Avoid needle-like residential variants
+            # when the circulation core cannot grow with additional storeys.
+            if n>s["levels"]:
+                pitch=novo.recipe(key)["layout"]["storeys"]["pitch"]
+                rise=6*min(span,length) if s["residential"] else min(2*min(span,length),3*s["height"])
+                capacity=int((rise-s["height"])/pitch)+s["levels"]
+                n=min(n,max(s["levels"],capacity))
             if n != target:
                 adjustments.append({"id": "fit.storeys_for_survey_style", "parts": n})
             height = s["height"] + novo.recipe(key)["layout"]["storeys"]["pitch"] * (n - s["levels"])

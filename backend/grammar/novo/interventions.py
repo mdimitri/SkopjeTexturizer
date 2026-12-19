@@ -62,7 +62,7 @@ def splice(block,template,lot,design,key,levels,roles,angle,change_roof,annexes)
     edges=[]
     for part in getattr(cut,"geoms",[cut]):
         if part.geom_type=="Polygon" and not part.is_empty:
-            coords=list(part.exterior.coords)
+            coords=list(orient(part).exterior.coords)
             edges.extend(zip(coords,coords[1:]))
     removed=triangles(cut) if cut.area>1e-4 else []
     # Keep programmatic fixtures and surroundings. Never render a second

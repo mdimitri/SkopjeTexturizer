@@ -64,6 +64,28 @@ class SurveySectionsTest(unittest.TestCase):
         self.assertTrue(all(r[1]>=0 for r in rows if r[7]=="shadow gap"))
         self.assertTrue(all(r[1]+r[4]/2<6 for r in rows if r[7] in ("mullion","portal")))
 
+    def test_small_wings_stay_guarded_and_special_roofs_remain_distinct(self):
+        from backend.grammar.studio import generate
+        from backend.grammar.novo.wings import payload
+        for key in ("nl_core","nl_compact","nl_fuel","nl_chapel"):
+            s=MEMBERS[key]
+            w,d=s["size"]
+            blocks=generate(key,s["levels"],round(w*1.37),d,0,False,1,
+                            revision=1,mode="wing,annex_bow")[1]
+            items=[item for b in blocks for item in payload(b._wings)["items"]]
+            self.assertEqual(len(items),2,key)
+            self.assertTrue(all(i["faceted"] for i in items))
+            if s["residential"]:
+                self.assertTrue(any(i["closed"] for i in items))
+            self.assertFalse(blocks[0]._splice["add"])
+
+    def test_slender_lot_still_respects_native_storeys(self):
+        from backend.grammar.studio import generate
+        for key in ("nl_offset_long","nl_core","nl_portal"):
+            b=generate(key,50,9,10,0,False,1)[1][0]
+            self.assertLess(b.levels,50)
+            self.assertGreaterEqual(b.levels,MEMBERS[key]["levels"])
+
     def test_reject_incomplete_recipe(self):
         model=copy.deepcopy(recipe("nl_attic"))
         model["layout"]["segments"]["repeat"]=[]

@@ -1,4 +1,4 @@
-import { bake, unpack } from "./mesh_batches.js?v=24";
+import { bake, unpack } from "./mesh_batches.js?v=25";
 
 // Split even a single tower into independent work. The shell carries the panels,
 // roof deck and lines. Subsequent packets only contribute fixtures.
@@ -66,7 +66,7 @@ export class PreviewQueue {
     if(!this.parallel) return;
     try {
       while(this.pool.length<Math.min(this.limit,count)) {
-        const worker=new Worker(new URL("./mesh_worker.js?v=24",import.meta.url),{type:"module"});
+        const worker=new Worker(new URL("./mesh_worker.js?v=25",import.meta.url),{type:"module"});
         const slot={worker,job:null};
         worker.onerror=event=>{
           event.preventDefault();

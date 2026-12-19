@@ -2,13 +2,32 @@ import assert from "node:assert/strict";
 import {lining} from "../../frontend/grammar/novo_court.js";
 import {bakeWing} from "../../frontend/grammar/novo_wing.js";
 
-const colors=Object.fromEntries(["wall","accent","frame","rail","glass","parapet","metal"].map(k=>[k,[180,141,120]]));
+import {roofSection} from "../../frontend/grammar/novo_roof_section.js";
+const roof=roofSection([
+  {lo:0,hi:8,y:x=>10+x},{lo:0,hi:8,y:x=>16-x},
+  {lo:1,hi:7,y:()=>8},{lo:6,hi:7,y:()=>21}
+],8);
+assert.deepEqual(roof.map(s=>[s.l,s.r]),[[0,3],[3,6],[6,7],[7,8]]);
+assert.equal(roof[0].top.y(3),roof[1].top.y(3));
+
+const colors=Object.fromEntries(["wall","accent","frame","rail","glass","parapet","metal","roof"].map(k=>[k,[180,141,120]]));
 const spec={levels:6,eave:18,bay:3.2,clear:12,colors};
 for(const gap of [12,20]){
   const rows=lining({...spec,size:[gap,gap]});
   assert.equal(new Set(rows.filter(r=>r[7]==="pane").map(r=>r[8])).size,4);
   assert.equal(rows.some(r=>r[6]===undefined),false);
   assert.equal(rows.some(r=>r[4]===1.04),gap===20);
+}
+
+const small={palette:colors,rules:{balcony:{nominalWidth:3},segments:{
+  special:"building",extensionRoof:{pitch:.14}},interventions:{partyLap:2}}};
+const facet={faceted:true,width:4,frame:[[0,0],[4,0],[0,-1]],
+  profile:[[0,2],[2,4],[4,2]],blank:["left","right"],levels:3,height:9,edit:{}};
+for(const closed of [[],[[0,4]]]){
+  const mesh=bakeWing(small,{...facet,closed});
+  assert.equal(mesh.rooms.some(Boolean),!closed.length);
+  assert(mesh.positions.every(Number.isFinite));
+  assert(mesh.colors.every(Number.isFinite));
 }
 
 const model={size:[10,12],centre:[0,0],boxes:[

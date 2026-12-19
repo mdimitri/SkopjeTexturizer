@@ -18,6 +18,9 @@ from tools.library_rtx import create_app
 def cases(spec):
     w, d = spec["size"]
     n = spec["levels"]
+    yield "deep", dict(width=140,depth=80,levels=limits(spec)[0])
+    yield "tall", dict(width=140,depth=80,levels=min(50,limits(spec)[1]))
+    yield "pinched", dict(width=9,depth=10,levels=min(50,limits(spec)[1]))
     yield "reference", {}
     yield "narrow", dict(width=max(7, round(w*.34)))
     yield "reduced", dict(width=max(7, round(w*.66)))
@@ -73,7 +76,8 @@ def main():
                     continue
                 print(f'{i}/{len(keys)} {spec["address"]} {label}', flush=True)
                 try:
-                    data = page.evaluate("query=>render(query)", params)
+                    data,stats = page.evaluate("query=>render(query)", params)
+                    path.with_suffix(".json").write_text(json.dumps(dict(key=key,params=params,stats=stats)))
                     temp = path.with_suffix(".partial")
                     temp.write_bytes(base64.b64decode(data, validate=True))
                     temp.replace(path)
@@ -104,7 +108,7 @@ RENDER = """async view=>{
  const light=new T.DirectionalLight(0xfff6e8,2.1);light.position.set(4,7,3);scene.add(light);
  r.render(scene,camera);const img=r.domElement.toDataURL('image/jpeg',.95);
  group.traverse(o=>{if(o.geometry){o.geometry.dispose();o.material.dispose()}});
- return img.split(',')[1]};
+ return [img.split(',')[1],buildings.map(b=>({levels:b.levels??b.novo?.key.split("/")[1],height:b.height,court:b.novo?.court?.size||null,clear:b.novo?.court?.clear,wings:b.surveyWings?.items?.length||0}))]};
  return true;
 }"""
 

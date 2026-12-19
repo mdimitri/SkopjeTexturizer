@@ -2,7 +2,9 @@
 // actual plan of the attached wing, including faceted bows. Adjacent roof
 // and wall triangles are split at the same planes to keep their edges shared.
 import * as T from "../vendor/three.module.js";
-import {bakeNovo} from "./novo_mesh.js?v=24";
+import {roofSection} from "./novo_roof_section.js";
+import {facetedWing} from "./novo_facets.js";
+import {bakeNovo} from "./novo_mesh.js?v=25";
 
 function clip(poly,axis,value,sign){
   const out=[];
@@ -20,6 +22,7 @@ function clip(poly,axis,value,sign){
 }
 
 export function bakeWing(model,wing){
+  if(wing.faceted)return facetedWing(model,wing);
   const {width:w,frame,profile,edit}=wing;
   const [o,end,normal]=frame;
   const ux=(end[0]-o[0])/w,uy=(end[1]-o[1])/w;
@@ -90,23 +93,21 @@ export function bakeWing(model,wing){
   }
   // Sweep the exposed roof section once, ignoring all the interior slabs.
   for(const {axis,at,span,lines} of cuts){
-    const knots=[...new Set([0,span,...lines.flatMap(l=>[l.lo,l.hi])])].sort((a,b)=>a-b);
+    const runs=roofSection(lines,span);
     const pt=(t,y)=>axis===2?project([t,y,0],0):project([at,y,t],at?profile.length-2:0);
     const lap=axis===2?rules.partyLap:0;
     const back=([x,y,z])=>[x-lap*nx,y,z+lap*ny];
-    for(let i=1;i<knots.length;i++){
-      const l=knots[i-1],r=knots[i],mid=(l+r)/2;
-      if(l<0||r>span||r-l<1e-5)continue;
-      let top;
-      for(const line of lines)if(line.lo<=mid&&line.hi>=mid&&(!top||line.y(mid)>top.y(mid)))top=line;
-      if(!top)continue;
+    for(const [i,{l,r,top}] of runs.entries()){
       const a=pt(l,top.y(l)),b=pt(r,top.y(r)),c=back(a),d=back(b);
       const e=back(pt(l,drop)),f=back(pt(r,drop));
       triangle(c,d,e,0,wall);triangle(d,f,e,0,wall);
       if(lap){
         triangle(a,b,c,top.id);triangle(b,d,c,top.id);
-        for(const t of [l,r])if(t===0||t===span){
-          const p=pt(t,top.y(t)),q=pt(t,drop);
+        // A stepped ridge also needs a vertical return across its lap.
+        for(const [t,adjacent] of [[l,runs[i-1]],[r,runs[i+1]]]){
+          const low=adjacent && adjacent.l<=t && adjacent.r>=t?adjacent.top.y(t):drop;
+          if(top.y(t)<=low+.0001)continue;
+          const p=pt(t,top.y(t)),q=pt(t,low);
           triangle(p,q,back(p),0,wall);triangle(q,back(q),back(p),0,wall);
         }
       }

@@ -4,9 +4,9 @@ import { portraits } from "./portraits.js?v=25";
 import { buildingTools } from "./building_tools.js?v=26";
 import { sitePlan } from "./site_plan.js?v=parking-2";
 import { menuIcon, decorate } from "./menu_icons.js";
-import { references } from "./previews.js?v=library-ui-33";
-import { designer } from "./designer.js?v=library-ui-33";
-import { Stage } from "./stage.js?v=library-ui-33";
+import { references } from "./previews.js?v=library-ui-34";
+import { designer } from "./designer.js?v=library-ui-34";
+import { Stage } from "./stage.js?v=library-ui-34";
 import { configurations } from "./configuration.js?v=19";
 
 const $ = (s) => document.querySelector(s);
