@@ -1,0 +1,66 @@
+[
+  {
+    "name": "osm_38003227_Jane_Sandanski_63.glb",
+    "triangles": 31740,
+    "bytes": 3458112,
+    "osm": "osm_38003227",
+    "address": "Jane Sandanski 63",
+    "status": "approved pass 03",
+    "site": {
+      "stem": "osm_38003227_Jane_Sandanski_63",
+      "x": 3201.706422278276,
+      "north": -1381.545383340029,
+      "angle": -0.6632251157578453,
+      "ring": [
+        [
+          3181.1649678117565,
+          -1381.5305404900812
+        ],
+        [
+          3206.686094159268,
+          -1401.4789932400186
+        ],
+        [
+          3222.2469494784095,
+          -1381.5528043877093
+        ],
+        [
+          3196.7258231308983,
+          -1361.6154835869813
+        ],
+        [
+          3181.1649678117565,
+          -1381.5305404900812
+        ]
+      ]
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "cf4c6e1ee4f61685fcb8e3b0de90fd86bd5e4e71a98dd7371ff7675d21863bb4",
+    "units": "metres, Y up",
+    "material": "opaque linear vertex colours, roughness 0.85",
+    "uncertainty": "Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 467,
+      "windows": 466,
+      "fixtures": 1,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

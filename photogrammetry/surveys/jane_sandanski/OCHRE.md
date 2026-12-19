@@ -33,3 +33,7 @@ The SECTIONS table stores the plan in percentages of the address-specific width 
 The north-up sheet uses 178 pixel crops with centers (258,228), (252,226), (268,230) for 65, 63 and 61 respectively in the local 510 pixel satellite crops. These offsets are display adjustments only. The nearly vertical model camera is perspective. Do not treat this comparison as a surveyed overlay. The oblique roof, street, orbit, massing comparison and entrance sheets are in overfittedExports/renders/jane_sandanski, with filenames ochre_*3.jpg. The street pairs retain the provisional camera adjustments from pass 02.
 
 Use `python -m unittest tests.grammar.test_ochre_review tests.grammar.test_jane_towers` for the native and width/depth endpoint footprint, roof seat, triangle and entrance checks. Separate preview GLB tests check the extreme sizes, floors and alteration levels listed above. Visual review applies to the native forms.
+
+## Approved pass 03 release
+
+Run `python -m tools.package_capitol 61 63 65` for the [released packages](../../../overfittedExports/3D_data/Jane_Sandanski/). Each address has its own source, stage 3 recipe, evidence list, placement, GLB with independent glazing IDs, projected DXF, geometry and 16 variation checks. The archived generators reproduced all three GLBs byte for byte. The release buffers match the approved pass 03 preview buffers. Only the GLB node names changed for address traceability.
