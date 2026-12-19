@@ -66,7 +66,7 @@ def pose(v):
         x-=6
         z+=4
     return [x,2.45,z,float(h)-35.87,float(p),float(f)]
-def review(stages, *, generator=build, project=pose, extra=None, finish=None):
+def review(stages, *, generator=build, project=pose, extra=None, finish=None, baseline=None):
     overhead()
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel="chrome",args=["--force_high_performance_gpu"])
@@ -90,7 +90,7 @@ def review(stages, *, generator=build, project=pose, extra=None, finish=None):
             page.evaluate("name=>setup(name)",f.as_posix())
             cams=[project(v) for v in r['views']]+(extra or [[58,145,80,None,0,34],[-49,49,-85,None,0,40],[0,155,.01,None,0,27]])
             for i,c in enumerate(cams):
-                if stage==0 and i not in (0,3,8,11,36,37,38):continue
+                if stage==0 and i not in (baseline or (0,3,8,11,36,37,38)):continue
                 dst=root/f'{stage}_{i}.jpg'
                 sig=hashlib.sha256((str(c)+str(meta)+html+hashlib.sha256(f.read_bytes()).hexdigest()).encode()).hexdigest()
                 stamp=dst.with_suffix('.sha')
