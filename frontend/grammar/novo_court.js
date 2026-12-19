@@ -57,8 +57,9 @@ export function lining(spec){
         const {level=0,seed=0}=spec.residents||{};
         const choice=(seed+i*17+side*11+phase*5+f*7)%23;
         if(!upper && !f && !door && level>choice/5.5){
-          box(x,top+.15,.46,width+.31,.09,.91,"accent","awning");
+          box(x,top+.15,.44,width+.31,.09,.96,"accent","awning");
           box(x,top+.05,.91,width+.31,.21,.05,"parapet","valance");
+          box(x,bottom-.03,.27,width*.91,.095,.46,"rail","bracket");
           box(x,bottom+.06,.32,width*.86,.23,.27,"accent","planter");
           box(x,bottom+.24,.32,width*.81,.18,.22,"foliage","leaves");
         }

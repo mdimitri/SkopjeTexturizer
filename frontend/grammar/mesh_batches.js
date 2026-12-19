@@ -3,8 +3,9 @@
 import * as THREE from "../vendor/three.module.js";
 import { BuildingMeshBuilder } from "../js/building_mesh.js";
 
-import { bakeNovo } from "./novo_mesh.js?v=26";
-import { bakeWing } from "./novo_wing.js?v=26";
+import { attach,needsMount } from "./novo_mount.js";
+import { bakeNovo } from "./novo_mesh.js?v=27";
+import { bakeWing } from "./novo_wing.js?v=27";
 const builder = new BuildingMeshBuilder();
 Object.assign(builder, {
   state: { selectedBuildingIds: new Set() }, buildingView: "fitted", showInferred: true, showWireframe: false,
@@ -61,6 +62,13 @@ function roofExtension(root,part,height){
   root.add(group);
 }
 export function bake({building, shell}) {
+  if(shell && (building.novo || building.surveyWings) && building.facade_elements.some(needsMount)){
+    const surfaces=bake({building:{...building,facade_elements:[]},shell:true});
+    const details=builder._createBuildingMesh(building,false);
+    const stats=attach(details,building,surfaces);
+    if(surfaces.length)surfaces[0].mounts=stats;
+    return surfaces.concat(pack(details,building));
+  }
   const survey=building.novo && shell ? bakeNovo(building) : [];
   if(shell && building.surveyWings){
     const {items,models}=building.surveyWings;
@@ -90,6 +98,9 @@ export function bake({building, shell}) {
     const rgb=new THREE.Color().setRGB(...color.map(v=>v/255),THREE.SRGBColorSpace);
     root.add(new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:rgb,side:THREE.DoubleSide})));
   }
+  return survey.concat(pack(root,building));
+}
+function pack(root,building){
   root.updateMatrixWorld(true);
   const buckets = new Map();
   const windows = new Map(building.facade_elements.filter(e=>e.room).map(e=>[e.id,e]));
@@ -130,14 +141,14 @@ export function bake({building, shell}) {
         dst.indices.push(base + (indexed ? g.index.getX(i) : i-first));
     }
   });
-  return survey.concat([...buckets.values()].map(b=>{
+  return [...buckets.values()].map(b=>{
     if(b.rooms)b.rooms.length=b.positions.length/3;
     return {
       ...b, rooms:b.rooms ? new Uint8Array(b.rooms) : null,
       positions:new Float32Array(b.positions), normals:new Float32Array(b.normals),
       colors:new Float32Array(b.colors), indices:b.positions.length/3>65535 ? new Uint32Array(b.indices) : new Uint16Array(b.indices),
     };
-  }));
+  });
 }
 
 export function unpack(packets,id) {

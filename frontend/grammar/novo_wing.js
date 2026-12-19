@@ -3,8 +3,8 @@
 // and wall triangles are split at the same planes to keep their edges shared.
 import * as T from "../vendor/three.module.js";
 import {roofSection} from "./novo_roof_section.js";
-import {facetedWing} from "./novo_facets.js?v=26";
-import {bakeNovo} from "./novo_mesh.js?v=26";
+import {facetedWing} from "./novo_facets.js?v=27";
+import {bakeNovo} from "./novo_mesh.js?v=27";
 
 function clip(poly,axis,value,sign){
   const out=[];

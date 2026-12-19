@@ -18,6 +18,9 @@ from tools.library_rtx import create_app
 def cases(spec):
     w, d = spec["size"]
     n = spec["levels"]
+    yield "podium", dict(width=118,depth=65,levels=21,changes=3 if spec["residential"] else 0)
+    yield "attachments", dict(width=min(140,round(w*1.35)),depth=round(d),levels=n,
+                              revision=1,mode="wing,annex_bow",changes=4)
     yield "occupied", dict(width=140,depth=80,levels=min(50,limits(spec)[1]),changes=4)
     yield "residents", dict(width=140,depth=80,levels=limits(spec)[0],changes=4)
     yield "deep", dict(width=140,depth=80,levels=limits(spec)[0])
@@ -100,7 +103,7 @@ RENDER = """async view=>{
  window.render=async query=>{
  const resp=await fetch('/api/grammar/preview?'+new URLSearchParams(query));if(!resp.ok)throw Error(resp.status+' '+(await resp.text()).slice(0,200));
  const {buildings}=await resp.json(), scene=new T.Scene(),group=new T.Group();
- for(const building of buildings)group.add(unpack(bake({building,shell:true}),building.id));
+ for(const building of buildings){ const packets=bake({building,shell:true}); building.mounts=packets[0]?.mounts;group.add(unpack(packets,building.id)); }
  if(!group.children.length)throw Error('Missing model'); const box=new T.Box3().setFromObject(group,true),centre=box.getCenter(new T.Vector3());
  if(box.isEmpty()||!centre.toArray().every(Number.isFinite))throw Error('Invalid model'); group.position.sub(centre);scene.add(group);
  const camera=new T.OrthographicCamera(-1,1,1,-1,.1,1200);camera.position.set(...(view==="roof"?[.12,1,.28]:view==="rear"?[.57,.82,-1]:[-.56,query.revision?1.12:.59,1])).setLength(400);camera.lookAt(0,0,0);camera.updateMatrixWorld();
@@ -127,7 +130,7 @@ RENDER = """async view=>{
  }
  r.render(scene,eye);const img=r.domElement.toDataURL('image/jpeg',.95);
  group.traverse(o=>{if(o.geometry){o.geometry.dispose();o.material.dispose()}});
- return [img.split(',')[1],buildings.map(b=>({levels:b.levels??b.novo?.key.split("/")[1],height:b.height,links:b.novo?.court?.links.length,form:b.novo?.mass?.kind,arms:b.novo?.mass?.upper.length,courts:b.novo?.court?1+b.novo.court.others.length:0,stepped:!!b.novo?.court?.step,court:b.novo?.court?.size||null,clear:b.novo?.court?.clear,wings:b.surveyWings?.items?.length||0}))]};
+ return [img.split(',')[1],buildings.map(b=>({levels:b.levels??b.novo?.key.split("/")[1],height:b.height,mounts:b.mounts,links:b.novo?.court?.links.length,form:b.novo?.mass?.kind,arms:b.novo?.mass?.upper.length,courts:b.novo?.court?1+b.novo.court.others.length:0,stepped:!!b.novo?.court?.step,court:b.novo?.court?.size||null,clear:b.novo?.court?.clear,wings:b.surveyWings?.items?.length||0}))]};
  return true;
 }"""
 

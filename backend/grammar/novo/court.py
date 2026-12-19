@@ -5,6 +5,7 @@ from shapely.affinity import rotate, scale
 from . import MEMBERS, recipe, build
 from .segments import MASS, bounds
 from .interventions import triangles
+from .landscape import landscape
 
 
 def plan(block,key,levels):
@@ -92,8 +93,10 @@ def plan(block,key,levels):
     def opening(i,x,y,r,s):
         frame=[world(u,v) for u,v in [(x-r,y-s),(x+r,y-s),(x+r,y+s),(x-r,y+s)]]
         setback=min(2.4,(2*min(r,s)-clear)/2)
-        return dict(frame=frame,cut=triangles(Polygon(frame)),size=[2*r,2*s],
-                    step=setback if levels>=3 and setback>=1.65 else 0,
+        setback=setback if levels>=3 and setback>=1.65 else 0
+        yard=landscape(box(-r+setback,-s+setback,r-setback,s-setback),design,i,enclosed=True)
+        return dict(landscape=yard,frame=frame,cut=triangles(Polygon(frame)),size=[2*r,2*s],
+                    step=setback,
                     phase=i,levels=levels,eave=eave,bay=bay,clear=max(clear,m["terraceClearance"]),
                     colors=dict(design["colors"],frame=splice.get("trim") or design["colors"]["frame"]))
     openings=[opening(i,*c) for i,c in enumerate(courts)]

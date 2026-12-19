@@ -5,6 +5,7 @@ from shapely.ops import unary_union
 from . import build, recipe, MEMBERS, limits
 from .segments import bounds, order
 from .interventions import triangles
+from .landscape import language, landscape
 
 
 def eligible(key,levels,w,d):
@@ -63,9 +64,20 @@ def compose(key,levels,w,d,world):
     if tower:
         arms=[a.union(box(a.bounds[0],min(mid,a.bounds[1]),a.bounds[2],max(mid,a.bounds[3]))) for a in arms]
     base=unary_union([*arms,box(0,mid-spine/2,w,mid+spine/2)])
+    # Recessed terraces and deep projecting bays create broader corner
+    # shoulders than planar brick strips. Keep all bearing areas intact.
+    style=language(design)
+    module=style["assembly"]["bay"]
+    shoulder=min(4.5,max(1.4,module*(.55+style["faces"]["front"]["share"])))
+    base=base.buffer(shoulder,join_style=2).buffer(-shoulder,join_style=3).simplify(.01)
+    # Closing with bevels can trim the convex corners. Retain the original
+    # load-bearing rectangles and keep the result within the lot.
+    base=unary_union([base,*arms,box(0,mid-spine/2,w,mid+spine/2)]).intersection(box(0,0,w,d)).simplify(.01)
     base_levels=min(levels-low,max(4,min(9,round(levels*.2))))
-    steps=[(0,2,0),(2,base_levels,1.45)]
-    if base_levels>=7:steps=[(0,3,0),(3,base_levels-2,1.25),(base_levels-2,base_levels,2.4)]
+    setback=min(2.6,max(1.8,m["maxProjection"]))
+    steps=[(0,2,0),(2,base_levels,setback*.65)]
+    if base_levels>=7:
+        steps=[(0,3,0),(3,base_levels-2,setback*.5),(base_levels-2,base_levels,setback)]
     bands=[]
     for start,stop,inset in steps:
         poly=base.buffer(-inset,join_style=2) if inset else base
@@ -104,10 +116,13 @@ def compose(key,levels,w,d,world):
         if free.covers(zone):
             fixtures.append([p.x,p.y,"stair"])
             deck=deck.difference(zone.buffer(2))
-    for j in range(6,int(w)-5,9):
-        for k in (mid-spine*.22,mid+spine*.22):
-            if deck.covers(box(j-2.6,k-1,j+2.6,k+1)):
-                fixtures.append([j,k,"planter"])
+    # Leave an access path around the tower and connect the roof stairs.
+    # Limit planting depth so no planting forms an impassable belt.
+    strips=deck.difference(deck.buffer(-min(3.2,module),join_style=2))
+    strips=strips.difference(box(0,mid-1.6,w,mid+1.6))
+    for x,y,a,b in placements:
+        strips=strips.difference(box(x+a/2-1.6,0,x+a/2+1.6,d))
+    terraces=landscape(strips,design,deck=True)
     gardens=[]
     # Restrict landscape to the open pockets between the arms. Preserve
     # a continuous perimeter path and space outside the ground entrances.
@@ -118,6 +133,8 @@ def compose(key,levels,w,d,world):
             if min(x1-x0,y1-y0)<6:continue
             gardens.append(dict(size=[x1-x0,y1-y0],frame=[world(x0,y0),world(x1,y0),
                                                           world(x1,y1),world(x0,y1)]))
-    return dict(kind=kind,gardens=gardens,fixtures=fixtures,upper=upper,models=models,bands=bands,base=base_levels,
+    public=landscape(box(0,0,w,d).difference(base),design)
+    return dict(kind=kind,gardens=gardens,landscape=public,terraces=terraces,style=style,
+                fixtures=fixtures,upper=upper,models=models,bands=bands,base=base_levels,
                 pitch=pitch,colors=design["colors"],size=[w,d],
                 frame=[world(0,0),world(w,0),world(w,d),world(0,d)])

@@ -20,12 +20,15 @@ for(const gap of [12,20]){
 }
 
 import {yard,passage} from "../../frontend/grammar/novo_ground.js";
-const plain=yard(28,20),occupied=yard(28,20,{level:4,seed:1});
+const plan={paving:[],paths:[],colors,bay:3.2,phase:0,deck:false,spacing:9,
+  beds:[{top:[],ring:[[3,3],[9,3],[9,9],[3,9]],centre:[6,6],radius:3,
+    trees:[[6,6,1.3]],seat:[6,2.7,1,0]}]};
+const plain=yard(plan),occupied=yard(plan,{level:4,seed:1});
 assert(plain.some(r=>r[7]==="bench"));
 assert(!plain.some(r=>r[7]==="trellis"));
 assert(occupied.some(r=>r[7]==="trellis"));
-assert.deepEqual(occupied,yard(28,20,{level:4,seed:1}));
-for(const r of occupied.filter(row=>row[7]!=="paving")){
+assert.deepEqual(occupied,yard(plan,{level:4,seed:1}));
+for(const r of occupied.filter(row=>row[7]!=="paving"&&row[7]!=="roofMesh")){
   assert(Math.abs(r[2])-r[5]/2>1.8);
 }
 for(const r of passage([13,4],2.65)){
@@ -58,3 +61,16 @@ for(const sign of [-1,1]){
   assert.equal(Math.min(...depth),-2);
   assert(Math.max(...depth)>=7);
 }
+import {attach} from "../../frontend/grammar/novo_mount.js";
+import * as T from "../../frontend/vendor/three.module.js";
+const root=new T.Group();
+const elements=[1,6].map((x,id)=>{
+  const child=new T.Group();
+  child.position.set(x,2,1);
+  child.userData.elementId=id;
+  root.add(child);
+  return {id,model_id:"alteration.unit",width:1,height:1,depth:.12,facade_index:0};
+});
+assert.deepEqual(attach(root,{facades:[{index:0,normal:[0,-1]}],facade_elements:elements},
+  [{positions:[0,0,0,4,0,0,4,4,0,0,4,0],indices:[0,1,2,0,2,3]}]),{mounted:1,unsupported:1});
+assert(Math.abs(root.children[0].position.z+.012)<1e-6);

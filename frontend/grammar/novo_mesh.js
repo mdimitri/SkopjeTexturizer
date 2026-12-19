@@ -1,9 +1,9 @@
 import * as T from "../vendor/three.module.js";
 
 // Local Y-up metres, with the front at +Z. Plot coordinates are east/north.
-import {yard,passage} from "./novo_ground.js";
-import { podium } from "./novo_podium.js";
-import { lining } from "./novo_court.js?v=26";
+import {yard,passage} from "./novo_ground.js?v=27";
+import { podium } from "./novo_podium.js?v=27";
+import { lining } from "./novo_court.js?v=27";
 import { cutMesh } from "./novo_cut.js?v=25";
 import { reflow, dress } from "./novo_layout.js?v=23";
 const cube = new T.BoxGeometry();
@@ -12,11 +12,8 @@ export function bakeNovo({novo,footprint_local,height}) {
   if(novo.mass){
     const m=novo.mass;
     const base={size:m.size,centre:[m.size[0]/2,-m.size[1]/2],boxes:podium(m,novo.rules)};
+    base.boxes=base.boxes.concat(yard(m.landscape,novo.residents),yard(m.terraces,novo.residents,m.base*m.pitch));
     const packets=bakeNovo({novo:base,footprint_local:m.frame,height:m.pitch*m.base});
-    for(const garden of m.gardens||[]){
-      const inner={size:garden.size,centre:[0,0],boxes:yard(...garden.size,novo.residents)};
-      packets.push(...bakeNovo({novo:inner,footprint_local:garden.frame,height:0}));
-    }
     for(const upper of m.upper){
       const block={...m.models[upper.source],rules:novo.rules};
       const [packet]=bakeNovo({novo:block,footprint_local:upper.frame,height});
@@ -105,8 +102,7 @@ function bakeOpening(host,court){
   if(area<0)loop.reverse();
   const edges=loop.map((p,i)=>[p,loop[(i+1)%4]]);
   cutMesh(host,{cut:court.cut,masks:[],edges},court.eave);
-  const delta=2*(court.step||0);
-  const ground=yard(court.size[0]-delta,court.size[1]-delta,court.residents,court.phase);
+  const ground=yard(court.landscape,court.residents);
   const inner={size:court.size,centre:[0,0],boxes:lining(court).concat(ground)};
   return bakeNovo({novo:inner,footprint_local:court.frame,height:court.eave})[0];
 }

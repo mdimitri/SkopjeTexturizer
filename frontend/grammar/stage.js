@@ -4,7 +4,7 @@ import { installFlare } from "./lens_flare.js";
 // The library's Three.js preview. Geometry and site details are added over animation frames
 // so the previous drawing remains usable while a new one is assembled.
 import * as THREE from "three";
-import { PreviewQueue } from "./preview_queue.js?v=26";
+import { PreviewQueue } from "./preview_queue.js?v=27";
 import { Viewer3D } from "/static/js/viewer3d.js?v=library-ui-4";
 
 const PLAIN = {
