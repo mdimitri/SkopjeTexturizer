@@ -63,19 +63,26 @@ class StartupUpdateTests(unittest.TestCase):
     def test_entry_points(self):
         source = Path(__file__).resolve().parents[1]
         (self.local / "tools").mkdir()
-        (self.local / "tools/setup_windows.ps1").write_text(
-            "param($App)\nAdd-Content -Path calls -Value $App\n")
+        shutil.copy(source / "tools/setup_windows.bat", self.local / "tools")
+        (self.local / "tools/setup_windows.py").write_text(
+            "import sys\nwith open('calls','a') as f: print(sys.argv[1], file=f)\n")
+        def mark_download(path):
+            Path(str(path) + ":Zone.Identifier").write_text("[ZoneTransfer]\nZoneId=3\n")
+        for path in (self.local / "tools").iterdir():
+            mark_download(path)
         for app in updater.APPS:
             bat = app + ".bat"
             exe = app + ".exe"
             prefix = (source / bat).read_text().split('set "SKOPJE_LAUNCH_CHECKED="')[0]
             (self.local / bat).write_text(prefix + "echo launched>>calls\n")
             shutil.copy(source / exe, self.local)
+            mark_download(self.local / bat)
+            mark_download(self.local / exe)
             for entry in [bat, exe]:
                 calls = self.local / "calls"
                 calls.unlink(missing_ok=True)
                 subprocess.run(["cmd", "/d", "/c", entry], cwd=self.local,
-                               timeout=10, check=True, capture_output=True)
+                               timeout=45, check=True, stdin=subprocess.DEVNULL)
                 for _ in range(50):
                     if calls.exists() and "launched" in calls.read_text():
                         break

@@ -6,7 +6,7 @@ set "PYTHONHOME="
 set "PYTHONPATH="
 rem Reload this file after setup in case an update replaced it.
 if not defined SKOPJE_LAUNCH_CHECKED (
-    powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "tools\setup_windows.ps1" -App %~n0
+    call "tools\setup_windows.bat" %~n0
     if errorlevel 1 (
         echo Check the error above, then double-click the launcher to retry.
         pause
