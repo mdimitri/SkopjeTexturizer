@@ -3,7 +3,7 @@
 import * as THREE from "../vendor/three.module.js";
 import { BuildingMeshBuilder } from "../js/building_mesh.js";
 
-import { bakeNovo } from "./novo_mesh.js?v=22";
+import { bakeNovo } from "./novo_mesh.js?v=23";
 const builder = new BuildingMeshBuilder();
 Object.assign(builder, {
   state: { selectedBuildingIds: new Set() }, buildingView: "fitted", showInferred: true, showWireframe: false,
@@ -13,12 +13,59 @@ function Tessellate(ring){
   return THREE.ShapeUtils.triangulateShape(ring.map(([x,y])=>new THREE.Vector2(x,y)),[])
     .map(face=>face.map(i=>ring[i]));
 }
+function roofExtension(root,part,height){
+  const paint=new THREE.Color().setRGB(...part.color.map(v=>v/255),THREE.SRGBColorSpace);
+  if(part.posts){
+    for(const [x,y] of part.posts){
+      const post=new THREE.Mesh(new THREE.BoxGeometry(.62,height,.62),new THREE.MeshStandardMaterial({color:part.finish}));
+      post.position.set(x,height/2,-y);
+      root.add(post);
+    }
+    for(let i=1;i<part.outline.length;i++){
+      const [x,y]=part.outline[i-1],[u,v]=part.outline[i];
+      const edge=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(u-x,v-y),.55,.18),new THREE.MeshStandardMaterial({color:part.edge}));
+      edge.rotation.y=Math.atan2(v-y,u-x);
+      edge.position.set((x+u)/2,height-.26,-(y+v)/2);
+      root.add(edge);
+    }
+    return;
+  }
+  if(part.xyz){
+    const g=new THREE.BufferGeometry();
+    g.setAttribute("position",new THREE.Float32BufferAttribute(part.xyz,3));
+    g.computeVertexNormals();
+    root.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:paint,side:THREE.DoubleSide})));
+    return;
+  }
+  const [w,h,d]=part.size,group=new THREE.Group();
+  group.position.set(part.center[0],height,-part.center[1]);
+  group.rotation.y=Math.atan2(part.axis[1],part.axis[0]);
+  function box(x,y,z,a,b,c,color){
+    const item=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),new THREE.MeshStandardMaterial({color}));
+    item.position.set(x,y,z);
+    group.add(item);
+  }
+  box(0,h/2,0,w,h,d,part.finish);
+  box(0,h+.075,0,w+.3,.15,d+.3,0x423e38);
+  box(0,h+.18,0,w+.14,.105,d+.14,0xcac0b1);
+  const n=Math.max(1,Math.round(w/3.3));
+  for(let i=0;i<n;i++){
+    const x=w*((i+.5)/n-.5);
+    for(const s of [-1,1]){
+      box(x,h*.55,s*d/2,1.58,1.28,.13,0xcfc8bd);
+      box(x,h*.55,s*(d/2+.065),1.43,1.13,.05,0x54606a);
+      box(x,h*.55,s*(d/2+.1),.065,1.15,.04,0xcfc8bd);
+    }
+  }
+  root.add(group);
+}
 export function bake({building, shell}) {
   const survey=building.novo && shell ? bakeNovo(building) : [];
   const splice=building.novo?.splice;
   if(survey.length && !splice)return survey;
   const root = builder._createBuildingMesh(building, shell && !splice);
   if(shell && splice){
+    for(const part of building.novo.extensions||[])roofExtension(root,part,building.height);
     for(const f of building.facades)if(splice.faces.includes(f.index))
       root.add(builder._createFacadeWall(building.id,f,building.height,true));
     const tris=splice.replaceRoof?Tessellate(building.footprint_local):splice.add;

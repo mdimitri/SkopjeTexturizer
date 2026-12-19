@@ -35,6 +35,27 @@ export function cutMesh(packet,plan,height){
   if(!masks.length)return packet;
   const {indices,positions:p}=packet;
   const kept=[],extra=[];
+  // Close the actual exposed section of sloped roof triangles. An internal
+  // diagonal of the triangulated clipping mask is never a roof boundary.
+  const boundaries=(plan.edges||[]).map(([[x,y],[u,v]])=>{
+    const dx=u-x,dz=y-v,len=Math.hypot(dx,dz);
+    return p=>len>.0001 && Math.abs((p[0]-x)*dz-(p[2]+y)*dx)<.00015*len &&
+      (p[0]-x)*(p[0]-u)+(p[2]+y)*(p[2]+v)<.001;
+  });
+  function closeSection(poly,i){
+    if(packet.normals[i*3+1]<.2 || !boundaries.length)return;
+    for(let k=0;k<poly.length;k++){
+      const a=poly[k],b=poly[(k+1)%poly.length];
+      if(Math.max(a[1],b[1])<height-.6 || !boundaries.some(on=>on(a)&&on(b)))continue;
+      const dx=b[0]-a[0],dz=b[2]-a[2],len=Math.hypot(dx,dz);
+      if(len<.002)continue;
+      const low=p=>[p[0],height-.035,p[2]],normal=[dz/len,0,-dx/len];
+      for(const pt of [b,a,low(a),low(a),low(b),b]){
+        kept.push(p.length/3+extra.length);
+        extra.push([pt,i,normal]);
+      }
+    }
+  }
   const point=i=>[p[i*3],p[i*3+1],p[i*3+2]];
   for(let k=0;k<indices.length;k+=3){
     const i=indices[k],j=indices[k+1],l=indices[k+2];
@@ -49,6 +70,7 @@ export function cutMesh(packet,plan,height){
       if(!pieces.length)break;
     }
     if(!pieces){kept.push(i,j,l);continue;}
+    for(const poly of pieces)closeSection(poly,i);
     for(const poly of pieces)for(let t=2;t<poly.length;t++){
       for(const pt of [poly[0],poly[t-1],poly[t]]){
         kept.push(p.length/3+extra.length);
@@ -62,8 +84,8 @@ export function cutMesh(packet,plan,height){
     const out=new old.constructor(old.length+extra.length*stride);
     out.set(old);
     let at=old.length;
-    for(const [pt,i] of extra){
-      for(let j=0;j<stride;j++)out[at++]=key==="positions"?pt[j]:old[i*stride+j];
+    for(const [pt,i,normal] of extra){
+      for(let j=0;j<stride;j++)out[at++]=key==="positions"?pt[j]:normal && key==="normals"?normal[j]:old[i*stride+j];
     }
     packet[key]=out;
   }

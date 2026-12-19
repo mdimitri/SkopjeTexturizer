@@ -112,8 +112,9 @@ def build(n,d,settings,fit):
             if variant%4==0:box(mid,a+.34,zz,ww,.82,.055,'474748','awning')
         bottom=b
     plate(l,r,bottom,h)
- for idx,(l,r,f,b,k,cl,roof) in enumerate(runs):
-    h=k*p+reg['dh']+.32+reg.get('dh_by_run',[0]*len(runs))[idx]
+ for slot,(l,r,f,b,k,cl,roof) in enumerate(runs):
+    idx=settings.get("segment_sources",range(len(runs)))[slot]
+    h=k*p+reg['dh']+.32+(reg['dh_by_run'][idx] if 'dh_by_run' in reg else 0)
     base=h-(1.77 if k>4 else 1.07)*p
     floors=k-3 if k>4 else k-2
     ground=min(3.53,base-floors*p+.12)
@@ -207,7 +208,7 @@ def build(n,d,settings,fit):
             # Close the overhang outside the two tiled bays.
             capwidth=width*(.16 if n in (21,23) else .045)
             box(x-sign*capwidth/2,h-.27,zz-ss*1.07,capwidth,.27,1.04,'c2bfb5','eave')
-        if (sign==-1 and idx==0) or (sign==1 and idx==len(runs)-1):
+        if (sign==-1 and slot==0) or (sign==1 and slot==len(runs)-1):
             for lev in range(floors+2):
                 y=ground+lev*spacing
                 if y+2.06>h:continue
@@ -236,8 +237,8 @@ def build(n,d,settings,fit):
             if n in (21,23):
                 box(x-sign*1.68,0,f-1,2.4,ground,1.9,glass,'shop')
                 for du in [-1,0,1]:box(x-sign*1.68+du,0,f-.025,.1,ground,.11,trim,'mullion')
-    if idx:
-        ll,rr,ff,bb,kk,*_=runs[idx-1]
+    if slot:
+        ll,rr,ff,bb,kk,*_=runs[slot-1]
         low=min(h,kk*p+reg['dh']+.32)-.95
         F=min(ff,f)-2.84;B=max(bb,b)+2.84
         if k==4 and F-B<3:F=min(ff,f)-1.9;B=max(bb,b)+1.9

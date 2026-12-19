@@ -124,7 +124,8 @@ def build(n,d,settings,fit):
  def vent(x,z,y):
     box(x,y-.8,z,.61,1.7,.74,'9c9081','flue')
     box(x,y+.89,z,.77,.1,.91,'5c574f','cap')
- for idx,(l,r,f,b,floors,H) in enumerate(runs):
+ for slot,(l,r,f,b,floors,H) in enumerate(runs):
+    idx=settings.get("segment_sources",range(len(runs)))[slot]
     w=r-l;mid=(l+r)/2;face=settings['face'];ridge=(b+f)/2
     g=3.12;k=floors+1;soff=H;p=(soff-g)/(k-2)
     if n in [72,74]:
@@ -326,8 +327,8 @@ def build(n,d,settings,fit):
                 win(l+u*w,H+.56,cz+side*(depth*.31+.06),2.5,1.14,3)
             for u in locations:
                 box(l+w*u,H-.13,t+side*.59,3.33,.23,2.6,'bfb9a9','brow')
-        if idx==0 or idx==len(runs)-1:
-            edge=l if idx==0 else r
+        if slot==0 or slot==len(runs)-1:
+            edge=l if slot==0 else r
             box(edge,0,cz,.27,H,depth,'99563d' if not green else accent,'end wall')
     coreDepth=f-b-2*(depth+1.59)
     for u in ([.21,.78] if green else [.5]):
@@ -339,7 +340,7 @@ def build(n,d,settings,fit):
             slope(cx,ridge,3.47,coreDepth+.68,H+1,.32,1,'b6aa98')
     if n in [64,68]:
         for sg,edge in [(-1,l),(1,r)]:
-            if sg<0 and idx>0 or sg>0 and idx<len(runs)-1:continue
+            if sg<0 and slot>0 or sg>0 and slot<len(runs)-1:continue
             start=len(rows);side=1
             box(0,0,-1.23,coreDepth+.69,H-.31,2.7,'bdb299','end stair')
             for j in range(k-2):box(0,g+j*p-.06,.32,coreDepth+.82,.15,.46,'e5dac9','stair landing')

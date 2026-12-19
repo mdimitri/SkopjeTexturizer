@@ -49,7 +49,7 @@ export function configurations(lib, types, form) {
     if(family?.members) {
       box.hidden=false;
       const label=document.createElement("label"), menu=document.createElement("select");
-      label.textContent="Novo Lisice";
+      label.textContent=family.neighbourhood || "Survey";
       menu.dataset.axis="address";
       for(const m of family.members) menu.add(new Option(m.label+(m.inferred?" · inferred":""),m.id));
       menu.value=id;

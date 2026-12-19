@@ -4,10 +4,10 @@ import { portraits } from "./portraits.js?v=25";
 import { buildingTools } from "./building_tools.js?v=26";
 import { sitePlan } from "./site_plan.js?v=parking-2";
 import { menuIcon, decorate } from "./menu_icons.js";
-import { references } from "./previews.js?v=library-ui-31";
-import { designer } from "./designer.js?v=library-ui-31";
-import { Stage } from "./stage.js?v=library-ui-31";
-import { configurations } from "./configuration.js?v=18";
+import { references } from "./previews.js?v=library-ui-32";
+import { designer } from "./designer.js?v=library-ui-32";
+import { Stage } from "./stage.js?v=library-ui-32";
+import { configurations } from "./configuration.js?v=19";
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -575,7 +575,7 @@ function showType(id) {
   const t = types.get(id);
   const member=t.members?.find(m=>m.id===id);
   controls.levels.min=member ? t.limit[0] : 1;
-  controls.levels.max=50;
+  controls.levels.max=member ? t.limit[1] : 50;
   const storeys=$('.vertical-control[data-field="levels"]');
   $("#novo-address")?.remove();
   if(member){
@@ -583,7 +583,7 @@ function showType(id) {
     if(!restore && !inSite() && id!==lastType) field("simplified").value="false";
     const label=document.createElement("label"), menu=document.createElement("select");
     label.id="novo-address";
-    label.textContent=member.inferred?"Novo Lisice · inferred":"Novo Lisice · survey";
+    label.textContent=(t.neighbourhood || "Survey")+(member.inferred?" · inferred":" · survey");
     for(const m of t.members) menu.add(new Option(m.label,m.id));
     menu.value=id;
     menu.title=member.note+" · OSM "+member.osm;
@@ -607,7 +607,7 @@ function showType(id) {
     <table>${rows.filter((r) => r[1]).map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>
     <h3>Parts it uses</h3>${parts.length ? chips("parts", parts, partName) : "<p class='soft'>Only generic parts.</p>"}<h3>Placed in this view</h3><div id="placed" class="soft">Nothing yet. Raise “Changes by residents” or turn on surroundings.</div>`;
   if(member) $("#detail").innerHTML=`<h2>${esc(member.label)}</h2>
-    <p>Novo Lisice · OSM ${esc(member.osm)} · ${member.inferred?"Context reconstruction":"Survey reconstruction"}</p>
+    <p>${esc(t.neighbourhood || "Survey")} · OSM ${esc(member.osm)} · ${member.inferred?"Context reconstruction":"Survey reconstruction"}</p>
     <p>${esc(member.note)}</p><p class="soft">Original · ${t.levels[0]} storeys · ${t.size.join(" × ")} m</p><div id="placed" hidden></div>`;
   if((!keepSize && (member || !inSite())) || !controls.dataset.ready) usual(t);
   lastType=id;
@@ -793,6 +793,20 @@ async function draw() {
         const adjustments = Object.groupBy(data.summary.adjustments || [], item=>item.id);
         const fixes = Object.entries(adjustments).map(([name,items])=>plain(name.slice(4))+" ×"+items.reduce((n,a)=>n+(a.parts||1),0));
         const notes=[...fixes];
+        const primary=data.buildings[0]?.novo;
+        if(primary?.rules?.segments && !inSite()){
+          const limits=primary.rules.segments;
+          const min=limits.minimumPlan;
+          const w=Math.max(Number(query.get("width"))||primary.size[0],min[0]);
+          const d=Math.max(Number(query.get("depth"))||primary.size[1],min[1]);
+          const summary=primary.sections+" section"+(primary.sections===1?"":"s")+" · "+w+" × "+d+" m";
+          notes.unshift(summary);
+          const title=$("#scene-title");
+          title.textContent+=" · "+summary;
+          if(adjustments["fit.facing_wall_clearance"])title.textContent+=" · Facing openings restricted";
+          if(adjustments["fit.minimum_core_dimensions"] || adjustments["fit.storeys_for_survey_style"])
+            title.textContent+=" · Core limit applied";
+        }
         if(query.get("simplified")==="true") notes.unshift("Simple preview hides facade edits. Choose full detail to see them.");
         $("#fitNotice").hidden=!notes.length;
         $("#fitNotice").textContent=notes.join(" · ");

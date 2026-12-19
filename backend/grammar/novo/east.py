@@ -17,7 +17,9 @@ def build(n,d,settings,fit):
     if np.cross(pts[1]-pts[0],pts[2]-pts[0])[axis]*direction<0:pts=pts[::-1]
     tri.extend(pts[[0,1,2,0,2,3]].round(4).ravel().tolist());colors.extend(['#'+color]*2)
  def sample(x,y):
-    return settings["roof_finishes"][f"{int(x)},{int(y)}"]
+    finishes=settings["roof_finishes"]
+    if not settings.get("segment_sources"):return finishes[f"{int(x)},{int(y)}"]
+    return finishes.get(f"{int(x)},{int(y)}",finishes.get(f"{int(round(x,7))},{int(y)}","948577"))
  def win(x,y,z,w,h,parts=2,shade=0):
     col=rng.choice(['6b757d','4c5461','626d75','858886','424a51'])
     box(x,y,z,w,h,.067,col,'pane')
@@ -122,7 +124,8 @@ def build(n,d,settings,fit):
  wall='e2ded1';trim='e8e4da'
  paints=['bd886b','c69978','ae6f54','d4a681','af755a']
  clad='854f42'
- for idx,(l,r,f,b,k,H) in enumerate(runs):
+ for slot,(l,r,f,b,k,H) in enumerate(runs):
+    idx=settings.get("segment_sources",range(len(runs)))[slot]
     w=r-l;mid=(l+r)/2;face=settings['face']
     soff=H-2.67;g=3.12;p=(soff-g)/(k-2)
     ridge=(b+f)/2
@@ -135,7 +138,7 @@ def build(n,d,settings,fit):
             quad(a[t],a[q],b0[q],b0[t],clad,1,1)
             finish=col
             if kind=='court':
-                finish=sample(544+x*8,208+8*(z+[-.26,0,.26,0][t]*deep))
+                finish=sample(544+(x-settings.get("segment_shift",{}).get(slot,0))*8,208+8*(z+[-.26,0,.26,0][t]*deep))
             quad(b0[t],b0[q],c[q],c[t],finish,1,1)
         quad(*c,col,1,1)
         box(x,y-.15,z,wid+.46,.17,deep+.46,'645f58','eaves')
@@ -197,7 +200,7 @@ def build(n,d,settings,fit):
                     for a in range(3):box(x,.09*a,z+side*(1.9-.33*a),2.88,.1,.76,'afa796','step')
                 else:win(x,.87,z+side*.11,2.27,1.59,3)
         for sg,edge in [(-1,l),(1,r)]:
-            if idx+sg in range(len(runs)):continue
+            if slot+sg in range(len(runs)):continue
             for j in range(k-1):
                 for off in [-2.4,2.4]:
                     box(edge+sg*.06,j*p+1.01,ridge+off,.16,1.4,1.74,'616565','side window')
@@ -384,7 +387,7 @@ def build(n,d,settings,fit):
         box(at(.62),2.75,front+side*1.03,4.54,.15,2.48,'888274','entrance')
         for step in range(3):box(at(.62),step*.1,front+side*(1.9-step*.3),3.15,.11,1.04,'a79f95','step')
     for sg,x in [(-1,l),(1,r)]:
-        if (idx==0 and sg<0) or (idx==len(runs)-1 and sg>0):
+        if (slot==0 and sg<0) or (slot==len(runs)-1 and sg>0):
             box(x,0,ridge,.24,soff,1.62,'9a6353','end strip')
             for j in range(k-1):box(x+sg*.12,j*p+1.14,ridge,.123,1.13,.53,'525452','end window')
  rows.append([0,0,0,0,0,0,'#888888','roofMesh',0,0,0,dict(xyz=tri,colors=colors)])

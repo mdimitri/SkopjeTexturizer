@@ -221,6 +221,7 @@ def place(cell,nx):
         splice=getattr(b,"_splice",None)
         if splice:
             splice["frame"]=list(map(move,splice["frame"]))
+            splice["edges"]=[list(map(move,edge)) for edge in splice["edges"]]
             for contact in splice["contacts"]:
                 contact["footprint"]=[list(map(move,tri)) for tri in contact["footprint"]]
             for key in ("add","cut","masks"):

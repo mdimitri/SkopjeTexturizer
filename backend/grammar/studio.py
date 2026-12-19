@@ -185,19 +185,31 @@ def generate(
                 or rise != 1 or construction or motif or detail or front_angle is not None
                 or joinery != "original" or treatment != "baseline" or finish != "graphite"
                 or layout.get("adaptive_recipe"))
+    from .novo import segments
+    sequences={}
     def prototype(key, floors=None, span=None, length=None):
         if key in novo.MEMBERS:
             s = novo.MEMBERS[key]
             w, d = s["size"]
+            rule=novo.recipe(key)["layout"]["segments"]
+            requested=(span or w,length or d)
+            span,length=segments.dimensions(rule,*requested)
+            if (span,length)!=requested:
+                adjustments.append(dict(id="fit.minimum_core_dimensions",parts=1,width=span,depth=length))
+            indices=sequences[key]=segments.order(rule,span)
             target = int(floors or s["levels"])
-            n = novo.storeys(s, target)
+            n = min(rule["maxLevels"],novo.storeys(s, target))
             if n != target:
-                adjustments.append({"id": "fit.minimum_storeys_for_survey_style", "parts": n})
+                adjustments.append({"id": "fit.storeys_for_survey_style", "parts": n})
             height = s["height"] + novo.recipe(key)["layout"]["storeys"]["pitch"] * (n - s["levels"])
             if redesign:
+                if rule["special"]!="canopy":
+                    height=max(n*2.35,rule["eave"]+novo.recipe(key)["layout"]["storeys"]["pitch"]*(n-s["levels"]))
                 adaptive.add(key)
                 design = novo.recipe(key)
-                ring = novo.footprint(design, span or w, length or d)
+                if indices:
+                    design=dict(design,outline=segments.plan(novo.build(key,n,indices),dict(height=height)))
+                ring = novo.footprint(design, span, length)
                 return design, stand(ring, height, n, key), w, d
             design = {"class": "point_tower" if n >= 10 else "long_slab_block"}
             return design, stand(outline("bar", span or w, length or d), height, n, key), w, d
@@ -256,8 +268,10 @@ def generate(
     groups = []
     for index, lot in enumerate(lots):
         checkpoint()
+        address=templates.get(index,base).id
+        guard=novo.recipe(address)["layout"]["segments"] if address in novo.MEMBERS else None
         groups.append(revise(lot, mode, intensity, revision, breadth, projection,
-                             annex_height, face_start, stepping) if revision else ([lot], []))
+                             annex_height, face_start, stepping, survey=guard) if revision else ([lot], []))
     if pattern and revision:
         from shapely.ops import unary_union
 
@@ -285,10 +299,13 @@ def generate(
                 {"id": "fit.skipped_intersection", "parts": intensity - len(features)}
             )
         records.extend({"id": f"structure.{feature}"} for feature in features)
+        parent_splice=None
         for j, building in enumerate(parts):
             checkpoint()
             if selected in novo.MEMBERS:
                 s = novo.MEMBERS[selected]
+                if not j and sequences[selected]:
+                    object.__setattr__(building,"_sequence",sequences[selected])
                 root.params.setdefault("survey_models", {}).setdefault(selected,
                     "recipe" if selected in adaptive else "survey")
             hybrid = selected in adaptive and not j and not simplified and novo.recipe(selected)["layout"]["interventions"]["retainParent"]
@@ -487,6 +504,28 @@ def generate(
                         part.params.setdefault("rectangular",True)
                         part.params.setdefault("model_id","alteration."+part.params["modification"])
             blocks = to_prisms(tree, building)
+            if j and parent_splice is not None and blocks:
+                # The grammar snaps the annex to its final floor elevations.
+                parent_splice["contacts"][j-1]["height"]=max(b.height for b in blocks)
+            if revision and selected in adaptive and not simplified:
+                guard=design["layout"]["segments"]
+                for edited in blocks:
+                    gaps=segments.conflicts(edited,[p for p in parts if p is not building],guard["terraceClearance"])
+                    if gaps:
+                        object.__setattr__(edited,"_tight_faces",gaps)
+                        for face in edited.facades:
+                            if face.index in gaps:
+                                face.pieces=face.pieces[:1]
+                                for piece in face.pieces:
+                                    piece.u0=piece.v0=piece.offset_m=0
+                                    piece.u1=piece.v1=1
+                                    piece.color_rgb=design["colors"]["wall"]
+                        adjustments.append(dict(id="fit.facing_wall_clearance",parts=len(gaps)))
+                        # Avoid orphan railings, sills or trim on blank returns.
+                        edited.facade_elements=[e for e in edited.facade_elements if
+                            e.facade_index not in gaps or e.mount!="facade" or
+                            (gaps[e.facade_index]>=guard["windowClearance"] and
+                             e.family in ("window","door") and e.depth<.32)]
             for block in blocks:
                 if selected in adaptive and not simplified:
                     from .novo.assemblies import detail as survey_detail
@@ -521,13 +560,22 @@ def generate(
                     )
                     if placed:
                         records.append({"id": "study." + motif, "parts": placed})
+                tight=getattr(block,"_tight_faces",{})
+                if tight:
+                    # Later study motifs and fitted hardware must respect the same clearance.
+                    block.facade_elements=[e for e in block.facade_elements if
+                        e.facade_index not in tight or e.mount!="facade" or
+                        (tight[e.facade_index]>=guard["windowClearance"] and
+                         (e.family in ("window","door") or e.model_id.startswith("novo.")) and e.depth<.32)]
                 if hybrid:
+                    object.__setattr__(block,"_sequence",sequences[selected])
                     from .novo.interventions import splice
                     roles = {role for role, value in (("front",register),("side",side),("back",rear)) if value}
                     if construction or front_angle is not None:
                         roles.update(("front","side","back"))
                     splice(block,templates.get(k,base),lot,design,selected,
                            novo.storeys(s,block.levels),roles,front_angle,change_roof,parts[1:])
+                    parent_splice=block._splice
                     from .craft import FINISH
                     block._splice.update(hardware=detail, trim=FINISH[joinery][2] if joinery!="original" else None,
                                          metal=design["colors"]["roof"] if finish!="graphite" else None)

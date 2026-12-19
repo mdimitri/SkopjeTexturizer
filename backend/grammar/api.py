@@ -287,10 +287,19 @@ def preview(type: str, adaptive_recipe: bool = False, levels: Optional[int] = Qu
                 if getattr(b,"_splice",None):
                     model["splice"]=b._splice
                 recipe=novo.recipe(key)
+                if "splice" in model and model["splice"]["add"]:
+                    from .novo.hip import extensions
+                    model["extensions"]=extensions(model["splice"],recipe["layout"]["segments"]["extensionRoof"],b.height)
                 model["rules"]=dict(recipe["layout"],frame=recipe["colors"]["frame"])
-                if ref not in sent:
-                    model["boxes"] = novo.build(key, count)
-                    sent.add(ref)
+                sequence=getattr(b,"_sequence",())
+                if sequence:
+                    from .novo.segments import bounds
+                    model.update(bounds(novo.build(key,count,sequence)))
+                    model["key"]+="/"+",".join(map(str,sequence))
+                model["sections"]=len(sequence) or len(recipe["layout"]["segments"]["widths"])
+                if model["key"] not in sent:
+                    model["boxes"] = novo.build(key,count,sequence)
+                    sent.add(model["key"])
                 data = data[:-1] + ',"novo":' + json.dumps(model, separators=(",", ":"),allow_nan=False) + '}'
             yield data
     buildings = ",".join(serialized())

@@ -49,6 +49,7 @@ def revise(
     annex_height=0.0,
     face_start=0,
     stepping="natural",
+    survey=None,
 ):
     """Cut or extend a subset of edges. Reject self-intersection and courtyard closure."""
     rng = random.Random(f"{building.id}/{mode}/{intensity}/{revision}")
@@ -89,12 +90,24 @@ def revise(
             * rng.uniform(0.7, 1.35)
             * projection
         )
+        if survey:
+            cutting=kind=="recess" or kind.startswith("cut_")
+            # Leave a structural spine and avoid cutting through two wings.
+            if cutting:
+                reach=min(reach,survey["maxCut"])
+                half=min(half,8/span)
+                lo,hi=centre-half,centre+half
+            else:
+                reach=min(reach,14)
+            if survey["special"]=="canopy" and (kind=="block" or kind.startswith("annex_")):
+                kind="wing" if kind=="block" else kind.removeprefix("annex_")
         for factor in (1, 0.6, 0.35, 0.2):
             depth = (
                 reach
                 * factor
                 * (-1 if kind == "recess" or kind.startswith("cut_") else 1)
             )
+            if survey and (abs(depth)<.9 or (hi-lo)*span<2.1):continue
             slope = half * 0.45 if kind == "chamfer" else 0
             points = [
                 point(lo, 0),
@@ -147,6 +160,12 @@ def revise(
                     or candidate.area < body.area * 0.42
                 ):
                     continue
+                if survey and depth<0:
+                    core=candidate.buffer(-1.6,join_style=2)
+                    if core.is_empty or len(getattr(core,"geoms",[core]))>len(getattr(body.buffer(-1.6,join_style=2),"geoms",[body])):
+                        continue
+                    if survey["special"]=="dome" and not candidate.contains(body.centroid.buffer(2.4)):
+                        continue
                 body = candidate
             features.append(kind)
             break

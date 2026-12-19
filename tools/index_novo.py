@@ -63,7 +63,15 @@ def key(name):
  if name.startswith('ASNOM'):return int(name.split()[1].split('/')[0])
  return name.replace('Bato ','B')
 def main():
- data=[json.loads(p.read_bytes())[0]['site'] for p in HOME.glob('osm_*/manifest.json')]
+ # This compiler only owns the original district. Other surveys supply
+ # their own family definitions and must survive an index rebuild.
+ data=[]
+ for p in HOME.glob('osm_*/manifest.json'):
+    entry=p.parent/'library.json'
+    if not entry.is_file():continue
+    existing=json.loads(entry.read_bytes())
+    if existing.get('spec',{}).get('neighbourhood','Novo Lisice')!='Novo Lisice':continue
+    data.append(json.loads(p.read_bytes())[0]['site'])
  src={key(s['name']):s for s in data}
  catalog={}
  for i,(slug,title,primary,members) in enumerate(FAMILIES):

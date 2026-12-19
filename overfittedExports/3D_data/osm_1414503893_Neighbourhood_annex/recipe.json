@@ -1,5 +1,30 @@
 {
   "layout": {
+    "segments": {
+      "special": "building",
+      "extensionRoof": {
+        "type": "flat",
+        "pitch": 0
+      },
+      "eave": 4.4,
+      "maxCut": 4.08,
+      "maxLevels": 50,
+      "policy": "core",
+      "widths": [
+        11
+      ],
+      "nominalSpan": 11,
+      "repeat": [
+        0
+      ],
+      "maxProjection": 2.45,
+      "minimumPlan": [
+        7.7,
+        7.14
+      ],
+      "windowClearance": 4.5,
+      "terraceClearance": 8.0
+    },
     "width": {
       "pitch": 3.9,
       "maxGap": 6,

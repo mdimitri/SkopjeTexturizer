@@ -6,6 +6,59 @@ from ..roofs import frame_of
 import numpy as np
 
 
+def extensions(plan, rule, height):
+    """Rebuild roofs of added wings after placement, in world coordinates."""
+    from shapely.ops import unary_union
+    from ..compose import stand
+    if not plan["add"] or rule["type"]=="flat":
+        return []
+    body=unary_union([Polygon(t) for t in plan["add"]])
+    out=[]
+    for wing in getattr(body,"geoms",[body]):
+        if wing.area<5 or wing.geom_type!="Polygon" or wing.interiors:
+            continue
+        if rule["type"]=="canopy":
+            # Keep the forecourt open. Cover the slab edge and support the
+            # apron with columns inside its own perimeter.
+            inset=wing.buffer(-.85)
+            posts=[]
+            if not inset.is_empty:
+                from shapely.ops import polylabel
+                for region in getattr(inset,"geoms",[inset]):
+                    if region.geom_type!="Polygon":continue
+                    for x,y in list(region.exterior.coords)[:-1]:
+                        if all((x-u)**2+(y-v)**2>36 for u,v in posts):
+                            posts.append((x,y))
+                    if not posts:
+                        posts.append(list(polylabel(region,tolerance=.2).coords)[0])
+            out.append(dict(posts=posts,edge=rule["edge"],finish=rule["finish"],
+                            outline=list(wing.exterior.coords),color=plan["cap"]))
+            continue
+        ring=list(orient(wing).exterior.coords)[:-1]
+        prism=stand(ring,height,1,"extension")
+        if not prism.facades:continue
+        face,_,u0,u1,v0,v1=frame_of(prism)
+        if min(u1-u0,v1-v0)<1:continue
+        if rule["type"]=="hip":
+            # Stop at the party wall. A global overhang would penetrate the host.
+            cover=mesh(prism,min(rule["pitch"],2.6/min(u1-u0,v1-v0)),0,plan["cap"])
+            if cover:out.append(cover)
+            continue
+        along=(np.array(face.p1)-face.p0)/face.length
+        inward=-np.array(face.normal)
+        count=max(1,round((u1-u0)/rule["span"]))
+        step=(u1-u0)/count
+        for i in range(count):
+            cen=np.array(face.p0)+along*(u0+step*(i+.5))+inward*(v0+v1)/2
+            w,d=step*.55,min(6,(v1-v0)*.62)
+            if w<4 or d<3:continue
+            corners=[cen+x*along*w/2+z*inward*d/2 for x,z in [(-1,-1),(1,-1),(1,1),(-1,1)]]
+            if not wing.contains(Polygon(corners).buffer(.48)):continue
+            out.append(dict(center=cen.tolist(),axis=along.tolist(),size=[w,rule["height"],d],
+                            finish=rule["finish"],color=plan["cap"]))
+    return out
+
+
 def mesh(block, pitch, overhang, color):
     face, _, x0, x1, z0, z1 = frame_of(block)
     along = (np.array(face.p1) - face.p0) / face.length

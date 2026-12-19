@@ -124,7 +124,8 @@ def build(n,d,settings,fit):
  def vent(x,z,y):
     box(x,y-.8,z,.61,1.7,.74,'9c9081','flue')
     box(x,y+.89,z,.77,.1,.91,'5c574f','cap')
- for idx,(l,r,f,b,floors,H) in enumerate(runs):
+ for slot,(l,r,f,b,floors,H) in enumerate(runs):
+    idx=settings.get("segment_sources",range(len(runs)))[slot]
     w=r-l;mid=(l+r)/2;face=settings['face'];ridge=(b+f)/2
     g=3.12;k=floors+1;soff=H;p=(soff-g)/(k-2)
     if kind=='court':
@@ -175,7 +176,7 @@ def build(n,d,settings,fit):
             vent(u,crest+(-1 if (q+idx)%2 else 1)*1.41,H+rise)
             if (idx+q)%3==1:
                 box(u+.74,H+.21,crest-.8,.36,1.22,.31,'878077','flue')
-        if n==70 and idx==len(runs)-1:
+        if n==70 and slot==len(runs)-1:
             side=1
             box(mid,H+.24,ridge,w-.82,1.09,4.52,'cab5a0','setback')
             win(mid,H+.8,ridge+2.32,3.54,.48,4)
@@ -184,7 +185,7 @@ def build(n,d,settings,fit):
             box(mid,H-.02,b+1.05,w-.22,.68,2.38,'b4a893','rear step')
             slope(mid,b+1.05,w-.18,2.52,H+.64,.18,1,'c3b39f',1)
         for sg,edge in [(-1,l),(1,r)]:
-            if idx+sg in range(len(runs)):continue
+            if slot+sg in range(len(runs)):continue
             start=len(rows);side=1
             for dx in [-2.26,2.26]:
                 strip(dx,.06,2.21,wall)
@@ -390,8 +391,8 @@ def build(n,d,settings,fit):
                 win(l+u*w,H+.56,cz+side*(depth*.31+.06),2.5,1.14,3)
             for u in locations:
                 box(l+w*u,H-.13,t+side*.59,3.33,.23,2.6,'bfb9a9','brow')
-        if idx==0 or idx==len(runs)-1:
-            edge=l if idx==0 else r
+        if slot==0 or slot==len(runs)-1:
+            edge=l if slot==0 else r
             box(edge,0,cz,.27,H,depth,'99563d' if not green else accent,'end wall')
     coreDepth=f-b-2*(depth+1.59)
     for u in ([.21,.78] if green else [.5]):
@@ -403,7 +404,7 @@ def build(n,d,settings,fit):
             slope(cx,ridge,3.47,coreDepth+.68,H+1,.32,1,'b6aa98')
     if n in [64,68]:
         for sg,edge in [(-1,l),(1,r)]:
-            if sg<0 and idx>0 or sg>0 and idx<len(runs)-1:continue
+            if sg<0 and slot>0 or sg>0 and slot<len(runs)-1:continue
             start=len(rows);side=1
             box(0,0,-1.23,coreDepth+.69,H-.31,2.7,'bdb299','end stair')
             for j in range(k-2):box(0,g+j*p-.06,.32,coreDepth+.82,.15,.46,'e5dac9','stair landing')

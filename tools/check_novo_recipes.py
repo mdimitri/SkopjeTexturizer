@@ -1,7 +1,7 @@
 """Run with python -m tools.check_novo_recipes. Exercise all edited survey addresses."""
 from concurrent.futures import ProcessPoolExecutor
 from shapely.geometry import Polygon
-from backend.grammar.novo import MEMBERS, storeys
+from backend.grammar.novo import MEMBERS, storeys, recipe, build
 from backend.grammar.studio import generate
 from backend.grammar.api import KITS, REGISTERS, CROWNS
 import traceback
@@ -22,11 +22,31 @@ def check(key):
             assert tree.params["survey_models"][key]=="edited"
             assert blocks[0]._novo==(key,storeys(s,n)) and blocks[0]._splice["frame"]
             assert blocks and blocks[0].levels==storeys(s,n)
+            distances=getattr(blocks[0],"_tight_faces",{})
+            guard=recipe(key)["layout"]["segments"]
+            for element in blocks[0].facade_elements:
+                gap=distances.get(element.facade_index)
+                if gap is not None and element.mount=="facade":
+                    assert gap>=guard["windowClearance"] and element.family in ("window","door","trim"), element.id
             for b in blocks:
                 assert Polygon(b.footprint_local).is_valid and b.height>0
                 assert all(f.pieces for f in b.facades)
                 import json
                 json.dumps(b.model_dump(mode="json"), allow_nan=False)
+        from backend.grammar.novo.segments import order, bounds, dimensions
+        import math
+        for width in (w*.34,w*.66,min(140,w*1.86)):
+            plan_width,_=dimensions(guard,width,d)
+            indices=order(guard,plan_width)
+            if indices:
+                boxes=build(key,s["levels"],indices)
+                assert all(math.isfinite(x) and x>0 for x in bounds(boxes)["size"])
+                for box in boxes:
+                    if box[7]=="roofMesh":
+                        assert len(box[11]["xyz"])==9*len(box[11]["colors"])
+                        assert all(map(math.isfinite,box[11]["xyz"]))
+                    else:
+                        assert all(map(math.isfinite,box[:6])) and min(box[3:6])>0
         return None
     except Exception:
         return key,n,traceback.format_exc()[-380:]

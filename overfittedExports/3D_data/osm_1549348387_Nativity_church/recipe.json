@@ -1,5 +1,30 @@
 {
   "layout": {
+    "segments": {
+      "special": "dome",
+      "extensionRoof": {
+        "type": "flat",
+        "pitch": 0
+      },
+      "eave": 4.8,
+      "maxCut": 2.64,
+      "maxLevels": 1,
+      "policy": "core",
+      "widths": [
+        12
+      ],
+      "nominalSpan": 12,
+      "repeat": [
+        0
+      ],
+      "maxProjection": 2.45,
+      "minimumPlan": [
+        8.4,
+        6
+      ],
+      "windowClearance": 4.5,
+      "terraceClearance": 8.0
+    },
     "width": {
       "pitch": 3.2,
       "maxGap": 5.28,

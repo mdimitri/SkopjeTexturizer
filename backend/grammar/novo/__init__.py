@@ -1,5 +1,6 @@
 """Shared Novo Lisice generators. Read numeric fits and material samples, never execute export scripts."""
 import json
+import logging
 from functools import lru_cache
 from pathlib import Path
 from . import block, low, east, west, screen, bato, tower, details
@@ -16,14 +17,23 @@ MEMBERS, FINISHES = _catalog()
 ENGINES = dict(block=block, low=low, east=east, west=west, screen=screen)
 
 def entries():
+    # An incomplete import must not take down unrelated address families.
+    eligible={}
     for key, spec in MEMBERS.items():
+        try:
+            recipe(key)
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            logging.getLogger(__name__).error("Survey model %s unavailable: %s",key,exc)
+            continue
+        eligible[key]=spec
+    for key, spec in eligible.items():
         if spec["family"] != key:
             continue
         members = [dict(id=id, label=v["address"], osm=v["osm"], note=v["note"],
                         limit=limits(v), inferred=v["inferred"], size=v["size"], levels=[v["levels"]]*2)
-                   for id,v in MEMBERS.items() if v["family"] == key]
+                   for id,v in eligible.items() if v["family"] == key]
         yield dict(id=key, title=spec["title"], group="from_v1", number=spec["number"],
-                   source="novo", neighbourhood="Novo Lisice", levels=[spec["levels"]]*2, size=spec["size"], members=members,
+                   source="novo", neighbourhood=spec.get("neighbourhood","Novo Lisice"), levels=[spec["levels"]]*2, size=spec["size"], members=members,
                    residential=spec["residential"], limit=limits(spec))
 
 @lru_cache(maxsize=128)
@@ -32,6 +42,11 @@ def recipe(key):
     model = json.loads((EXPORTS / spec["stem"] / "recipe.json").read_bytes())
     if model["id"] != key or model["osm"] != spec["osm"]:
         raise ValueError(f"Wrong recipe for {key}")
+    from .segments import validate
+    validate(model)
+    kind=model["layout"]["storeys"]["generator"]
+    if kind!=spec["kind"] or (spec["residential"] and kind not in {*ENGINES,"tower","bato"}):
+        raise ValueError(f"Unknown or inconsistent generator for {key}")
     return model
 
 
@@ -47,7 +62,8 @@ def footprint(design, width, depth):
 
 def limits(s):
     if not s["residential"]:
-        return [1, 50]
+        key=next(k for k,v in MEMBERS.items() if v["osm"]==s["osm"])
+        return [1, recipe(key)["layout"]["segments"]["maxLevels"]]
     minimum = 5 if s["kind"] in ("tower","bato") else 4 if s["family"]=="nl_attic" else 3
     return [min(s["levels"],minimum),50]
 
@@ -85,7 +101,7 @@ def civic_storeys(rows, spec, levels):
 
 
 @lru_cache(maxsize=12)
-def build(id, levels):
+def build(id, levels, indices=()):
     spec = MEMBERS[id]
     src = EXPORTS/spec["stem"]/"source"
     kind=recipe(id)["layout"]["storeys"]["generator"]
@@ -108,6 +124,9 @@ def build(id, levels):
         if kind!="west":
             run[5]+=(new-run[4])*fit["pitch"]
         run[4]=new
+    if indices:
+        from .segments import assemble
+        assemble(settings,fit,indices)
     if kind=="tower":
         return tower.tower({"studio":{"fit":fit,"address":n}})
     model=ENGINES[kind].build(n,src,settings,fit)

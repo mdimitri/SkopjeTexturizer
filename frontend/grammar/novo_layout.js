@@ -66,13 +66,79 @@ export function dress(boxes,edit,rules){
 // Never repeat the entire building or duplicate end walls or entrances.
 export function reflow(boxes,sx,sz,rules){
   if(Math.abs(sx-1)<1e-6 && Math.abs(sz-1)<1e-6)return boxes;
+  // Protect landmarks and service hardware from the plot's affine transform.
+  if(rules?.segments?.special==="dome"){
+    boxes=boxes.map(row=>{
+      const copy=row.slice();
+      if(["drum","cross"].includes(row[7])){
+        copy[3]/=sx;copy[5]/=sz;
+      }else if(row[7]==="roofMesh"){
+        const xyz=row[11].xyz.slice();
+        for(let i=0;i<xyz.length;i+=9)if(Math.min(xyz[i+1],xyz[i+4],xyz[i+7])>7){
+          for(let j=i;j<i+9;j+=3){xyz[j]/=sx;xyz[j+2]/=sz;}
+        }
+        copy[11]={...row[11],xyz};
+      }
+      return copy;
+    });
+  }
+  if(rules?.segments?.special==="canopy"){
+    const columns=boxes.filter(r=>r[7]==="column");
+    boxes=boxes.map(row=>{
+      if(!columns.length || !["foot","pump","column","display","light"].includes(row[7]))return row;
+      const dist=r=>Math.hypot(row[0]-r[0],row[2]-r[2]);
+      const host=columns.reduce((a,b)=>dist(a)<dist(b)?a:b);
+      const copy=row.slice();
+      for(const a of [0,2]){
+        const scale=a===0?sx:sz;
+        copy[dimension(row,a)]/=scale;
+        if(row[7]!=="light")copy[a]=host[a]+(row[a]-host[a])/scale;
+      }
+      return copy;
+    });
+  }
   const scales=[sx,1,sz], rows=new Map(), buckets=new Map(), bars=new Map();
   const taken=new Set(), output=[], decks=new Map(), stacks=new Map(), slots=new Map();
+  // Determine the back bearing of each slab on the parent wall. Keep its
+  // projection in metres when the rooms behind it grow or shrink.
+  const bearings=new Map(),solids=boxes.filter(r=>["wall","structure","wing","corner mass","upper mass"].includes(r[7]) && r[4]>2 && r[3]>.3 && r[5]>.3);
+  // A narrower existing light court may not involve a footprint edit at all.
+  // Check in local metres before copying any window or balcony hardware.
+  function blocked(part,a,limit,offset=0){
+    const d=2-a,scale=scales[d];
+    if(!limit || scale>=.9999)return false;
+    let nearest=Infinity,outward=0,base=0;
+    const spans=wall=>Math.abs(wall[a]-part[a])<wall[dimension(wall,a)]/2 &&
+      Math.abs(wall[1]-part[1])<wall[4]/2;
+    for(const wall of solids){
+      if(!spans(wall))continue;
+      const sign=Math.sign(part[d]-wall[d]),edge=wall[d]+sign*wall[dimension(wall,d)]/2;
+      const distance=Math.abs((part[d]-edge)*sign-offset);
+      if(distance<nearest){nearest=distance;outward=sign;base=edge;}
+    }
+    if(nearest>.42 || !outward)return false;
+    return solids.some(wall=>{
+      if(!spans(wall))return false;
+      const gap=(wall[d]-base)*outward-wall[dimension(wall,d)]/2;
+      return gap>.35 && gap*scale<limit;
+    });
+  }
   for(const slab of boxes)if(["deck","balcony","slab"].includes(slab[7]) && slab[4]<.5){
     const a=axisOf(slab);
     if(a<0)continue;
     const width=slab[dimension(slab,a)];
     if(width<1.6 || width>8)continue;
+    const d=2-a,depth=slab[dimension(slab,d)];
+    let distance=Infinity,anchor;
+    for(const wall of solids){
+      if(Math.abs(wall[a]-slab[a])>wall[dimension(wall,a)]/2+.1 || Math.abs(wall[1]-slab[1])>wall[4]/2+.45)continue;
+      const sign=Math.sign(slab[d]-wall[d]),edge=wall[d]+sign*wall[dimension(wall,d)]/2;
+      const delta=Math.abs(slab[d]-sign*depth/2-edge);
+      if(delta<distance){anchor=edge;distance=delta;}
+    }
+    if(distance>.72)anchor=slab[d]-Math.sign(slab[d]-(rules?.centre?.[d/2]||0))*depth/2;
+    const target=Math.min(rules?.segments?.maxProjection??2.6,Math.max(depth*.84,Math.min(depth*1.1,depth*scales[d])));
+    bearings.set(slab,{anchor,multiplier:target/depth/scales[d]});
     const key=[a,slab[8],slab[1],Math.round(slab[2-a]*10),Math.round(width*5)].join("/");
     add(stacks,key,{row:slab,axis:a,width});
     for(let i=Math.floor(slab[a]-width/2);i<=Math.floor(slab[a]+width/2);i++)
@@ -93,16 +159,20 @@ export function reflow(boxes,sx,sz,rules){
       }
     });
   }
-  const fittings=new Set(["picket","rail","return","corbel","planter","planter return","side rail","lip","balcony soffit","soffit rebate","edge flashing","inner rail","enclosure","plant","buttress","support","panel seam","infill","AC","awning","bracket"]);
+  for(const slab of slots.keys()){
+    const a=axisOf(slab);
+    if(blocked(slab,a,rules?.segments?.terraceClearance,slab[dimension(slab,2-a)]/2))slots.set(slab,[]);
+  }
+  const fittings=new Set(["picket","rail","return","corbel","planter","planter return","side rail","lip","balcony soffit","soffit rebate","edge flashing","inner rail","enclosure","plant","buttress","support","panel seam","infill","AC","awning","bracket","panel joint","buttress cap","vent","fascia","spandrel"]);
   for(const row of boxes){
     if(!slots.has(row) && !fittings.has(row[7]))continue;
     let host=slots.has(row)?row:null, best=Infinity;
     if(!host)for(const a of [0,2]){
       for(const slab of decks.get([a,row[8],Math.floor(row[a])].join("/"))||[]){
         const y=row[1]-slab[1],u=Math.abs(row[a]-slab[a]),v=Math.abs(row[2-a]-slab[2-a]);
-        if(y<-.62 || y>2.65 || v>slab[dimension(slab,2-a)]/2+.24 ||
+        if(y<-.62 || y>(row[7]==="balcony soffit"?4.8:2.65) || v>slab[dimension(slab,2-a)]/2+.24 ||
           u+row[dimension(row,a)]/2>slab[dimension(slab,a)]/2+.16)continue;
-        const cost=u+v+Math.abs(y-.65);
+        const cost=u+v+Math.abs(y-(row[7]==="balcony soffit"?3:.65));
         if(cost<best){host=slab;best=cost;}
       }
     }
@@ -113,7 +183,9 @@ export function reflow(boxes,sx,sz,rules){
       const copy=row.slice();
       copy[a]=centre+(row[a]-host[a])*ratio;
       copy[dim]*=row[dim]<.2?1/scales[a]:ratio;
-      if(row[dimension(row,2-a)]<.2)copy[dimension(row,2-a)]/=scales[2-a];
+      const d=2-a,normal=dimension(row,d),{anchor,multiplier}=bearings.get(host);
+      copy[d]=anchor+(row[d]-anchor)*multiplier;
+      copy[normal]*=row[normal]<.2?1/scales[d]:multiplier;
       if(row[7]==="picket"){
         copy[dim]=row[dim];
         copy[dimension(row,2-a)]=row[dimension(row,2-a)];
@@ -131,16 +203,19 @@ export function reflow(boxes,sx,sz,rules){
     }
     if(!glass.has(tag))continue;
     const axis=axisOf(row);
-    if(axis<0 || Math.abs(scales[axis]-1)<1e-6)continue;
+    if(axis<0)continue;
     const width=row[dimension(row,axis)];
     if(width<.28 || width>5)continue;
     const slab=decks.get([axis,row[8],Math.floor(row[axis])].join("/"))?.find(r=>
       row[1]>r[1] && row[1]-r[1]<2.6 &&
       Math.abs(r[2-axis]-row[2-axis])<r[dimension(r,2-axis)]/2+.24 &&
       Math.abs(r[axis]-row[axis])+width/2<r[dimension(r,axis)]/2+.09);
+    const blank=!slab && blocked(row,axis,rules?.segments?.windowClearance);
+    if(!slab && !blank && Math.abs(scales[axis]-1)<1e-6)continue;
     const unit={row,width,axis,slab,parts:[row]};
     const key=[axis,row[8],Math.round(row[2-axis]*12),Math.round(row[1]*10),Math.round(row[4]*10)].join("/");
-    add(rows,slab?key+"/"+slab[axis]:key,unit);
+    // Keep a blanked bay in the matching buckets so its joinery is consumed too.
+    if(!blank)add(rows,slab?key+"/"+slab[axis]:key,unit);
     for(let i=Math.floor(row[axis]-width/2-.16);i<=Math.floor(row[axis]+width/2+.16);i++)
       add(buckets,[axis,row[8],i].join("/"),unit);
     taken.add(row);
@@ -186,6 +261,14 @@ export function reflow(boxes,sx,sz,rules){
         for(const part of unit.parts){
           const copy=part.slice(),dim=dimension(part,axis);
           copy[axis]=centre+(part[axis]-unit.row[axis])*fit/scale;
+          if(slab){
+            const d=2-axis,{anchor,multiplier}=bearings.get(slab);
+            // Enclosed balcony glazing belongs on the outer edge. The door
+            // stays fixed against the bearing at the rear of the same slab.
+            const inset=unit.row[d]-anchor;
+            copy[d]=anchor+inset*multiplier+(part[d]-unit.row[d])/scales[d];
+            copy[dimension(part,d)]/=scales[d];
+          }
           copy[dim]*=(part[dim]<.12?Math.min(1,fit*2):fit)/scale;
           output.push(copy);
         }

@@ -1,15 +1,15 @@
 import * as T from "../vendor/three.module.js";
 
 // Local Y-up metres, with the front at +Z. Plot coordinates are east/north.
-import { cutMesh } from "./novo_cut.js";
-import { reflow, dress } from "./novo_layout.js?v=22";
+import { cutMesh } from "./novo_cut.js?v=23";
+import { reflow, dress } from "./novo_layout.js?v=23";
 const cube = new T.BoxGeometry();
 const glazing = new Set(["pane","window","end window","side window","end glazing","stair glazing","glazing","glass","light"]);
 export function bakeNovo({novo,footprint_local,height}) {
   const {size,centre,splice} = novo;
   const ring=splice?.frame||footprint_local;
   const [x,y]=ring[0], [a,b]=ring[1], [c,d]=ring[3];
-  let boxes=reflow(novo.boxes,Math.hypot(a-x,b-y)/size[0],Math.hypot(c-x,d-y)/size[1],novo.rules);
+  let boxes=reflow(novo.boxes,Math.hypot(a-x,b-y)/size[0],Math.hypot(c-x,d-y)/size[1],{...novo.rules,centre});
   boxes=dress(boxes,splice,novo.rules);
   if(splice?.replaceRoof)boxes=boxes.filter(r=>r[7]!=="roofMesh" && !novo.rules.roofParts.includes(r[7]) && r[1]<height);
   const plot = new T.Matrix4().set(

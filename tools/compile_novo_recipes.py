@@ -2,39 +2,12 @@
 from collections import Counter
 import json, math
 from concurrent.futures import ProcessPoolExecutor
-from shapely.geometry import Polygon, box
-from shapely.ops import unary_union
-from shapely.affinity import rotate
+from backend.grammar.novo.segments import plan, MASS, describe, validate
 from backend.grammar.novo import MEMBERS, HERE, EXPORTS
 
 OUT = EXPORTS
-MASS = {"wall", "structure", "wing", "court corner", "corner mass", "stair bridge", "landing", "low hall"}
 GLASS = {"pane", "window", "side window", "end window", "stair glazing", "end glazing"}
 DECK = {"deck","balcony","end slab","balcony soffit","rail"}
-
-def plan(rows,s):
-    solids=[]
-    for r in rows:
-        x,y,z,w,h,d,_,tag=r[:8]
-        if tag in MASS and min(w,d)>1 and h>s["height"]*.3:
-            solids.append(rotate(box(x-w/2,-z-d/2,x+w/2,-z+d/2),r[10] if len(r)>10 else 0,use_radians=True))
-    if not solids:
-        for r in rows:
-            if r[7]=="roofMesh":
-                xyz=r[11]["xyz"]
-                for i in range(0,len(xyz),9):
-                    tri=Polygon([(xyz[j],-xyz[j+2]) for j in range(i,i+9,3)])
-                    if tri.area>.001: solids.append(tri)
-    body=unary_union(solids) if solids else box(-1,-1,1,1)
-    for gap in (.15,.9,2,4,8):
-        closed=body.buffer(gap,join_style=2).buffer(-gap,join_style=2)
-        if closed.geom_type=="Polygon" and not closed.is_empty:
-            body=closed
-            break
-    body=body.simplify(.65)
-    if body.geom_type!="Polygon":body=body.convex_hull
-    a,b,c,d=body.bounds
-    return [[round((x-a)/(c-a)-.5,6),round((z-b)/(d-b)-.5,6)] for x,z in list(body.exterior.coords)[:-1]]
 
 def compile_one(key):
     s=MEMBERS[key]
@@ -56,11 +29,13 @@ def compile_one(key):
                 rail=paint({"rail","picket"},[76,76,79]),roof=paint({"sheet","roof","metal crown","coping"},[117,106,98]))
     # Use upward-facing area rather than seam count for the roof finish.
     facets=Counter()
+    roofline=max((r[1]+r[4]*.5 for r in rows if r[7]=="wall" and min(r[3],r[5])>2),default=s["height"]*.68)
     for r in rows:
         if r[7]!="roofMesh":continue
         xyz=r[11]["xyz"]
         for i,col in enumerate(r[11]["colors"]):
-            a,_,b,c,_,d,e,_,f=xyz[i*9:i*9+9]
+            a,h1,b,c,h2,d,e,h3,f=xyz[i*9:i*9+9]
+            if max(h1,h2,h3)<roofline-.35 or min(h1,h2,h3)>roofline+5:continue
             facets[col]+=abs((c-a)*(f-b)-(d-b)*(e-a))
     if facets:
         colors["roof"]=list(bytes.fromhex(facets.most_common(1)[0][0][1:]))
@@ -153,8 +128,9 @@ def compile_one(key):
         pitch=(params[6]-params[7])/(s["levels"]-1)
     else:
         n=json.loads((src/"settings.json").read_bytes())["address"]
-        pitch=json.loads((src/f"fit{n}.json").read_bytes())["pitch"]
-    layout=dict(width=axis_layout(0),depth=axis_layout(2),
+        fit=json.loads((src/f"fit{n}.json").read_bytes())
+        pitch=fit["pitch"]
+    layout=dict(segments=describe(s,fit if home and s['kind']!='bato' else {},rows),width=axis_layout(0),depth=axis_layout(2),
         storeys=dict(generator=s["kind"],original=s["levels"],pitch=round(pitch,5)),
         balcony=dict(nominalWidth=signature["bay"],barPitch=round(signature["bay"]/max(4,signature["bars_per_bay"]-1),3)),
         roofParts=sorted(set(tags)&{"roof","eaves","ridge","chimney","roof flue","flue","coping","roof edge","sheet","roof seam","tile seam","standing seam","vent gap","flashing","gutter","exhaust","roof screen","outlet","stair head","hatch"}),
@@ -163,6 +139,7 @@ def compile_one(key):
                 size=s["size"],levels=[s["levels"]]*2,storey=round(min(4.5,max(2.85,(s["height"]-1)/s["levels"])),3),
                 outline=plan(rows,s),colors=colors,front=front,back=elevation(1,-1),side=elevation(0,1),left=elevation(0,-1),roof=roof)
     recipe["class"]=("point_tower" if s["size"][0]<1.4*s["size"][1] else "long_slab_block") if home else "public_building"
+    validate(recipe)
     (OUT/stem/"recipe.json").write_text(json.dumps(recipe,indent=2,ensure_ascii=False),encoding="utf8")
 
 if __name__=="__main__":

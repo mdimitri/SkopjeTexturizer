@@ -1,5 +1,32 @@
 {
   "layout": {
+    "segments": {
+      "special": "canopy",
+      "extensionRoof": {
+        "type": "canopy",
+        "pitch": 0,
+        "finish": "#deddd7",
+        "edge": "#b12627"
+      },
+      "eave": 5.1785,
+      "maxCut": 5.28,
+      "maxLevels": 1,
+      "policy": "core",
+      "widths": [
+        21
+      ],
+      "nominalSpan": 21,
+      "repeat": [
+        0
+      ],
+      "maxProjection": 2.45,
+      "minimumPlan": [
+        14.7,
+        9.24
+      ],
+      "windowClearance": 4.5,
+      "terraceClearance": 8.0
+    },
     "width": {
       "pitch": 3.2,
       "maxGap": 5.28,

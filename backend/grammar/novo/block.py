@@ -124,7 +124,8 @@ def build(n,d,settings,fit):
  def vent(x,z,y):
     box(x,y-.8,z,.61,1.7,.74,'9c9081','flue')
     box(x,y+.89,z,.77,.1,.91,'5c574f','cap')
- for idx,(l,r,f,b,floors,H) in enumerate(runs):
+ for slot,(l,r,f,b,floors,H) in enumerate(runs):
+    idx=settings.get("segment_sources",range(len(runs)))[slot]
     w=r-l;mid=(l+r)/2;face=settings['face'];ridge=(b+f)/2
     g=3.12;k=floors+1;soff=H;p=(soff-g)/max(1,k-2)
     st=cfg['stage'];wall=cfg['wall'];accent=cfg['accent'];D=f-b
@@ -320,7 +321,7 @@ def build(n,d,settings,fit):
             else:win(u,.76,t+side*.09,2.15,1.67)
     if st:
         for sg,edge in [(-1,l),(1,r)]:
-            if idx+sg in range(len(runs)):continue
+            if slot+sg in range(len(runs)):continue
             start=len(rows);side=1
             if n in (34,36):
                 box(0,2.91,.15,6.53,H-5.01,.36,'d8d0bc','end render')

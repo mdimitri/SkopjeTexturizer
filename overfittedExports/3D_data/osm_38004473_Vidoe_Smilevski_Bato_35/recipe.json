@@ -1,5 +1,34 @@
 {
   "layout": {
+    "segments": {
+      "special": "building",
+      "extensionRoof": {
+        "type": "hip",
+        "pitch": 0.15
+      },
+      "eave": 13.2655,
+      "maxCut": 6,
+      "maxLevels": 50,
+      "policy": "linear",
+      "widths": [
+        16.6174,
+        17.0362,
+        17.2853
+      ],
+      "nominalSpan": 60,
+      "repeat": [
+        0,
+        1,
+        2
+      ],
+      "maxProjection": 2.1,
+      "minimumPlan": [
+        10.3,
+        16.24
+      ],
+      "windowClearance": 4.5,
+      "terraceClearance": 8.0
+    },
     "width": {
       "pitch": 3.23,
       "maxGap": 5.329,
@@ -189,19 +218,19 @@
       73
     ],
     "roof": [
-      155,
-      147,
-      140
+      121,
+      119,
+      121
     ],
     "tile": [
-      155,
-      147,
-      140
+      121,
+      119,
+      121
     ],
     "metal": [
-      155,
-      147,
-      140
+      121,
+      119,
+      121
     ]
   },
   "front": {
