@@ -1,0 +1,130 @@
+[
+  {
+    "width": 32,
+    "depth": 16,
+    "levels": 3,
+    "changes": 0,
+    "triangles": 14880,
+    "windows": 772
+  },
+  {
+    "width": 32,
+    "depth": 16,
+    "levels": 3,
+    "changes": 4,
+    "triangles": 15072,
+    "windows": 772
+  },
+  {
+    "width": 32,
+    "depth": 16,
+    "levels": 12,
+    "changes": 0,
+    "triangles": 45768,
+    "windows": 3310
+  },
+  {
+    "width": 32,
+    "depth": 16,
+    "levels": 12,
+    "changes": 4,
+    "triangles": 46824,
+    "windows": 3310
+  },
+  {
+    "width": 32,
+    "depth": 36,
+    "levels": 3,
+    "changes": 0,
+    "triangles": 15504,
+    "windows": 812
+  },
+  {
+    "width": 32,
+    "depth": 36,
+    "levels": 3,
+    "changes": 4,
+    "triangles": 15696,
+    "windows": 812
+  },
+  {
+    "width": 32,
+    "depth": 36,
+    "levels": 12,
+    "changes": 0,
+    "triangles": 46392,
+    "windows": 3350
+  },
+  {
+    "width": 32,
+    "depth": 36,
+    "levels": 12,
+    "changes": 4,
+    "triangles": 47448,
+    "windows": 3350
+  },
+  {
+    "width": 95,
+    "depth": 16,
+    "levels": 3,
+    "changes": 0,
+    "triangles": 27000,
+    "windows": 1528
+  },
+  {
+    "width": 95,
+    "depth": 16,
+    "levels": 3,
+    "changes": 4,
+    "triangles": 27960,
+    "windows": 1528
+  },
+  {
+    "width": 95,
+    "depth": 16,
+    "levels": 12,
+    "changes": 0,
+    "triangles": 88992,
+    "windows": 6658
+  },
+  {
+    "width": 95,
+    "depth": 16,
+    "levels": 12,
+    "changes": 4,
+    "triangles": 94272,
+    "windows": 6658
+  },
+  {
+    "width": 95,
+    "depth": 36,
+    "levels": 3,
+    "changes": 0,
+    "triangles": 27624,
+    "windows": 1568
+  },
+  {
+    "width": 95,
+    "depth": 36,
+    "levels": 3,
+    "changes": 4,
+    "triangles": 28584,
+    "windows": 1568
+  },
+  {
+    "width": 95,
+    "depth": 36,
+    "levels": 12,
+    "changes": 0,
+    "triangles": 89616,
+    "windows": 6698
+  },
+  {
+    "width": 95,
+    "depth": 36,
+    "levels": 12,
+    "changes": 4,
+    "triangles": 94896,
+    "windows": 6698
+  }
+]
