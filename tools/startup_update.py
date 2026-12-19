@@ -7,6 +7,12 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+if __package__:
+    from . import zip_update
+else:
+    # The launchers use isolated Python (-I), which excludes the script directory.
+    sys.path.insert(0, str(ROOT / "tools"))
+    import zip_update
 APPS = {"imageCapture": ("Image Capture", "#0856bd"),
         "libraryExplorer": ("Library Explorer", "#56299a")}
 
@@ -29,11 +35,16 @@ class Update:
     ref: str
     current: str
     target: str
+    archive: bool = False
 
 
 def check():
     if not (ROOT / ".git").exists():
-        return None
+        current = zip_update.installed(ROOT)
+        target = zip_update.latest(current)
+        if target == current:
+            return None
+        return Update("main", "GitHub", "refs/heads/main", current, target, True)
     branch = git("symbolic-ref", "--short", "HEAD")
     remote = git("config", "--get", f"branch.{branch}.remote")
     ref = git("config", "--get", f"branch.{branch}.merge")
@@ -54,6 +65,8 @@ def check():
 
 
 def sync(update):
+    if update.archive:
+        return zip_update.sync(ROOT, update.current, update.target)
     git("fetch", "--no-tags", "--no-recurse-submodules", "--",
         update.remote, update.ref, timeout=600)
     if (git("rev-parse", "FETCH_HEAD") != update.target
@@ -111,11 +124,11 @@ def prompt(app, update):
         progress.destroy()
         try:
             future.result()
-        except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
+        except Exception as exc:
             print(getattr(exc, "stderr", None) or exc)
             heading.configure(text="Couldn't finish the update")
             body.configure(text=(str(exc) if isinstance(exc, RuntimeError) else
-                           "Check your connection and local edits. See the command window for Git details."))
+                           "Check your connection and close other app windows. See the command window for details."))
             versions.configure(text="You can try again on the next launch.")
             skip.configure(text="Continue to " + title)
             skip.pack(side="right")
@@ -158,11 +171,16 @@ def prompt(app, update):
 
 
 if __name__ == "__main__":
-    print("Checking Git for updates...", flush=True)
+    print("Checking for updates...", flush=True)
     try:
+        if not (ROOT / ".git").exists():
+            zip_update.recover(ROOT)
         update = check()
         if update:
             prompt(sys.argv[1], update)
     except Exception as exc:
         # A missing Git installation, network or desktop must never block launch.
-        print(f"Update check unavailable ({type(exc).__name__}). Continuing locally.")
+        print(f"Update check unavailable ({exc}).")
+    if (ROOT / zip_update.PENDING).exists() and not (ROOT / ".git").exists():
+        print("Recovery incomplete. Close both apps and retry before continuing.")
+        sys.exit(2)

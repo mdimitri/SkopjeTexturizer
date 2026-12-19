@@ -12,9 +12,15 @@ The first launch needs internet access. Setup reuses compatible software and ins
 
 The launcher tries to install CUDA-enabled PyTorch on fresh environments when NVIDIA reports CUDA 12.6 or newer. Atlas GPU processing still needs compatible NVIDIA hardware and drivers. Optional cached depth and facade models are separate.
 
-Both apps check the current branch's Git upstream on every Windows launch, whether you use the EXE or BAT. **Update and sync** downloads the displayed revision for the shared project and opens the selected app. **Use current version**, Escape or closing the prompt skips this launch only. Restart any other running app to load the updated files.
+### ZIP installation and updates
 
-The check requires a Git clone with an upstream and Python with Tk. If the check is unavailable or offline, startup continues locally. Sync only fast-forwards and never pushes, resets or stashes your work. If edits conflict or the branches have diverged, resolve them manually in Git.
+Download [the main branch ZIP](https://github.com/mdimitri/SkopjeTexturizer/archive/refs/heads/main.zip) and **Extract All** before running either launcher. Keep the included `.skopje-version.txt` file. No Git installation or GitHub sign-in is needed. Older ZIPs without this updater need a fresh download. Keep your previous folder until you have copied your work across.
+
+Both EXEs and BATs check for updates at launch. **Update and sync** installs the displayed version for both apps. **Use current version**, Escape or closing the prompt skips this launch. Offline checks leave the current version available. Restart any other open app to load the new files.
+
+ZIP installs follow GitHub `main`. Setup checks the downloaded files against the selected commit before applying changes to the launchers, runtime code, requirements, assets, README and bundled building library. It leaves local settings, captures, sessions, exports, work folders and extra files alone. If a replacement conflicts with a local edit, setup stops and identifies the file. Back up or move the edit before retrying. After an interruption, relaunch to recover automatically. Keep `.skopje-pending` until recovery completes.
+
+Git clones continue to follow their configured upstream using Git. Sync only fast-forwards and never pushes, resets or stashes your work.
 
 To rebuild both launchers and icons, run `.venv\Scripts\python.exe tools\build_launchers.py`.
 

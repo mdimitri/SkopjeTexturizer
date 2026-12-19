@@ -147,6 +147,9 @@ function Start-Setup {
     Write-Host "[1/4] Checking Python for $App..." -ForegroundColor Cyan
     Initialize-Python
     & $python -I tools\startup_update.py $App
+    if (Test-Path -LiteralPath '.skopje-pending') {
+        throw 'Update recovery is incomplete. Close both apps and retry. Keep .skopje-pending for recovery.'
+    }
     Write-Host '[2/4] Checking Chrome and Windows libraries...' -ForegroundColor Cyan
     if (!(Test-ChromeInstalled)) {
         Install-SignedProgram 'Google Chrome' 'https://dl.google.com/chrome/install/latest/chrome_installer.exe' 'Google LLC' '/silent /install'
