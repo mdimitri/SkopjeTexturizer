@@ -1,0 +1,81 @@
+"""Create independent, unapproved review package outside the production catalog."""
+from pathlib import Path
+import math, json, shutil, hashlib, subprocess, sys
+from tempfile import TemporaryDirectory
+from concurrent.futures import ThreadPoolExecutor
+from photogrammetry.surveys.jane_sandanski import capitol
+from backend.facade_atlas import tower_asset
+from tools.novo_lighting import verify
+
+stem="osm_279717410_Jane_Sandanski_71A"
+folder=Path(capitol.__file__).parent
+out=folder/"review"/stem
+
+def write(path,data):
+    path.write_text(json.dumps(data,ensure_ascii=False,allow_nan=False,indent=2)+"\n","utf8")
+
+def drawing(boxes):
+    lines=['0','SECTION','2','ENTITIES']
+    for plane,(a,b,offset) in {'PLAN':(0,2,0),'FRONT':(0,1,80),'SIDE':(2,1,130)}.items():
+        for row in boxes:
+            x,y=row[a],row[b]
+            w,h=row[a+3]/2,row[b+3]/2
+            y=(-y if plane=='PLAN' else y)+offset
+            points=[(x-w,y-h),(x+w,y-h),(x+w,y+h),(x-w,y+h)]
+            for p,q in zip(points,points[1:]+points[:1]):
+                lines.extend(['0','LINE','8',plane,'10',str(round(p[0],5)),'20',str(round(p[1],5)),'11',str(round(q[0],5)),'21',str(round(q[1],5))])
+    (out/(stem+'.dxf')).write_text('\n'.join(lines+['0','ENDSEC','0','EOF'])+'\n','ascii')
+
+def variant(case):
+    w,d,n,c=case
+    rows=capitol.build(w,d,n,changes=c)
+    with TemporaryDirectory() as t:
+        f=Path(t)/'check.glb'
+        meta=tower_asset.export(f,rows)
+        info=verify(f.read_bytes(),dict(asset=meta,boxes=rows))
+    return dict(width=w,depth=d,levels=n,changes=c,triangles=meta['triangles'],windows=info['windows'])
+
+def main():
+    source=out/'source'
+    source.mkdir(parents=True,exist_ok=True)
+    for module in (capitol,tower_asset):shutil.copyfile(module.__file__,source/Path(module.__file__).name)
+    settings=dict(width=74,depth=56,levels=8,stage=3,changes=1)
+    write(out/'recipe.json',settings)
+    r=json.loads((folder/'inventory.json').read_bytes())['buildings']['osm_279717410']
+    write(source/'evidence.json',r)
+    (source/'rebuild.py').write_text("""from pathlib import Path
+import json,sys
+from capitol import build
+from tower_asset import export
+p=Path(__file__).resolve().parents[1]
+dst=Path(sys.argv[1]) if len(sys.argv)>1 else p/'rebuilt'
+dst.mkdir(exist_ok=True,parents=True)
+export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
+""",'utf8')
+    f=out/(stem+'.glb')
+    boxes=capitol.build(**settings)
+    meta=tower_asset.export(f,boxes)
+    def xy(pt):
+        a,b=pt
+        return [math.radians(b-21.43)*6378137*math.cos(math.radians(42)),math.radians(a-42)*6378137]
+    x,north=xy(r['center'])
+    p,q=map(xy,r['polygon'][1:3])
+    angle=math.atan2(q[1]-p[1],q[0]-p[0])
+    meta.update(osm='osm_279717410',address='Jane Sandanski 71A',status='family review pending',
+        site=dict(stem=stem,x=x,north=north,angle=angle,ring=list(map(xy,r['polygon']))),
+        projection=dict(originLat=42,originLon=21.43,radius=6378137,axes=['east','north','yawRadians']),
+        sha256=hashlib.sha256(f.read_bytes()).hexdigest(),units='metres, Y up',
+        material='opaque linear vertex colours, roughness 0.85',
+        uncertainty='Approximate dimensions, registration, shop bays, rear loading doors, vents, roof heights and signage.',
+        attribution='© OpenStreetMap contributors, https://www.openstreetmap.org/copyright')
+    meta['nightLighting']=verify(f.read_bytes(),dict(asset=meta,boxes=boxes))
+    write(out/'manifest.json',[meta])
+    (out/(stem+'.json')).write_text(json.dumps(dict(asset=meta,boxes=boxes,center=[x,north],angle=angle,studio=settings),allow_nan=False)+'\n','utf8')
+    drawing(boxes)
+    with TemporaryDirectory() as t:
+        subprocess.run([sys.executable,str(source/'rebuild.py'),t],check=True)
+        assert f.read_bytes()==(Path(t)/f.name).read_bytes()
+    with ThreadPoolExecutor(3) as pool:
+        write(out/'checks.json',list(pool.map(variant,[(w,d,n,c) for w in [54,128] for d in [44,88] for n in [6,15] for c in [0,4]])))
+    print(meta['sha256'])
+if __name__=='__main__':main()

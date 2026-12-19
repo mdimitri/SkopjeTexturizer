@@ -1,0 +1,82 @@
+[
+  {
+    "name": "osm_279717410_Jane_Sandanski_71A.glb",
+    "triangles": 30636,
+    "bytes": 3325840,
+    "osm": "osm_279717410",
+    "address": "Jane Sandanski 71A",
+    "status": "family review pending",
+    "site": {
+      "stem": "osm_279717410_Jane_Sandanski_71A",
+      "x": 3026.8870393005686,
+      "north": -1564.9748017954275,
+      "angle": -0.6234417416351098,
+      "ring": [
+        [
+          3013.561071603592,
+          -1520.7578276252216
+        ],
+        [
+          2980.743467642248,
+          -1566.4210827483412
+        ],
+        [
+          3011.5177269656424,
+          -1588.551397518013
+        ],
+        [
+          3040.2155510498646,
+          -1609.1900311110244
+        ],
+        [
+          3065.8773124535983,
+          -1573.47873846485
+        ],
+        [
+          3073.033155011209,
+          -1563.5267759879048
+        ],
+        [
+          3038.039844006438,
+          -1538.3685710688655
+        ],
+        [
+          3016.762587291367,
+          -1523.062141084678
+        ],
+        [
+          3013.561071603592,
+          -1520.7578276252216
+        ]
+      ]
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "6f77e6f40b7b828d42075b92e70c2fccefdee06f73e4c806ab4cd3548f39ef82",
+    "units": "metres, Y up",
+    "material": "opaque linear vertex colours, roughness 0.85",
+    "uncertainty": "Approximate dimensions, registration, shop bays, rear loading doors, vents, roof heights and signage.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 392,
+      "windows": 392,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]
