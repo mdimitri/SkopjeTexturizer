@@ -1,0 +1,93 @@
+[
+  {
+    "name": "osm_45421432_ASNOM_64.glb",
+    "triangles": 33124,
+    "bytes": 3616636,
+    "osm": "osm_45421432",
+    "address": "ASNOM 64",
+    "status": "approved pass 03",
+    "site": {
+      "stem": "osm_45421432_ASNOM_64",
+      "x": 3253.22210628938,
+      "north": -1074.1643937520591,
+      "angle": 0.9128071987930343,
+      "ring": [
+        [
+          3221.452775044379,
+          -1097.0424498186935
+        ],
+        [
+          3234.2092018930557,
+          -1106.9164886519638
+        ],
+        [
+          3256.9672630217765,
+          -1077.5170111331772
+        ],
+        [
+          3261.550311318652,
+          -1081.0681028898505
+        ],
+        [
+          3285.689905057062,
+          -1049.8652496204948
+        ],
+        [
+          3273.951014201987,
+          -1040.7815791716012
+        ],
+        [
+          3251.548677038608,
+          -1069.7246467783386
+        ],
+        [
+          3245.9646380484464,
+          -1065.3943185864978
+        ],
+        [
+          3221.452775044379,
+          -1097.0424498186935
+        ]
+      ],
+      "id": "45421432",
+      "name": "ASNOM 64",
+      "mapped": [
+        3253.22210628938,
+        -1074.1643937520591,
+        0.9128071987930343
+      ],
+      "triangles": 33124,
+      "description": "approved pass 03",
+      "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "a6e97c7688d46abc513b136bb645dfbc0974acc057a37bd43a23f2e9227243f6",
+    "units": "metres, Y up",
+    "material": "Opaque vertex colors and separate PBR primitives for glass, metal and masonry. Use each index accessor offset.",
+    "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 510,
+      "windows": 502,
+      "fixtures": 8,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

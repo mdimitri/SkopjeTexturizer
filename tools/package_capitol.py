@@ -60,7 +60,7 @@ def district_fields(meta):
 def main(number=None):
     from functools import partial
     from photogrammetry.surveys.jane_sandanski import brick_towers
-    from photogrammetry.surveys.jane_sandanski import ochre, frame_blocks, gallery_blocks, boulevard, mint_towers, split_blocks
+    from photogrammetry.surveys.jane_sandanski import ochre, frame_blocks, gallery_blocks, boulevard, mint_towers, split_blocks, core_blocks
     if str(number) in boulevard.PLANS:
         number=str(number)
         generator=boulevard
@@ -74,11 +74,11 @@ def main(number=None):
         stem=f'{key}_Jane_Sandanski_{number}'
         out=Path('overfittedExports/3D_data/Jane_Sandanski')/stem
         build=partial(generator.build,number,stage=3)
-    elif number in frame_blocks.PLANS:
-        key,w,d,n,bearing=frame_blocks.PLANS[number]
+    elif number in frame_blocks.PLANS or number in core_blocks.PLANS:
+        generator=core_blocks if number in core_blocks.PLANS else frame_blocks
+        key,w,d,n,bearing=generator.PLANS[number]
         stem=f"{key}_ASNOM_{number}"
         out=Path("overfittedExports/3D_data/Jane_Sandanski")/stem
-        generator=frame_blocks
         build=partial(generator.build,number,stage=3)
     elif number in ochre.PLANS or number in gallery_blocks.PLANS:
         generator=gallery_blocks if number in gallery_blocks.PLANS else ochre
@@ -102,10 +102,10 @@ def main(number=None):
     source=out/'source'
     source.mkdir(parents=True,exist_ok=True)
     for module in (generator,tower_asset):shutil.copyfile(module.__file__,source/Path(module.__file__).name)
-    if generator in (gallery_blocks,boulevard,split_blocks):
+    if generator in (gallery_blocks,boulevard,split_blocks,core_blocks):
         shutil.copyfile(frame_blocks.__file__,source/'frame_blocks.py')
         snapshot=source/Path(generator.__file__).name
-        snapshot.write_text(snapshot.read_text().replace("from .frame_blocks import ridge","from frame_blocks import ridge"))
+        snapshot.write_text(snapshot.read_text().replace("from .frame_blocks import","from frame_blocks import"))
     settings=dict(width=74,depth=56,levels=8,stage=3,changes=1)
     if number:
         if generator is brick_towers:w,d,n,_=generator.plans[number]
@@ -133,7 +133,7 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
     angle=math.atan2(q[1]-p[1],q[0]-p[0])
     if number:
         angle=math.radians(-35.87+(90 if number==72 else 0))
-    if generator in (ochre,frame_blocks,gallery_blocks,boulevard,mint_towers,split_blocks):angle=math.radians(-bearing)
+    if generator in (ochre,frame_blocks,gallery_blocks,boulevard,mint_towers,split_blocks,core_blocks):angle=math.radians(-bearing)
     address=f"Jane Sandanski {number}" if generator in (ochre,gallery_blocks,boulevard,mint_towers,split_blocks) else f"ASNOM {number}" if number else "Jane Sandanski 71A"
     meta.update(osm=key,address=address,
         status='approved pass 03' if number else 'visual review approved',
@@ -143,7 +143,7 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
         material='opaque linear vertex colours, roughness 0.85',
         uncertainty='Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment.' if number else 'Approximate dimensions, registration, shop bays, rear loading doors, vents, roof heights and signage.',
         attribution='© OpenStreetMap contributors, https://www.openstreetmap.org/copyright')
-    if generator in (boulevard,mint_towers,split_blocks):
+    if generator in (boulevard,mint_towers,split_blocks,core_blocks):
         meta.update(material="Opaque vertex colors and separate PBR primitives for glass, metal and masonry. Use each index accessor offset.",
                     uncertainty="Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.")
     meta['nightLighting']=verify(f.read_bytes(),dict(asset=meta,boxes=boxes))
@@ -156,6 +156,7 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
         assert f.read_bytes()==(Path(t)/f.name).read_bytes()
     bounds=([16,52],[17,44],[6,30]) if number else ([54,128],[44,88],[6,15])
     if generator is ochre:bounds=([20,48],[19,40],[7,27])
+    if generator is core_blocks:bounds=([42,124],[18,30],[4,14])
     if generator is frame_blocks:bounds=([45,135],[19,42],[5,19])
     if generator is gallery_blocks:bounds=([32,110],[16,36],[5,18])
     if generator is split_blocks:bounds=([34,80],[19,34],[5,18])

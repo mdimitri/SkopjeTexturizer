@@ -22,3 +22,5 @@ Inspection found that projecting new window fields extended past the old roof ed
 Reproduce with python -m tools.review_core_blocks 0 1 2 3. Run only 3 if passes 00 to 02 are present locally. The progress3 sheet compares the previous and current elevations. See tops3 and junctions3 for roof geometry, close3 and doors3 for balcony and shop details. Production export awaits approval.
 
 Final pass 03 checks. 74 has 33292 triangles and 545 lighting channels. 64 has 33124 triangles and 510 channels. Nine tests passed across core_blocks, split_blocks and mint_towers. All 32 combinations above generated with valid light channels. Both prior pass 02 review binaries reproduced byte for byte.
+
+Approved and exported with python -m tools.package_capitol 74 64. Both payloads match pass 03, and the Jane Sandanski viewer lists 21 sites.
