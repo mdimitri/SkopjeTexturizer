@@ -32,7 +32,17 @@
           2817.995617192951,
           -1394.187566593276
         ]
-      ]
+      ],
+      "id": "38003197",
+      "name": "Jane Sandanski 19",
+      "mapped": [
+        2841.5188984797073,
+        -1400.0207079109864,
+        -0.6265732014659643
+      ],
+      "triangles": 36312,
+      "description": "approved pass 03",
+      "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising."
     },
     "projection": {
       "originLat": 42,
@@ -61,6 +71,7 @@
         0.66,
         0.34
       ]
-    }
+    },
+    "district": "Jane Sandanski"
   }
 ]

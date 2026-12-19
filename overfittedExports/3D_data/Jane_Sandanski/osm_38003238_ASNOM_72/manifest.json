@@ -32,7 +32,17 @@
           3220.2532407425865,
           -1210.3768233948829
         ]
-      ]
+      ],
+      "id": "38003238",
+      "name": "ASNOM 72",
+      "mapped": [
+        3204.3407977833303,
+        -1213.2989600279473,
+        0.9447467241045306
+      ],
+      "triangles": 36132,
+      "description": "approved pass 03",
+      "uncertainty": "Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment."
     },
     "projection": {
       "originLat": 42,
@@ -61,6 +71,7 @@
         0.66,
         0.34
       ]
-    }
+    },
+    "district": "Jane Sandanski"
   }
 ]

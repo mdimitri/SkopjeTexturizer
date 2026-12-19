@@ -4,7 +4,7 @@
 
 |Map|OSM way|Building|Street|Number|Levels|Frames|Positions|45° sectors|Status|
 |---:|---|---|---|---|---:|---:|---:|---:|---|
-|1|osm_279717410|Shopping Center Capitol Mall|Булевар Јане Сандански|71 А|8|36|19|7|Visual approval|
+|1|osm_279717410|Shopping Center Capitol Mall|Булевар Јане Сандански|71 А|8|36|19|7|Exported 03|
 |2|osm_38003235|apartments|Булевар Асном|68|15|30|14|7|Exported 03|
 |3|osm_38003238|apartments|Булевар Асном|72|12|30|12|7|Exported 03|
 |4|osm_38003230|apartments|Булевар Асном|70|18|29|14|7|Exported 03|
@@ -17,12 +17,12 @@
 |11|osm_410925002|roof|Булевар Србија|||9|7|7|Shared|
 |12|osm_38003215|apartments|Булевар Јане Сандански|25|8|39|13|6|Pending|
 |13|osm_38004411|apartments|Булевар Асном|104|8|27|18|6|Pending|
-|14|osm_45421428|apartments|Булевар Асном|74|6|21|13|6|Pending|
+|14|osm_45421428|apartments|Булевар Асном|74|6|21|13|6|Review 09|
 |15|osm_38004666|commercial|Булевар Јане Сандански|109А||20|14|6|Exported 03|
 |16|osm_38004665|apartments|Булевар Јане Сандански|79 А||18|13|6|Pending|
 |17|osm_38004668|office|Булевар Јане Сандански|113|3|18|12|6|Exported 03|
 |18|osm_38003224|apartments|Булевар Јане Сандански|61|18|17|12|6|Exported 03|
-|19|osm_45421432|apartments|Булевар Асном|64|6|16|10|6|Pending|
+|19|osm_45421432|apartments|Булевар Асном|64|6|16|10|6|Review 09|
 |20|osm_38003271|apartments|Булевар Асном|50|11|12|8|6|Pending|
 |21|osm_410925021|Lukoil|Булевар Србија|49|1.5|8|6|6|Shared|
 |22|osm_38003194|apartments|Булевар Јане Сандански|15|8|32|8|5|Exported 03|

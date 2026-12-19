@@ -49,6 +49,7 @@ function mount(datasets) {
       <button id="ax-learn" class="ax-primary" disabled>${icon("frames")}Learn &amp; refit</button>
       <button id="ax-city" disabled title="Inspect all OSM buildings, saved fits and camera coverage">${icon("ownership")}Survey 3D</button>
       <button id="ax-lisice" title="Explore the assembled exported neighbourhood in Survey 3D">Novo Lisice 3D</button>
+      <button id="ax-jane" title="Explore approved Jane Sandanski exports">Jane Sandanski 3D</button>
       <select id="ax-reviews" aria-label="Saved 3D reviews" hidden><option value="">3D reviews…</option></select>
       <div id="ax-learning"></div>
       <div id="ax-live"></div>
@@ -172,13 +173,15 @@ function mount(datasets) {
   entry.hidden = false;
   entry.onclick = () => toggle(true);
   $("ax-back").onclick = () => toggle(false);
-  $("ax-lisice").onclick=async()=>{
-    const {surveyView}=await import("./survey_view.js");
-    surveyView("novo-lisice");
-  };
-  if(new URLSearchParams(location.search).get("city")==="novo-lisice"){
-    toggle(true);
-    $("ax-lisice").click();
+  for(const [id,city] of [["ax-lisice","novo-lisice"],["ax-jane","jane-sandanski"]]){
+    $(id).onclick=async()=>{
+      const {surveyView}=await import("./survey_view.js");
+      surveyView(city);
+    };
+    if(new URLSearchParams(location.search).get("city")===city){
+      toggle(true);
+      $(id).click();
+    }
   }
   const reviews=$("ax-reviews");
   request("reviews").then(names=>{

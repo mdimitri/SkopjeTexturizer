@@ -75,7 +75,7 @@ export function surveyView(job,frame,openWall,archive=false){
   scene.add(box,rays);box.visible=false;
   const materials=[0xabb9c2,0x6799ba,0x129783].map(color=>new T.MeshLambertMaterial({color,side:T.DoubleSide,flatShading:true}));
   function dispose(obj){
-    obj.traverse(m=>{m.geometry?.dispose();m.material?.dispose();if(m.isInstancedMesh)m.dispose();});
+    obj.traverse(m=>{m.geometry?.dispose();if(Array.isArray(m.material))m.material.forEach(mat=>mat.dispose());else m.material?.dispose();if(m.isInstancedMesh)m.dispose();});
     obj.removeFromParent();
   }
   function draw(){
@@ -97,9 +97,9 @@ export function surveyView(job,frame,openWall,archive=false){
     materials.forEach(m=>m.dispose());renderer.dispose();renderer.forceContextLoss();
   },{once:true});
   orbit.addEventListener("change",refresh);
-  if(job==="novo-lisice"){
-    import("./novo_lisice.js?v=night1").then(({district})=>{
-      if(!closed)return district({dialog,scene,renderer,camera,orbit,sun,box,draw,resize,signal:abort.signal});
+  if(job==="novo-lisice"||job==="jane-sandanski"){
+    import("./novo_lisice.js?v=district2").then(({district})=>{
+      if(!closed)return district({city:job,dialog,scene,renderer,camera,orbit,sun,box,draw,resize,signal:abort.signal});
     }).catch(err=>{if(!closed)el("status").textContent="Load failed · "+err.message;});
     return;
   }

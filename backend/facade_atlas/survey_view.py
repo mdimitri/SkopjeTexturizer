@@ -180,7 +180,14 @@ def register(router):
     maps = directory.parent / "renders" / "district"
 
     @router.get("/novo-lisice/{resource}")
-    def district(resource: str):
+    def novo(resource: str):
+        return district(resource,directory,maps)
+
+    @router.get("/jane-sandanski/{resource}")
+    def jane(resource: str):
+        return district(resource,directory/"Jane_Sandanski",None)
+
+    def district(resource, directory, maps):
         if resource == "sites":
             sites = []
             for p in sorted(directory.glob("osm_*/manifest.json")):
@@ -192,11 +199,11 @@ def register(router):
                 raise HTTPException(404, "Missing building manifests")
             xs,ys=zip(*(point for s in sites for point in s["ring"]))
             bounds = [min(xs)-195,min(ys)-195,max(xs)+195,max(ys)+195]
-            layers = maps / "bounds.json"
-            if layers.is_file():
+            layers = maps and maps / "bounds.json"
+            if layers and layers.is_file():
                 return {"sites":sites, **json.loads(layers.read_bytes())}
             return {"sites":sites,"bounds":bounds,"satellite":bounds}
-        if resource in {"map.png","satellite.jpg"}:
+        if maps and resource in {"map.png","satellite.jpg"}:
             path = maps / resource
         elif resource.isdigit():
             folder = next(directory.glob(f"osm_{resource}_*"),None)
@@ -208,7 +215,7 @@ def register(router):
         else:
             raise HTTPException(404, "Unknown resource")
         if not path.is_file():
-            raise HTTPException(404, "Missing Novo Lisice export")
+            raise HTTPException(404, "Missing district export")
         return FileResponse(path, headers={"Cache-Control": "no-cache"})
 
     @router.get("/survey-3d/{job}")

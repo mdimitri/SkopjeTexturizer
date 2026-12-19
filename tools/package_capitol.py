@@ -49,6 +49,14 @@ def variant(case, build=capitol.build):
         info=verify(f.read_bytes(),dict(asset=meta,boxes=rows))
     return dict(width=w,depth=d,levels=n,changes=c,triangles=meta['triangles'],windows=info['windows'])
 
+def district_fields(meta):
+    site=meta['site']
+    meta['district']='Jane Sandanski'
+    site.update(id=meta['osm'].split('_')[1],name=meta['address'],
+                mapped=[site['x'],site['north'],site['angle']],triangles=meta['triangles'],
+                description=meta['status'],uncertainty=meta['uncertainty'])
+
+
 def main(number=None):
     from functools import partial
     from photogrammetry.surveys.jane_sandanski import brick_towers
@@ -88,7 +96,7 @@ def main(number=None):
     else:
         key="osm_279717410"
         stem="osm_279717410_Jane_Sandanski_71A"
-        out=folder/"review"/stem
+        out=Path("overfittedExports/3D_data/Jane_Sandanski")/stem
         generator=capitol
         build=generator.build
     source=out/'source'
@@ -139,6 +147,7 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
         meta.update(material="Opaque vertex colors and separate PBR primitives for glass, metal and masonry. Use each index accessor offset.",
                     uncertainty="Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.")
     meta['nightLighting']=verify(f.read_bytes(),dict(asset=meta,boxes=boxes))
+    district_fields(meta)
     write(out/'manifest.json',[meta])
     (out/(stem+'.json')).write_text(json.dumps(dict(asset=meta,boxes=boxes,center=[x,north],angle=angle,studio=settings),allow_nan=False)+'\n','utf8')
     drawing(boxes,out,stem)

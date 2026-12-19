@@ -36,7 +36,17 @@
           3034.3419692973953,
           -1502.779729861622
         ]
-      ]
+      ],
+      "id": "79989333",
+      "name": "Jane Sandanski 59",
+      "mapped": [
+        3059.2861504698826,
+        -1486.1772602801004,
+        0.9162978572970231
+      ],
+      "triangles": 29796,
+      "description": "approved pass 03",
+      "uncertainty": "Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment."
     },
     "projection": {
       "originLat": 42,
@@ -65,6 +75,7 @@
         0.66,
         0.34
       ]
-    }
+    },
+    "district": "Jane Sandanski"
   }
 ]

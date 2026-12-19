@@ -1,7 +1,7 @@
 import * as T from "three";
 import {atlasPath} from "./atlas_path.js";
 
-// Read the single indexed, vertex-coloured primitive emitted by tower_asset.export.
+// Read the indexed, vertex-coloured primitives emitted by tower_asset.export.
 // Use typed views of the original buffer instead of expanding millions of vertices.
 function geometry(buffer){
   const view=new DataView(buffer);
@@ -15,7 +15,21 @@ function geometry(buffer){
   }
   for(const [key,name] of [["POSITION","position"],["NORMAL","normal"],["COLOR_0","color"]])
     geo.setAttribute(name,attribute(primitive.attributes[key],3,Float32Array));
-  geo.setIndex(attribute(primitive.indices,1,Uint32Array));
+  const parts=doc.meshes[0].primitives;
+  const sets=parts.map(part=>attribute(part.indices,1,Uint32Array));
+  if(parts.length===1)geo.setIndex(sets[0]);
+  else{
+    const indices=new Uint32Array(sets.reduce((sum,set)=>sum+set.count,0));
+    let offset=0;
+    geo.userData.finishes=parts.map((part,i)=>{
+      if(part.attributes.POSITION!==primitive.attributes.POSITION)throw Error("Expected shared vertex data");
+      indices.set(sets[i].array,offset);
+      geo.addGroup(offset,sets[i].count,i);
+      offset+=sets[i].count;
+      return doc.materials[part.material].pbrMetallicRoughness;
+    });
+    geo.setIndex(new T.BufferAttribute(indices,1));
+  }
   const lighting=doc.meshes[0].extras?.nightLighting;
   if(lighting){
     geo.setAttribute("lightChannel",attribute(primitive.attributes[lighting.attribute],1,Float32Array));
@@ -31,7 +45,7 @@ export function lightMaterial(geo,seed,night){
   if(!data)return material;
   const states=new Uint8Array(data.count+1);
   for(let id=1;id<=data.count;id++){
-    states[id]=data.fixtures || ((Math.imul(id+seed,2654435761)>>>0)%100)<38 ? 255:0;
+    states[id]=data.targets[id-1][1]==="light" || ((Math.imul(id+seed,2654435761)>>>0)%100)<38 ? 255:0;
   }
   const texture=new T.DataTexture(states,states.length,1,T.RedFormat);
   texture.needsUpdate=true;
@@ -51,11 +65,11 @@ export function lightMaterial(geo,seed,night){
   return material;
 }
 
-export async function district({dialog,scene,renderer,camera,orbit,sun,box,draw,resize,signal}){
+export async function district({city="novo-lisice",dialog,scene,renderer,camera,orbit,sun,box,draw,resize,signal}){
   const el=k=>dialog.querySelector('[data-k="'+k+'"]');
   const canvas=renderer.domElement,side=dialog.querySelector("aside");
   dialog.querySelector("header").innerHTML=`
-    <strong>Novo Lisice · Survey 3D</strong>
+    <strong>${city==="jane-sandanski"?"Jane Sandanski":"Novo Lisice"} · Survey 3D</strong>
     <button data-k="all">Whole district</button><button data-k="top">North up</button>
     <select data-k="jump" aria-label="Go to building"><option value="">Go to building…</option></select>
     <button data-k="exit" style="margin-left:auto">Close ×</button>`;
@@ -75,7 +89,11 @@ export async function district({dialog,scene,renderer,camera,orbit,sun,box,draw,
     <p data-k="switch">Night mode · click glazing to switch individual lights</p>`;
   el("exit").onclick=()=>dialog.close();
   resize();
-  const base=atlasPath+"novo-lisice/";
+  const base=atlasPath+city+"/";
+  if(city==="jane-sandanski"){
+    el("ground").value="none";
+    el("ground").hidden=el("placement").hidden=true;
+  }
   async function get(file){
     const response=await fetch(base+file,{signal});
     if(!response.ok)throw Error(file+" · HTTP "+response.status);
@@ -108,7 +126,7 @@ export async function district({dialog,scene,renderer,camera,orbit,sun,box,draw,
     sun.intensity=night ? 0.16:2.3;
     scene.background.set(night?0x0b1626:0xdce6e8);
     for(const m of models.children){
-      const lights=m.material.userData.switches;
+      const lights=m.geometry.userData.switches;
       if(lights)lights.level.value=night?1:0;
     }
     refresh();
@@ -182,7 +200,7 @@ export async function district({dialog,scene,renderer,camera,orbit,sun,box,draw,
       const s=m.userData;
       el("name").textContent=s.name;el("id").textContent="osm_"+s.id+" · "+s.triangles.toLocaleString()+" triangles";
       const lights=m.geometry.userData.lighting;
-      el("switch").textContent=lights ? lights.count+" "+(lights.fixtures?"lamps":"glazing elements")+" · In Night mode click glass or a lamp to switch it" : "No switchable lights";
+      el("switch").textContent=lights ? lights.count+" "+(lights.fixtures?"switchable lights":"glazing elements")+" · In Night mode click glass or a lamp to switch it" : "No switchable lights";
       el("summary").textContent=s.description;el("note").textContent=s.uncertainty;
       el("models").checked=true;
     }else el("solo").checked=false;
@@ -245,7 +263,7 @@ export async function district({dialog,scene,renderer,camera,orbit,sun,box,draw,
     if(!hit || !el("night").checked)return;
     const channel=hit.object.geometry.attributes.lightChannel?.getX(hit.face.a);
     if(!channel)return;
-    const {states,texture}=hit.object.material.userData.switches;
+    const {states,texture}=hit.object.geometry.userData.switches;
     states[channel]=states[channel]?0:255;
     texture.needsUpdate=true;
     el("switch").textContent="Light "+channel+" · "+(states[channel]?"On":"Off");
@@ -264,7 +282,16 @@ export async function district({dialog,scene,renderer,camera,orbit,sun,box,draw,
         if(signal.aborted)return;
         const geo=geometry(data);
         if(geo.index.count!==3*s.triangles)throw Error("Triangle count mismatch");
-        const m=new T.Mesh(geo,lightMaterial(geo,Number(s.id),el("night").checked));
+        const mat=lightMaterial(geo,Number(s.id),el("night").checked);
+        const materials=geo.userData.finishes?.map((finish,i)=>{
+          const part=i?new T.MeshStandardMaterial({vertexColors:true}):mat;
+          part.onBeforeCompile=mat.onBeforeCompile;
+          part.roughness=finish.roughnessFactor;
+          part.metalness=finish.metallicFactor;
+          return part;
+        });
+        const m=new T.Mesh(geo,materials||mat);
+        m.geometry.userData.switches=mat.userData.switches;
         m.userData=s;m.castShadow=m.receiveShadow=true;place(m);models.add(m);
         m.visible=!selected||!el("solo").checked;
         triangles+=s.triangles;

@@ -31,7 +31,7 @@ The only tagged retail object is first with seven sectors, 36 frames and 19 dist
 
 ### Verification and decision
 
-The [generator](capitol.py) and [package settings](review/osm_279717410_Jane_Sandanski_71A/recipe.json) define the candidate. A separate process rebuilt the GLB and matched its bytes. 30,636 triangles and 392 glazing targets passed structural and lighting checks. [Sixteen combinations](review/osm_279717410_Jane_Sandanski_71A/checks.json) exercised 54/128 m width, 44/88 m depth, 6/15 levels and 0/4 equipment settings. These are export and channel integrity tests. The DXF contains unculled box outlines in metres on PLAN, FRONT and SIDE layers. It is a study drawing. No live catalog integration, full structural intervention matrix, night appearance sign-off or district release yet. The user approved Capitol visually. Production integration remains separate.
+The [generator](capitol.py) and [package settings](review/osm_279717410_Jane_Sandanski_71A/recipe.json) define the candidate. A separate process rebuilt the GLB and matched its bytes. 30,636 triangles and 392 glazing targets passed structural and lighting checks. [Sixteen combinations](review/osm_279717410_Jane_Sandanski_71A/checks.json) exercised 54/128 m width, 44/88 m depth, 6/15 levels and 0/4 equipment settings. These are export and channel integrity tests. The DXF contains unculled box outlines in metres on PLAN, FRONT and SIDE layers. It is a study drawing. No live catalog integration, full structural intervention matrix, night appearance sign-off or district release yet. The user approved Capitol visually. The approved Capitol GLB is now published as Jane Sandanski 71A.
 
 ```powershell
 python -m tools.jane_inventory
@@ -40,3 +40,9 @@ python -m tools.package_capitol
 ```
 
 The first two commands use local OSM and image files. Views render with Chrome WebGL on the verified RTX 4070 Laptop GPU. Per-view stamps permit resume on unchanged camera, renderer and GLB. The package checks use three worker threads. For a standalone rebuild run source/rebuild.py in the candidate folder with Python and NumPy. Keep all photos, maps and rendered sheets local in overfittedExports/renders/jane_sandanski. After review, reassess the adjacent ASNOM 68, 70 and 72 apartment buildings for architectural compatibility before grouping them.
+
+## Published building contract
+
+Each approved Jane Sandanski package lives under overfittedExports/3D_data/Jane_Sandanski/osm_<way>_<street>_<number>/. Keep these paths stable across refinements. Use the same stem for its GLB, DXF and fitted JSON. Discover packages via the single-entry manifest.json in each folder. Use the manifest name field for the GLB and osm for identity. Geometry is local Y-up in metres. Convert site.mapped [east, north, yaw] to Three.js position [east, 0, -north] and rotation.y = yaw. Load all primitives with their individual index offsets and materials. The nightLighting mesh extras describe the channel attribute. Zero is unlit. Each other channel is switchable per instance. Source, recipe and checks travel with each package. Exclude review assets and imagery from discovery.
+
+Facade Atlas > Jane Sandanski 3D reads this folder directly and currently uses plain ground and optional footprint outlines. The original Novo Lisice viewer reads only the 93 first-level packages. The two districts share a renderer. The Jane Sandanski button is for published meshes and does not register them as procedural library menu items.
