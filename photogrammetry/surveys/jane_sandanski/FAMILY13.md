@@ -19,3 +19,12 @@ Review camera bearing offsets at 103 are -11.4 and -20 degrees to approximate th
 Run python -m tools.family_cycle 13 1, then repeat with 2 and 3. Local sheets live in overfittedExports/renders/jane_sandanski/family13_NUMBER_STAGE.jpg. The third cycle requested every inventory camera and eight inspection views per building on the RTX renderer. Each final review geometry has 16,900 triangles and 198 night channels. Production export awaits review.
 
 Width changes add complete stair sections. Depth changes add side service stacks and annex openings. Changes from 0 to 4 affect closures, blinds and air conditioners. Four workers validated 16 generation and channel combinations on each address via tools.package_capitol.variant, crossing widths 16 and 48, depths 18 and 40, levels 5 and 25, and alterations 0 and 4. These checks do not certify every intermediate dimension or collision. Visual inspection used the native dimensions.
+
+## 04 | Roof junctions, openings and fixtures
+
+Run python -m tools.family_cycle 13 4. Stage 4 is the review default. Neither inventory pose was modified.
+
+- 101 (19,984 triangles, 200 night channels). The first low left loggia now has a solid guard, the next a dark shade and an upper enclosure a smaller inset window. These changes and the irregular condenser layout follow 0668. The right ground bay gets a separate glazed entry under a light canopy. The central entry now has a fanlight, attached pulls, light, bell and handrails. The front render matches the stair rhythm but retains cleaner undamaged finishes. The rear doors and hidden ground treatment are conjectural.
+- 103 (20,836 triangles, 200 night channels). The visible upper return has finer horizontal rails, a slatted shade on guides and green apron with narrow seams, following the small exposed area of 1124. The split between lighter and darker fields is offset from the neighboring roof. Additional ridge flashing, drain edges, service-room cap seams and stack bases also appear on 101. The upper roof match is much better supported than the ground floor or the apartment loggias. Exact cladding type and vent stacks remain inferred.
+
+A review of the final detail renders confirmed the handles and canopy arrangement at the native scale. Eight disconnected pulls on each building received short anchors and both passed tools.check_jane_attachments at their native settings. Sixteen extreme variants per building passed generation and channel validation. Native stages 0 through 3 matched their prior primitive lists exactly. No production export.

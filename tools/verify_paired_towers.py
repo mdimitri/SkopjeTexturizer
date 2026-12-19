@@ -29,8 +29,8 @@ def test_model(job, generator=build, directory=None):
 def main():
     variants=[dict(width=w,depth=d,levels=n,changes=c)
               for w,d,n,c in product([16,48],[18,40],[5,25],[0,4])]
-    jobs=[(num,s,{}) for num in PLANS for s in range(5)]
-    jobs.extend((num,4,v) for num in PLANS for v in variants)
+    jobs=[(num,s,{}) for num in PLANS for s in range(6)]
+    jobs.extend((num,5,v) for num in PLANS for v in variants)
     results=[None]*len(jobs)
     with ThreadPoolExecutor(4) as pool:
         pending={pool.submit(test_model,job):i for i,job in enumerate(jobs)}
@@ -41,7 +41,7 @@ def main():
                 print(completed,'/',len(jobs),jobs[i][:2],result['triangles'],result['channels'],flush=True)
     for num in PLANS:
         models=[row for row in results if row['number']==num and not row['settings']]
-        if len(set(m['sha256'] for m in models))!=5:
+        if len(set(m['sha256'] for m in models))!=6:
             raise ValueError(f"Unchanged stage for {num}")
     (base/'paired_towers_checks.json').write_text(json.dumps(results,indent=2))
 

@@ -18,8 +18,8 @@ def audit(fid):
     model = family(fid)
     variants = [dict(width=w, depth=d, levels=n, changes=c)
                 for w,d,n,c in product(*LIMITS[fid], (0,4))]
-    jobs = [(num,stage,{}) for num in model.PLANS for stage in range(1,4)]
-    jobs.extend((num,3,v) for num in model.PLANS for v in variants)
+    jobs = [(num,stage,{}) for num in model.PLANS for stage in range(1,5)]
+    jobs.extend((num,4,v) for num in model.PLANS for v in variants)
     results = [None]*len(jobs)
     with ThreadPoolExecutor(4) as pool:
         pending = {pool.submit(test_model,job,model.build,location(fid,job[0])):i
@@ -34,7 +34,7 @@ def audit(fid):
                 print(fid,completed,len(jobs),jobs[i][:2],result['triangles'],result['channels'],flush=True)
     for num in model.PLANS:
         hashes = [r['sha256'] for r in results if r['number']==num and not r['settings']]
-        if len(set(hashes)) != 3:
+        if len(set(hashes)) != 4:
             raise ValueError(f"Unchanged stage for {num}")
     (base/f'family{fid}_checks.json').write_text(json.dumps(results,indent=2))
 
@@ -54,12 +54,12 @@ def boards(ids):
             idx = model.VIEWS[num][0]
             y = j*354
             if mode=='street':
-                items = [views[idx][0],root/f'3_{idx}.jpg']
+                items = [views[idx][0],root/f'4_{idx}.jpg']
                 label = f'Camera {idx:02}    /    Photograph and isolated model'
             elif mode=='above':
                 tile = Image.open(root/'satellite.jpg').rotate(deg,resample=Image.Resampling.BICUBIC)
                 x,z = min(253,int(w*2.7+16)), min(253,int(d*2.7+16))
-                items = [tile.crop((255-x,255-z,255+x,255+z)),root/f'3_{count+3}.jpg',root/f'3_{count+4}.jpg']
+                items = [tile.crop((255-x,255-z,255+x,255+z)),root/f'4_{count+3}.jpg',root/f'4_{count+4}.jpg']
                 if w>2*d:
                     for col,scale in [(1,.56),(2,.75)]:
                         im = Image.open(items[col])
@@ -67,14 +67,14 @@ def boards(ids):
                         items[col] = im.crop((dx,dy,im.width-dx,im.height-dy))
                 label = 'Satellite in local axes    /    Plan    /    Aerial'
             else:
-                items = [root/f'{stage}_{count}.jpg' for stage in (1,2,3)]
-                label = 'From left to right    /    Pass 01    /    Pass 02    /    Pass 03'
+                items = [root/f'{stage}_{count}.jpg' for stage in (2,3,4)]
+                label = 'From left to right    /    Pass 02    /    Pass 03    /    Pass 04'
             note = '     |     Tree cover, inferred elevations' if num==103 else ''
             draw.text((15,y+5),f'Jane Sandanski {num}    |    Family {fid}    |    {label}{note}',font=font,fill="white")
             span = full.width//len(items)
             for i,image in enumerate(items):
                 paste(full,image,span*i,y+34,span,318)
-        full.save(base/('review_'+'_'.join(map(str,ids))+'_'+mode+'.jpg'),quality=95)
+        full.save(base/('refined_'+'_'.join(map(str,ids))+'_'+mode+'.jpg'),quality=95)
 
 
 if __name__=="__main__":

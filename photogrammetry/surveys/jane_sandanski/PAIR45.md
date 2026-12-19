@@ -19,3 +19,13 @@ Three address-specific rounds following the shared 00 envelope and 01 split-wing
 Run python -m tools.pair_cycle 45 2, then repeat for 3 and 4 after the shared passes have been rendered. Local review sheets are cycle45_2.jpg through cycle45_4.jpg under overfittedExports/renders/jane_sandanski. Tested positive solid dimensions and roof-mesh presence at every combination of widths 16/29/30/48, depths 18/40, levels 5/25 and alterations 0/4 for each of the three passes. At 30 m width a second pair is created and side balconies remain on exposed edges. Native sizes received visual inspection. Extreme variants were checked by code only.
 
 Final review of pass 04 confirmed the dark slot, sloping left front, upper rust blind and green side stripe read in the camera comparisons. The roof remains more regular than the tile, especially the rear-left wing. There is no direct confirmation of the central machinery, entrance placement or individual shutters concealed by trees. The native mesh has 31,524 triangles and 340 lighting channels. No production export.
+
+## Pass 05 | Current review
+
+Run python -m tools.pair_cycle 45 5 for cycle45_5.jpg. The address-specific generator now defaults to this pass. The local review GLB contains 36,264 triangles and 334 lighting channels.
+
+The two left roof fields now step down at their inner corners around the service room, following the darker notches on the rotated tile. The front right field steps down at its rear to accommodate a low hatch. Each field has its own seams, perimeter and curb. The left slope toward the landing remains visible in camera 2. The hatch and seam layout are interpretations.
+
+The balcony rows now use separate depths by face, side handrails, corbels, additional glazing bars, condensers and roller shades. Camera 1 constrains the top rust-coloured shade. Added physical shade rollers after the attachment check detected gaps. The recessed entrance gained canopy supports, stone jambs, sidelights, an approach and handrail infill. Trees obscure most of this entrance, so the fittings and actual door layout remain estimates.
+
+Inspected the camera comparisons, roof, ground and side detail. Compared the native rows of stages 2-4 to the previous generator for exact equality. Tested stage 5 at 108 combinations of widths 16/29/30/48, depths 18/default/40, levels 5/default/25 and alterations 0/2/4 for positive dimensions and finite coordinates including the roof mesh. All passed. The attachment screen returned no flagged fixtures at native dimensions for changes 0, 2 and 4.

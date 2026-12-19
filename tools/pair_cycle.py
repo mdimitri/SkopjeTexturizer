@@ -35,7 +35,7 @@ def contact(num,stage):
 
 if __name__=="__main__":
     num,stage=map(int,sys.argv[1:])
-    if num not in PLANS or stage not in (2,3,4):
-        raise SystemExit("Use address 53, 49 or 45 and pass 2, 3 or 4")
+    if num not in PLANS or stage not in (2,3,4,5):
+        raise SystemExit("Use address 53, 49 or 45 and pass 2, 3, 4 or 5")
     review([stage],only=num)
     contact(num,stage)

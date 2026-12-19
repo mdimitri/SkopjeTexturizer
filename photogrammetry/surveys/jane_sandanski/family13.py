@@ -22,10 +22,10 @@ def camera(number,v):
             yaw-deg,float(v[5]),float(v[6])]
 
 
-def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
+def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
     _,w,d,n,_=PLANS[number]
     w,d,n=w if width is None else width,d if depth is None else depth,n if levels is None else levels
-    if not (16<=w<=70 and 14<=d<=45 and 4<=n<=30 and 0<=changes<=4 and stage in range(4)):
+    if not (16<=w<=70 and 14<=d<=45 and 4<=n<=30 and 0<=changes<=4 and stage in range(5)):
         raise ValueError("outside stair tower limits")
     a=number==101
     cream="#e2ccb3" if a else "#ece5d5"
@@ -60,9 +60,15 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
         z0=d/2-.65
         box(x,0,0,g*2,h,2*(z0-.94),cream,"stair")
         box(x,h,0,g*2+.06,.22,2*(z0-.9),tile,"stair roof")
-        if stage==3:
+        if stage>=3:
             box(x,h+.22,-.28,g*1.98,.59,d*.56,cream,"lift room")
             box(x,h+.81,-.28,g*2.08,.12,d*.57,"#96524a" if a else "#918b7f","lift roof")
+            if stage==4:
+                for k in (-1,1):
+                    box(x+k*g,h+.9,-.28,.13,.105,d*.575,tile,"lift edge")
+                    box(x,h+.9,-.28+k*d*.282,g*2,.105,.083,tile,"lift edge")
+                for q in range(-2,3):
+                    box(x,h+.92,-.28+q*d*.1,g*1.98,.034,.045,tile,"joint")
             for k in (-1,1):
                 for i in range(3):
                     box(x,h+.36+.1*i,-.28+k*(d*.28+.034),g,.05,.08,DARK,"vent")
@@ -70,14 +76,27 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
             f=face(x,s*(z0-.94),0,s)
             for i in range(n):
                 y=PITCH*i+.24
-                if not i and stage==3:
-                    width0=min(1.7,g*1.55)
+                if not i and stage>=3:
+                    width0=min(1.7,2*g-.62) if stage==4 else min(1.7,g*1.55)
                     window(f,0,y,width0,2.38)
                     for k in (-1,1):
                         f(k*.09,y+.74,.23,.041,.46,.092,FRAME,"handle")
+                        if stage==4:
+                            for level in (.77,1.17):
+                                f(k*.09,y+level,.171,.039,.037,.108,FRAME,"handle base")
                     f(0,0,.7,g*1.64,.24,1.58,cream,"threshold")
                     f(0,0,1.65,g*1.67,.12,.34,cream,"step")
-                    f(0,2.72,.92,g*1.8,.14,1.94,tile,"porch")
+                    if stage<4:
+                        f(0,2.72,.92,g*1.8,.14,1.94,tile,"porch")
+                    else:
+                        f(0,2.24,.2,width0,.068,.07,FRAME,"fanlight")
+                        f(0,2.73,1.11,g*1.93,.14,2.31,tile,"porch")
+                        f(0,2.62,2.23,g*1.98,.185,.12,DARK,"rain channel")
+                        f(0,2.66,.58,.55,.073,.25,"#fff5ce","light")
+                        for k in (-1,1):
+                            f(k*(g-.12),0,1.49,.072,2.75,.072,DARK,"frame")
+                            f(k*(g-.12),1.16,1.27,.064,.06,.65,DARK,"rail")
+                            f(k*(g-.12),1.22,1.18,.15,.41,.13,"#968761","entry phone")
                     continue
                 f(0,y,.033,g*1.98,1.02,.08,clay,"spandrel")
                 if stage<2:
@@ -115,9 +134,26 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                         cap(mesh,box,xx(left),xx(cap_right),split,stop,height,
                             .38 if k==1 else .27,c,
                             "#713a33" if a else "#4f6359",j==0)
+                        if stage==4:
+                            # Four main fields have different ridge stations. Join at
+                            # the raised circulation bar rather than across its head.
+                            width1=cap_right-left
+                            trim="#733a32" if a else "#4b615b"
+                            if k>0:
+                                box(xx((left+cap_right)/2),height+.41,split,width1,.19,.19,trim,"ridge")
+                            box(xx((left+cap_right)/2),height-.14,stop,width1,.104,.18,trim,"drain")
+                            for q in (left+.08,cap_right-.08):
+                                box(xx(q),height-.145,stop-k*.31,.11,.14,.67,trim,"eave return")
+                            if j==2 and not a and side<0 and k<0:
+                                box(xx(cap_right-.045),height-.56,stop*.66,.14,.57,abs(stop)*.66,trim,"green apron")
+                                for j0 in range(4):
+                                    box(xx(cap_right+.031),height-.56,stop*(.38+j0*.19),.079,.6,.06,FRAME,"apron seam")
                         if j==0:
                             px=xx((left+cap_right)/2)
                             pz=(split+stop)/2
+                            if stage==4:
+                                pz=k*d*(.215 if a else .197)
+                                box(px,height+.24,pz,1.01,.31,1.02,"#94685a" if a else "#847e74","stack boot")
                             box(px,height+.09,pz,.74,1.12,.8,cream,"stack")
                             box(px,height+1.21,pz,.78,.13,.84,DARK,"louvre")
                             box(px,height+1.34,pz,.9,.085,.96,c,"chimney cap")
@@ -126,23 +162,49 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                     for i in range(n-int(height<h)):
                         y=i*PITCH+.24
                         if stage and j==1:
-                            if stage==3 and i==0:
-                                window(f,0,y+.61,b*.79,1.67)
-                                f(0,y+2.49,.97,b,.15,2.1,tile,"ground canopy")
+                            if stage>=3 and i==0:
+                                if stage==4 and side>0:
+                                    window(f,0,y,b*.78,2.35)
+                                    f(0,0,.81,b-.08,.24,1.7,cream,"landing")
+                                    f(0,0,1.82,b-.08,.125,.32,cream,"step")
+                                    for k in (-1,1):
+                                        f(k*.098,y+.83,.216,.038,.52,.057,DARK,"handle")
+                                        for level in (.85,1.3):
+                                            f(k*.098,y+level,.168,.034,.037,.104,DARK,"handle base")
+                                else:
+                                    window(f,0,y+.61,b*.79,1.67)
+                                f(0,y+2.49,.97,b,.15,2.1,tile if stage<4 or side<0 else "#bbb39e","ground canopy")
+                                if stage==4:
+                                    f(0,y+2.37,2.,b,.16,.098,DARK,"drip")
+                                    for q in range(-2,3):
+                                        f(q*b*.19,y+2.62,1.,.04,.067,2.06,RAIL,"seam")
                                 for k in (-1,1):
                                     f(k*(b/2-.14),0,1.83,.098,y+2.49,.098,"#885845","support")
                                 continue
                             if stage>=2:
                                 f(side*s*(b*.5-.07),y,.7,.14,PITCH,1.53,cream,"loggia return")
-                                if stage==3:
+                                if stage>=3:
                                     f(0,y+.15,.04,b-.16,PITCH-.15,.09,"#8b7b68","loggia lining")
                                 f(0,y,.7,b,.15,1.47,cream,"slab")
                                 enclosed=i==n-1 or (i>0 and changes and
                                     ((i in (2,6) if side<0 else i==5)
                                      if a and s==1 else (i*3+s+side+group)%11<changes))
+                                if stage==4 and a and s==1 and i<n-1:
+                                    enclosed=changes and (i in (2,6) if side<0 else i==6)
                                 if enclosed:
                                     f(0,y+.15,.67,b,PITCH-.15,1.34,cream,"bay")
-                                    window(f,0,y+1.16,b*.76,1.37,1.34)
+                                    if stage==4 and a and s>0 and side<0 and i==6:
+                                        window(f,0,y+1.34,b*.48,.86,1.34)
+                                    else:
+                                        window(f,0,y+1.16,b*.76,1.37,1.34)
+                                        if stage==4 and changes and i<n-1:
+                                            if a and side<0 and s==1 and i==2:
+                                                f(0,y+1.16,1.54,b*.75,1.37,.07,"#435952","shade")
+                                            else:
+                                                for q in range(-4,5):
+                                                    f(q*b*.082,y+1.16,1.54,b*.051,1.37,.061,"#b6ad98","curtain")
+                                elif stage==4:
+                                    balcony(f,window,b,y,i,side,s,a,changes,cream)
                                 else:
                                     window(f,0,y+.18,b*.72,2.23)
                                     f(0,y+.17,1.34,b-.12,.78,.067,cream if i%3==1 else "#bdc0b9","guard")
@@ -160,8 +222,15 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                                 f(0,y+2.67,.17,b*.59,.15,.13,FRAME,"roller box")
                                 if changes and (i*7+s+j+side+group)%13<changes:
                                     f(0,y+1.72,.17,b*.55,.98,.12,"#cfc9bb","blind")
-                                if j==0 and changes and (i*3+side+s+group)%10<changes*2:
+                                add_ac=(i*3+side+s+group)%10<changes*2
+                                if stage==4 and a and s==1 and changes==2:
+                                    add_ac=i in ((1,3,4,5,7,8) if side<0 else (3,6))
+                                if j==0 and changes and add_ac:
                                     u=side*s*(b*.5-.42)
+                                    if stage==4:
+                                        for q in (-1,1):
+                                            f(u+q*.244,y+.385,.24,.064,.082,.46,DARK,"bracket")
+                                        f(u,y+.49,.02,.72,.4,.04,FRAME,"mount")
                                     f(u,y+.45,.24,.71,.51,.47,FRAME,"condenser")
                                     for k in range(5):
                                         f(u,y+.52+.075*k,.48,.56,.035,.02,RAIL,"grille")
@@ -179,7 +248,18 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                         window(f,u,y+.21,1.64,2.2)
                         for k in (-1,1):
                             f(u+k*1.42,y,.57,.17,PITCH,1.16,cream,"service return")
-                        f(u,y+.18,1.1,2.67,.81,.1,cream,"guard")
+                        if stage==4 and not a and i>=n-3:
+                            for q in range(4):
+                                f(u,y+.3+q*.195,1.14,2.7,.079,.09,FRAME,"service rail")
+                            for q in range(-2,3):
+                                f(u+q*.55,y+.166,1.13,.052,.86,.06,RAIL,"stanchion")
+                            if changes and side<0 and i==n-2:
+                                for t in (-.98,-.28):
+                                    f(u+t,y+.16,1.21,.06,2.7,.073,DARK,"shade guide")
+                                for q in range(6):
+                                    f(u-.63,y+.32+q*.317,1.206,.98,.088,.076,"#b89868","slatted shade")
+                        else:
+                            f(u,y+.18,1.1,2.67,.81,.1,cream,"guard")
                         f(u,y+1.,1.1,2.68,.068,.12,DARK,"handrail")
                     f(u,h-PITCH,.7,3.2,.2,1.52,tile,"service roof")
             for u in ((-d*.33,0,d*.33) if stage>=2 and side_count>1 else (-d*.22,d*.22)):
@@ -190,7 +270,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
             l=span*.5-wing
             box(xx(wing+l*.5),0,0,l,3.04,d*.85,cream,"annex")
             box(xx(wing+l*.5),3.04,0,l,.24,d*.87,"#994f40","annex roof")
-            if stage==3:
+            if stage>=3:
                 if (group==0 and side==-1) or (group==count-1 and side==1):
                     end=face(xx(span*.5),0,side,0)
                     bays=max(2,round(d/4))
@@ -227,3 +307,23 @@ def cap(mesh,box,x0,x1,z0,z1,h,rise,color,trim,upper):
         for i in range(1,6):
             x=lo+w*i/6
             quad((x,y0+.018,a),(x,y1+.018,b),(x+.032,y1+.018,b),(x+.032,y0+.018,a),trim)
+
+
+def balcony(f,window,b,y,i,side,s,a,changes,cream):
+    # Recessed doors, sheet panels and fine tubes, all inside the loggia.
+    window(f,0,y+.18,b*.72,2.23)
+    solid=a and side<0 and s>0 and i==1
+    rail="#696967" if a else "#737e78"
+    if solid:
+        f(0,y+.15,1.34,b-.12,1.,.14,cream,"solid guard")
+    else:
+        f(0,y+.31,1.34,b-.17,.59,.071,"#bab5a7" if (i+s)%3 else "#dad9cb","screen")
+        for q in (-1,0,1):
+            f(q*(b/2-.13),y+.14,1.415,.047,1.05,.05,FRAME,"post")
+        for dy in (.21,.93,1.14):
+            f(0,y+dy,1.41,b,.046,.078,rail,"guard tube")
+    if changes and (i+side+2*s)%7<changes:
+        f(0,y+2.48,.21,b-.22,.19,.42,FRAME,"roller")
+        f(0,y+2.05,.36,b-.24,.44,.06,"#bcb195","blind")
+    if changes>=2 and (i+side)%5==0:
+        f(0,y+.15,1.,b*.44,.3,.28,"#ab805b","trough")

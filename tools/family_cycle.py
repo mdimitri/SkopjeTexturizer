@@ -74,6 +74,13 @@ def run(fid,stage):
         rc.r=data[key]
         count=len(rc.r['views'])
         extra=inspection(w,d,n)
+        if stage>=4:
+            # Entrance, residential bays and roof at closer range.
+            x = (-.33*w if num==107 else .33*w) if fid==11 else 0
+            door_x=x-.054*w if fid==11 else x
+            extra.extend([[door_x,2.1,d*.5+13,0,2,33],
+                          [x+3.4,2.9*n*.63,d*.5+17,-11,0,36],
+                          [x+8,2.9*n+24,14,-28,-54,58 if fid==11 else 49]])
         selected=set(model.VIEWS[num])|set(range(count,count+len(extra)))
         project=partial(camera,rc.r,deg)
         if hasattr(model,'camera'):project=partial(model.camera,num)

@@ -4,10 +4,10 @@ PLANS={53:("osm_127328380",20.8,23.1,11,35.6),
        45:("osm_127328368",20.6,22.7,11,34.3)}
 
 
-def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
+def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
     _,W,D,N,_=PLANS[number]
-    w,d,n=width or W,depth or D,levels or N
-    if not (16<=w<=48 and 18<=d<=40 and 5<=n<=25 and 0<=changes<=4 and stage in (0,1,2,3,4)):
+    w,d,n=W if width is None else width,D if depth is None else depth,N if levels is None else levels
+    if not (16<=w<=48 and 18<=d<=40 and 5<=n<=25 and 0<=changes<=4 and stage in (0,1,2,3,4,5)):
         raise ValueError("outside paired tower limits")
     if stage>=2:
         if number==53:

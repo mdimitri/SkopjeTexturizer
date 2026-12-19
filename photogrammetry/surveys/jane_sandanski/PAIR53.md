@@ -13,3 +13,11 @@ Roof finishes follow the local satellite patch. Pitch, vent heights and service-
 ## Reproduction
 
 Run python -m tools.pair_cycle 53 2, then repeat for 3 and 4 after the family baselines. Review the cycle53 sheets in the local Jane Sandanski render folder. Compare with 0177, 0179, 0183 and 0188 in skopje_region_20261214_121548_925670. The generator repeats whole pairs for greater widths and adds extra return windows for deep plans. Sixteen extremal combinations (width 16 or 48, depth 18 or 40, levels 5 or 25, changes 0 or 4) passed generation and channel validation with tools.package_capitol.variant in four worker threads. These tests check generation and GLB channel integrity. Native proportions received the visual checks. Production export awaits approval.
+
+## 05 | Junction and resident review
+
+Stage 5 is the review default. Run python -m tools.pair_cycle 53 5 to reproduce the 39 local views. Stage 4 showed the tall left fascia crossing the lift cap when viewed from above. Its head now clears the roof height computed from each wing width. The revised overhead view shows a clear central cap, relocated vent stacks, three small hoods along the green roof edge and a seamed transverse canopy. The precise function of the three tile features is uncertain.
+
+Compare the ribbed entrance with 0179 and the two side stacks with 0177. The side entrance now has projecting cheeks and a fanlight. Enclosed balconies gain separate heads, sashes and attached shades. Open balconies keep their low screens. Unit hangers, trough bases and shade housings hold the small fittings. The facade remains lighter and cleaner than the street photographs, and the blind positions behind trees are illustrative.
+
+The 29,940-triangle review asset has 309 night channels. The native output passed the attachment screen in tools.check_jane_attachments after adding the six shade housings. Sixteen dimension and alteration variants passed generation and channel validation. Native primitive lists for stages 2, 3 and 4 matched the saved earlier generator exactly. The fixture check uses box proximity and cannot certify a watertight mesh. No production export.

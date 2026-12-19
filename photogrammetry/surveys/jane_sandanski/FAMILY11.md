@@ -1,6 +1,6 @@
 # Jane Sandanski 107 and 77 | Twin towers and lower infill
 
-Review only. Use family11.build(number, width=None, depth=None, levels=None, changes=2, stage=3).
+Review only. Use family11.build(number, width=None, depth=None, levels=None, changes=2, stage=4).
 Lengths in metres, origin at survey centre, +Z boulevard. The level count includes the entrance.
 Each OSM polygon encloses two towers, a smaller intermediate wing and a lower connection.
 Treating the polygon as a single long residential slab would erase the main silhouette.
@@ -56,6 +56,7 @@ overfittedExports/renders/jane_sandanski/family11_<number>_<stage>.jpg.
     .venv/Scripts/python -m tools.family_cycle 11 1
     .venv/Scripts/python -m tools.family_cycle 11 2
     .venv/Scripts/python -m tools.family_cycle 11 3
+    .venv/Scripts/python -m tools.family_cycle 11 4
 
 Stage 0 is an optional unarticulated loggia control. The default stage was tested
 for both numbers at all combinations of default/min/max width (48 to 140),
@@ -71,3 +72,28 @@ of the frontage. The side camera at 77 and the central view at 107 retain perspe
 differences. The tile also shows more small roof breaks and patchwork than resolved.
 No neighbouring towers outside each OSM object appear in its isolated review render.
 No commercial names or signage were added.
+
+## Pass 04 | Roof junctions and resident details
+
+The end-wall slot previously ran under a continuous sloping shoulder roof. That roof
+cut through the upper opening. It now stops on both sides of the slot and returns behind
+the upper terrace. The separate cap above the terrace remains. Removed the overlapping
+rear loggia hood by carrying its roof plane above the rear balcony. Roof seams end at
+the edges of their individual sheets after inspection showed excess length in the aerial view.
+
+- 107 has red repairs on the western tower's right rear field and smaller reddish
+  strips on the boulevard side. Camera 2 suggests a darker green canopy and a glazed
+  entrance below the left brick band. The colour, depth and small fittings are estimates.
+  Final local review has 59,832 triangles. Inspect cameras 2, 18 and 17 and close views 31-33.
+- 77 has red sections on the western roof bands of both towers with a different
+  transition point. Camera 1 suggests a red projecting entrance canopy. Camera 9
+  constrains the upper end terrace. Its enclosure and shade state are inferred.
+  Final local review has 60,168 triangles. Inspect cameras 1, 13 and 9 and close views 27-29.
+
+Both use separate door leaves and side windows behind railings, varying opaque panels,
+return guards and glazing. The additional entrance geometry includes sidelights, transom,
+metal canopy cantilevers, step guards and intercom. A roller and two supports now tie each
+sun screen to a wall. The attachment screening in tools.check_jane_attachments.isolated
+returned no flagged fixtures at native dimensions with changes 0, 2 and 4. Repeated the
+162 dimension and mesh checks and compared native stages 0-3 with the previous generator
+for exact row equality. All passed. These checks do not certify concealed construction.
