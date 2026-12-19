@@ -26,7 +26,7 @@ def camera(num,v):
 
 def sheets(stage):
     font=ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf',18)
-    for name in ['street','roof','orbit','plan','second','sequence']:
+    for name in ['street','roof','orbit','plan','second','sequence']+(['entry','detail'] if stage>=3 else []):
         out=Image.new("RGB",(1344,828),"#152337")
         for j,(num,(key,w,d,n,deg)) in enumerate(PLANS.items()):
             v=data[key]['views']
@@ -37,6 +37,13 @@ def sheets(stage):
             if name in ('street','second'):
                 pair=[Image.open(v[idx][0]),im(idx)]
                 label=f'Camera {idx:02}   /   pass {stage:02}'
+            elif name=='entry':
+                pair=[im(count+4),im(count+5)]
+                label="Entry study (inferred)    /    upper stair and roof"
+            elif name=='detail':
+                i=8 if num==24 else 18
+                pair=[Image.open(v[i][0]),im(i)]
+                label=f'Camera {i:02}   /   pass {stage:02}'
             elif name=='roof':
                 pair=[Image.open(root/'satellite.jpg'),im(count)]
                 label="North-up satellite    /    oblique roof review"
@@ -74,7 +81,22 @@ scene.add(new T.HemisphereLight""").replace("1.98),sun","1.68),sun").replace("sc
         h=n*2.89
         count=len(rc.r['views'])
         extra=[[31,h+75,49,None,h-3,40],[43,h+7,-78,None,h*.51,41],[-41,h+7,85,None,h*.51,41],[0,h+220,.05,None,h,15]]
-        rc.review(stages,generator=partial(build,num),project=partial(camera,num),extra=extra,
-            baseline=views[num]+list(range(count,count+4)),finish=lambda _:None)
+        if 3 in stages:
+            x,z,direction=(-26.61,7.8,0) if num==24 else (-17.7,-5,180)
+            s=1 if num==24 else -1
+            extra.extend([[x,1.7,z+s*10,direction,3,43],[x,h+5,z+s*14,direction,-24,43]])
+        def adjusted(v):
+            pose=camera(num,v)
+            if num==60 and -31<pose[2]<-22 and -26<pose[0]<-12:
+                # The common broad stair is visible from both parking positions.
+                pose[0]-=9.6 if pose[0]>-20 else 5.8
+                pose[2]+=2
+            if num==24 and 57<pose[0]<59 and pose[2]>0:
+                pose[0]-=1.5
+            return pose
+        for stage in stages:
+            rc.review([stage],generator=partial(build,num),
+                project=adjusted if stage>=3 else partial(camera,num),extra=extra,
+                baseline=views[num]+list(range(count,count+4)),finish=lambda _:None)
     for stage in stages:sheets(stage)
 if __name__=='__main__':review(list(map(int,sys.argv[1:])))

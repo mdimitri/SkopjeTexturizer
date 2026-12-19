@@ -15,10 +15,10 @@ RUNS={
         (16.5,34.2,-15.8,6,0,3)]}
 ROOF=["#9c5847","#ac6f61","#867d74","#c6b7a0"]
 
-def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
+def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
     _,W,D,N,_=PLANS[number]
     w,d,n=width or W,depth or D,levels or N
-    if not (45<=w<=135 and 19<=d<=42 and 5<=n<=19 and 0<=changes<=4 and stage in (0,1,2)):
+    if not (45<=w<=135 and 19<=d<=42 and 5<=n<=19 and 0<=changes<=4 and stage in (0,1,2,3)):
         raise ValueError("outside frame block limits")
     rows=[]
     ivory,concrete,grey,metal,glass="#ece9df","#cbc7b9","#99968c","#524b49","#596473"
@@ -27,13 +27,13 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
         assert min(a,h,b)>0,(a,h,b,tag)
         rows.append([round(v,5) for v in (x,y+h/2,z,a,h,b)]+[c,tag,0,roll,yaw])
     def face(x,z,nx,nz):
-        def f(u,y,t,a,h,b,c,tag="wall"):
-            box(x+u*nz+t*nx,y,z-u*nx+t*nz,a if nz else b,h,b if nz else a,c,tag)
+        def f(u,y,t,a,h,b,c,tag="wall",roll=0):
+            box(x+u*nz+t*nx,y,z-u*nx+t*nz,a if nz else b,h,b if nz else a,c,tag,roll*nz)
         return f
     def window(f,u,y,a,h=1.44,t=.04,color=glass):
         f(u,y-.065,t+.055,a+.13,h+.13,.126,ivory,"frame")
         f(u,y,t+.14,a,h,.068,color,"pane")
-        if stage==2:
+        if stage>=2:
             f(u,y-.12,t+.14,a+.22,.083,.32,concrete,"sill")
             count=max(1,round(a/.83))
             for j in range(1,count):f(u+a*(j/count-.5),y,t+.19,.058,h,.053,ivory,"mullion")
@@ -46,20 +46,24 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
                 for i in range(n):
                     for j in range(count):window(f,length*((j+.5)/count-.5),i*pitch+.83,1.56)
         return rows
-    runs=[(l*w/W,r*w/W,a*d/D,b*d/D,n+dn,c) for l,r,a,b,dn,c in RUNS[number]]
+    runs=[(l*w/W,r*w/W,a*d/D,b*d/D,n+dn-int(stage==3 and number==24 and r==42.4),c) for l,r,a,b,dn,c in RUNS[number]]
     mesh=dict(xyz=[],colors=[])
     for i,(l,r,a,b,floors,c) in enumerate(runs):
         span=r-l
         x=(l+r)/2
         h=3.78+pitch*(floors-1)
         box(x,0,(a+b)/2,span,h,b-a,brick,"wing")
-        if stage==2:
-            roof(mesh,box,l,r,a,b,h,c,i,number)
+        if stage>=2:
+            roof(mesh,box,l,r,a,b,h,c,i,number,stage)
         else:box(x,h,(a+b)/2,span,.26,b-a,ROOF[c],"roof")
         for s,z in [(1,b),(-1,a)]:
             f=face(x,z,0,s)
-            if stage==2:
-                elevation(f,window,number,span,floors,h,pitch,i,s,changes,ivory,concrete,grey,metal)
+            if stage>=2:
+                # The two western runs at 60 have a continuous street elevation.
+                if stage==3 and number==60 and i==1:continue
+                right=runs[1][1] if stage==3 and number==60 and i==0 else r
+                elevation(face((l+right)/2,z,0,s),window,number,right-l,floors,h,pitch,i,s,
+                          changes,ivory,concrete,grey,metal,stage)
                 continue
             cells=max(3,round(span/3.05))
             bay=span/cells
@@ -95,8 +99,8 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
                 continue
             u=-sign*(a+b)/2
             span_z=b-a
-            if stage==2:
-                gable(end,window,mesh,box,number,sign,l,r,a,b,h,floors,pitch,ivory,concrete,brick,metal)
+            if stage>=2:
+                gable(end,window,mesh,box,number,sign,l,r,a,b,h,floors,pitch,ivory,concrete,brick,metal,stage)
                 continue
             for j in range(5):end(u+span_z*(j/4-.5),0,.09,.26,h,.2,ivory,"end pier")
             for floor in range(1,floors):
@@ -104,15 +108,15 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
                 end(u,y,.105,span_z,.26,.23,ivory,"end beam")
                 for k in [-1,1]:window(end,u+k*span_z*.125,y+.91,1.61)
             window(end,u,.52,3.26,2.49)
-    if stage==2:rows.append([0,0,0,1,1,1,grey,"roofMesh",0,0,0,mesh])
+    if stage>=2:rows.append([0,0,0,1,1,1,grey,"roofMesh",0,0,0,mesh])
     return rows
 
 def quad(mesh,a,b,c,d,paint):
     for pt in (a,b,c,a,c,d):mesh["xyz"].extend(pt)
     mesh["colors"].extend([paint,paint])
 
-def ridge(mesh,box,l,r,a,b,h,rise,paint,wall):
-    center=(a+b)/2
+def ridge(mesh,box,l,r,a,b,h,rise,paint,wall,offset=0):
+    center=(a+b)/2+offset
     for s,z in [(-1,a),(1,b)]:
         near,far=sorted([center,z])
         y0,y1=(h+rise,h+.16) if s==1 else (h+.16,h+rise)
@@ -130,13 +134,28 @@ def ridge(mesh,box,l,r,a,b,h,rise,paint,wall):
         box((l+r)/2,h+.03,z,r-l,.19,.3,"#716862","gutter")
     box((l+r)/2,h+rise-.055,center,r-l,.16,.29,"#79594c","ridge")
 
-def roof(mesh,box,l,r,a,b,h,c,i,num):
+def roof(mesh,box,l,r,a,b,h,c,i,num,stage):
     w=r-l
     rise=min(2.1,(b-a)*(.115 if num==24 else .085))
-    ridge(mesh,box,l,r,a,b,h,rise,ROOF[c],"#a9614e")
+    if stage==3:
+        # Unequal pitches across the offset wings, with a folded party-wall cap.
+        factor,shift={
+            24:[(1.05,.02),(1,-.04),(.89,-.04),(.96,.01),(.83,.01),(1.08,0)],
+            60:[(.93,0),(.93,0),(1.14,.055),(.95,.055),(1.09,-.02)]
+        }[num][i]
+        rise*=factor
+        seam=(a+b)/2+shift*(b-a)
+        ridge(mesh,box,l,r,a,b,h,rise,ROOF[c],"#be8d78",seam-(a+b)/2)
+        if i and not (num==60 and i==1):
+            for edge in (a,b):
+                box(l+.085,h+(rise+.16)/2+.05,(edge+seam)/2,
+                    math.hypot(edge-seam,rise-.16),.15,.22,"#756863","flashing",
+                    math.atan((rise-.16)/(seam-edge)),-math.pi/2)
+    else:
+        ridge(mesh,box,l,r,a,b,h,rise,ROOF[c],"#a9614e")
     # Short returns over the stair stacks follow the edge supporting each stair.
     cells=max(3,round(w/3.0))
-    if (num==24 and i in (1,3,5)) or (num==60 and i in (0,2,4)):
+    if stage==2 and ((num==24 and i in (1,3,5)) or (num==60 and i in (0,2,4))):
         index=cells//2 if num==24 else int(i==0)
         for s,z in [(-1,a),(1,b)]:
             x=(l+r)/2+s*w*((index+.5)/cells-.5)
@@ -151,7 +170,7 @@ def roof(mesh,box,l,r,a,b,h,c,i,num):
                 box(x+dx,h,z,.48,rise+.57,.56,"#995448","flue")
                 box(x+dx,h+rise+.57,z,.65,.1,.76,"#4f4b47","flue cap")
 
-def elevation(f,window,num,span,n,h,pitch,idx,s,changes,white,stone,grey,iron):
+def elevation(f,window,num,span,n,h,pitch,idx,s,changes,white,stone,grey,iron,stage):
     count=max(3,round(span/3.0))
     bay=span/count
     # Group full stair shafts with stacked loggias. Let one core serve shorter runs.
@@ -160,15 +179,23 @@ def elevation(f,window,num,span,n,h,pitch,idx,s,changes,white,stone,grey,iron):
         core=(1 if idx==0 else 0) if idx in [0,2,4] else -1
     else:
         core=count//2 if idx in [1,3,5] else -1
-    for j in range(count+1):
-        f(-span/2+bay*j,0,.065,.225,h,.2,white,"pier")
+    if stage==3:
+        layout=list(partition(num,idx,s,span))
+    else:
+        layout=[((j+.5-count/2)*bay,bay,"S" if j==core else
+                 "B" if j in (1,count-2) or (count>5 and j==count//2) else "W")
+                for j in range(count)]
+    for edge in [u-size/2 for u,size,_ in layout]+[span/2]:
+        f(edge,0,.065,.225,h,.2,white,"pier")
     for floor in range(1,n):
         f(0,3.78+(floor-1)*pitch-.085,.081,span,.25,.19,white,"beam")
     f(0,h-.23,.22,span,.34,.72,white,"eave")
-    for j in range(count):
-        u=(j+.5-count/2)*bay
-        shaft=j==core
-        balcony=not shaft and (j in (1,count-2) or (count>5 and j==count//2))
+    for j,(u,bay,kind) in enumerate(layout):
+        if stage==3 and kind in "SN":
+            stair(f,window,u,bay,n,h,pitch,num,idx,s,kind,white,stone,iron)
+            continue
+        shaft=kind=="S"
+        balcony=kind=="B"
         if shaft:
             f(u,3.6,.45,bay-.04,h-2.37,1.04,stone,"stair tower")
             f(u,h+1.23,.56,bay+.4,.23,1.72,white,"stair hood")
@@ -180,6 +207,11 @@ def elevation(f,window,num,span,n,h,pitch,idx,s,changes,white,stone,grey,iron):
                 f(u+k*.14,1.19,.33,.06,.47,.12,white,"handle")
                 f(u+k*(bay/2-.16),0,.55,.21,3.75,1.17,stone,"jamb")
             f(u,3.14,.91,bay+.13,.19,1.96,"#985443","entrance canopy")
+        elif stage==3 and s==(1 if num==60 else -1):
+            f(u,0,.07,bay,1.36,.18,grey,"basement")
+            window(f,u,1.55,bay*.65,1.16)
+            f(u,.49,.21,bay*.54,.45,.13,iron,"basement vent")
+            for k in range(3):f(u,.54+k*.14,.29,bay*.53,.04,.05,stone,"slat")
         else:
             f(u,0,.13,bay,.96,.29,grey,"skirt")
             window(f,u,1,bay-.42,1.88)
@@ -211,7 +243,7 @@ def elevation(f,window,num,span,n,h,pitch,idx,s,changes,white,stone,grey,iron):
                 if floor==n-1:
                     f(u,h-.14,.75,w+.2,.14,1.65,"#77685f","shade")
             else:
-                edge=1 if j<count/2 else -1
+                edge=1 if j<len(layout)/2 else -1
                 px=u+edge*bay*.105
                 f(px,y+.18,.073,bay*.65,pitch-.27,.16,stone if (j+idx)%3 else "#d2c7af","spandrel")
                 window(f,px,y+.96,bay*.61,1.39,.2)
@@ -221,13 +253,14 @@ def elevation(f,window,num,span,n,h,pitch,idx,s,changes,white,stone,grey,iron):
                     f(px,y+.32,.681,.45,.37,.065,iron,"grill")
                     for k in [-1,1]:f(px+.26*k,y+.124,.43,.075,.12,.5,iron,"bracket")
 
-def gable(f,window,mesh,box,num,s,l,r,a,b,h,n,pitch,white,stone,brick,iron):
+def gable(f,window,mesh,box,num,s,l,r,a,b,h,n,pitch,white,stone,brick,iron,stage):
     z=(a+b)/2
     u=-s*z
     length=b-a
     w=min(length*.47,7.86)
     deep=1.43 if num==24 else .85
-    height=h+(1.75 if num==24 else 1.14)
+    raised=stage==3 and num==24
+    height=h+(pitch if raised else 1.75 if num==24 else 1.14)
     f(u,3.57,deep/2,w,height-3.57,deep,brick,"projecting end")
     for k in (-1,1):
         p=u+k*(length+w)/4
@@ -254,9 +287,9 @@ def gable(f,window,mesh,box,num,s,l,r,a,b,h,n,pitch,white,stone,brick,iron):
             window(f,px,y+.85,span,1.42,deep)
             blind=(j*7+k*3+num)%5<3
             if num==24 and s==1:
-                blind=j in ((3,4,5,7) if k<0 else (2,3,4,6))
+                blind=j in (((2,3,6) if k<0 else (1,2,3,4,5)) if raised else ((3,4,5,7) if k<0 else (2,3,4,6)))
             if blind:
-                drop=.42+.17*((j+num+int(k))%6)
+                drop=1.28 if raised and s==1 else .42+.17*((j+num+int(k))%6)
                 f(px,y+2.35-drop,deep+.222,span+.11,drop,.059,"#c0bdb3","blind")
     # Recessed ground panel behind the projecting brick bay.
     f(u,3.16,deep*.5,w,.22,deep+.12,iron,"lintel")
@@ -264,4 +297,101 @@ def gable(f,window,mesh,box,num,s,l,r,a,b,h,n,pitch,white,stone,brick,iron):
     f(u,height-.2,deep+.095,w+.28,.24,.47,white,"cornice")
     # The street bay rises past the eaves and has a separate shallow ridge.
     x=r if s>0 else l
-    ridge(mesh,box,min(x,x+s*deep),max(x,x+s*deep),z-w/2,z+w/2,height,.74,"#96584d",brick)
+    back=x
+    if raised:
+        run=min((r-l)*.46,4.35)
+        back=x-s*run
+        box((x+back)/2,h,z,run,pitch,w,brick,"attic return")
+        f(u,h-.14,deep+.08,w,.27,.19,white,"beam")
+        for k in (-1,1):
+            window(f,u+k*w*.25,h+.74,min(1.7,w*.31),1.41,deep)
+            box((x+back)/2,height-.16,z+k*w/2,run,.18,.21,white,"attic trim")
+        if s==1:
+            f(u-w*.25,h+.74,deep+.22,1.79,1.45,.06,"#c0bdb3","blind")
+            f(u-w*.41,.45,.21,1.06,2.52,.11,"#503731","service door")
+            f(u-w*.41,1.93,.29,.88,.94,.085,"#687476","pane")
+            f(u+w*.32,.45,.21,1.12,2.52,.11,"#503731","service door")
+            f(u+w*.32,2.62,.29,1.02,.24,.085,"#887868","vent")
+            f(u+w*.27,1.5,.32,.06,.36,.09,white,"handle")
+    ridge(mesh,box,min(back,x+s*deep),max(back,x+s*deep),z-w/2,z+w/2,height,.74,"#96584d",brick)
+
+
+# Ordered in observer coordinates. Opposing facades have different circulation
+# and balcony stacks. N is a narrow light well, S the main stair and entrance.
+BAYS={
+    60:{-1:{0:"BSBWWBNBW",2:"WBWBW",3:"WBSBW",4:"BWWBWN"},
+        1:{0:"WWBBWWB",2:"BSWWW",3:"WBWWB",4:"WWBSBW"}},
+    24:{1:{0:"WBW",1:"WSBWW",2:"BWWBW",3:"WWBSW",4:"WBWWB",5:"BSWW"},
+        -1:{0:"BWW",1:"WBWWB",2:"WSBWW",3:"BWWBW",4:"WWBSW",5:"WWBW"}}
+}
+
+def partition(num,idx,side,span):
+    pattern=list(BAYS[num][side][idx])
+    weights=dict(W=3.12,B=2.74,S=4.16,N=1.86)
+    total=lambda:sum(weights[c] for c in pattern)
+    while total()>span*1.25 and len(pattern)>2:
+        for c in "WBN":
+            if c in pattern:
+                pattern.pop(pattern.index(c))
+                break
+    j=0
+    while total()<span*.83:
+        pattern.insert(0 if j%2 else len(pattern),"WWB"[j%3])
+        j+=1
+    scale=span/total()
+    x=-span/2
+    for c in pattern:
+        size=weights[c]*scale
+        yield x+size/2,size,c
+        x+=size
+
+def stair(f,window,u,w,n,h,pitch,num,idx,side,kind,white,stone,iron):
+    main=kind=="S"
+    t=(1.34 if num==60 else 1.12) if main else .65
+    rise=(1.94 if idx==0 else 1.68) if main else 1.03
+    f(u,3.54,t/2,w-.05,h+rise-3.54,t,stone,"stair tower")
+    f(u,h,-1.23,w-.05,rise,2.52,stone,"stair room")
+    f(u,h+rise,(t-2.46)/2,w+.35,.2,t+3.26,white,"stair hood")
+    f(u,h+rise+.2,(t-2.46)/2,w+.39,.08,t+3.3,"#79645b","stair cap")
+    for k in (-1,1):
+        f(u+k*w*.35,h+rise-.43,t+.045,w*.2,.25,.11,iron,"stair louvre")
+        f(u+k*(w/2-.11),0,t/2,.22,h+rise,t+.13,white,"jamb")
+    if not main:
+        f(u,0,t/2,w-.1,3.55,t,stone,"service base")
+        for floor in range(1,n):
+            window(f,u-w*.17,3.78+(floor-1)*pitch+.17,w*.34,pitch-.33,t+.06,"#414344")
+        return
+    f(u,3.55,t+.08,w*.245,h-3.46,.21,white,"spine")
+    for floor in range(1,n):
+        y=3.78+(floor-1)*pitch
+        for k in (-1,1):
+            p=u+k*w*.278
+            base=y+(.17 if k>0 else .58)
+            window(f,p,base,w*.284,1.31 if k>0 else 1.17,t,
+                   "#424749" if k>0 and floor<n-2 else "#83909b")
+            f(p,base+1.48,t+.08,w*.325,.115,.22,white,"landing")
+    # Recessed vestibule, split doors and fixed side lights.
+    f(u,0,.93,w-.33,.45,1.9,stone,"entry platform")
+    for j in range(3):f(u,0,2.04+j*.32,w-.34,.45-j*.15,.34,stone,"tread")
+    f(u,.45,.085,w-.4,2.79,.19,iron,"vestibule")
+    door=min(.94,(w-.73)/2)
+    for k in (-1,1):
+        p=u+k*door/2
+        f(p,.48,.21,door-.04,2.17,.09,"#715344","door")
+        f(p,.76,.275,door-.17,1.76,.055,"#3d5158","pane")
+        f(u+k*.12,1.14,.36,.046,.64,.14,white,"handle")
+        gap=(w-.46)/2-door
+        if gap>.19:f(u+k*(door+gap/2),.62,.21,gap-.08,1.96,.07,"#52646b","pane")
+    f(u,2.73,.21,w-.65,.39,.09,"#697576","pane")
+    f(u+w/2-.11,1.26,t+.1,.17,.42,.09,iron,"intercom")
+    f(u,3.21,1.47,w+.26,.16,3.04,white,"canopy")
+    for k in (-1,1):
+        f(u+k*(w/2-.18),2.98,1.67,.11,.24,2.33,iron,"canopy bracket")
+    if num==24:
+        half=(w+.51)/2
+        for k in (-1,1):
+            f(u+k*half/2,3.55,1.51,math.hypot(half,.45)+.03,.13,3.19,
+              "#733e35","porch roof",-k*math.atan2(.45,half))
+            f(u+k*(half-.48),0,2.88,.125,3.23,.125,iron,"porch post")
+    else:
+        f(u,3.37,1.5,w+.44,.095,3.14,"#7e5141","porch roof")
