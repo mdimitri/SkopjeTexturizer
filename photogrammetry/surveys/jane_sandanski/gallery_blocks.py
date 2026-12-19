@@ -4,12 +4,12 @@ from .frame_blocks import ridge
 
 PLANS={67:("osm_79989330",57.3,19.1,7,-53.1),59:("osm_79989333",56.7,19.4,7,-52.5)}
 
-def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
+def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
     _,W,D,N,_=PLANS[number]
     w,d,n=width or W,depth or D,levels or N
-    if not (32<=w<=110 and 16<=d<=36 and 5<=n<=18 and stage in (0,1,2) and 0<=changes<=4):
+    if not (32<=w<=110 and 16<=d<=36 and 5<=n<=18 and stage in (0,1,2,3) and 0<=changes<=4):
         raise ValueError("outside gallery block range")
-    if stage==2:n-=1  # top level is within the roof
+    if stage>=2:n-=1  # top level is within the roof
     rows=[]
     cream,brick,metal,glass,roof="#f3efe3","#b96249","#534d49","#62717a","#ac6450"
     front=1 if number==67 else -1
@@ -20,13 +20,13 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
         assert min(a,height,b)>0,(a,height,b,tag)
         rows.append([round(v,5) for v in (x,y+height/2,z,a,height,b)]+[color,tag,0,roll,yaw])
     def face(x,z,nx,nz):
-        def f(u,y,t,a,height,b,color,tag="wall"):
-            box(x+nz*u+nx*t,y,z-nx*u+nz*t,a if nz else b,height,b if nz else a,color,tag)
+        def f(u,y,t,a,height,b,color,tag="wall",roll=0):
+            box(x+nz*u+nx*t,y,z-nx*u+nz*t,a if nz else b,height,b if nz else a,color,tag,nz*roll)
         return f
     def pane(f,u,y,a,b,t=0,color=glass):
         f(u,y-.065,t+.055,a+.13,b+.13,.14,cream,"frame")
         f(u,y,t+.15,a,b,.08,color,"pane")
-        if stage==2:
+        if stage>=2:
             for k in range(1,math.ceil(a/1.26)):
                 f(u+a*(k/math.ceil(a/1.26)-.5),y,t+.21,.06,b,.06,cream,"mullion")
             f(u,y-.1,t+.14,a+.17,.075,.29,cream,"sill")
@@ -42,16 +42,19 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
     modules=max(1,round(w/28.5))
     span=w/modules
     gap=max(4.5,d*.28)
+    if stage==3:gap=max(5.2,d*(.31 if number==67 else .29))
     bar=(d-gap)/2
     box(0,0,0,w,podium,d,brick,"commercial base")
-    if stage==2:
+    if stage>=2:
         box(0,podium-.01,0,w,.08,gap,"#817c73","court deck")
     for m in range(modules):
         x=(m+.5-modules/2)*span
         link=span*.60
-        box(x,podium,0,link,h-podium,gap,brick,"cross wing")
+        if stage==3:
+            court(box,mesh,face,pane,x,span,gap,h,podium,pitch,n,number,m,front,brick,cream)
+        else:box(x,podium,0,link,h-podium,gap,brick,"cross wing")
         if stage==1:box(x,h,0,link,.15,gap,roof,"link roof")
-        else:
+        elif stage==2:
             for k in (-1,1):
                 # Twin roof returns separated by a raised service head.
                 r=x+k*link/4
@@ -69,16 +72,20 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
             z=side*d/2
             street=side==front
             f=face(x,z,0,side)
-            box(x,podium,z-side*bar/2,span,h-podium,bar,brick,"gallery wing")
-            if stage==2:
-                low,high=sorted((z,z-side*bar))
+            setback=1.38 if stage==3 and number==67 and not street else 0
+            box(x,podium,z-side*(bar-setback)/2,span,h-podium,bar-setback,brick,"gallery wing")
+            if stage>=2:
+                low,high=sorted((z,z-side*(bar-setback)))
                 rise=1.77 if street and number==67 else 1.24
-                ridge(mesh,box,x-span/2,x+span/2,low,high,h,rise,
-                      "#b16b56" if street else "#985950",brick,side*.1*bar)
+                if stage==3:
+                    roof_runs(mesh,box,x,span,low,high,h,number,street,m,side,brick)
+                else:
+                    ridge(mesh,box,x-span/2,x+span/2,low,high,h,rise,
+                          "#b16b56" if street else "#985950",brick,side*.1*bar)
                 for k in (-1,1):
                     box(x+k*span*.22,h,z-side*bar*.45,.54,rise+.59,.67,brick,"flue")
                     box(x+k*span*.22,h+rise+.59,z-side*bar*.45,.71,.12,.87,metal,"pot")
-                facade(f,pane,number,m,street,span,n,h,podium,pitch,changes,cream,brick,metal)
+                facade(f,pane,number,m,street,span,n,h,podium,pitch,changes,cream,brick,metal,stage)
                 continue
             box(x,h,z-side*bar/2,span+.08,.22,bar+.5,roof,"roof")
             for j in range(6):
@@ -103,30 +110,41 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
     for s in (-1,1):
         f=face(s*w/2,0,s,0)
         for k in (-1,1):
-            u=k*(gap+bar)/2
-            pane(f,u,.38,bar-.46,2.72)
-            pane(f,u,4.35,bar-.46,2.68)
+            inset=1.38 if stage==3 and number==67 and k*s==1 else 0
+            u=k*(gap+bar+inset)/2
+            pane(f,u,.38,bar-inset-.46,2.72)
+            pane(f,u,4.35,bar-inset-.46,2.68)
             for j in range(n-2):
                 y=podium+j*pitch
-                f(u,y,.09,bar,.28,.21,cream,"end beam")
+                f(u,y,.09,(bar-inset),.28,.21,cream,"end beam")
                 pane(f,u+k*.82,y+.87,1.47,1.5)
-                if stage==2:
-                    f(u-k*(bar/2-.14),y,.08,.28,pitch,.22,cream,"edge")
-                    f(u+k*(bar/2-.14),y,.08,.28,pitch,.22,cream,"edge")
+                if stage>=2:
+                    f(u-k*((bar-inset)/2-.14),y,.08,.28,pitch,.22,cream,"edge")
+                    f(u+k*((bar-inset)/2-.14),y,.08,.28,pitch,.22,cream,"edge")
                     if s==1:
-                        f(u-k*bar*.24,y,.51,bar*.38,.17,1.11,cream,"end balcony")
-                        f(u-k*bar*.24,y+.17,1,bar*.38,.85,.17,cream,"return")
-                        pane(f,u-k*bar*.24,y+.23,bar*.29,2.04)
-            if stage==2:f(u,h-.2,.35,bar,.28,.84,cream,"end cornice")
+                        f(u-k*(bar-inset)*.24,y,.51,(bar-inset)*.38,.17,1.11,cream,"end balcony")
+                        f(u-k*(bar-inset)*.24,y+.17,1,(bar-inset)*.38,.85,.17,cream,"return")
+                        pane(f,u-k*(bar-inset)*.24,y+.23,(bar-inset)*.29,2.04)
+            if stage>=2:f(u,h-.2,.35,(bar-inset),.28,.84,cream,"end cornice")
     if mesh['xyz']:rows.append([0,0,0,1,1,1,cream,"roofMesh",0,0,0,mesh])
     return rows
 
 
-def facade(f,pane,num,m,street,span,n,h,base,pitch,changes,white,brick,iron):
+def facade(f,pane,num,m,street,span,n,h,base,pitch,changes,white,brick,iron,stage):
     # Recessed stair with two projecting balcony stacks and broad brick fields.
     core=min(2.85,span*.13)
     wing=(span-core)/2
-    f(0,0,.08,core,base,.2,iron,"portal")
+    f(0,0,.08,core,base,.2,brick if stage==3 else iron,"portal")
+    if stage==3 and street:
+        f(0,3.54,.56,core,.63,.24,white,"entry fascia")
+        for sign in (-1,1):
+            f(sign*(core/2-.14),.12,.56,.14,3.15,.85,white,"door reveal")
+            f(sign*(core/2-.14),1.32,1,.13,.35,.08,iron,"buzzer")
+        if num==59:
+            f(0,0,1.93,core,.07,.87,"#aaa598","approach")
+            for sign in (-1,1):
+                f(sign*(core/2+.24),0,1.44,.44,.55,2.1,"#a2917b","bed edge")
+                f(sign*(core/2+.24),.55,1.44,.39,.11,2.05,"#676449","plant bed")
     pane(f,0,.26,core-.45,2.64,.18,"#344146")
     for k in (-1,1):
         f(k*.13,1.08,.46,.05,.6,.11,white,"handle")
@@ -151,6 +169,9 @@ def facade(f,pane,num,m,street,span,n,h,base,pitch,changes,white,brick,iron):
         for i in range(shops):
             u=x+(i+.5-shops/2)*a
             f(u-a/2,0,.19,.28,base,.43,white,"shop pier")
+            if stage==3:
+                shop(f,pane,u,a,num,m,k,i,street,white,iron)
+                continue
             solid=(num==59 and (i+m+(k>0))%3==0) or (not street and i%2==0)
             if solid:
                 f(u,0,.12,a-.18,base,.26,"#d1caba","rendered base")
@@ -190,8 +211,8 @@ def facade(f,pane,num,m,street,span,n,h,base,pitch,changes,white,brick,iron):
                 a=min(1.74,space-.43)
                 if num==67 and street and ((k<0 and m==0) or (k>0 and m==1)):
                     if idx==openings-1:continue
-                    if idx==openings-2 and idx>0:u-=k*.24
-                if idx>0 and (m==0)==(k<0):u-=k*max(0,(space-a)*.25)
+                    if idx==openings-2 and idx>0:u-=k*(.06 if stage==3 else .24)
+                if idx>0 and (m==0)==(k<0):u-=k*max(0,(space-a)*(.10 if stage==3 else .25))
                 pane(f,u,y+1.01,a,1.46,depth)
                 if (seed+idx)%6<changes:
                     f(u,y+1.45,depth+.25,a+.09,1.06,.08,"#ddd9cb","shutter")
@@ -200,6 +221,9 @@ def facade(f,pane,num,m,street,span,n,h,base,pitch,changes,white,brick,iron):
                     f(u,y+.34,depth+.59,.44,.34,.06,iron,"grille")
             if street and k>0 and m==0 and num==67:
                 f(bx+bw/2+outer/2,y,depth+.05,.29,pitch,.21,white,"panel joint")
+            if stage==3:
+                balcony(f,pane,bx,y,depth,bw,pitch,num,m,street,k,j,seed,changes,white,iron)
+                continue
             f(bx,y,depth+.76,bw,.22,1.65,white,"slab")
             f(bx,y+.22,depth+1.48,bw,.92,.19,white,"balcony")
             pane(f,bx,y+.23,bw-.37,2.28,depth+.18)
@@ -216,8 +240,23 @@ def facade(f,pane,num,m,street,span,n,h,base,pitch,changes,white,brick,iron):
             f(bx,h,.04,bw,2.15,2.42,brick,"dormer")
             pane(f,bx,h+.29,bw-.28,1.66,1.26)
             f(bx,h+.05,depth+1.49,bw,.71,.18,white,"attic parapet")
-            f(bx,h+2.15,.62,bw+.37,.19,3.92,roof_color(num),"attic roof")
-            f(bx,h+2.11,2.59,bw+.37,.19,.14,white,"cap trim")
+            if stage==3:
+                f(bx,h+.77,depth+1.49,bw,.07,.13,iron,"attic rail")
+            if stage==3 and street:
+                length=inside-.08
+                center=k*(core/2+inside/2)
+                f(center,h,.12,length,1.92,1.78,brick,"roof return")
+                pane(f,center,h+.36,length-.33,1.29,1.04)
+                f(center,h+1.93,.11,length+.08,.16,2.14,iron,"return coping")
+                if num==67 and k<0:
+                    f(center,h+.06,1.33,length,.18,.77,white,"roof ledge")
+                    f(center,h+.23,1.57,length,.49,.21,white,"parapet")
+                    f(center,h+.72,1.57,length,.14,.23,"#70784d","roof trough")
+            if stage==3 and num==67:
+                gabled(f,bx,h+2.15,.62,bw+.42,3.94,.39,roof_color(num),white)
+            else:
+                f(bx,h+2.15,.62,bw+.37,.19,3.92,roof_color(num),"attic roof")
+                f(bx,h+2.11,2.59,bw+.37,.19,.14,white,"cap trim")
             for sign in (-1,1):
                 f(bx+sign*(bw/2-.085),h+.04,1.77,.17,.72,1.12,white,"terrace side")
         if street and num==67 and k==1 and m==0:
@@ -227,8 +266,178 @@ def facade(f,pane,num,m,street,span,n,h,base,pitch,changes,white,brick,iron):
             for i in range(3):
                 center=u+length*(i-1)/3
                 pane(f,center,h+.46,length*.23,1.09,1.11)
-                f(center,h+1.6,1.31,length*.28,.14,.28,white,"hood")
+                if stage==3:
+                    gabled(f,center,h+1.64,1.25,length*.29,.61,.27,"#78453d",white)
+                else:f(center,h+1.6,1.31,length*.28,.14,.28,white,"hood")
             f(u,h+1.93,-.33,length+.24,.17,3.22,iron,"attic cap")
 
 def roof_color(num):
     return "#8a473b" if num==67 else "#827970"
+
+
+def gabled(f,u,y,t,w,d,rise,paint,trim):
+    half=w/2
+    for s in (-1,1):
+        angle=-s*math.atan2(rise,half)
+        run=math.hypot(half,rise)+.025
+        f(u+s*w/4,y+rise/2,t,run,.13,d,paint,"folded cap",angle)
+        f(u+s*w/4,y+rise/2-.092,t,run,.07,d-.04,trim,"soffit",angle)
+        f(u+s*w/4,y+rise/2-.055,t+d/2,run,.15,.09,trim,"gable trim",angle)
+
+
+def roof_runs(mesh,box,x,span,a,b,h,num,street,m,side,brick):
+    # The street elevation at 67 steps up over the extended attic.
+    if num==67 and street:
+        sections=[(.21,1.05),(.48,1.49),(1,2.01)] if m==0 else [(.78,1.56),(1,1.08)]
+    elif num==67:
+        sections=[(.25,1.13),(.67,.69),(1,.81)] if not m else [(.55,.73),(.81,.88),(1,1.15)]
+    elif street:
+        sections=[(.25,1.08),(.52,1.48),(1,1.32)] if not m else [(.62,1.19),(.87,1.45),(1,.95)]
+    else:
+        sections=[(.54,1.03),(1,1.28)]
+    start=x-span/2
+    for j,(end,rise) in enumerate(sections):
+        stop=x+span*(end-.5)
+        color=("#ae6652","#a96050","#bd7866")[(j+m+int(street))%3]
+        ridge(mesh,box,start,stop,a,b,h,rise,color,brick,(b-a)*side*(.04 if j else -.03))
+        start=stop
+
+
+def court(box,mesh,face,pane,x,span,gap,h,base,pitch,n,num,m,s,brick,white):
+    # Cut the cross link into unequal returns. The open slots extend down
+    # to the deck above the shops. The rear wing of 67 steps away from them.
+    rear=-gap/2-(1.38 if num==67 else 0)
+    front=gap/2
+    width=span*(.65 if m==0 else .60)
+    half=width/2
+    shaft=min(3.35,width*.23)
+    offset=(-.035 if m==0 else .028)*span
+    cx=x+offset
+    left,right=cx-half,cx+half
+    start=rear+(1.84 if num==67 else 1.65)
+    stop=front if num==67 else front-.18
+    box(cx,base,s*(start+stop)/2,width,h-base,stop-start,brick,"cross wing")
+    if stop<front:
+        box(cx,base,s*(front+stop)/2,width,h-base,front-stop,brick,"link sill")
+    core=cx+(.51 if m else -.42)
+    box(core,base,s*(rear+start)/2,shaft,h-base,start-rear,white,"link neck")
+    box(core,h,s*(rear+start+.86)/2,shaft,2.37,3.37,white,"lift room")
+    box(core,h+2.37,s*(rear+start+.86)/2,shaft+.26,.16,3.68,"#9c6054","lift cap")
+    for k in (-1,1):
+        a,b=(left,core) if k<0 else (core,right)
+        lo,hi=sorted((s*start,s*front))
+        ridge(mesh,box,a,b,lo,hi,h,1.03 if k<0 else 1.49,
+              "#a86454" if k<0 else "#bd7969",brick,-.27*s)
+        edge=left if k<0 else right
+        f=face(edge,0,k,0)
+        u=-k*s*(start+front)/2
+        for j in range(n-2):
+            y=base+j*pitch
+            f(u,y,.06,front-start,.25,.17,white,"court beam")
+            pane(f,u,y+.97,min(1.76,(front-start)*.48),1.31)
+        # One side receives glazed galleries, the other high service lights.
+        bound=x+k*span/2
+        length=abs(bound-edge)
+        mid=(bound+edge)/2
+        for z,normal in [(front,-s),(rear,s)]:
+            inside=face(mid,z*s,0,normal)
+            for j in range(n-2):
+                y=base+j*pitch
+                inside(0,y,.09,length,.22,.21,white,"gallery band")
+                if z==rear:
+                    pane(inside,0,y+.61,length-.92,1.68,0,"#727f83")
+                    inside(0,y+.27,.14,length-.81,.39,.33,white,"gallery sill")
+                else:
+                    pane(inside,0,y+1.62,min(1.88,length-.55),.66)
+            inside(0,base,.26,length,.27,.54,"#b5aea2","curb")
+        for i in range(1,math.ceil(length/1.26)):
+            box(mid+length*(i/math.ceil(length/1.26)-.5),base+.065,s*(rear+front)/2,.023,.019,front-rear,"#53514e","deck joint")
+        box(mid,base+.075,s*(front-.76),length,.04,.16,"#554f49","deck drain")
+        if num==59:
+            box((a+b)/2,h,s*(start+.61),.65,1.95,.71,"#834f40","vent")
+            box((a+b)/2,h+1.95,s*(start+.61),.79,.15,.87,"#564b43","vent cap")
+
+
+def balcony(f,pane,x,y,t,w,pitch,num,m,street,k,j,seed,changes,white,iron):
+    # Observed closures on lower residential levels. Additional storeys use
+    # the family prior. Positions are local to the individual stair.
+    closed=seed<(2 if num==67 else 6)+changes-2
+    if street and changes==2 and j<4:
+        closed=j in {
+            67:{(0,-1):{3},(0,1):set(),(1,-1):{1,2},(1,1):{1}},
+            59:{(0,-1):{1,2},(0,1):{0,1,2},(1,-1):{0,1,3},(1,1):{1,2,3}}
+        }[num][m%2,k]
+    reach=(1.64 if k>0 else 1.52) if street else 1.31
+    if num==59:reach-=.13
+    w-=.14 if num==59 and k<0 else .03
+    f(x,y,t+reach/2,w,.19,reach+.05,white,"slab")
+    f(x,y+.19,t+reach-.08,w,.87,.17,white,"balcony")
+    f(x,y+1.06,t+reach-.08,w,.059,.19,iron,"coping")
+    pane(f,x,y+.24,w-.38,2.24,t+.17)
+    for sign in (-1,1):
+        p=x+sign*(w/2-.078)
+        f(p,y+.19,t+reach/2,.156,.89,reach-.08,white,"cheek")
+        if closed:
+            f(p,y+1.08,t+reach/2,.088,1.73,reach-.16,"#778990","pane")
+            for end in (.21,reach-.11):
+                f(p,y+1.08,t+end,.15,1.78,.11,white,"glazing stile")
+        else:
+            f(p,y+1.08,t+reach/2,.098,.047,reach-.12,iron,"side rail")
+    if closed:
+        pane(f,x,y+1.18,w-.22,1.52,t+reach-.19,"#8897a3")
+        f(x,y+2.79,t+reach/2,w,.15,reach,white,"window head")
+        f(x,y+1.7,t+reach+.04,w-.12,.06,.084,white,"glazing bar")
+    elif street and changes and num==67 and k==1 and not m and j in (1,2):
+        f(x,y+1.11,t+reach-.12,w-.32,.18,.28,"#775443","trough")
+        f(x,y+1.29,t+reach-.12,w-.41,.12,.24,"#65714a","planting")
+        if j==1:
+            f(x,y+2.62,t+reach,w,.17,.48,"#d1c6a9","sun blind")
+    elif street and changes and seed%4==0:
+        f(x,y+.192,t+.61,w*.59,.34,.48,"#9d9685","balcony box")
+
+
+def shop(f,pane,u,w,num,m,k,i,street,white,iron):
+    # Each frontage reserves its own entry opening beside the display.
+    code=(i+3*m+int(k>0))%4
+    solid=(num==59 and code==0) or (not street and code in (1,3))
+    f(u,0,.14,w-.21,7.61,.32,"#e3dac6" if solid else "#c5b99d","shop surround")
+    if solid:
+        pane(f,u,1.33,w*.59,1.29,.31)
+        pane(f,u,4.76,w*.56,1.56,.31)
+        f(u,.1,.36,w-.19,.7,.21,"#938776","skirt")
+        return
+    split=1 if (code%2) else -1
+    door=min(1.34,w*.33)
+    display=w-door-.54
+    entry=u+split*(w/2-.19-door/2)
+    mid=u-split*(door+.14)/2
+    f(entry,0,.35,door,2.93,.11,iron,"shop door")
+    pane(f,entry,.22,door-.22,2.31,.41,"#49555a")
+    f(entry-split*door*.29,.94,.71,.041,.72,.11,white,"pull")
+    f(entry,.0,.58,door+.1,.12,.72,"#999284","threshold")
+    pane(f,mid,.39,display,2.45,.36,"#4c6469" if code else "#717b7f")
+    f(u,2.98,.5,w-.21,.17,.47,iron,"transom")
+    pane(f,u,4.53,w-.39,2.45,.33,"#829093")
+    f(u,6.32,.56,w-.25,.07,.092,iron,"office bar")
+    f(u,7.15,.42,w-.1,.46,.91,white,"head beam")
+    if not street:return
+    colors=["#414450","#51929b","#ceaf62","#ae6e53"] if num==67 else ["#a09878","#dbbb59","#5d7387","#697573"]
+    sign_color=colors[code]
+    if num==67 and m==0:
+        if k<0 and i==0:return
+        sign_color=("#f2e6c6","#343e45","#303245")[min(i,2)] if k<0 else ("#55969b","#cdad5b","#686562")[min(i,2)]
+    sign_w=w*(.73 if code==1 else .90)
+    f(u,3.54,.59,sign_w,.77,.21,sign_color,"sign")
+    f(u,3.39,.76,w-.18,.12,1,iron,"awning rail")
+    if num==67 and k<0:
+        for j in range(8):
+            f(u,3.38-j*.071,.87+j*.205,w-.12,.093,.23,
+              "#d3d0c3" if code==0 else "#e2d9bf","awning fold")
+        f(u,2.66,2.31,w-.14,.22,.07,"#b8b2a1","valance")
+    else:
+        f(u,3.25,.99,w-.16,.11,1.38,"#718083","shop canopy")
+        for sign in (-1,1):
+            f(u+sign*(w/2-.26),3.12,.99,.065,.14,1.44,iron,"canopy arm")
+    if num==67 and m==0 and k>0 and i==1:
+        f(u,.12,.64,w-.24,2.95,.11,"#777c7d","roller shutter")
+        for j in range(14):f(u,.24+j*.199,.71,w-.27,.026,.046,"#646869","slat")

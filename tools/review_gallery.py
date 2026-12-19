@@ -26,7 +26,7 @@ def camera(num,v):
 
 def sheets(stage):
     font=ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf',18)
-    for name in ['street','roof','orbit','plan','second','sequence','detail']:
+    for name in ['street','roof','orbit','plan','second','sequence','detail']+(['court','shops','compare'] if stage>=3 else []):
         out=Image.new("RGB",(1344,828),"#152337")
         for j,(num,(key,w,d,n,deg)) in enumerate(PLANS.items()):
             v=data[key]['views']
@@ -37,6 +37,15 @@ def sheets(stage):
             if name in ('street','second'):
                 pair=[Image.open(v[idx][0]),im(idx)]
                 label=f'Camera {idx:02}   /   pass {stage:02}'
+            elif name=='court':
+                pair=[im(count+4),im(count+5)]
+                label="Roof returns and court  /  interior is inferred"
+            elif name=='shops':
+                pair=[im(count+6),im(count+7)]
+                label="Shop fronts and balconies  /  inferred details"
+            elif name=='compare':
+                pair=[im(idx,2),im(count+8)]
+                label="Pass 02   /   pass 03 at the same camera"
             elif name=='detail':
                 i=views[num][2]
                 pair=[Image.open(v[i][0]),im(i)]
@@ -78,7 +87,24 @@ scene.add(new T.HemisphereLight""").replace("1.98),sun","1.68),sun").replace("sc
         h=n*2.89
         count=len(rc.r['views'])
         extra=[[21,h+71,31,None,h-6,43],[29,h+7,-57,None,h*.51,41],[-29,h+7,57,None,h*.51,41],[0,h+150,.05,None,h,15]]
-        rc.review(stages,generator=partial(build,num),project=partial(camera,num),extra=extra,
-            baseline=views[num]+list(range(count,count+4)),finish=lambda _:None)
+        if 3 in stages:
+            s=1 if num==67 else -1
+            aim=0 if s==1 else 180
+            extra.extend([[6,h+26,-s*6,None,h-3,33],[0,h+8,s*.85,None,h-9,43],
+                          [-w/4,1.9,s*22,aim,9,38],[-w/4,12.5,s*24,aim,11,45],
+                          camera(num,rc.r["views"][views[num][0]])])
+        def register(v):
+            pose=camera(num,v)
+            if num==67 and 21<pose[2]<30:
+                pose[0]+=1.32
+                pose[2]+=.7
+            if num==59 and -28<pose[2]<-22:
+                if 0<pose[0]<8:pose[0]-=4.6
+                elif pose[0]<-12:pose[0]-=1.65
+            return pose
+        for stage in stages:
+            rc.review([stage],generator=partial(build,num),
+                project=register if stage>=3 else partial(camera,num),extra=extra,
+                baseline=views[num]+list(range(count,count+4)),finish=lambda _:None)
     for stage in stages:sheets(stage)
 if __name__=='__main__':review(list(map(int,sys.argv[1:])))

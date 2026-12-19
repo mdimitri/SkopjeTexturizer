@@ -23,3 +23,19 @@ class GalleryBlocks(unittest.TestCase):
             self.assertEqual(sum(r[7]=="cross wing" for r in rows),round(w/28.5))
             self.assertTrue(all(r[5]<=1.7 for r in rows if r[7]=="slab"))
             self.assertTrue(all(min(r[3:6])>0 for r in rows))
+
+    def test_pass_three(self):
+        for num in PLANS:
+            rows=build(num,stage=3)
+            def parts(tag):
+                return [row for row in rows if row[7]==tag]
+            self.assertEqual(len(parts("link neck")),2)
+            self.assertEqual(len(parts("deck drain")),4)
+            self.assertEqual(len(parts("roof return")),4 if num==67 else 2)
+            self.assertEqual(bool(parts("folded cap")),num==67)
+            self.assertTrue(parts("shop door") and parts("threshold"))
+            self.assertTrue(parts("glazing stile") and parts("side rail"))
+            wings=sorted(parts("cross wing"),key=lambda row:row[0])
+            self.assertGreater(wings[1][0]-wings[0][0]-(wings[0][3]+wings[1][3])/2,8)
+            mesh=parts("roofMesh")[0][-1]
+            self.assertGreater(len(mesh["colors"]),192)
