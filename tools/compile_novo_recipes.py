@@ -105,7 +105,27 @@ def compile_one(key):
     if tags["metal crown"] or tags["blue cladding"]:roof="sloped_metal_crown_roof"
     if family=="chapel":roof="dome"
     if family=="fuel":roof="flat_metal_fascia"
-    recipe=dict(id=key,number=10000+s["number"],title=s["address"],osm=s["osm"],era="late_socialist",
+    # Retain actual assembly sizes and finish frequencies, independent of plot dimensions.
+    def typical(tag, measure, default):
+        samples=Counter(round(measure(r),3) for r in rows if r[7]==tag)
+        return samples.most_common(1)[0][0] if samples else default
+    def finishes(tags):
+        count=Counter(r[6] for r in rows if r[7] in tags)
+        return [list(bytes.fromhex(c[1:])) for c,_ in count.most_common(6)]
+    signature=dict(
+        reveal=typical("reveal",lambda r:min(r[3],r[5]),.08),
+        sill=typical("sill",lambda r:r[4],.06),
+        frame=typical("frame",lambda r:min(r[3],r[4],r[5]),.06),
+        rail=typical("rail",lambda r:r[4],.055),
+        bar=typical("picket",lambda r:min(r[3],r[5]),0),
+        bar_height=typical("picket",lambda r:r[4],.56),
+        bars_per_bay=round(tags["picket"]/max(1,tags["deck"] or tags["balcony"])),
+        bay=typical("deck",lambda r:max(r[3],r[5]),3.2),
+        glass=finishes(GLASS),infills=finishes({"planter","parapet","precast panel","infill","panel"}),
+        sill_color=paint({"sill"},colors["frame"]),reveal_color=paint({"reveal"},wall),
+        pane_width=typical("pane",lambda r:max(r[3],r[5]),1.2),
+        divisions=max(1,round(tags["mullion"]/max(1,tags["pane"]))-1))
+    recipe=dict(assembly=signature,id=key,number=10000+s["number"],title=s["address"],osm=s["osm"],era="late_socialist",
                 size=s["size"],levels=[s["levels"]]*2,storey=round(min(4.5,max(2.85,(s["height"]-1)/s["levels"])),3),
                 outline=plan(rows,s),colors=colors,front=front,back=elevation(1,-1),side=elevation(0,1),left=elevation(0,-1),roof=roof)
     recipe["class"]=("point_tower" if s["size"][0]<1.4*s["size"][1] else "long_slab_block") if home else "public_building"

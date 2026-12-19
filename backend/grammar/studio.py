@@ -184,7 +184,7 @@ def generate(
     redesign = (revision or changes or around or kit or lift or register or rear or side or roof
                 or rise != 1 or construction or motif or detail or front_angle is not None
                 or joinery != "original" or treatment != "baseline" or finish != "graphite"
-                or layout.get("scale_mix") or layout.get("adaptive_recipe"))
+                or layout.get("adaptive_recipe"))
     def prototype(key, floors=None, span=None, length=None):
         if key in novo.MEMBERS:
             s = novo.MEMBERS[key]
@@ -480,6 +480,9 @@ def generate(
             checkpoint()
             blocks = to_prisms(tree, building)
             for block in blocks:
+                if selected in adaptive and not simplified:
+                    from .novo.assemblies import detail as survey_detail
+                    survey_detail(block, design, joinery != "original")
                 if selected in adaptive and design.get("roof") == "hip" and not simplified:
                     object.__setattr__(block, "_hip", (rise, tree.palette["roof"]))
                 if roof in CROWNS:

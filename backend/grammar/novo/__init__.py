@@ -1,4 +1,4 @@
-"""Shared Novo Lisice generators. Read numeric fits and tiles, never execute export scripts."""
+"""Shared Novo Lisice generators. Read numeric fits and material samples, never execute export scripts."""
 import json
 from functools import lru_cache
 from pathlib import Path

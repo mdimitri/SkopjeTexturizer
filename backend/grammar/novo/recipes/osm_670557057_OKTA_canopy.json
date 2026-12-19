@@ -1,4 +1,28 @@
 {
+  "assembly": {
+    "reveal": 0.08,
+    "sill": 0.06,
+    "frame": 0.06,
+    "rail": 0.055,
+    "bar": 0,
+    "bar_height": 0.56,
+    "bars_per_bay": 0,
+    "bay": 3.2,
+    "glass": [],
+    "infills": [],
+    "sill_color": [
+      100,
+      95,
+      89
+    ],
+    "reveal_color": [
+      211,
+      204,
+      192
+    ],
+    "pane_width": 1.2,
+    "divisions": 1
+  },
   "id": "nl_fuel",
   "number": 10046,
   "title": "OKTA canopy",

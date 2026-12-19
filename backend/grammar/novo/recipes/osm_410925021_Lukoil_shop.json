@@ -1,4 +1,34 @@
 {
+  "assembly": {
+    "reveal": 0.081,
+    "sill": 0.072,
+    "frame": 0.065,
+    "rail": 0.055,
+    "bar": 0,
+    "bar_height": 0.56,
+    "bars_per_bay": 0,
+    "bay": 3.2,
+    "glass": [
+      [
+        76,
+        84,
+        97
+      ]
+    ],
+    "infills": [],
+    "sill_color": [
+      197,
+      191,
+      179
+    ],
+    "reveal_color": [
+      199,
+      193,
+      182
+    ],
+    "pane_width": 2.77,
+    "divisions": 3
+  },
   "id": "nl_market_410925021",
   "number": 10044,
   "title": "Lukoil shop",

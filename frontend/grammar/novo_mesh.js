@@ -1,11 +1,13 @@
 import * as T from "../vendor/three.module.js";
 
 // Local Y-up metres, with the front at +Z. Plot coordinates are east/north.
+import { reflow } from "./novo_layout.js";
 const cube = new T.BoxGeometry();
 const glazing = new Set(["pane","window","end window","side window","end glazing","stair glazing","glazing","glass","light"]);
 export function bakeNovo({novo,footprint_local:ring}) {
-  const {size,centre,boxes} = novo;
+  const {size,centre} = novo;
   const [x,y]=ring[0], [a,b]=ring[1], [c,d]=ring[3];
+  const boxes=reflow(novo.boxes,Math.hypot(a-x,b-y)/size[0],Math.hypot(c-x,d-y)/size[1]);
   const plot = new T.Matrix4().set(
     (a-x)/size[0],0,(x-c)/size[1],(a+c)/2,
     0,1,0,0,

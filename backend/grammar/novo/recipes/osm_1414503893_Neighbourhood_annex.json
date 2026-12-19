@@ -1,4 +1,44 @@
 {
+  "assembly": {
+    "reveal": 0.081,
+    "sill": 0.072,
+    "frame": 0.065,
+    "rail": 0.055,
+    "bar": 0,
+    "bar_height": 0.56,
+    "bars_per_bay": 0,
+    "bay": 3.2,
+    "glass": [
+      [
+        66,
+        74,
+        81
+      ],
+      [
+        98,
+        109,
+        117
+      ],
+      [
+        107,
+        117,
+        125
+      ]
+    ],
+    "infills": [],
+    "sill_color": [
+      197,
+      191,
+      179
+    ],
+    "reveal_color": [
+      199,
+      193,
+      182
+    ],
+    "pane_width": 2.54,
+    "divisions": 3
+  },
   "id": "nl_hall_1414503893",
   "number": 10050,
   "title": "Neighbourhood annex",

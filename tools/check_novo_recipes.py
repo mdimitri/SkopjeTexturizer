@@ -31,7 +31,7 @@ def check(key):
         return key,n,traceback.format_exc()[-380:]
 
 if __name__=="__main__":
-    with ProcessPoolExecutor(6) as pool:
+    with ProcessPoolExecutor(3) as pool:
         failures=[]
         for i,result in enumerate(pool.map(check,MEMBERS),1):
             if result:failures.append(result)

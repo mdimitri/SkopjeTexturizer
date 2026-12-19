@@ -12,9 +12,10 @@ python -m tools.index_novo
 python -m tools.compile_novo_recipes
 python -m tools.check_novo
 python -m tools.check_novo_recipes
+node tests/grammar/novo_layout.mjs
 ```
 
-The first two commands after installation regenerate the address catalog and editable recipes. The first check regenerates each model in temporary storage, compares its original geometry and GLB bytes, and exercises the storey limits. The second runs structural and facade variations. For a single model, run the archived rebuild script from the repository root with an empty destination directory.
+The first two commands after installation regenerate the address catalog and editable recipes. The first check regenerates each model in temporary storage, compares its original geometry and GLB bytes, and exercises the storey limits. The second runs structural and facade variations. The optional Node.js test checks the resize layout. For a single model, run the archived rebuild script from the repository root with an empty destination directory.
 
 ```powershell
 python overfittedExports/osm_38004420_ASNOM_40_156/source/rebuild.py rebuilt
@@ -24,4 +25,4 @@ The compressed input is JSON containing fitted parameters and pre-detail geometr
 
 ## Editing
 
-Run `start_library_rtx.bat` and choose **Library → Learned from photographed buildings → Novo Lisice**. In Full view, changing width or depth scales the existing plan. Storeys use the address generator within its supported range. The Shape inspector can explicitly preview the editable recipe. Structural interventions and facade overrides use that recipe and may change architectural detail. The status at the bottom identifies the active representation.
+Run `start_library_rtx.bat` and choose **Library → Learned from photographed buildings → Novo Lisice**. In Full view, changing width or depth redistributes surveyed openings and adjusts railing counts in the mesh worker. The backing masses follow the plan. Storeys use the address generator within its supported range. The Shape inspector can explicitly preview the editable recipe. Structural interventions and facade overrides use that recipe and may change architectural detail. The status at the bottom identifies the active representation.
