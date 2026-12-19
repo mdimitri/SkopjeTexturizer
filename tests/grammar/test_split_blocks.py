@@ -26,3 +26,17 @@ class SplitBlockTests(unittest.TestCase):
             for rows in (low,high):
                 self.assertTrue(all(max(r[3],r[5])<=3.28 for r in rows if r[7]=='slab'))
                 self.assertTrue(all(min(r[3:6])>0 for r in rows))
+
+    def test_refined_sections(self):
+        front=[]
+        for number in PLANS:
+            rows=build(number)
+            tags=[r[7] for r in rows]
+            for tag in ('valley','flashing','gable apron','picket','stair panel','infill'):
+                self.assertIn(tag,tags)
+            self.assertEqual(tags.count('light'),2)
+            self.assertEqual(tags.count('step'),6)
+            self.assertTrue(all(r[1]-r[4]/2>=2.94 for r in rows if r[7]=='stair core'))
+            front.append(next(r[0] for r in rows if r[7]=='portal' and r[2]>0))
+            self.assertFalse(any(r[7] in ('infill','awning','planter') for r in build(number,changes=0)))
+        self.assertEqual(len(set(front)),3)

@@ -23,7 +23,7 @@ def camera(num,v):
 
 def sheets(stage):
     font=ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf',18)
-    for name in ['street','roof','orbit','plan','second','sequence','detail']+(['entries','compare'] if stage>=2 else []):
+    for name in ['street','roof','orbit','plan','second','sequence','detail']+(['entries','compare'] if stage>=2 else [])+(['doors','junctions','progress'] if stage==3 else []):
         out=Image.new("RGB",(1344,414*len(PLANS)),"#152337")
         for j,(num,(key,w,d,n,deg)) in enumerate(PLANS.items()):
             v=data[key]['views']
@@ -40,6 +40,15 @@ def sheets(stage):
             elif name=='compare':
                 pair=[im(idx,stage-1),im(idx)]
                 label=f"Pass {stage-1:02}   /   pass {stage:02}, same camera"
+            elif name=='doors':
+                pair=[im(count+6),im(count+7)]
+                label="Loggias and inferred entrance"
+            elif name=='junctions':
+                pair=[im(count+8),im(count+9)]
+                label="End gables and roof connections"
+            elif name=='progress':
+                pair=[im(count+4,s) for s in (2,3)]
+                label="Parking elevation    /    pass 02 and pass 03"
             elif name=='detail':
                 i=views[num][2]
                 pair=[Image.open(v[i][0]),im(i)]
@@ -82,6 +91,12 @@ scene.add(new T.HemisphereLight""").replace("1.98),sun","1.68),sun").replace("sc
         count=len(rc.r['views'])
         extra=[[22,h+56,33,None,h-7,37],[-29,h+2,57,None,h*.49,36],[29,h+4,-57,None,h*.49,36],[0,h+131,.01,None,h,13],
                [0,10,57,None,h*.5,36],[17,h+12,26,None,h-2,49]]
+        if 3 in stages:
+            rows=build(num,stage=3)
+            x,_,z=next(r[:3] for r in rows if r[7]=='portal' and r[2]>0)
+            balcony=next(r[0] for r in rows if r[7]=='slab' and abs(r[0])<w*.29 and r[2]>0)
+            extra.extend([[balcony,11,18,0,4,50],[x+.48,1.81,z+7.6,-4,0,38],
+                          [17,h+12,21,None,h-1,54],[-15,h+22,-18,None,h-1,49]])
         rc.review(stages,generator=partial(build,num),project=partial(camera,num),extra=extra,
             baseline=views[num]+list(range(count,count+4)),finish=lambda _:None)
     for stage in stages:sheets(stage)
