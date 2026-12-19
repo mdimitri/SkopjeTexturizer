@@ -1,0 +1,31 @@
+{
+  "key": "nl_asnom_pair_127325221",
+  "order": 5,
+  "spec": {
+    "family": "nl_asnom_pair",
+    "title": "Twin bays · ASNOM",
+    "number": 3,
+    "address": "ASNOM 20/148",
+    "osm": "127325221",
+    "stem": "osm_127325221_ASNOM_20_148",
+    "levels": 10,
+    "native": [
+      38.7072,
+      26.951999999999998
+    ],
+    "centre": [
+      0.0,
+      0.47999999999999954
+    ],
+    "size": [
+      39,
+      27
+    ],
+    "height": 33.87,
+    "kind": "block",
+    "residential": true,
+    "note": "An exposed stack of corner balconies marks the transition between the narrower end and the recessed centre. The outer caps use the nearby wing pattern. Perspective and tree cover leave the court face uncertain.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

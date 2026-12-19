@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_38004423_ASNOM_34_152.glb",
+    "triangles": 69152,
+    "bytes": 7510468,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "85",
+      "84"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "592a35ab2975f9771403f85cd79c566362cbdf59c58c1cc5562e93680dda335d",
+    "osm": "osm_38004423",
+    "address": "ASNOM 34/152, Skopje",
+    "description": "Red brick surrounds lighter window reveals. View 84 shows the pale end panel under a pitched roof. The roof ridge and balcony caps are distinct. The rhythm behind the trees is inferred from visible stacks.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        4106.268308207133,
+        -1510.1977871230515,
+        1.062021428745783
+      ],
+      "id": "38004423",
+      "stem": "osm_38004423_ASNOM_34_152",
+      "name": "ASNOM 34/152",
+      "x": 4107.437345131955,
+      "north": -1508.1018050759512,
+      "angle": 1.0620214287457845,
+      "ring": [
+        [
+          4125.272917014587,
+          -1493.183989755423
+        ],
+        [
+          4101.778590004415,
+          -1535.3072850718697
+        ],
+        [
+          4087.268361280097,
+          -1527.2032261423315
+        ],
+        [
+          4110.762688290563,
+          -1485.091062775094
+        ],
+        [
+          4125.272917014587,
+          -1493.183989755423
+        ]
+      ],
+      "error": 2.8521337234610677,
+      "triangles": 69152,
+      "description": "Red brick surrounds lighter window reveals. View 84 shows the pale end panel under a pitched roof. The roof ridge and balcony caps are distinct. The rhythm behind the trees is inferred from visible stacks.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 228,
+      "windows": 228,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

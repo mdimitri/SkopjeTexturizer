@@ -1,0 +1,31 @@
+{
+  "key": "nl_asnom_long",
+  "order": 2,
+  "spec": {
+    "family": "nl_asnom_long",
+    "title": "Long stepped slabs · ASNOM",
+    "number": 2,
+    "address": "ASNOM 8/122",
+    "osm": "127325230",
+    "stem": "osm_127325230_ASNOM_8_122",
+    "levels": 9,
+    "native": [
+      90.749,
+      23.6924
+    ],
+    "centre": [
+      0.0,
+      0.7664999999999997
+    ],
+    "size": [
+      91,
+      24
+    ],
+    "height": 30.84,
+    "kind": "block",
+    "residential": true,
+    "note": "The pale apartment bays project beyond a darker vertical strip. The roof rises above the central balconies in view 1385. The end groups step back. Trees hide the ground line, so the entrance positions follow the bay spacing.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

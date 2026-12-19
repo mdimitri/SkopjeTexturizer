@@ -1,0 +1,31 @@
+{
+  "key": "nl_green_38004425",
+  "order": 31,
+  "spec": {
+    "family": "nl_green",
+    "title": "Green screened balconies",
+    "number": 17,
+    "address": "ASNOM 44/160",
+    "osm": "38004425",
+    "stem": "osm_38004425_ASNOM_44_160",
+    "levels": 6,
+    "native": [
+      105.02,
+      29.738500000000002
+    ],
+    "centre": [
+      -1.0,
+      -0.004249999999999865
+    ],
+    "size": [
+      105,
+      30
+    ],
+    "height": 17.0,
+    "kind": "screen",
+    "residential": true,
+    "note": "Two stepped pairs of parallel wings, pale green infill, screened balconies and a ground extension. Best reference. Height prior hit the lower bound.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

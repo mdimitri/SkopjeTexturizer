@@ -1,0 +1,31 @@
+{
+  "key": "nl_low_link",
+  "order": 12,
+  "spec": {
+    "family": "nl_low_link",
+    "title": "Linked low wings",
+    "number": 7,
+    "address": "ASNOM 10/130",
+    "osm": "127325217",
+    "stem": "osm_127325217_ASNOM_10_130",
+    "levels": 4,
+    "native": [
+      50.4564,
+      22.506999999999998
+    ],
+    "centre": [
+      0.0,
+      0.7242000000000006
+    ],
+    "size": [
+      50,
+      23
+    ],
+    "height": 14.41,
+    "kind": "block",
+    "residential": true,
+    "note": "The long block is split by a pronounced rear offset. Only a narrow gap is available between taller buildings. The stepped plan carries more weight than the street image. Neither entrance nor balcony layout is confirmed.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

@@ -1,0 +1,31 @@
+{
+  "key": "nl_screen_38004428",
+  "order": 33,
+  "spec": {
+    "family": "nl_screen",
+    "title": "Blue screened wings",
+    "number": 18,
+    "address": "ASNOM 56/172",
+    "osm": "38004428",
+    "stem": "osm_38004428_ASNOM_56_172",
+    "levels": 10,
+    "native": [
+      43.254,
+      25.867
+    ],
+    "centre": [
+      0.0,
+      0.9335000000000004
+    ],
+    "size": [
+      43,
+      26
+    ],
+    "height": 32.519999999999996,
+    "kind": "screen",
+    "residential": true,
+    "note": "Recessed central stair, blue cladding, projecting wings and angled end caps.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

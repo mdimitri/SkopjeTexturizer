@@ -1,0 +1,102 @@
+[
+  {
+    "name": "osm_76449666_Vidoe_Smilevski_Bato_29.glb",
+    "triangles": 20892,
+    "bytes": 2311440,
+    "sha256": "293253e43076646ed40962a10e33481f53ffb237218e06a651888cc6154911f6",
+    "osm": "osm_76449666",
+    "address": "Bul. Vidoe Smilevski Bato 29, Skopje",
+    "description": "Two staggered low wings.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from outer Bato blocks, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03",
+    "site": {
+      "mapped": [
+        3667.3703449279715,
+        -1870.387301321303,
+        2.6446621977206766
+      ],
+      "id": "76449666",
+      "stem": "osm_76449666_Vidoe_Smilevski_Bato_29",
+      "name": "Bato 29",
+      "x": 3667.3703449279715,
+      "north": -1870.387301321303,
+      "angle": 2.6446621977206766,
+      "ring": [
+        [
+          3680.89095785334,
+          -1891.006454003791
+        ],
+        [
+          3658.372803584801,
+          -1878.7947058634365
+        ],
+        [
+          3661.210322656782,
+          -1873.5626897959155
+        ],
+        [
+          3648.5035317102324,
+          -1866.672013315966
+        ],
+        [
+          3657.3387222902943,
+          -1850.3748398640048
+        ],
+        [
+          3673.9584768550058,
+          -1859.3917186184326
+        ],
+        [
+          3670.045513236844,
+          -1866.6052216215007
+        ],
+        [
+          3688.6424312364734,
+          -1876.690767487377
+        ],
+        [
+          3680.89095785334,
+          -1891.006454003791
+        ]
+      ],
+      "error": 0.0,
+      "triangles": 20892,
+      "description": "Two staggered low wings.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 78,
+      "windows": 78,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

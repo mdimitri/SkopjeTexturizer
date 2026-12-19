@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_40552036_ASNOM_26_140.glb",
+    "triangles": 29328,
+    "bytes": 3197720,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "797",
+      "828"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "de321216c4427fccd989af3e3b15501e4203617f41a2ff8d2b17d1a1bef27248",
+    "osm": "osm_40552036",
+    "address": "ASNOM 26/140, Skopje",
+    "description": "The roof has two strong offsets and different finishes. Only the upper edge is visible through foliage. The short central link follows the satellite plan. The lower floors and paint are contextual.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3926.88872963436,
+        -1490.7995891113535,
+        1.062512124292159
+      ],
+      "id": "40552036",
+      "stem": "osm_40552036_ASNOM_26_140",
+      "name": "ASNOM 26/140",
+      "x": 3926.88872963436,
+      "north": -1490.7995891113535,
+      "angle": 1.062512124292159,
+      "ring": [
+        [
+          3926.1750409021874,
+          -1468.7493615262952
+        ],
+        [
+          3946.0128564552847,
+          -1479.803386962317
+        ],
+        [
+          3927.6062094137096,
+          -1512.8430118298704
+        ],
+        [
+          3907.7683938606124,
+          -1501.8001183430579
+        ],
+        [
+          3926.1750409021874,
+          -1468.7493615262952
+        ]
+      ],
+      "error": 2.2737367544323206e-13,
+      "triangles": 29328,
+      "description": "The roof has two strong offsets and different finishes. Only the upper edge is visible through foliage. The short central link follows the satellite plan. The lower floors and paint are contextual.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 104,
+      "windows": 104,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

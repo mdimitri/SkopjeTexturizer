@@ -1,0 +1,89 @@
+[
+  {
+    "name": "osm_127318570_Vidoe_Smilevski_Bato_81.glb",
+    "triangles": 38388,
+    "bytes": 4159812,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "9361ddb929523f406cff8074a50c0e387dd037ea52b1d1c0077913a7add24761",
+    "osm": "osm_127318570",
+    "address": "Bul. Vidoe Smilevski Bato 81, Skopje",
+    "description": "Four levels with long courtyard recess between projecting wings. Red and grey roof finishes.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from outer Bato blocks, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        4019.9310555468005,
+        -2104.1610149745284,
+        1.0462121776597597
+      ],
+      "id": "127318570",
+      "stem": "osm_127318570_Vidoe_Smilevski_Bato_81",
+      "name": "Bato 81",
+      "x": 4019.9310555468005,
+      "north": -2104.1610149745284,
+      "angle": 1.0462121776597597,
+      "ring": [
+        [
+          4022.1460576795816,
+          -2078.61319183751
+        ],
+        [
+          4040.974609889235,
+          -2089.522501935391
+        ],
+        [
+          4017.7201897392456,
+          -2129.708838111547
+        ],
+        [
+          3998.883364879139,
+          -2118.799528013665
+        ],
+        [
+          4022.1460576795816,
+          -2078.61319183751
+        ]
+      ],
+      "error": 0.0,
+      "triangles": 38388,
+      "description": "Four levels with long courtyard recess between projecting wings. Red and grey roof finishes.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 170,
+      "windows": 170,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

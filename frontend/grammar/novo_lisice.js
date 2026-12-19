@@ -16,7 +16,39 @@ function geometry(buffer){
   for(const [key,name] of [["POSITION","position"],["NORMAL","normal"],["COLOR_0","color"]])
     geo.setAttribute(name,attribute(primitive.attributes[key],3,Float32Array));
   geo.setIndex(attribute(primitive.indices,1,Uint32Array));
+  const lighting=doc.meshes[0].extras?.nightLighting;
+  if(lighting){
+    geo.setAttribute("lightChannel",attribute(primitive.attributes[lighting.attribute],1,Float32Array));
+    geo.userData.lighting=lighting;
+  }
   return geo;
+}
+
+// A per-instance lookup keeps every opening switchable in one indexed draw.
+export function lightMaterial(geo,seed,night){
+  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.85});
+  const data=geo.userData.lighting;
+  if(!data)return material;
+  const states=new Uint8Array(data.count+1);
+  for(let id=1;id<=data.count;id++){
+    states[id]=data.fixtures || ((Math.imul(id+seed,2654435761)>>>0)%100)<38 ? 255:0;
+  }
+  const texture=new T.DataTexture(states,states.length,1,T.RedFormat);
+  texture.needsUpdate=true;
+  const level={value:night?1:0};
+  material.userData.switches={states,texture,level};
+  material.addEventListener("dispose",()=>texture.dispose());
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.lightLevel=level;
+    shader.uniforms.lightStates={value:texture};
+    shader.uniforms.lightTint={value:new T.Vector3(...data.emissionLinear)};
+    shader.vertexShader="attribute float lightChannel; varying float channel;\n"+shader.vertexShader.replace(
+      "#include <begin_vertex>","#include <begin_vertex>\nchannel=lightChannel;");
+    shader.fragmentShader="uniform sampler2D lightStates; uniform vec3 lightTint; uniform float lightLevel; varying float channel;\n"+shader.fragmentShader.replace(
+      "#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+       if (channel>0.5) totalEmissiveRadiance+=lightTint * lightLevel * texelFetch(lightStates,ivec2(int(channel+.5),0),0).r;`);
+  };
+  return material;
 }
 
 export async function district({dialog,scene,renderer,camera,orbit,sun,box,draw,resize,signal}){
@@ -33,12 +65,14 @@ export async function district({dialog,scene,renderer,camera,orbit,sun,box,draw,
     <label><input type="checkbox" checked data-k="models">Buildings</label>
     <label><input type="checkbox" data-k="outline">OSM footprints</label>
     <label><input type="checkbox" checked data-k="shadow">Shadows</label>
+    <label><input type="checkbox" data-k="night">Night</label>
     <small>© OpenStreetMap contributors</small>`;
   dialog.querySelector(".city-key").textContent="Drag to orbit · Right drag or WASD to move · Wheel to zoom · Click to inspect";
   side.innerHTML=`<button style="float:right" data-k="clear">×</button><b data-k="name"></b>
     <p data-k="id"></p><p data-k="summary"></p><p data-k="note"></p>
     <button data-k="near">Focus</button> <button data-k="street">Street level</button>
-    <label><input type="checkbox" data-k="solo">Isolate building</label>`;
+    <label><input type="checkbox" data-k="solo">Isolate building</label>
+    <p data-k="switch">Night mode · click glazing to switch individual lights</p>`;
   el("exit").onclick=()=>dialog.close();
   resize();
   const base=atlasPath+"novo-lisice/";
@@ -47,7 +81,7 @@ export async function district({dialog,scene,renderer,camera,orbit,sun,box,draw,
     if(!response.ok)throw Error(file+" · HTTP "+response.status);
     return response;
   }
-  const {sites,bounds,satellite}=await (await get("index.json")).json();
+  const {sites,bounds,satellite}=await (await get("sites")).json();
   if(signal.aborted)return;
   const [x0,y0,x1,y1]=bounds,center=new T.Vector3((x0+x1)/2,4,-(y0+y1)/2);
   const models=new T.Group(),lines=new T.Group();
@@ -67,6 +101,18 @@ export async function district({dialog,scene,renderer,camera,orbit,sun,box,draw,
   renderer.shadowMap.type=T.PCFSoftShadowMap;
   sun.shadow.autoUpdate=false;
   const refresh=()=>{sun.shadow.needsUpdate=true;draw();};
+  const hemisphere=scene.children.find(o=>o.isHemisphereLight);
+  el("night").onchange=()=>{
+    const night=el("night").checked;
+    hemisphere.intensity=night ? 0.22:1.65;
+    sun.intensity=night ? 0.16:2.3;
+    scene.background.set(night?0x0b1626:0xdce6e8);
+    for(const m of models.children){
+      const lights=m.material.userData.switches;
+      if(lights)lights.level.value=night?1:0;
+    }
+    refresh();
+  };
   const floor=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshLambertMaterial());
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
   const textures=new Map();
@@ -135,6 +181,8 @@ export async function district({dialog,scene,renderer,camera,orbit,sun,box,draw,
     if(m){
       const s=m.userData;
       el("name").textContent=s.name;el("id").textContent="osm_"+s.id+" · "+s.triangles.toLocaleString()+" triangles";
+      const lights=m.geometry.userData.lighting;
+      el("switch").textContent=lights ? lights.count+" "+(lights.fixtures?"lamps":"glazing elements")+" · In Night mode click glass or a lamp to switch it" : "No switchable lights";
       el("summary").textContent=s.description;el("note").textContent=s.uncertainty;
       el("models").checked=true;
     }else el("solo").checked=false;
@@ -192,7 +240,16 @@ export async function district({dialog,scene,renderer,camera,orbit,sun,box,draw,
     if(!models.visible||!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>4)return;
     const r=canvas.getBoundingClientRect();
     ray.setFromCamera(new T.Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),camera);
-    select(ray.intersectObjects(models.children.filter(m=>m.visible),false)[0]?.object);
+    const hit=ray.intersectObjects(models.children.filter(m=>m.visible),false)[0];
+    select(hit?.object);
+    if(!hit || !el("night").checked)return;
+    const channel=hit.object.geometry.attributes.lightChannel?.getX(hit.face.a);
+    if(!channel)return;
+    const {states,texture}=hit.object.material.userData.switches;
+    states[channel]=states[channel]?0:255;
+    texture.needsUpdate=true;
+    el("switch").textContent="Light "+channel+" · "+(states[channel]?"On":"Off");
+    draw();
   });
   home(false);
   sites.sort((a,b)=>a.name.localeCompare(b.name,"en",{numeric:true}));
@@ -207,7 +264,7 @@ export async function district({dialog,scene,renderer,camera,orbit,sun,box,draw,
         if(signal.aborted)return;
         const geo=geometry(data);
         if(geo.index.count!==3*s.triangles)throw Error("Triangle count mismatch");
-        const m=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.85}));
+        const m=new T.Mesh(geo,lightMaterial(geo,Number(s.id),el("night").checked));
         m.userData=s;m.castShadow=m.receiveShadow=true;place(m);models.add(m);
         m.visible=!selected||!el("solo").checked;
         triangles+=s.triangles;

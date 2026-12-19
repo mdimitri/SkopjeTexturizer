@@ -1,0 +1,102 @@
+[
+  {
+    "name": "osm_76449223_Vidoe_Smilevski_Bato_17.glb",
+    "triangles": 46708,
+    "bytes": 5124980,
+    "sha256": "e0d3f5904a4bf88f871e60503adfc0e41199d0cb51c171ce6ec87dc92d40ae4b",
+    "osm": "osm_76449223",
+    "address": "Bul. Vidoe Smilevski Bato 17, Skopje",
+    "description": "Two offset wings refitted against two corner views. Relative depth remains uncertain.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03",
+    "site": {
+      "mapped": [
+        3575.334007476104,
+        -1763.8642890875396,
+        -2.2016156019272115
+      ],
+      "id": "76449223",
+      "stem": "osm_76449223_Vidoe_Smilevski_Bato_17",
+      "name": "Bato 17",
+      "x": 3575.334007476104,
+      "north": -1763.8642890875396,
+      "angle": -2.2016156019272115,
+      "ring": [
+        [
+          3572.138696276206,
+          -1789.950620261631
+        ],
+        [
+          3556.6026589081275,
+          -1778.5849002517004
+        ],
+        [
+          3571.501702198714,
+          -1758.1911695381323
+        ],
+        [
+          3566.0748435653873,
+          -1754.2281956654565
+        ],
+        [
+          3576.953378783105,
+          -1739.3336477972714
+        ],
+        [
+          3593.0602290259367,
+          -1751.1223818724143
+        ],
+        [
+          3580.7422526462437,
+          -1767.976152778518
+        ],
+        [
+          3585.598298405111,
+          -1771.5272445351916
+        ],
+        [
+          3572.138696276206,
+          -1789.950620261631
+        ]
+      ],
+      "error": 2.2737367544323206e-13,
+      "triangles": 46708,
+      "description": "Two offset wings refitted against two corner views. Relative depth remains uncertain.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 174,
+      "windows": 174,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

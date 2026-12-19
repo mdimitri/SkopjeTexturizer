@@ -1,0 +1,31 @@
+{
+  "key": "nl_asnom_pair",
+  "order": 4,
+  "spec": {
+    "family": "nl_asnom_pair",
+    "title": "Twin bays · ASNOM",
+    "number": 3,
+    "address": "ASNOM 12/120",
+    "osm": "127325219",
+    "stem": "osm_127325219_ASNOM_12_120",
+    "levels": 9,
+    "native": [
+      32.159000000000006,
+      21.7377
+    ],
+    "centre": [
+      0.0,
+      0.9557500000000001
+    ],
+    "size": [
+      32,
+      22
+    ],
+    "height": 30.67,
+    "kind": "block",
+    "residential": true,
+    "note": "The narrow end presents pale panels, ochre slab edges and a taller central bay below a projecting roof. The long face extends out of frame. Its repeated openings are a reconstruction from the visible corner.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

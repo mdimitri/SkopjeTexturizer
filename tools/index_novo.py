@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image,ImageChops
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'backend/grammar/novo'
-HOME=ROOT/'overfittedExports'
+HOME=ROOT/'overfittedExports'/'3D_data'
 ENGINES={'ASNOM 8/122': 'block', 'ASNOM 12/120': 'block', 'ASNOM 14/118': 'block', 'ASNOM 16/134': 'block', 'ASNOM 18/136': 'block', 'ASNOM 20/148': 'block', 'ASNOM 2/126': 'block', 'ASNOM 4/124': 'block', 'ASNOM 6/128': 'block', 'ASNOM 10/130': 'block', 'ASNOM 22/132': 'block', 'ASNOM 24/138': 'block', 'ASNOM 26/140': 'block', 'ASNOM 28/146': 'block', 'ASNOM 30/142': 'block', 'ASNOM 32/144': 'block', 'ASNOM 46/162': 'low', 'ASNOM 50/166': 'low', 'ASNOM 52/168': 'low', 'ASNOM 62/178': 'low', 'ASNOM 66/182': 'low', 'ASNOM 70/186': 'low', 'ASNOM 34/152': 'block', 'ASNOM 36/150': 'block', 'Bato 1': 'block', 'Bato 7': 'block', 'Bato 9': 'block', 'ASNOM 38/154': 'tower', 'ASNOM 40/156': 'tower', 'ASNOM 42/158': 'tower', 'ASNOM 44/160': 'screen', 'ASNOM 48/164': 'screen', 'ASNOM 54/170': 'screen', 'ASNOM 56/172': 'screen', 'ASNOM 58/174': 'screen', 'ASNOM 60/176': 'screen', 'ASNOM 64/180': 'screen', 'ASNOM 68/184': 'screen', 'ASNOM 72/188': 'screen', 'ASNOM 74/190': 'screen', 'Bato 3': 'block', 'Bato 5': 'block', 'Bato 51': 'block', 'Bato 55': 'block', 'Bato 11': 'west', 'Bato 13': 'west', 'Bato 15': 'west', 'Bato 17': 'west', 'Bato 19': 'west', 'Bato 21': 'west', 'Bato 23': 'west', 'Bato 35': 'west', 'Bato 37': 'west', 'Bato 25': 'west', 'Bato 27': 'west', 'Bato 29': 'west', 'Bato 31': 'west', 'Bato 33': 'west', 'Bato 63': 'east', 'Bato 67': 'east', 'Bato 71': 'east', 'Bato 73': 'east', 'Bato 79': 'east', 'Bato 81': 'east', 'Bato 85': 'east', 'Bato 39': 'bato', 'Bato 41': 'bato', 'Bato 43': 'bato', 'Bato 61': 'east', 'Bato 65': 'east', 'Bato 69': 'east', 'Bato 75': 'east', 'Bato 77': 'east', 'Bato 83': 'east', 'Bato 87': 'east', 'Bato 89': 'east', 'Bato 91': 'east'}
 FAMILIES=[
  ('asnom_wings','Stepped wings · ASNOM',18,[18,14]),
@@ -63,7 +63,7 @@ def key(name):
  if name.startswith('ASNOM'):return int(name.split()[1].split('/')[0])
  return name.replace('Bato ','B')
 def main():
- data=json.loads((HOME/'Novo_Lisice_3D/index.json').read_bytes())['sites']
+ data=[json.loads(p.read_bytes())[0]['site'] for p in HOME.glob('osm_*/manifest.json')]
  src={key(s['name']):s for s in data}
  catalog={}
  for i,(slug,title,primary,members) in enumerate(FAMILIES):
@@ -88,13 +88,17 @@ def main():
         catalog[id]=dict(family=family,title=title,number=i+1,address=s['name'],osm=s['id'],stem=s['stem'],levels=levels,
            native=dims,centre=[(max(x)+min(x))/2,(max(z)+min(z))/2],size=[max(4,min(k,round(q)))for k,q in zip([140,80],dims)],
            height=max(h),kind=kind,residential=residential,note=s['description'],inferred='inferred' in s['uncertainty'][:25])
-        if member==primary and (f/'oblique.jpg').is_file():
+        image=HOME.parent/'renders'/s['stem']/'oblique.jpg'
+        if member==primary and image.is_file():
             (ROOT/'frontend/grammar/portraits').mkdir(exist_ok=True)
-            im=Image.open(f/'oblique.jpg').convert('RGB')
+            im=Image.open(image).convert('RGB')
             im=im.crop(ImageChops.difference(im,Image.new('RGB',im.size,im.getpixel((0,0)))).convert('L').point(lambda i:255 if i>25 else 0).getbbox())
             im.thumbnail((284,280));pic=Image.new('RGB',(310,310),(220,230,237));pic.paste(im,((310-im.width)//2,(310-im.height)//2))
             pic.save(ROOT/'frontend/grammar/portraits'/(family+'.webp'),quality=92)
  assert len(catalog)==len({s['osm']for s in catalog.values()})==len(data)==93
- OUT.mkdir(exist_ok=True)
- (OUT/'catalog.json').write_text(json.dumps(catalog,ensure_ascii=False,indent=1),encoding='utf8')
+ for i,(id,spec) in enumerate(catalog.items()):
+    path=HOME/spec['stem']/'library.json'
+    data=json.loads(path.read_bytes())
+    data.update(key=id,order=i,spec=spec)
+    path.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
 if __name__=='__main__':main()

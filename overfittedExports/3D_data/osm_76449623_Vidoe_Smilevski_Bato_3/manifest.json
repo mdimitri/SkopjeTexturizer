@@ -1,0 +1,108 @@
+[
+  {
+    "name": "osm_76449623_Vidoe_Smilevski_Bato_3.glb",
+    "triangles": 57772,
+    "bytes": 6266576,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "518",
+      "579"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "4e4ddeed301a6972bb4493a7ad4f7c1a210bf3c80eeaab881b15d02f27a62714",
+    "osm": "osm_76449623",
+    "address": "Bato 3, Skopje",
+    "description": "A long light frontage has a rhythm of punched windows over separate shopfronts. The roof breaks near the centre. Two translated masses share a shop sill line. Storefront signs are represented by panels without lettering.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3530.804556685405,
+        -1951.5142634785684,
+        -0.565668184254725
+      ],
+      "id": "76449623",
+      "stem": "osm_76449623_Vidoe_Smilevski_Bato_3",
+      "name": "Bato 3",
+      "x": 3530.804556685405,
+      "north": -1951.5142634785684,
+      "angle": -0.565668184254725,
+      "ring": [
+        [
+          3556.437205900842,
+          -1961.8613098935784
+        ],
+        [
+          3547.7922862791297,
+          -1975.4756836177091
+        ],
+        [
+          3522.560702693927,
+          -1959.4568088920284
+        ],
+        [
+          3524.19868746441,
+          -1956.8964606039196
+        ],
+        [
+          3503.5253342253136,
+          -1943.760760690257
+        ],
+        [
+          3513.8165112679603,
+          -1927.5526428311803
+        ],
+        [
+          3538.2208298176165,
+          -1943.0594478987643
+        ],
+        [
+          3534.95313292681,
+          -1948.2135403218194
+        ],
+        [
+          3556.437205900842,
+          -1961.8613098935784
+        ]
+      ],
+      "error": 4.547473508864641e-13,
+      "triangles": 57772,
+      "description": "A long light frontage has a rhythm of punched windows over separate shopfronts. The roof breaks near the centre. Two translated masses share a shop sill line. Storefront signs are represented by panels without lettering.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 222,
+      "windows": 222,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

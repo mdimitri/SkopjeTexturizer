@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_76449627_Vidoe_Smilevski_Bato_1.glb",
+    "triangles": 40288,
+    "bytes": 4370584,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "498",
+      "517"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "199680a4cd0fd2ead80117cae3dc92fc3585d1ad19cf0c5a6eccd2581574417f",
+    "osm": "osm_76449627",
+    "address": "Bato 1, Skopje",
+    "description": "A red side wall rises above a shaded base. The narrow end changes direction at the balcony line. The roof is divided over the two runs. Tree cover limits the street-level detail and the corner setback.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3510.263407940072,
+        -1892.1864406057523,
+        2.604176291509161
+      ],
+      "id": "76449627",
+      "stem": "osm_76449627_Vidoe_Smilevski_Bato_1",
+      "name": "Bato 1",
+      "x": 3510.263407940072,
+      "north": -1892.1864406057523,
+      "angle": 2.604176291509161,
+      "ring": [
+        [
+          3516.8525739484494,
+          -1906.8138216960751
+        ],
+        [
+          3494.2682384771724,
+          -1893.3552952592943
+        ],
+        [
+          3503.674241931694,
+          -1877.5590595154288
+        ],
+        [
+          3526.2585774029703,
+          -1891.0175859522096
+        ],
+        [
+          3516.8525739484494,
+          -1906.8138216960751
+        ]
+      ],
+      "error": 5.084229945850415e-13,
+      "triangles": 40288,
+      "description": "A red side wall rises above a shaded base. The narrow end changes direction at the balcony line. The roof is divided over the two runs. Tree cover limits the street-level detail and the corner setback.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 146,
+      "windows": 146,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

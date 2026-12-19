@@ -1,0 +1,31 @@
+{
+  "key": "nl_tile_end_127325225",
+  "order": 10,
+  "spec": {
+    "family": "nl_tile_end",
+    "title": "Tile roof end wings",
+    "number": 6,
+    "address": "ASNOM 24/138",
+    "osm": "127325225",
+    "stem": "osm_127325225_ASNOM_24_138",
+    "levels": 5,
+    "native": [
+      60.781800000000004,
+      18.4185
+    ],
+    "centre": [
+      -0.01550000000000118,
+      3.55885
+    ],
+    "size": [
+      61,
+      18
+    ],
+    "height": 17.61,
+    "kind": "block",
+    "residential": true,
+    "note": "A darker centre and pale projecting end distinguish the roof. Most visible street pixels belong to neighbours. The roof steps are traced separately. The facade uses the nearby wing proportions at a lower height.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

@@ -1,0 +1,38 @@
+{
+  "key": "nl_attic",
+  "order": 68,
+  "spec": {
+    "family": "nl_attic",
+    "title": "Setback attics · Bato",
+    "number": 37,
+    "address": "Bato 65",
+    "osm": "127318302",
+    "stem": "osm_127318302_Vidoe_Smilevski_Bato_65",
+    "levels": 7,
+    "native": [
+      73.11695,
+      23.56
+    ],
+    "centre": [
+      1.2876750000000001,
+      -4.2781
+    ],
+    "size": [
+      73,
+      24
+    ],
+    "height": 23.642200000000003,
+    "kind": "east",
+    "residential": true,
+    "note": "Three linked sections with wine red setback top floors. Upper storeys at the end are best supported.",
+    "inferred": false
+  },
+  "roofFinishes": {
+    "367,270": "c2bfb9",
+    "367,156": "b0a49a",
+    "551,257": "bfbcb7",
+    "551,158": "d1cfc3",
+    "744,262": "978e8e",
+    "744,157": "d1d1c9"
+  }
+}

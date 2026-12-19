@@ -1,0 +1,31 @@
+{
+  "key": "nl_portal",
+  "order": 77,
+  "spec": {
+    "family": "nl_portal",
+    "title": "Glazed retail portals",
+    "number": 42,
+    "address": "Tehnomarket",
+    "osm": "1174836237",
+    "stem": "osm_1174836237_Tehnomarket",
+    "levels": 2,
+    "native": [
+      20.6902,
+      20.5392
+    ],
+    "centre": [
+      0.0,
+      -0.5659999999999998
+    ],
+    "size": [
+      21,
+      21
+    ],
+    "height": 10.5885,
+    "kind": "fixed",
+    "residential": false,
+    "note": "Dark panels frame a glazed frontage interrupted by a tall red portal. The red band continues across the roof. The portal projects beyond the glass. Promotional graphics and internal retail layouts are omitted.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

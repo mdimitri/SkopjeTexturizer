@@ -1,0 +1,31 @@
+{
+  "key": "nl_tile_end",
+  "order": 9,
+  "spec": {
+    "family": "nl_tile_end",
+    "title": "Tile roof end wings",
+    "number": 6,
+    "address": "ASNOM 6/128",
+    "osm": "127325231",
+    "stem": "osm_127325231_ASNOM_6_128",
+    "levels": 4,
+    "native": [
+      50.9926,
+      20.506999999999998
+    ],
+    "centre": [
+      0.0,
+      0.9157000000000002
+    ],
+    "size": [
+      51,
+      21
+    ],
+    "height": 14.41,
+    "kind": "block",
+    "residential": true,
+    "note": "The satellite tile shows a deep notch and several changes in roof finish. Little wall is exposed at street level. The four low sections follow that notch. The red end panel is an estimate from the overhead colour.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

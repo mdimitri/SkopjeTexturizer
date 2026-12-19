@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_127324915_ASNOM_28_146.glb",
+    "triangles": 37096,
+    "bytes": 4035724,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "860",
+      "1356"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "5368b65a2c4d87b13b789ee94356b70f3466f12e0e91ad24980bf3a6729d904d",
+    "osm": "osm_127324915",
+    "address": "ASNOM 28/146, Skopje",
+    "description": "A broad overhang shelters white balconies with thin horizontal bands. Two wider roof areas flank a notch. The narrower middle run leaves an opening at the back. A tree masks the exact transition between sections.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3972.8256655004097,
+        -1505.1656801355425,
+        1.0156042111025991
+      ],
+      "id": "127324915",
+      "stem": "osm_127324915_ASNOM_28_146",
+      "name": "ASNOM 28/146",
+      "x": 3972.8256655004097,
+      "north": -1505.1656801355425,
+      "angle": 1.0156042111025991,
+      "ring": [
+        [
+          3974.79340704315,
+          -1482.1410962686105
+        ],
+        [
+          3992.5796053078448,
+          -1493.183989755423
+        ],
+        [
+          3970.863898124083,
+          -1528.1939696101047
+        ],
+        [
+          3953.069427208642,
+          -1517.1510761232923
+        ],
+        [
+          3974.79340704315,
+          -1482.1410962686105
+        ]
+      ],
+      "error": 9.094947017729282e-13,
+      "triangles": 37096,
+      "description": "A broad overhang shelters white balconies with thin horizontal bands. Two wider roof areas flank a notch. The narrower middle run leaves an opening at the back. A tree masks the exact transition between sections.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 144,
+      "windows": 144,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_76449218_Vidoe_Smilevski_Bato_23.glb",
+    "triangles": 30652,
+    "bytes": 3347884,
+    "sha256": "9b0ccfc8015080d4356a32980a5cb521604dcacb50a9a2cb71c49061eaedd7c0",
+    "osm": "osm_76449218",
+    "address": "Bul. Vidoe Smilevski Bato 23, Skopje",
+    "description": "Tall ochre sibling of 21. Nine levels from OSM and partial visual support at the edge of frame 437.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from outer Bato blocks, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03",
+    "site": {
+      "mapped": [
+        3689.2835616391912,
+        -1736.7983463946857,
+        -2.1439680107939636
+      ],
+      "id": "76449218",
+      "stem": "osm_76449218_Vidoe_Smilevski_Bato_23",
+      "name": "Bato 23",
+      "x": 3689.2835616391912,
+      "north": -1736.7983463946857,
+      "angle": -2.1439680107939636,
+      "ring": [
+        [
+          3687.7158943966733,
+          -1722.0457308775367
+        ],
+        [
+          3703.36774886991,
+          -1732.1646725902501
+        ],
+        [
+          3690.8512288817096,
+          -1751.545395937626
+        ],
+        [
+          3675.1993744084725,
+          -1741.4375861733308
+        ],
+        [
+          3687.7158943966733,
+          -1722.0457308775367
+        ]
+      ],
+      "error": 0.0,
+      "triangles": 30652,
+      "description": "Tall ochre sibling of 21. Nine levels from OSM and partial visual support at the edge of frame 437.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 144,
+      "windows": 144,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

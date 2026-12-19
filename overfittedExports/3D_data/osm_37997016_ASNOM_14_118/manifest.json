@@ -1,0 +1,96 @@
+[
+  {
+    "name": "osm_37997016_ASNOM_14_118.glb",
+    "triangles": 105468,
+    "bytes": 11435364,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1099",
+      "852"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "b00e78eaf7956aaed50aaa4e86ed1a265a1af8cc80f36b565c5e3e9b5e0da6a9",
+    "osm": "osm_37997016",
+    "address": "ASNOM 14/118, Skopje",
+    "description": "A pitched end cap projects above a band of cool cladding. An adjacent block competes for the same view. The three main volumes follow the roof breaks. Depth of the corner return needs a closer oblique view.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3763.019643685803,
+        -1310.6019538961145,
+        2.580949744379225
+      ],
+      "id": "37997016",
+      "stem": "osm_37997016_ASNOM_14_118",
+      "name": "ASNOM 14/118",
+      "x": 3763.019643685803,
+      "north": -1310.6019538961145,
+      "angle": 2.580949744379225,
+      "ring": [
+        [
+          3745.525175083038,
+          -1291.974010146783
+        ],
+        [
+          3751.91993380784,
+          -1289.8478078723047
+        ],
+        [
+          3790.1643964028062,
+          -1313.8594220370114
+        ],
+        [
+          3777.7471482188594,
+          -1333.629763601971
+        ],
+        [
+          3735.8792647680402,
+          -1307.3472318254362
+        ],
+        [
+          3745.525175083038,
+          -1291.974010146783
+        ]
+      ],
+      "error": 4.547473508864641e-13,
+      "triangles": 105468,
+      "description": "A pitched end cap projects above a band of cool cladding. An adjacent block competes for the same view. The three main volumes follow the roof breaks. Depth of the corner return needs a closer oblique view.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 412,
+      "windows": 412,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

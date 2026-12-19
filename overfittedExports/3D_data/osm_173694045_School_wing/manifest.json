@@ -1,0 +1,148 @@
+[
+  {
+    "name": "osm_173694045_School_wing.glb",
+    "triangles": 10268,
+    "bytes": 1120776,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "983",
+      "985"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "d09309266b025819345549fe695b97ae7714cb94b74ec274cd7bb0424b00e949",
+    "osm": "osm_173694045",
+    "address": "School wing, Skopje",
+    "description": "Two short cross wings connect to a narrow spine. Their corners remain distinct in the satellite tile. Separate ridges follow the cross wings. The distribution of openings is contextual.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        4131.6814982952155,
+        -1908.7855033657527,
+        -2.1289447108759867
+      ],
+      "id": "173694045",
+      "stem": "osm_173694045_School_wing",
+      "name": "School wing",
+      "x": 4131.6814982952155,
+      "north": -1908.7855033657527,
+      "angle": -2.1289447108759867,
+      "ring": [
+        [
+          4147.724890080388,
+          -1915.5857975702686
+        ],
+        [
+          4144.630918847319,
+          -1920.5506468599272
+        ],
+        [
+          4134.050199042069,
+          -1913.9382691070493
+        ],
+        [
+          4132.602485229936,
+          -1913.0365812313692
+        ],
+        [
+          4128.74743016406,
+          -1919.2148129706165
+        ],
+        [
+          4121.277226892782,
+          -1914.5505263064485
+        ],
+        [
+          4125.198463161396,
+          -1908.2721070258979
+        ],
+        [
+          4123.105482621613,
+          -1906.9696689834248
+        ],
+        [
+          4119.2007916536095,
+          -1913.2258243655563
+        ],
+        [
+          4111.581680675951,
+          -1908.4724821092946
+        ],
+        [
+          4122.584305648987,
+          -1890.8506067164415
+        ],
+        [
+          4129.6905123047645,
+          -1895.2811224495847
+        ],
+        [
+          4125.802366637371,
+          -1901.5150139340885
+        ],
+        [
+          4128.9459737725665,
+          -1903.485368921217
+        ],
+        [
+          4132.561121978261,
+          -1897.6856234511347
+        ],
+        [
+          4139.06342515777,
+          -1901.7376529159042
+        ],
+        [
+          4135.274551294926,
+          -1907.815697113058
+        ],
+        [
+          4137.326168583034,
+          -1909.0958712571123
+        ],
+        [
+          4147.724890080388,
+          -1915.5857975702686
+        ]
+      ],
+      "error": 1.016845989170083e-12,
+      "triangles": 10268,
+      "description": "Two short cross wings connect to a narrow spine. Their corners remain distinct in the satellite tile. Separate ridges follow the cross wings. The distribution of openings is contextual.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 64,
+      "windows": 64,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

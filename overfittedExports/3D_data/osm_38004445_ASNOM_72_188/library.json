@@ -1,0 +1,31 @@
+{
+  "key": "nl_square",
+  "order": 38,
+  "spec": {
+    "family": "nl_square",
+    "title": "Square corner balconies",
+    "number": 20,
+    "address": "ASNOM 72/188",
+    "osm": "38004445",
+    "stem": "osm_38004445_ASNOM_72_188",
+    "levels": 8,
+    "native": [
+      23.127,
+      25.307
+    ],
+    "centre": [
+      0.0,
+      0.0
+    ],
+    "size": [
+      23,
+      25
+    ],
+    "height": 25.052500000000002,
+    "kind": "screen",
+    "residential": true,
+    "note": "Ochre tower. Projecting window bays flanking a recessed entrance and corner loggias.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

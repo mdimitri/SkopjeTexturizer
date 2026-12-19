@@ -1,0 +1,96 @@
+[
+  {
+    "name": "osm_38004474_Vidoe_Smilevski_Bato_55.glb",
+    "triangles": 40016,
+    "bytes": 4349480,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1202",
+      "349"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "0994cb7a6c41d21ec23f9822370c8774101e734180b6fab21660f31e3e46959b",
+    "osm": "osm_38004474",
+    "address": "Bato 55, Skopje",
+    "description": "Two unequal shoulders rise beside a narrow central opening. Shops sit below the projecting residential floors. The central slot and inclined caps are modelled separately. The retail units have simplified glazing.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3758.5215087920474,
+        -2094.4929171989043,
+        -0.5522600804635358
+      ],
+      "id": "38004474",
+      "stem": "osm_38004474_Vidoe_Smilevski_Bato_55",
+      "name": "Bato 55",
+      "x": 3758.807421720946,
+      "north": -2093.606277661242,
+      "angle": -0.5526601827167525,
+      "ring": [
+        [
+          3774.479451328053,
+          -2091.1588984501923
+        ],
+        [
+          3762.7240151726614,
+          -2110.250191120496
+        ],
+        [
+          3742.5635662554464,
+          -2097.815803999117
+        ],
+        [
+          3747.60161032221,
+          -2089.644953375113
+        ],
+        [
+          3754.3190024111314,
+          -2078.7356432772312
+        ],
+        [
+          3774.479451328053,
+          -2091.1588984501923
+        ]
+      ],
+      "error": 1.608307964024611,
+      "triangles": 40016,
+      "description": "Two unequal shoulders rise beside a narrow central opening. Shops sit below the projecting residential floors. The central slot and inclined caps are modelled separately. The retail units have simplified glazing.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 168,
+      "windows": 168,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

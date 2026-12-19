@@ -1,0 +1,31 @@
+{
+  "key": "nl_metal_tower",
+  "order": 27,
+  "spec": {
+    "family": "nl_metal_tower",
+    "title": "Tall metal crown",
+    "number": 15,
+    "address": "ASNOM 40/156",
+    "osm": "38004420",
+    "stem": "osm_38004420_ASNOM_40_156",
+    "levels": 16,
+    "native": [
+      27.3278,
+      28.998
+    ],
+    "centre": [
+      0.0,
+      0.0
+    ],
+    "size": [
+      27,
+      29
+    ],
+    "height": 50.334999999999994,
+    "kind": "tower",
+    "residential": true,
+    "note": "The tall stair slit is flanked by ribbed blue-grey projections. Paired loggias cut into the side elevations below deep upper rooms. The rear and exact roof pitches remain inferred.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

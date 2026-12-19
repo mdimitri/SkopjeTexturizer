@@ -1,0 +1,31 @@
+{
+  "key": "nl_asnom_court",
+  "order": 8,
+  "spec": {
+    "family": "nl_asnom_court",
+    "title": "Compact stepped court",
+    "number": 5,
+    "address": "ASNOM 28/146",
+    "osm": "127324915",
+    "stem": "osm_127324915_ASNOM_28_146",
+    "levels": 6,
+    "native": [
+      42.096000000000004,
+      22.449599999999997
+    ],
+    "centre": [
+      0.01550000000000118,
+      -0.020000000000000462
+    ],
+    "size": [
+      42,
+      22
+    ],
+    "height": 20.66,
+    "kind": "block",
+    "residential": true,
+    "note": "A broad overhang shelters white balconies with thin horizontal bands. Two wider roof areas flank a notch. The narrower middle run leaves an opening at the back. A tree masks the exact transition between sections.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

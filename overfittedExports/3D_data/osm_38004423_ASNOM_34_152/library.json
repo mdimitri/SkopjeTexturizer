@@ -1,0 +1,31 @@
+{
+  "key": "nl_brick",
+  "order": 22,
+  "spec": {
+    "family": "nl_brick",
+    "title": "Brick and concrete balconies",
+    "number": 12,
+    "address": "ASNOM 34/152",
+    "osm": "38004423",
+    "stem": "osm_38004423_ASNOM_34_152",
+    "levels": 6,
+    "native": [
+      50.0966,
+      18.59
+    ],
+    "centre": [
+      0.0,
+      0.17999999999999972
+    ],
+    "size": [
+      50,
+      19
+    ],
+    "height": 20.45,
+    "kind": "block",
+    "residential": true,
+    "note": "Red brick surrounds lighter window reveals. View 84 shows the pale end panel under a pitched roof. The roof ridge and balcony caps are distinct. The rhythm behind the trees is inferred from visible stacks.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

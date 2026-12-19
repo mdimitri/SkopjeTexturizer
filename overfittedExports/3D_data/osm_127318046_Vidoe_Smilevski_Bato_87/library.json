@@ -1,0 +1,46 @@
+{
+  "key": "nl_linked_127318046",
+  "order": 74,
+  "spec": {
+    "family": "nl_linked",
+    "title": "Linked wings · Bato",
+    "number": 40,
+    "address": "Bato 87",
+    "osm": "127318046",
+    "stem": "osm_127318046_Vidoe_Smilevski_Bato_87",
+    "levels": 8,
+    "native": [
+      81.9608,
+      30.886500000000005
+    ],
+    "centre": [
+      -2.0458999999999996,
+      -2.5907500000000008
+    ],
+    "size": [
+      82,
+      31
+    ],
+    "height": 27.511699999999998,
+    "kind": "east",
+    "residential": true,
+    "note": "Parallel wings, connected landings and three staggered sections. Narrow balcony banks and raised roof caps.",
+    "inferred": false
+  },
+  "roofFinishes": {
+    "278,229": "9c887f",
+    "278,120": "a3999a",
+    "232,116": "a99f99",
+    "323,116": "4d4d5c",
+    "485,238": "a5a7a8",
+    "485,127": "4d4d55",
+    "407,123": "948f8d",
+    "485,123": "4d4d56",
+    "563,123": "9b938f",
+    "747,288": "7a6a73",
+    "747,185": "5a5f69",
+    "650,181": "6c6972",
+    "747,181": "545b63",
+    "843,181": "696d75"
+  }
+}

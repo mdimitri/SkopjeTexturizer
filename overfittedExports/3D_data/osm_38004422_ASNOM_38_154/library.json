@@ -1,0 +1,31 @@
+{
+  "key": "nl_silver_38004422",
+  "order": 29,
+  "spec": {
+    "family": "nl_silver",
+    "title": "Stepped metal towers",
+    "number": 16,
+    "address": "ASNOM 38/154",
+    "osm": "38004422",
+    "stem": "osm_38004422_ASNOM_38_154",
+    "levels": 9,
+    "native": [
+      26.8598,
+      31.6496
+    ],
+    "centre": [
+      0.0,
+      0.8500000000000005
+    ],
+    "size": [
+      27,
+      32
+    ],
+    "height": 29.955000000000002,
+    "kind": "tower",
+    "residential": true,
+    "note": "A projecting twin-window core separates recessed terraces. The side loggias sit between two narrow blades. A metal-clad brow shelters the top rooms below a stepped roof.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

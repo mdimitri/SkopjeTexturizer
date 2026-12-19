@@ -1,0 +1,31 @@
+{
+  "key": "nl_portal_1174836238",
+  "order": 78,
+  "spec": {
+    "family": "nl_portal",
+    "title": "Glazed retail portals",
+    "number": 42,
+    "address": "Pnevmatik",
+    "osm": "1174836238",
+    "stem": "osm_1174836238_Pnevmatik",
+    "levels": 2,
+    "native": [
+      22.3988,
+      20.836199999999998
+    ],
+    "centre": [
+      0.0,
+      -0.5659999999999998
+    ],
+    "size": [
+      22,
+      21
+    ],
+    "height": 10.1885,
+    "kind": "fixed",
+    "residential": false,
+    "note": "A red projecting end adjoins a darker glazed frontage. The shared roof line links the two retail units. The red element changes sides relative to Tehnomarket. The angled edge is simplified.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

@@ -1,0 +1,50 @@
+{
+  "key": "nl_court_127318570",
+  "order": 60,
+  "spec": {
+    "family": "nl_court",
+    "title": "Red attic courtyard",
+    "number": 32,
+    "address": "Bato 81",
+    "osm": "127318570",
+    "stem": "osm_127318570_Vidoe_Smilevski_Bato_81",
+    "levels": 4,
+    "native": [
+      62.589999999999996,
+      26.560000000000002
+    ],
+    "centre": [
+      0.0,
+      0.0
+    ],
+    "size": [
+      63,
+      27
+    ],
+    "height": 14.237599999999999,
+    "kind": "east",
+    "residential": true,
+    "note": "Four levels with long courtyard recess between projecting wings. Red and grey roof finishes.",
+    "inferred": true
+  },
+  "roofFinishes": {
+    "348,216": "988987",
+    "348,195": "6f6a70",
+    "348,236": "a99a93",
+    "420,204": "b6837d",
+    "420,160": "75686c",
+    "420,247": "b97f78",
+    "492,172": "71615f",
+    "492,144": "757479",
+    "492,199": "a2958c",
+    "592,172": "775057",
+    "592,144": "765160",
+    "592,199": "a97979",
+    "660,208": "ac7b7d",
+    "660,162": "754d59",
+    "660,253": "a47677",
+    "736,228": "886068",
+    "736,200": "6b4d58",
+    "736,255": "a87a79"
+  }
+}

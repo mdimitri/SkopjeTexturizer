@@ -1,0 +1,31 @@
+{
+  "key": "nl_notch",
+  "order": 41,
+  "spec": {
+    "family": "nl_notch",
+    "title": "Notched shopfront wings",
+    "number": 22,
+    "address": "Bato 5",
+    "osm": "76449671",
+    "stem": "osm_76449671_Vidoe_Smilevski_Bato_5",
+    "levels": 6,
+    "native": [
+      50.864000000000004,
+      25.37
+    ],
+    "centre": [
+      0.0,
+      0.0
+    ],
+    "size": [
+      51,
+      25
+    ],
+    "height": 19.92,
+    "kind": "block",
+    "residential": true,
+    "note": "The end steps towards the street and carries a shallower upper section. Wide windows sit over a commercial base. The plan reverses the offset seen at 3. Shop divisions and the rear roof edge are approximate.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

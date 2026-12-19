@@ -1,0 +1,31 @@
+{
+  "key": "nl_campus",
+  "order": 85,
+  "spec": {
+    "family": "nl_campus",
+    "title": "School campus",
+    "number": 47,
+    "address": "School main",
+    "osm": "173694038",
+    "stem": "osm_173694038_School_main",
+    "levels": 2,
+    "native": [
+      79.06338800903688,
+      44.67557756318074
+    ],
+    "centre": [
+      -1.476096187147391e-05,
+      0.0007212184096303531
+    ],
+    "size": [
+      79,
+      45
+    ],
+    "height": 10.100000000000001,
+    "kind": "fixed",
+    "residential": false,
+    "note": "A central hall connects two returning classroom wings. The tile records several crossing ridges. The perimeter follows the mapped polygon. Classroom openings are inferred because trees block both views.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

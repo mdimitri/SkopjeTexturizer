@@ -1,0 +1,102 @@
+[
+  {
+    "name": "osm_76449637_Vidoe_Smilevski_Bato_33.glb",
+    "triangles": 30340,
+    "bytes": 3345800,
+    "sha256": "e0540104c1cda0066967342705dc18b72dfe6c06a97000e1ab3066f644474381",
+    "osm": "osm_76449637",
+    "address": "Bul. Vidoe Smilevski Bato 33, Skopje",
+    "description": "Three short staggered sections along the courtyard.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from outer Bato blocks, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03",
+    "site": {
+      "mapped": [
+        3737.9846542836863,
+        -1790.8091718340256,
+        0.9956963753766992
+      ],
+      "id": "76449637",
+      "stem": "osm_76449637_Vidoe_Smilevski_Bato_33",
+      "name": "Bato 33",
+      "x": 3737.9846542836863,
+      "north": -1790.8091718340256,
+      "angle": 0.9956963753766992,
+      "ring": [
+        [
+          3732.065572954132,
+          -1821.1980013270338
+        ],
+        [
+          3718.7796964826707,
+          -1812.581872739399
+        ],
+        [
+          3735.8627194674295,
+          -1786.2214173199802
+        ],
+        [
+          3731.3044891213235,
+          -1783.2714508134966
+        ],
+        [
+          3741.4302131569793,
+          -1767.6421943061905
+        ],
+        [
+          3751.6055730944686,
+          -1774.2434401106502
+        ],
+        [
+          3742.580111556351,
+          -1788.16950840869
+        ],
+        [
+          3750.2488584361354,
+          -1793.145489646767
+        ],
+        [
+          3732.065572954132,
+          -1821.1980013270338
+        ]
+      ],
+      "error": 0.0,
+      "triangles": 30340,
+      "description": "Three short staggered sections along the courtyard.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 105,
+      "windows": 105,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

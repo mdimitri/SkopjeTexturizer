@@ -1,0 +1,31 @@
+{
+  "key": "nl_notch_38004475",
+  "order": 42,
+  "spec": {
+    "family": "nl_notch",
+    "title": "Notched shopfront wings",
+    "number": 22,
+    "address": "Bato 51",
+    "osm": "38004475",
+    "stem": "osm_38004475_Vidoe_Smilevski_Bato_51",
+    "levels": 8,
+    "native": [
+      52.7912,
+      29.37
+    ],
+    "centre": [
+      0.0,
+      0.0
+    ],
+    "size": [
+      53,
+      29
+    ],
+    "height": 27.02,
+    "kind": "block",
+    "residential": true,
+    "note": "The two parts shift across the site. Horizontal bands sit above a darker commercial ground floor. The model retains the large offset and separate entrances. Shop boundaries and the hidden corner are provisional.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

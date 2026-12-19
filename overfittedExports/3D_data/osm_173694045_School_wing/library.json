@@ -1,0 +1,31 @@
+{
+  "key": "nl_classroom",
+  "order": 86,
+  "spec": {
+    "family": "nl_classroom",
+    "title": "Classroom wings",
+    "number": 48,
+    "address": "School wing",
+    "osm": "173694045",
+    "stem": "osm_173694045_School_wing",
+    "levels": 2,
+    "native": [
+      21.594330300021063,
+      35.222895596245564
+    ],
+    "centre": [
+      0.00028557168385656695,
+      0.0007422018772160754
+    ],
+    "size": [
+      22,
+      35
+    ],
+    "height": 8.332,
+    "kind": "fixed",
+    "residential": false,
+    "note": "Two short cross wings connect to a narrow spine. Their corners remain distinct in the satellite tile. Separate ridges follow the cross wings. The distribution of openings is contextual.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

@@ -176,19 +176,34 @@ def model(job, idx, label):
 
 def register(router):
     from fastapi.responses import FileResponse
-    directory = store.ROOT / "overfittedExports" / "Novo_Lisice_3D"
+    directory = store.ROOT / "overfittedExports" / "3D_data"
+    maps = directory.parent / "renders" / "district"
 
     @router.get("/novo-lisice/{resource}")
     def district(resource: str):
-        if resource in {"index.json", "map.png", "satellite.jpg"}:
-            path = directory / resource
-        elif resource.isdigit() and (directory / "index.json").is_file():
-            sites = json.loads((directory / "index.json").read_bytes())["sites"]
-            stem = next((s["stem"] for s in sites if s["id"] == resource), None)
-            if not stem or not stem.startswith(f"osm_{resource}_"):
+        if resource == "sites":
+            sites = []
+            for p in sorted(directory.glob("osm_*/manifest.json")):
+                site = json.loads(p.read_bytes())[0]["site"]
+                if site["stem"] != p.parent.name:
+                    raise HTTPException(422, "Mismatched folder in " + p.parent.name)
+                sites.append(site)
+            if not sites:
+                raise HTTPException(404, "Missing building manifests")
+            xs,ys=zip(*(point for s in sites for point in s["ring"]))
+            bounds = [min(xs)-195,min(ys)-195,max(xs)+195,max(ys)+195]
+            layers = maps / "bounds.json"
+            if layers.is_file():
+                return {"sites":sites, **json.loads(layers.read_bytes())}
+            return {"sites":sites,"bounds":bounds,"satellite":bounds}
+        if resource in {"map.png","satellite.jpg"}:
+            path = maps / resource
+        elif resource.isdigit():
+            folder = next(directory.glob(f"osm_{resource}_*"),None)
+            if not folder:
                 raise HTTPException(404, "Unknown export")
-            path = (directory.parent / stem / (stem + ".glb")).resolve()
-            if not path.is_relative_to(directory.parent.resolve()):
+            path = (folder / (folder.name + ".glb")).resolve()
+            if not path.is_relative_to(directory.resolve()):
                 raise HTTPException(404, "Unknown export")
         else:
             raise HTTPException(404, "Unknown resource")

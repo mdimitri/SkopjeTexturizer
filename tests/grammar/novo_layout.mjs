@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync,readdirSync } from "node:fs";
 import { reflow } from "../../frontend/grammar/novo_layout.js";
 
 const read=path=>JSON.parse(readFileSync(path,"utf8"));
-const {sites}=read("overfittedExports/Novo_Lisice_3D/index.json");
+const sites=readdirSync("overfittedExports/3D_data").filter(d=>d.startsWith("osm_")).map(stem=>({stem}));
 let expanded=0;
 for(const {stem} of sites){
-  const {boxes}=read("overfittedExports/"+stem+"/"+stem+".json");
+  const {boxes}=read("overfittedExports/3D_data/"+stem+"/"+stem+".json");
   assert.equal(reflow(boxes,1,1),boxes);
   const larger=reflow(boxes,1.8,1.7);
   const smaller=reflow(boxes,.68,.59);

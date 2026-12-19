@@ -1,0 +1,52 @@
+{
+  "key": "nl_terrace",
+  "order": 61,
+  "spec": {
+    "family": "nl_terrace",
+    "title": "Deep terrace block",
+    "number": 33,
+    "address": "Bato 71",
+    "osm": "127318306",
+    "stem": "osm_127318306_Vidoe_Smilevski_Bato_71",
+    "levels": 4,
+    "native": [
+      28.59,
+      30.697000000000003
+    ],
+    "centre": [
+      0.0,
+      -0.9314999999999998
+    ],
+    "size": [
+      29,
+      31
+    ],
+    "height": 15.1776,
+    "kind": "east",
+    "residential": true,
+    "note": "Four levels with separate roof planes and a low glazed extension. Extension height and use are uncertain.",
+    "inferred": true
+  },
+  "roofFinishes": {
+    "488,176": "c1b8b4",
+    "488,112": "696c74",
+    "488,131": "686b74",
+    "488,149": "6f6f75",
+    "488,187": "c0b7b2",
+    "488,211": "b8aeab",
+    "488,234": "b2a7a4",
+    "488,270": "927c76",
+    "488,288": "958a85",
+    "488,305": "8d827e",
+    "600,176": "bbb2ae",
+    "600,112": "696b74",
+    "600,131": "696b74",
+    "600,149": "6e6e73",
+    "600,187": "b5aca7",
+    "600,211": "b5aaa6",
+    "600,234": "afa49f",
+    "600,270": "8e837c",
+    "600,288": "978c88",
+    "600,305": "9c918d"
+  }
+}

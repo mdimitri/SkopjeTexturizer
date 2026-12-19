@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_127325230_ASNOM_8_122.glb",
+    "triangles": 146136,
+    "bytes": 15851112,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1385",
+      "1389"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "8842d4359ca0ac4dc0808da5452b01efd2dbc2a2555283c987dcb15b0b86c673",
+    "osm": "osm_127325230",
+    "address": "ASNOM 8/122, Skopje",
+    "description": "The pale apartment bays project beyond a darker vertical strip. The roof rises above the central balconies in view 1385. The end groups step back. Trees hide the ground line, so the entrance positions follow the bay spacing.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3697.150852127485,
+        -1412.0098170691306,
+        -2.055980859455677
+      ],
+      "id": "127325230",
+      "stem": "osm_127325230_ASNOM_8_122",
+      "name": "ASNOM 8/122",
+      "x": 3697.150852127485,
+      "north": -1412.0098170691306,
+      "angle": -2.055980859455677,
+      "ring": [
+        [
+          3709.31578447557,
+          -1367.6489999880885
+        ],
+        [
+          3726.8786211809875,
+          -1376.9107816219596
+        ],
+        [
+          3684.9859197793985,
+          -1456.370634150172
+        ],
+        [
+          3667.4230830739816,
+          -1447.1088525163009
+        ],
+        [
+          3709.31578447557,
+          -1367.6489999880885
+        ]
+      ],
+      "error": 1.1368683772161603e-12,
+      "triangles": 146136,
+      "description": "The pale apartment bays project beyond a darker vertical strip. The roof rises above the central balconies in view 1385. The end groups step back. Trees hide the ground line, so the entrance positions follow the bay spacing.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 548,
+      "windows": 548,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

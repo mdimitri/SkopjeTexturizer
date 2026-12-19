@@ -1,0 +1,31 @@
+{
+  "key": "nl_brick_slab_76449657",
+  "order": 26,
+  "spec": {
+    "family": "nl_brick_slab",
+    "title": "Brick gallery slab",
+    "number": 14,
+    "address": "Bato 9",
+    "osm": "76449657",
+    "stem": "osm_76449657_Vidoe_Smilevski_Bato_9",
+    "levels": 7,
+    "native": [
+      54.028800000000004,
+      17.495800000000003
+    ],
+    "centre": [
+      0.0,
+      -0.020000000000000462
+    ],
+    "size": [
+      54,
+      17
+    ],
+    "height": 24.27,
+    "kind": "block",
+    "residential": true,
+    "note": "The exposed end shows orange brick and light balcony slabs. The main frontage is largely behind trees. The horizontal joints and projecting terrace caps follow the end view. The balcony count is provisional.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

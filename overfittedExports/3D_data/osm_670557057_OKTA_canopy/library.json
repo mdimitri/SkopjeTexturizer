@@ -1,0 +1,31 @@
+{
+  "key": "nl_fuel",
+  "order": 83,
+  "spec": {
+    "family": "nl_fuel",
+    "title": "Filling station canopies",
+    "number": 46,
+    "address": "OKTA canopy",
+    "osm": "670557057",
+    "stem": "osm_670557057_OKTA_canopy",
+    "levels": 1,
+    "native": [
+      41.04686441588561,
+      22.67582137353904
+    ],
+    "centre": [
+      0.0003147380378276665,
+      -4.068676928881132e-05
+    ],
+    "size": [
+      41,
+      23
+    ],
+    "height": 5.3285,
+    "kind": "fixed",
+    "residential": false,
+    "note": "A red fascia turns around a white soffit. The satellite footprint narrows where the canopy links to the shop. The canopy follows its polygon. Column and pump spacing are illustrative.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

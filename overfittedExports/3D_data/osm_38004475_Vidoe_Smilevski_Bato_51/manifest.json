@@ -1,0 +1,108 @@
+[
+  {
+    "name": "osm_38004475_Vidoe_Smilevski_Bato_51.glb",
+    "triangles": 77308,
+    "bytes": 8378448,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "366",
+      "370"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "1b8bde10ceda08226682ee60da6e87423add1e73d87101dc612b2096ccea09c2",
+    "osm": "osm_38004475",
+    "address": "Bato 51, Skopje",
+    "description": "The two parts shift across the site. Horizontal bands sit above a darker commercial ground floor. The model retains the large offset and separate entrances. Shop boundaries and the hidden corner are provisional.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3679.8504889425385,
+        -2003.4244117590729,
+        -0.5538165926693195
+      ],
+      "id": "38004475",
+      "stem": "osm_38004475_Vidoe_Smilevski_Bato_51",
+      "name": "Bato 51",
+      "x": 3679.8504889425385,
+      "north": -2003.4244117590729,
+      "angle": -0.5538165926693195,
+      "ring": [
+        [
+          3709.688053741816,
+          -2004.485542918121
+        ],
+        [
+          3700.331686189422,
+          -2019.6027297681214
+        ],
+        [
+          3679.1206106770874,
+          -2006.4781618036684
+        ],
+        [
+          3672.9078502598886,
+          -2016.5303118219165
+        ],
+        [
+          3650.009154075239,
+          -2002.370472592852
+        ],
+        [
+          3659.7626088446486,
+          -1986.5965007474056
+        ],
+        [
+          3674.2562922680613,
+          -1995.5688517057868
+        ],
+        [
+          3680.071965467951,
+          -1986.1623547337751
+        ],
+        [
+          3709.688053741816,
+          -2004.485542918121
+        ]
+      ],
+      "error": 6.431098710768743e-13,
+      "triangles": 77308,
+      "description": "The two parts shift across the site. Horizontal bands sit above a darker commercial ground floor. The model retains the large offset and separate entrances. Shop boundaries and the hidden corner are provisional.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 282,
+      "windows": 282,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "key": "nl_classroom_173694041",
+  "order": 87,
+  "spec": {
+    "family": "nl_classroom",
+    "title": "Classroom wings",
+    "number": 48,
+    "address": "School link",
+    "osm": "173694041",
+    "stem": "osm_173694041_School_link",
+    "levels": 2,
+    "native": [
+      27.93061797407305,
+      17.6711323727302
+    ],
+    "centre": [
+      0.00018507065789474808,
+      -0.00016200598544635625
+    ],
+    "size": [
+      28,
+      18
+    ],
+    "height": 9.19,
+    "kind": "fixed",
+    "residential": false,
+    "note": "A dark regular grid covers part of the light roof between the adjoining school volumes. The grid is represented as panel modules. Its function and the precise panel count are unverified.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

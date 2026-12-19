@@ -1,0 +1,91 @@
+[
+  {
+    "name": "osm_127325217_ASNOM_10_130.glb",
+    "triangles": 29116,
+    "bytes": 3177868,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "920"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "cd8510b1288a6f691e5a5f2c4869d1e2c8332401fc732e340196ad8281deea13",
+    "osm": "osm_127325217",
+    "address": "ASNOM 10/130, Skopje",
+    "description": "The long block is split by a pronounced rear offset. Only a narrow gap is available between taller buildings. The stepped plan carries more weight than the street image. Neither entrance nor balcony layout is confirmed.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3760.0354038069145,
+        -1381.2411098141959,
+        -2.1044748026353775
+      ],
+      "id": "127325217",
+      "stem": "osm_127325217_ASNOM_10_130",
+      "name": "ASNOM 10/130",
+      "x": 3760.0354038069145,
+      "north": -1381.2411098141959,
+      "angle": -2.1044748026353775,
+      "ring": [
+        [
+          3764.676360656517,
+          -1355.2146128667093
+        ],
+        [
+          3780.5929399409993,
+          -1364.621109838721
+        ],
+        [
+          3755.3944469573125,
+          -1407.2676067616826
+        ],
+        [
+          3739.47786767283,
+          -1397.8611097896708
+        ],
+        [
+          3764.676360656517,
+          -1355.2146128667093
+        ]
+      ],
+      "error": 2.2737367544323206e-13,
+      "triangles": 29116,
+      "description": "The long block is split by a pronounced rear offset. Only a narrow gap is available between taller buildings. The stepped plan carries more weight than the street image. Neither entrance nor balcony layout is confirmed.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 104,
+      "windows": 104,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

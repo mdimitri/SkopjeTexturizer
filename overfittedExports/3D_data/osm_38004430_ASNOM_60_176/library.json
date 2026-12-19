@@ -1,0 +1,31 @@
+{
+  "key": "nl_red_screen",
+  "order": 35,
+  "spec": {
+    "family": "nl_red_screen",
+    "title": "Brick end screens",
+    "number": 19,
+    "address": "ASNOM 60/176",
+    "osm": "38004430",
+    "stem": "osm_38004430_ASNOM_60_176",
+    "levels": 9,
+    "native": [
+      46.96,
+      23.817
+    ],
+    "centre": [
+      0.0,
+      0.9585000000000008
+    ],
+    "size": [
+      47,
+      24
+    ],
+    "height": 27.4717,
+    "kind": "screen",
+    "residential": true,
+    "note": "Brick and blue end block. Lower storeys and terrace positions inferred.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

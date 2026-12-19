@@ -1,0 +1,31 @@
+{
+  "key": "nl_square_38004446",
+  "order": 39,
+  "spec": {
+    "family": "nl_square",
+    "title": "Square corner balconies",
+    "number": 20,
+    "address": "ASNOM 74/190",
+    "osm": "38004446",
+    "stem": "osm_38004446_ASNOM_74_190",
+    "levels": 7,
+    "native": [
+      23.127,
+      25.307
+    ],
+    "centre": [
+      0.0,
+      0.0
+    ],
+    "size": [
+      23,
+      25
+    ],
+    "height": 24.9938,
+    "kind": "screen",
+    "residential": true,
+    "note": "Eight levels including ground inferred from the street elevation in frame 290. OSM lists seven. Height needs confirmation.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

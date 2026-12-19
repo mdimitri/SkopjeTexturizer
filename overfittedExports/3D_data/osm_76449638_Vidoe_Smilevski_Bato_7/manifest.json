@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_76449638_Vidoe_Smilevski_Bato_7.glb",
+    "triangles": 84380,
+    "bytes": 9147336,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "523",
+      "544"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "232b06d91295970a8e1a30fadd4ddcace382c4eb1ec21123e3dfaf7c72522e76",
+    "osm": "osm_76449638",
+    "address": "Bato 7, Skopje",
+    "description": "Dense foliage dominates both views. The roof shows a chain of narrower projections along the street edge. The brick palette and stacked terraces are contextual, transferred from 9. Individual bays are unconfirmed.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3552.39187987691,
+        -1923.099863199222,
+        2.59681102811791
+      ],
+      "id": "76449638",
+      "stem": "osm_76449638_Vidoe_Smilevski_Bato_7",
+      "name": "Bato 7",
+      "x": 3552.39187987691,
+      "north": -1923.099863199222,
+      "angle": 2.59681102811791,
+      "ring": [
+        [
+          3579.4930824423245,
+          -1930.0128035771952
+        ],
+        [
+          3571.071524380183,
+          -1943.9277399268162
+        ],
+        [
+          3525.2906773114955,
+          -1916.17579087204
+        ],
+        [
+          3533.7122353736368,
+          -1902.271986471628
+        ],
+        [
+          3579.4930824423245,
+          -1930.0128035771952
+        ]
+      ],
+      "error": 4.547473508864641e-13,
+      "triangles": 84380,
+      "description": "Dense foliage dominates both views. The roof shows a chain of narrower projections along the street edge. The brick palette and stacked terraces are contextual, transferred from 9. Individual bays are unconfirmed.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 284,
+      "windows": 284,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,102 @@
+[
+  {
+    "name": "osm_38004471_Vidoe_Smilevski_Bato_11.glb",
+    "triangles": 47786,
+    "bytes": 5284608,
+    "sha256": "534024ac7e6b80c6a42a672c378d0e18579d0ff2b16f2c6d4f371662bd0a8bc8",
+    "osm": "osm_38004471",
+    "address": "Bul. Vidoe Smilevski Bato 11, Skopje",
+    "description": "Stepped wings with short attic and screened balconies. The central wing has limited landmark coverage and fit bounds were reached.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03",
+    "site": {
+      "mapped": [
+        3656.05129107873,
+        -1910.0560018654494,
+        -0.5723781686481149
+      ],
+      "id": "38004471",
+      "stem": "osm_38004471_Vidoe_Smilevski_Bato_11",
+      "name": "Bato 11",
+      "x": 3656.05129107873,
+      "north": -1910.0560018654494,
+      "angle": -0.5723781686481149,
+      "ring": [
+        [
+          3692.332033295359,
+          -1923.6787245513885
+        ],
+        [
+          3680.171237272205,
+          -1942.5585101898773
+        ],
+        [
+          3645.3930151765535,
+          -1920.149896693134
+        ],
+        [
+          3649.7857925153735,
+          -1913.3260119076501
+        ],
+        [
+          3630.411245382324,
+          -1900.835965040224
+        ],
+        [
+          3640.338425809178,
+          -1885.418215565524
+        ],
+        [
+          3656.0730067860577,
+          -1895.5594211766563
+        ],
+        [
+          3653.9055723927904,
+          -1898.9212697991425
+        ],
+        [
+          3692.332033295359,
+          -1923.6787245513885
+        ]
+      ],
+      "error": 0.0,
+      "triangles": 47786,
+      "description": "Stepped wings with short attic and screened balconies. The central wing has limited landmark coverage and fit bounds were reached.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 165,
+      "windows": 165,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "key": "nl_hall",
+  "order": 89,
+  "spec": {
+    "family": "nl_hall",
+    "title": "Low halls and annexes",
+    "number": 50,
+    "address": "School annex",
+    "osm": "173694044",
+    "stem": "osm_173694044_School_annex",
+    "levels": 1,
+    "native": [
+      31.0496,
+      20.0905
+    ],
+    "centre": [
+      0.0,
+      -0.9732500000000002
+    ],
+    "size": [
+      31,
+      20
+    ],
+    "height": 9.48,
+    "kind": "fixed",
+    "residential": false,
+    "note": "The broad light roof has a smaller dark array at one edge. The street view is almost entirely vegetation. A high single hall with clerestory glazing is proposed. Clear height and equipment are uncertain.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

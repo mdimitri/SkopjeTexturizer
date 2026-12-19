@@ -1,0 +1,31 @@
+{
+  "key": "nl_shop_point",
+  "order": 43,
+  "spec": {
+    "family": "nl_shop_point",
+    "title": "Compact shopfront tower",
+    "number": 23,
+    "address": "Bato 55",
+    "osm": "38004474",
+    "stem": "osm_38004474_Vidoe_Smilevski_Bato_55",
+    "levels": 8,
+    "native": [
+      22.3958,
+      24.394199999999998
+    ],
+    "centre": [
+      0.0,
+      0.1299999999999999
+    ],
+    "size": [
+      22,
+      24
+    ],
+    "height": 28.21,
+    "kind": "block",
+    "residential": true,
+    "note": "Two unequal shoulders rise beside a narrow central opening. Shops sit below the projecting residential floors. The central slot and inclined caps are modelled separately. The retail units have simplified glazing.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

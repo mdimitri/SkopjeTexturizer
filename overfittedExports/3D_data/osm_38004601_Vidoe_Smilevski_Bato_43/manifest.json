@@ -1,0 +1,87 @@
+[
+  {
+    "name": "osm_38004601_Vidoe_Smilevski_Bato_43.glb",
+    "triangles": 59484,
+    "bytes": 6435632,
+    "osm": "osm_38004601",
+    "address": "Bul. Vidoe Smilevski Bato 43, Skopje",
+    "sha256": "03cbf19fb6bb8bdd834c6420a096a0599262827106eada41a92e76825b819677",
+    "description": "Stepped concrete residential tower with paired recessed balconies, brick service core, stair glazing and capped terrace bays. Lower tower with glazed commercial frontage.",
+    "units": "metres",
+    "up": "Y",
+    "origin": "building centre at grade",
+    "material": "Linear vertex colours with opaque nonmetallic PBR, roughness 0.85",
+    "uncertainty": "Roof details and obscured openings are inferred. Estimated face indices are in studio.estimatedFaces.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03",
+    "site": {
+      "mapped": [
+        3812.1649495957695,
+        -1889.389546025449,
+        -2.1045056637769846
+      ],
+      "id": "38004601",
+      "stem": "osm_38004601_Vidoe_Smilevski_Bato_43",
+      "name": "Bato 43",
+      "x": 3814.80078125,
+      "north": -1892.6729736328125,
+      "angle": -2.1376666249229173,
+      "ring": [
+        [
+          3829.6911198026196,
+          -1883.2363535457896
+        ],
+        [
+          3815.2305269807234,
+          -1907.7043776225455
+        ],
+        [
+          3794.648172895722,
+          -1895.548289228238
+        ],
+        [
+          3809.1004930671666,
+          -1871.0691332022725
+        ],
+        [
+          3829.6911198026196,
+          -1883.2363535457896
+        ]
+      ],
+      "error": 3.9877583651257336,
+      "triangles": 59484,
+      "description": "Stepped concrete residential tower with paired recessed balconies, brick service core, stair glazing and capped terrace bays. Lower tower with glazed commercial frontage.",
+      "uncertainty": "Roof details and obscured openings are inferred. Estimated face indices are in studio.estimatedFaces.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 215,
+      "windows": 215,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

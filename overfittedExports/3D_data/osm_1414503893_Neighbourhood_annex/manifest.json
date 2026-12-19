@@ -1,0 +1,89 @@
+[
+  {
+    "name": "osm_1414503893_Neighbourhood_annex.glb",
+    "triangles": 736,
+    "bytes": 85040,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "a72c4cebc6c981dbaa60888f445820306e35d54049a605d46df1a0de5027d4b1",
+    "osm": "osm_1414503893",
+    "address": "Neighbourhood annex, Skopje",
+    "description": "The mapped rectangle partly covers an open-looking area beside an existing low building. Only the eastern roof strip is represented to avoid filling the apparent void. The use and remaining mass are uncertain.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3930.431319510159,
+        -2065.0377799348216,
+        1.0105076768541943
+      ],
+      "id": "1414503893",
+      "stem": "osm_1414503893_Neighbourhood_annex",
+      "name": "Neighbourhood annex",
+      "x": 3930.431319510159,
+      "north": -2065.0377799348216,
+      "angle": 1.0105076768541943,
+      "ring": [
+        [
+          3916.2064972233657,
+          -2073.381175769989
+        ],
+        [
+          3931.750807241896,
+          -2048.5903251701147
+        ],
+        [
+          3944.6644144474058,
+          -2056.694384100444
+        ],
+        [
+          3929.111831778422,
+          -2081.4852346995276
+        ],
+        [
+          3916.2064972233657,
+          -2073.381175769989
+        ]
+      ],
+      "error": 9.094947017729282e-13,
+      "triangles": 736,
+      "description": "The mapped rectangle partly covers an open-looking area beside an existing low building. Only the eastern roof strip is represented to avoid filling the apparent void. The use and remaining mass are uncertain.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 4,
+      "windows": 4,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

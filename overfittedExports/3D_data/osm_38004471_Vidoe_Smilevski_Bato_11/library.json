@@ -1,0 +1,56 @@
+{
+  "key": "nl_offset",
+  "order": 44,
+  "spec": {
+    "family": "nl_offset",
+    "title": "Offset wings · Bato",
+    "number": 24,
+    "address": "Bato 11",
+    "osm": "38004471",
+    "stem": "osm_38004471_Vidoe_Smilevski_Bato_11",
+    "levels": 7,
+    "native": [
+      67.2427,
+      31.3976
+    ],
+    "centre": [
+      8.91205,
+      1.9913000000000007
+    ],
+    "size": [
+      67,
+      31
+    ],
+    "height": 21.8842,
+    "kind": "west",
+    "residential": true,
+    "note": "Stepped wings with short attic and screened balconies. The central wing has limited landmark coverage and fit bounds were reached.",
+    "inferred": false
+  },
+  "roofFinishes": {
+    "264,224": "777d94",
+    "348,224": "797e92",
+    "264,121": "5f637e",
+    "348,121": "6b7181",
+    "250,157": "5c637e",
+    "306,157": "707384",
+    "362,157": "6f7585",
+    "255,157": "636a85",
+    "432,284": "cfc3b3",
+    "514,284": "ccc1b3",
+    "432,184": "aca595",
+    "514,184": "aca7a0",
+    "419,216": "b1aa9d",
+    "473,216": "8f8a7e",
+    "527,216": "b1aa9b",
+    "488,216": "b1aa9c",
+    "601,283": "c1bab2",
+    "687,283": "7f8493",
+    "601,180": "85888f",
+    "687,180": "88898d",
+    "586,215": "aba6a3",
+    "644,215": "7b7a7e",
+    "701,215": "807e82",
+    "674,215": "5d6173"
+  }
+}

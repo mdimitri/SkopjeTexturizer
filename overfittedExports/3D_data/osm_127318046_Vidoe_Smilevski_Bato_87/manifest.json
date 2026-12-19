@@ -1,0 +1,94 @@
+[
+  {
+    "name": "osm_127318046_Vidoe_Smilevski_Bato_87.glb",
+    "triangles": 151182,
+    "bytes": 16387992,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1298",
+      "787",
+      "780",
+      "784"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "e4ee102f7886a7af524e271aa63865ccd3ecd24a29dec23ca48626e1363e8686",
+    "osm": "osm_127318046",
+    "address": "Bul. Vidoe Smilevski Bato 87, Skopje",
+    "description": "Parallel wings, connected landings and three staggered sections. Narrow balcony banks and raised roof caps.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        4104.281066736891,
+        -2062.700070628528,
+        1.050882750279307
+      ],
+      "id": "127318046",
+      "stem": "osm_127318046_Vidoe_Smilevski_Bato_87",
+      "name": "Bato 87",
+      "x": 4104.281066736891,
+      "north": -2062.700070628528,
+      "angle": 1.050882750279307,
+      "ring": [
+        [
+          4114.154474936392,
+          -2023.3096688113537
+        ],
+        [
+          4133.247751957586,
+          -2034.2412428068633
+        ],
+        [
+          4094.407658537391,
+          -2102.0904724457014
+        ],
+        [
+          4075.3143815161975,
+          -2091.1588984501923
+        ],
+        [
+          4114.154474936392,
+          -2023.3096688113537
+        ]
+      ],
+      "error": 0.0,
+      "triangles": 151182,
+      "description": "Parallel wings, connected landings and three staggered sections. Narrow balcony banks and raised roof caps.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 778,
+      "windows": 778,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

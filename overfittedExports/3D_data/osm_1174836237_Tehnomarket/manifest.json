@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_1174836237_Tehnomarket.glb",
+    "triangles": 3908,
+    "bytes": 425796,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1027",
+      "1414"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "ba5df924edbe74ab336dd0a5d2f986407b559ce00194cababaedbbff66fedf5c",
+    "osm": "osm_1174836237",
+    "address": "Tehnomarket, Skopje",
+    "description": "Dark panels frame a glazed frontage interrupted by a tall red portal. The red band continues across the roof. The portal projects beyond the glass. Promotional graphics and internal retail layouts are omitted.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3614.8586627134882,
+        -1509.9709689670622,
+        1.3239042934532852
+      ],
+      "id": "1174836237",
+      "stem": "osm_1174836237_Tehnomarket",
+      "name": "Tehnomarket",
+      "x": 3614.8586627134882,
+      "north": -1509.9709689670622,
+      "angle": 1.3239042934532852,
+      "ring": [
+        [
+          3609.0429895134507,
+          -1497.9707278593132
+        ],
+        [
+          3625.6627440781626,
+          -1502.178604611432
+        ],
+        [
+          3620.6743359135253,
+          -1521.9712100748106
+        ],
+        [
+          3604.0959446004877,
+          -1517.7855972211103
+        ],
+        [
+          3609.0429895134507,
+          -1497.9707278593132
+        ]
+      ],
+      "error": 5.084229945850415e-13,
+      "triangles": 3908,
+      "description": "Dark panels frame a glazed frontage interrupted by a tall red portal. The red band continues across the roof. The portal projects beyond the glass. Promotional graphics and internal retail layouts are omitted.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 25,
+      "windows": 25,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

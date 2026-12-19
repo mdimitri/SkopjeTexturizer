@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_127324914_ASNOM_30_142.glb",
+    "triangles": 65172,
+    "bytes": 7087536,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "799",
+      "1348"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "6b7ebc48ac9f07f8a266fcba5e3b84b136c04dd0274d9a290e1cf86a7b1446ec",
+    "osm": "osm_127324914",
+    "address": "ASNOM 30/142, Skopje",
+    "description": "The low building runs behind the taller row. Gaps in the roofline define several separate sections. The five runs vary in height and depth. The visible foreground building is not used as a direct facade match.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3889.3121109167632,
+        -1551.821531530646,
+        1.0190755268186789
+      ],
+      "id": "127324914",
+      "stem": "osm_127324914_ASNOM_30_142",
+      "name": "ASNOM 30/142",
+      "x": 3889.3121109167632,
+      "north": -1551.821531530646,
+      "angle": 1.0190755268186789,
+      "ring": [
+        [
+          3899.8266495188354,
+          -1514.156581820762
+        ],
+        [
+          3918.2002059591887,
+          -1525.4666420854367
+        ],
+        [
+          3878.797572314692,
+          -1589.4864812405303
+        ],
+        [
+          3860.4240158743396,
+          -1578.1764209758558
+        ],
+        [
+          3899.8266495188354,
+          -1514.156581820762
+        ]
+      ],
+      "error": 9.374856803373542e-13,
+      "triangles": 65172,
+      "description": "The low building runs behind the taller row. Gaps in the roofline define several separate sections. The five runs vary in height and depth. The visible foreground building is not used as a direct facade match.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 232,
+      "windows": 232,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_127325222_ASNOM_18_136.glb",
+    "triangles": 130096,
+    "bytes": 14113372,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "893",
+      "1373"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "4935dacc0c5624b7f65c4a90c0b6c946c7eec9748ee57a4d762ba9d81156ed73",
+    "osm": "osm_127325222",
+    "address": "ASNOM 18/136, Skopje",
+    "description": "The middle projection divides two recessed window fields. The upper grey-blue panels stop short of the pale balcony edges. The roof is split by wing. The lower wall behind the parked vehicles and the exact attic heights remain uncertain.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3930.7155705976675,
+        -1395.4306347358092,
+        2.584753665720102
+      ],
+      "id": "127325222",
+      "stem": "osm_127325222_ASNOM_18_136",
+      "name": "ASNOM 18/136",
+      "x": 3930.7155705976675,
+      "north": -1395.4306347358092,
+      "angle": 2.584753665720102,
+      "ring": [
+        [
+          3905.8656842785904,
+          -1366.9699510942237
+        ],
+        [
+          3967.215659317166,
+          -1405.163668385623
+        ],
+        [
+          3955.5677676161868,
+          -1423.8876067367619
+        ],
+        [
+          3894.2095199274536,
+          -1385.6938894453629
+        ],
+        [
+          3905.8656842785904,
+          -1366.9699510942237
+        ]
+      ],
+      "error": 6.431098710768743e-13,
+      "triangles": 130096,
+      "description": "The middle projection divides two recessed window fields. The upper grey-blue panels stop short of the pale balcony edges. The roof is split by wing. The lower wall behind the parked vehicles and the exact attic heights remain uncertain.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 512,
+      "windows": 512,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

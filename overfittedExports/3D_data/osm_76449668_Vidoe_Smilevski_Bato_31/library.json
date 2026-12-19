@@ -1,0 +1,46 @@
+{
+  "key": "nl_court_end_76449668",
+  "order": 57,
+  "spec": {
+    "family": "nl_court_end",
+    "title": "Offset courtyard pair",
+    "number": 31,
+    "address": "Bato 31",
+    "osm": "76449668",
+    "stem": "osm_76449668_Vidoe_Smilevski_Bato_31",
+    "levels": 4,
+    "native": [
+      39.91,
+      24.5236
+    ],
+    "centre": [
+      1.8000000000000007,
+      0.31179999999999986
+    ],
+    "size": [
+      40,
+      25
+    ],
+    "height": 14.692499999999999,
+    "kind": "west",
+    "residential": true,
+    "note": "Low two-part offset building with unequal bays.",
+    "inferred": true
+  },
+  "roofFinishes": {
+    "297,225": "9c938c",
+    "337,225": "b1aaa6",
+    "297,153": "85807b",
+    "337,153": "736f70",
+    "291,190": "aca8a0",
+    "317,190": "9f958d",
+    "343,190": "b9b1ab",
+    "413,234": "7e8093",
+    "522,234": "afa3a0",
+    "413,160": "84858e",
+    "522,160": "484853",
+    "395,198": "cfc7c6",
+    "468,198": "9194a5",
+    "540,198": "b3aaa4"
+  }
+}

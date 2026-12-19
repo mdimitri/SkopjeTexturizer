@@ -1,0 +1,31 @@
+{
+  "key": "nl_station",
+  "order": 91,
+  "spec": {
+    "family": "nl_station",
+    "title": "Police station",
+    "number": 51,
+    "address": "Police station",
+    "osm": "284468247",
+    "stem": "osm_284468247_Police_station",
+    "levels": 2,
+    "native": [
+      54.26,
+      16.153
+    ],
+    "centre": [
+      -2.0,
+      12.5
+    ],
+    "size": [
+      54,
+      16
+    ],
+    "height": 7.39,
+    "kind": "fixed",
+    "residential": false,
+    "note": "The mapped construction outline includes an open area. A long dark roof and two rows of windows identify the visible structure. The exterior uses a reduced bar and two levels despite a single mapped level. The captured condition includes scaffolding.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

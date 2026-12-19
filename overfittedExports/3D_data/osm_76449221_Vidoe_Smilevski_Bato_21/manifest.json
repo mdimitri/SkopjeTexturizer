@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_76449221_Vidoe_Smilevski_Bato_21.glb",
+    "triangles": 30444,
+    "bytes": 3327480,
+    "sha256": "a80fe6ada3c49c6558cecd4d466cdaf9d6db754fe4de6ed58a7aec6ad5dd1ce6",
+    "osm": "osm_76449221",
+    "address": "Bul. Vidoe Smilevski Bato 21, Skopje",
+    "description": "Ochre balconies and projecting corner strips with side returns.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03",
+    "site": {
+      "mapped": [
+        3658.6582100221044,
+        -1698.4571307784372,
+        2.6194527872880724
+      ],
+      "id": "76449221",
+      "stem": "osm_76449221_Vidoe_Smilevski_Bato_21",
+      "name": "Bato 21",
+      "x": 3658.6582100221044,
+      "north": -1698.4571307784372,
+      "angle": 2.6194527872880724,
+      "ring": [
+        [
+          3667.5802634308147,
+          -1712.8284770397122
+        ],
+        [
+          3641.7530490200893,
+          -1697.9673250191552
+        ],
+        [
+          3649.7361566132467,
+          -1684.0857845171622
+        ],
+        [
+          3675.563371024266,
+          -1698.946936537719
+        ],
+        [
+          3667.5802634308147,
+          -1712.8284770397122
+        ]
+      ],
+      "error": 0.0,
+      "triangles": 30444,
+      "description": "Ochre balconies and projecting corner strips with side returns.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 144,
+      "windows": 144,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

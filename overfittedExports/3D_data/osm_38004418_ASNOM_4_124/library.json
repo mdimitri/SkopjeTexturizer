@@ -1,0 +1,31 @@
+{
+  "key": "nl_slot",
+  "order": 6,
+  "spec": {
+    "family": "nl_slot",
+    "title": "Recessed yellow entrance",
+    "number": 4,
+    "address": "ASNOM 4/124",
+    "osm": "38004418",
+    "stem": "osm_38004418_ASNOM_4_124",
+    "levels": 8,
+    "native": [
+      31.6358,
+      26.5178
+    ],
+    "centre": [
+      0.0,
+      -0.020000000000000462
+    ],
+    "size": [
+      32,
+      27
+    ],
+    "height": 27.87,
+    "kind": "block",
+    "residential": true,
+    "note": "The entrance sits at the back of a tall narrow slot. The two flanking walls carry a buff strip and pale outer return. The full-height slot and separate inclined caps distinguish this pair from the blue-clad blocks.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

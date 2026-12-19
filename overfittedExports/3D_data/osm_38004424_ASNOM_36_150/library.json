@@ -1,0 +1,31 @@
+{
+  "key": "nl_brick_38004424",
+  "order": 23,
+  "spec": {
+    "family": "nl_brick",
+    "title": "Brick and concrete balconies",
+    "number": 12,
+    "address": "ASNOM 36/150",
+    "osm": "38004424",
+    "stem": "osm_38004424_ASNOM_36_150",
+    "levels": 6,
+    "native": [
+      47.828,
+      20.6804
+    ],
+    "centre": [
+      0.01550000000000118,
+      -0.020000000000000462
+    ],
+    "size": [
+      48,
+      21
+    ],
+    "height": 20.85,
+    "kind": "block",
+    "residential": true,
+    "note": "Brick appears on the return behind dense foliage. The long clay roof is better supported from above. The clearer end of 34 guides the return. The number of open bays on the long side remains uncertain.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

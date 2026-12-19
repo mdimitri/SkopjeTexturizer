@@ -1,0 +1,31 @@
+{
+  "key": "nl_restaurant",
+  "order": 79,
+  "spec": {
+    "family": "nl_restaurant",
+    "title": "Low retail canopy",
+    "number": 43,
+    "address": "KFC",
+    "osm": "1301506398",
+    "stem": "osm_1301506398_KFC",
+    "levels": 1,
+    "native": [
+      16.26,
+      20.5685
+    ],
+    "centre": [
+      0.0,
+      -0.9792499999999995
+    ],
+    "size": [
+      16,
+      21
+    ],
+    "height": 5.35,
+    "kind": "fixed",
+    "residential": false,
+    "note": "The mapped restaurant sits by the service station. Red awnings and a light roof appear in the nearby imagery. The image may include adjoining businesses. The model omits brand lettering and assumes the storefront divisions.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

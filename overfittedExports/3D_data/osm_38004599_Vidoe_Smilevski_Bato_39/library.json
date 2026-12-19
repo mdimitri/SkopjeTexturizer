@@ -1,0 +1,31 @@
+{
+  "key": "nl_core_light",
+  "order": 66,
+  "spec": {
+    "family": "nl_core_light",
+    "title": "Pale core towers",
+    "number": 36,
+    "address": "Bato 39",
+    "osm": "38004599",
+    "stem": "osm_38004599_Vidoe_Smilevski_Bato_39",
+    "levels": 13,
+    "native": [
+      31.247,
+      25.8235
+    ],
+    "centre": [
+      0.0,
+      0.07324999999999982
+    ],
+    "size": [
+      31,
+      26
+    ],
+    "height": 42.426,
+    "kind": "bato",
+    "residential": true,
+    "note": "Stepped concrete residential tower with paired recessed balconies, brick service core, stair glazing and capped terrace bays. Antenna above roof. Lower bays heavily obscured by trees.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

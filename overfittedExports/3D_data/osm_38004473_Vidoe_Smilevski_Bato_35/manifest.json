@@ -1,0 +1,102 @@
+[
+  {
+    "name": "osm_38004473_Vidoe_Smilevski_Bato_35.glb",
+    "triangles": 47184,
+    "bytes": 5245392,
+    "sha256": "3e7129e7055fc5bbd390fc12f04b127bc06c3df63ef5c9e5650100d3be94bb6d",
+    "osm": "osm_38004473",
+    "address": "Bul. Vidoe Smilevski Bato 35, Skopje",
+    "description": "Offset lower wings with punched attic apertures and staggered cladding.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03",
+    "site": {
+      "mapped": [
+        3781.399523350782,
+        -1815.4427836529978,
+        0.9850625318863065
+      ],
+      "id": "38004473",
+      "stem": "osm_38004473_Vidoe_Smilevski_Bato_35",
+      "name": "Bato 35",
+      "x": 3781.399523350782,
+      "north": -1815.4427836529978,
+      "angle": 0.9850625318863065,
+      "ring": [
+        [
+          3764.163456334637,
+          -1848.4378807245046
+        ],
+        [
+          3751.8702979057134,
+          -1840.278162048919
+        ],
+        [
+          3777.374878952614,
+          -1801.8395418780765
+        ],
+        [
+          3781.9827452008467,
+          -1804.9008278750725
+        ],
+        [
+          3792.3401034462327,
+          -1789.2938352653944
+        ],
+        [
+          3807.065421079669,
+          -1799.067686557362
+        ],
+        [
+          3791.719654669646,
+          -1822.1998767440166
+        ],
+        [
+          3784.6796292168997,
+          -1817.5244581306388
+        ],
+        [
+          3764.163456334637,
+          -1848.4378807245046
+        ]
+      ],
+      "error": 2.2737367544323206e-13,
+      "triangles": 47184,
+      "description": "Offset lower wings with punched attic apertures and staggered cladding.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 164,
+      "windows": 164,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_1301505191_OKTA_wash.glb",
+    "triangles": 1880,
+    "bytes": 206196,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1064",
+      "1063"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "c67bbb0ece12cf45d0e95c140d5cc5495d2f69f95f0948131dece421ff81e949",
+    "osm": "osm_1301505191",
+    "address": "OKTA wash, Skopje",
+    "description": "The wash building is a narrow rectangle next to the forecourt. Trees screen most of its low roof. The open-bay rhythm is a contextual proposal. Canopy lighting and signage are simplified.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3649.107105856474,
+        -1413.397089078863,
+        1.3305541171701634
+      ],
+      "id": "1301505191",
+      "stem": "osm_1301505191_OKTA_wash",
+      "name": "OKTA wash",
+      "x": 3649.107105856474,
+      "north": -1413.397089078863,
+      "angle": 1.3305541171701634,
+      "ring": [
+        [
+          3647.8913555840977,
+          -1405.6312102468817
+        ],
+        [
+          3653.7732099870204,
+          -1407.0783636267042
+        ],
+        [
+          3650.323514788611,
+          -1421.1602792120939
+        ],
+        [
+          3644.449933036142,
+          -1419.7242577814804
+        ],
+        [
+          3647.8913555840977,
+          -1405.6312102468817
+        ]
+      ],
+      "error": 9.374856803373542e-13,
+      "triangles": 1880,
+      "description": "The wash building is a narrow rectangle next to the forecourt. Trees screen most of its low roof. The open-bay rhythm is a contextual proposal. Canopy lighting and signage are simplified.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 11,
+      "windows": 11,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

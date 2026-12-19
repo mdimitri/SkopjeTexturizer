@@ -1,0 +1,93 @@
+[
+  {
+    "name": "osm_127317975_Vidoe_Smilevski_Bato_83.glb",
+    "triangles": 154252,
+    "bytes": 16720896,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "593",
+      "590",
+      "1276"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "78b5df8883888e8f2114706835e9c616b4659669e859b50d8cded1e1ac562b5e",
+    "osm": "osm_127317975",
+    "address": "Bul. Vidoe Smilevski Bato 83, Skopje",
+    "description": "Opposite progression of section widths to 87, metal shaft and red canopy. Close views constrain the first wing better than the far end.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        4048.790196312935,
+        -2148.1767416340335,
+        1.0407618409817136
+      ],
+      "id": "127317975",
+      "stem": "osm_127317975_Vidoe_Smilevski_Bato_83",
+      "name": "Bato 83",
+      "x": 4048.790196312935,
+      "north": -2148.1767416340335,
+      "angle": 1.0407618409817136,
+      "ring": [
+        [
+          4060.5807912326027,
+          -2107.0107939385225
+        ],
+        [
+          4078.9378023720506,
+          -2117.7642567490543
+        ],
+        [
+          4036.9954650680415,
+          -2189.3426893295436
+        ],
+        [
+          4018.6467265790457,
+          -2178.5892265190123
+        ],
+        [
+          4060.5807912326027,
+          -2107.0107939385225
+        ]
+      ],
+      "error": 0.0,
+      "triangles": 154252,
+      "description": "Opposite progression of section widths to 87, metal shaft and red canopy. Close views constrain the first wing better than the far end.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 800,
+      "windows": 800,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

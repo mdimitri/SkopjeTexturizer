@@ -1,0 +1,52 @@
+{
+  "key": "nl_high_attic_127317977",
+  "order": 72,
+  "spec": {
+    "family": "nl_high_attic",
+    "title": "Long high attic wings",
+    "number": 39,
+    "address": "Bato 77",
+    "osm": "127317977",
+    "stem": "osm_127317977_Vidoe_Smilevski_Bato_77",
+    "levels": 11,
+    "native": [
+      105.32410000000002,
+      25.0058
+    ],
+    "centre": [
+      2.056000000000001,
+      0.008700000000000152
+    ],
+    "size": [
+      105,
+      25
+    ],
+    "height": 33.1967,
+    "kind": "east",
+    "residential": true,
+    "note": "Four offset sections with high second stair and lower eastern end. Open terraces and enclosed balconies are mixed.",
+    "inferred": false
+  },
+  "roofFinishes": {
+    "243,233": "b4a79c",
+    "243,269": "ab9f95",
+    "166,187": "867c7b",
+    "247,187": "867d7f",
+    "321,187": "4d4d4d",
+    "459,231": "807077",
+    "459,265": "786d71",
+    "379,187": "7b7375",
+    "463,187": "807377",
+    "539,187": "746c6f",
+    "679,203": "ad8a85",
+    "679,241": "b1817a",
+    "598,154": "7b747b",
+    "683,154": "847577",
+    "761,154": "8d7070",
+    "896,213": "bfb1a7",
+    "896,252": "b2a59b",
+    "820,164": "787477",
+    "900,164": "837978",
+    "974,164": "827878"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "key": "nl_screen",
+  "order": 32,
+  "spec": {
+    "family": "nl_screen",
+    "title": "Blue screened wings",
+    "number": 18,
+    "address": "ASNOM 54/170",
+    "osm": "38004427",
+    "stem": "osm_38004427_ASNOM_54_170",
+    "levels": 9,
+    "native": [
+      48.254,
+      24.817
+    ],
+    "centre": [
+      -0.5,
+      1.4585000000000008
+    ],
+    "size": [
+      48,
+      25
+    ],
+    "height": 29.065,
+    "kind": "screen",
+    "residential": true,
+    "note": "Blue upper cladding and asymmetric roof sections. Incomplete view of lower storeys.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

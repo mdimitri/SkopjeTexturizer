@@ -1,0 +1,31 @@
+{
+  "key": "nl_shops",
+  "order": 40,
+  "spec": {
+    "family": "nl_shops",
+    "title": "Shopfront apartments",
+    "number": 21,
+    "address": "Bato 3",
+    "osm": "76449623",
+    "stem": "osm_76449623_Vidoe_Smilevski_Bato_3",
+    "levels": 6,
+    "native": [
+      55.2914,
+      21.37
+    ],
+    "centre": [
+      0.0,
+      0.0
+    ],
+    "size": [
+      55,
+      21
+    ],
+    "height": 19.92,
+    "kind": "block",
+    "residential": true,
+    "note": "A long light frontage has a rhythm of punched windows over separate shopfronts. The roof breaks near the centre. Two translated masses share a shop sill line. Storefront signs are represented by panels without lettering.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

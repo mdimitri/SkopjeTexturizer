@@ -1,0 +1,31 @@
+{
+  "key": "nl_low_link_127325229",
+  "order": 13,
+  "spec": {
+    "family": "nl_low_link",
+    "title": "Linked low wings",
+    "number": 7,
+    "address": "ASNOM 22/132",
+    "osm": "127325229",
+    "stem": "osm_127325229_ASNOM_22_132",
+    "levels": 5,
+    "native": [
+      65.6364,
+      21.4185
+    ],
+    "centre": [
+      0.0,
+      3.698949999999999
+    ],
+    "size": [
+      66,
+      21
+    ],
+    "height": 17.91,
+    "kind": "block",
+    "residential": true,
+    "note": "Separate light and dark roof patches run across a staggered site. Taller street-facing blocks obscure the target. The five-level model borrows its cadence from 16. The exact window count is an assumption.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

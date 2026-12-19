@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_38004422_ASNOM_38_154.glb",
+    "triangles": 51612,
+    "bytes": 5596512,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "73",
+      "1113"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "a88933b1a76dff5a0d855bfd8976afca55f0d0c0947314b1313bfbd1666b156e",
+    "osm": "osm_38004422",
+    "address": "ASNOM 38/154, Skopje",
+    "description": "A projecting twin-window core separates recessed terraces. The side loggias sit between two narrow blades. A metal-clad brow shelters the top rooms below a stepped roof.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        4066.5584799615513,
+        -1559.1602906651722,
+        -0.525628835280091
+      ],
+      "id": "38004422",
+      "stem": "osm_38004422_ASNOM_38_154",
+      "name": "ASNOM 38/154",
+      "x": 4066.5584799615513,
+      "north": -1559.1602906651722,
+      "angle": -0.525628835280091,
+      "ring": [
+        [
+          4083.5704865710536,
+          -1553.797452492775
+        ],
+        [
+          4070.3590639530767,
+          -1576.5956842071018
+        ],
+        [
+          4049.5368030075992,
+          -1564.5175194556782
+        ],
+        [
+          4062.756498276029,
+          -1541.7304196905607
+        ],
+        [
+          4083.5704865710536,
+          -1553.797452492775
+        ]
+      ],
+      "error": 1.4380373887290168e-12,
+      "triangles": 51612,
+      "description": "A projecting twin-window core separates recessed terraces. The side loggias sit between two narrow blades. A metal-clad brow shelters the top rooms below a stepped roof.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 309,
+      "windows": 309,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "key": "nl_green",
+  "order": 30,
+  "spec": {
+    "family": "nl_green",
+    "title": "Green screened balconies",
+    "number": 17,
+    "address": "ASNOM 48/164",
+    "osm": "38004426",
+    "stem": "osm_38004426_ASNOM_48_164",
+    "levels": 6,
+    "native": [
+      47.02,
+      19.747
+    ],
+    "centre": [
+      0.0,
+      0.0
+    ],
+    "size": [
+      47,
+      20
+    ],
+    "height": 17.1015,
+    "kind": "screen",
+    "residential": true,
+    "note": "Two connected wings. Green treatment based on 44. Heavy tree cover, low confidence.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

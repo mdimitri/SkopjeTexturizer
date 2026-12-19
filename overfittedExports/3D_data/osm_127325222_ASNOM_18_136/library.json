@@ -1,0 +1,31 @@
+{
+  "key": "nl_asnom_wings",
+  "order": 0,
+  "spec": {
+    "family": "nl_asnom_wings",
+    "title": "Stepped wings · ASNOM",
+    "number": 1,
+    "address": "ASNOM 18/136",
+    "osm": "127325222",
+    "stem": "osm_127325222_ASNOM_18_136",
+    "levels": 10,
+    "native": [
+      73.1948,
+      26.3196
+    ],
+    "centre": [
+      0.0,
+      0.9799999999999995
+    ],
+    "size": [
+      73,
+      26
+    ],
+    "height": 33.37,
+    "kind": "block",
+    "residential": true,
+    "note": "The middle projection divides two recessed window fields. The upper grey-blue panels stop short of the pale balcony edges. The roof is split by wing. The lower wall behind the parked vehicles and the exact attic heights remain uncertain.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

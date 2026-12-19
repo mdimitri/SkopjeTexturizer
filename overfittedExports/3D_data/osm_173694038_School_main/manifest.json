@@ -1,0 +1,216 @@
+[
+  {
+    "name": "osm_173694038_School_main.glb",
+    "triangles": 22534,
+    "bytes": 2458292,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "961",
+      "971"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "a43f1390fe39f73114137c670d914f80dc5071b1b6e96e4545853b1493414804",
+    "osm": "osm_173694038",
+    "address": "School main, Skopje",
+    "description": "A central hall connects two returning classroom wings. The tile records several crossing ridges. The perimeter follows the mapped polygon. Classroom openings are inferred because trees block both views.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        4180.320420068228,
+        -1904.8084774355857,
+        1.0126712863572391
+      ],
+      "id": "173694038",
+      "stem": "osm_173694038_School_main",
+      "name": "School main",
+      "x": 4180.320420068228,
+      "north": -1904.8084774355857,
+      "angle": 1.0126712863572391,
+      "ring": [
+        [
+          4147.724890080388,
+          -1915.5857975702686
+        ],
+        [
+          4158.396609039145,
+          -1922.2538350691937
+        ],
+        [
+          4167.562705633484,
+          -1907.5596622844052
+        ],
+        [
+          4158.835059508128,
+          -1902.1050072358598
+        ],
+        [
+          4160.572316082865,
+          -1899.3220199659356
+        ],
+        [
+          4166.421079884271,
+          -1889.9489188407613
+        ],
+        [
+          4167.761249241992,
+          -1887.7893207194456
+        ],
+        [
+          4177.249979200156,
+          -1893.7115176300406
+        ],
+        [
+          4186.060351828861,
+          -1879.5962061970226
+        ],
+        [
+          4176.604712472213,
+          -1873.6962731848469
+        ],
+        [
+          4182.494839525587,
+          -1864.256380365998
+        ],
+        [
+          4192.521291756695,
+          -1870.5125357481295
+        ],
+        [
+          4194.415728688265,
+          -1867.4735136495524
+        ],
+        [
+          4205.310809206888,
+          -1874.2751345374086
+        ],
+        [
+          4200.793942112456,
+          -1881.5220333881048
+        ],
+        [
+          4204.194001408738,
+          -1883.6482356617921
+        ],
+        [
+          4199.511681307315,
+          -1891.16230129035
+        ],
+        [
+          4196.732070787913,
+          -1889.4257172342463
+        ],
+        [
+          4193.505737149076,
+          -1894.5909416073018
+        ],
+        [
+          4204.094729604484,
+          -1901.2033193601796
+        ],
+        [
+          4199.842587321592,
+          -1908.0272041456637
+        ],
+        [
+          4202.961376505724,
+          -1909.9752952343733
+        ],
+        [
+          4194.614272296772,
+          -1923.3447660790607
+        ],
+        [
+          4191.007396741824,
+          -1921.0961123648608
+        ],
+        [
+          4186.374712542527,
+          -1928.5211224005345
+        ],
+        [
+          4175.645085030896,
+          -1921.8196890547722
+        ],
+        [
+          4172.0299368254955,
+          -1927.6083025764362
+        ],
+        [
+          4175.835355989245,
+          -1929.990539679567
+        ],
+        [
+          4171.062036734021,
+          -1937.6381886970564
+        ],
+        [
+          4167.322798773009,
+          -1935.3004793899722
+        ],
+        [
+          4163.947557428084,
+          -1940.7217385916802
+        ],
+        [
+          4147.650436227198,
+          -1930.5471371329195
+        ],
+        [
+          4149.007150885529,
+          -1928.3652751139757
+        ],
+        [
+          4142.347667348894,
+          -1924.2130581071128
+        ],
+        [
+          4144.630918847319,
+          -1920.5506468599272
+        ],
+        [
+          4147.724890080388,
+          -1915.5857975702686
+        ]
+      ],
+      "error": 1.016845989170083e-12,
+      "triangles": 22534,
+      "description": "A central hall connects two returning classroom wings. The tile records several crossing ridges. The perimeter follows the mapped polygon. Classroom openings are inferred because trees block both views.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 142,
+      "windows": 142,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

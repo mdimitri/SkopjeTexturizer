@@ -1,0 +1,94 @@
+[
+  {
+    "name": "osm_127317977_Vidoe_Smilevski_Bato_77.glb",
+    "triangles": 148506,
+    "bytes": 16095912,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "627",
+      "635",
+      "636",
+      "625"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "5eb9d19b4ab02d2f3d70201aba8c58a85b161e24cab216464bc7985b53126e4e",
+    "osm": "osm_127317977",
+    "address": "Bul. Vidoe Smilevski Bato 77, Skopje",
+    "description": "Four offset sections with high second stair and lower eastern end. Open terraces and enclosed balconies are mixed.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3969.426525124721,
+        -2182.9612995199927,
+        -0.5284866009286081
+      ],
+      "id": "127317977",
+      "stem": "osm_127317977_Vidoe_Smilevski_Bato_77",
+      "name": "Bato 77",
+      "x": 3969.426525124721,
+      "north": -2182.9612995199927,
+      "angle": -0.5284866009286081,
+      "ring": [
+        [
+          3929.227648883287,
+          -2148.889186375526
+        ],
+        [
+          4018.861815488164,
+          -2201.209347048361
+        ],
+        [
+          4009.621265040929,
+          -2217.0389786390638
+        ],
+        [
+          3919.9953710865043,
+          -2164.707686017019
+        ],
+        [
+          3929.227648883287,
+          -2148.889186375526
+        ]
+      ],
+      "error": 0.0,
+      "triangles": 148506,
+      "description": "Four offset sections with high second stair and lower eastern end. Open terraces and enclosed balconies are mixed.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 629,
+      "windows": 629,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

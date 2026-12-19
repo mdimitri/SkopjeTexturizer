@@ -1,0 +1,96 @@
+[
+  {
+    "name": "osm_127324913_ASNOM_32_144.glb",
+    "triangles": 105572,
+    "bytes": 11458404,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "798",
+      "815"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "85db273270e513f0739ea52654531284695ea1e350c0bc2e93713c98da5750c2",
+    "osm": "osm_127324913",
+    "address": "ASNOM 32/144, Skopje",
+    "description": "Repeated pale blades project in front of the window strips. A wide eave crosses the most visible stair bay. Different roof depths follow the satellite breaks. The central recess and the end bay widths remain estimates.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3930.628139486068,
+        -1572.0287644216262,
+        -2.131439441658739
+      ],
+      "id": "127324913",
+      "stem": "osm_127324913_ASNOM_32_144",
+      "name": "ASNOM 32/144",
+      "x": 3930.628139486068,
+      "north": -1572.0287644216262,
+      "angle": -2.131439441658739,
+      "ring": [
+        [
+          3943.6965143556367,
+          -1532.1680754311992
+        ],
+        [
+          3960.8457185431334,
+          -1542.9438021401497
+        ],
+        [
+          3945.177318769286,
+          -1567.9016319757923
+        ],
+        [
+          3917.563211881697,
+          -1611.8839627880643
+        ],
+        [
+          3900.4057350437483,
+          -1601.1193680291142
+        ],
+        [
+          3943.6965143556367,
+          -1532.1680754311992
+        ]
+      ],
+      "error": 5.084229945850415e-13,
+      "triangles": 105572,
+      "description": "Repeated pale blades project in front of the window strips. A wide eave crosses the most visible stair bay. Different roof depths follow the satellite breaks. The central recess and the end bay widths remain estimates.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 386,
+      "windows": 386,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

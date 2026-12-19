@@ -1,0 +1,40 @@
+{
+  "key": "nl_bay_point_76449218",
+  "order": 50,
+  "spec": {
+    "family": "nl_bay_point",
+    "title": "Brick bay towers",
+    "number": 27,
+    "address": "Bato 23",
+    "osm": "76449218",
+    "stem": "osm_76449218_Vidoe_Smilevski_Bato_23",
+    "levels": 9,
+    "native": [
+      25.400000000000002,
+      21.14
+    ],
+    "centre": [
+      0.0,
+      0.0
+    ],
+    "size": [
+      25,
+      21
+    ],
+    "height": 29.6832,
+    "kind": "west",
+    "residential": true,
+    "note": "Tall ochre sibling of 21. Nine levels from OSM and partial visual support at the edge of frame 437.",
+    "inferred": true
+  },
+  "roofFinishes": {
+    "315,256": "6f758b",
+    "413,256": "727689",
+    "315,152": "a07776",
+    "413,152": "9e7877",
+    "298,208": "48484b",
+    "364,208": "967273",
+    "430,208": "9e7879",
+    "362,208": "977274"
+  }
+}

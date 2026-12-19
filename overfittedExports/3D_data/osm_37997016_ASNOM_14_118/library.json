@@ -1,0 +1,31 @@
+{
+  "key": "nl_asnom_wings_37997016",
+  "order": 1,
+  "spec": {
+    "family": "nl_asnom_wings",
+    "title": "Stepped wings · ASNOM",
+    "number": 1,
+    "address": "ASNOM 14/118",
+    "osm": "37997016",
+    "stem": "osm_37997016_ASNOM_14_118",
+    "levels": 10,
+    "native": [
+      50.3628,
+      26.613799999999998
+    ],
+    "centre": [
+      0.0,
+      0.47999999999999954
+    ],
+    "size": [
+      50,
+      27
+    ],
+    "height": 33.87,
+    "kind": "block",
+    "residential": true,
+    "note": "A pitched end cap projects above a band of cool cladding. An adjacent block competes for the same view. The three main volumes follow the roof breaks. Depth of the corner return needs a closer oblique view.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

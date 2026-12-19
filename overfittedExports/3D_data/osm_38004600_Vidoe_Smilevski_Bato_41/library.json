@@ -1,0 +1,31 @@
+{
+  "key": "nl_core",
+  "order": 65,
+  "spec": {
+    "family": "nl_core",
+    "title": "Brick core high-rise",
+    "number": 35,
+    "address": "Bato 41",
+    "osm": "38004600",
+    "stem": "osm_38004600_Vidoe_Smilevski_Bato_41",
+    "levels": 16,
+    "native": [
+      31.251199999999997,
+      26.233500000000003
+    ],
+    "centre": [
+      0.0,
+      -0.07324999999999982
+    ],
+    "size": [
+      31,
+      26
+    ],
+    "height": 46.24,
+    "kind": "bato",
+    "residential": true,
+    "note": "Stepped concrete residential tower with paired recessed balconies, brick service core, stair glazing and capped terrace bays. Tall central tower with mixed balcony closures and coloured shades.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

@@ -1,0 +1,52 @@
+{
+  "key": "nl_high_attic",
+  "order": 71,
+  "spec": {
+    "family": "nl_high_attic",
+    "title": "Long high attic wings",
+    "number": 39,
+    "address": "Bato 75",
+    "osm": "127317976",
+    "stem": "osm_127317976_Vidoe_Smilevski_Bato_75",
+    "levels": 11,
+    "native": [
+      106.23140000000001,
+      25.0604
+    ],
+    "centre": [
+      -0.41444999999999865,
+      -1.4242
+    ],
+    "size": [
+      106,
+      25
+    ],
+    "height": 33.8895,
+    "kind": "east",
+    "residential": true,
+    "note": "Four stepped sections. Reference for storey spacing and balcony proportions. Enclosure changes by floor are approximate.",
+    "inferred": false
+  },
+  "roofFinishes": {
+    "207,212": "bbafa4",
+    "207,251": "978c83",
+    "130,162": "787479",
+    "211,162": "827a78",
+    "284,162": "746e74",
+    "423,196": "c2b5ac",
+    "423,238": "b4a79e",
+    "342,143": "787077",
+    "427,143": "827a79",
+    "505,143": "736f75",
+    "648,224": "bfb1a7",
+    "648,265": "b4a49a",
+    "566,173": "6a686d",
+    "652,173": "7d7374",
+    "731,173": "7e7777",
+    "869,225": "b7a9a0",
+    "869,272": "d1c6be",
+    "790,168": "727076",
+    "873,168": "878081",
+    "949,168": "6d666a"
+  }
+}

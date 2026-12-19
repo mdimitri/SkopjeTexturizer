@@ -98,7 +98,7 @@ export function surveyView(job,frame,openWall,archive=false){
   },{once:true});
   orbit.addEventListener("change",refresh);
   if(job==="novo-lisice"){
-    import("./novo_lisice.js").then(({district})=>{
+    import("./novo_lisice.js?v=night1").then(({district})=>{
       if(!closed)return district({dialog,scene,renderer,camera,orbit,sun,box,draw,resize,signal:abort.signal});
     }).catch(err=>{if(!closed)el("status").textContent="Load failed · "+err.message;});
     return;

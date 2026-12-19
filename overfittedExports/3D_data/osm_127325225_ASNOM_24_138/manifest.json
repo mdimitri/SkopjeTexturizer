@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_127325225_ASNOM_24_138.glb",
+    "triangles": 45928,
+    "bytes": 5002432,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1366",
+      "862"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "1855554973deb70540c2724b91c928a15943d35602dc6e7dbf720b3d4ee1f8f4",
+    "osm": "osm_127325225",
+    "address": "ASNOM 24/138, Skopje",
+    "description": "A darker centre and pale projecting end distinguish the roof. Most visible street pixels belong to neighbours. The roof steps are traced separately. The facade uses the nearby wing proportions at a lower height.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3907.1540618573576,
+        -1432.8865567343937,
+        2.6228300835547946
+      ],
+      "id": "127325225",
+      "stem": "osm_127325225_ASNOM_24_138",
+      "name": "ASNOM 24/138",
+      "x": 3907.1540618573576,
+      "north": -1432.8865567343937,
+      "angle": 2.6228300835547946,
+      "ring": [
+        [
+          3886.127140529748,
+          -1409.3270173409044
+        ],
+        [
+          3938.129020666087,
+          -1439.015925535181
+        ],
+        [
+          3928.185294938622,
+          -1456.4485577938472
+        ],
+        [
+          3876.1751421518306,
+          -1426.748517650361
+        ],
+        [
+          3886.127140529748,
+          -1409.3270173409044
+        ]
+      ],
+      "error": 5.084229945850415e-13,
+      "triangles": 45928,
+      "description": "A darker centre and pale projecting end distinguish the roof. Most visible street pixels belong to neighbours. The roof steps are traced separately. The facade uses the nearby wing proportions at a lower height.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 164,
+      "windows": 164,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "key": "nl_market",
+  "order": 80,
+  "spec": {
+    "family": "nl_market",
+    "title": "Single-storey shops",
+    "number": 44,
+    "address": "Kiper market",
+    "osm": "1301502671",
+    "stem": "osm_1301502671_Kiper_market",
+    "levels": 1,
+    "native": [
+      19.7092,
+      18.9184
+    ],
+    "centre": [
+      0.0,
+      -1.0084999999999997
+    ],
+    "size": [
+      20,
+      19
+    ],
+    "height": 8.450000000000001,
+    "kind": "fixed",
+    "residential": false,
+    "note": "A pale, largely blank wall has a small red sign and service equipment. The satellite roof is nearly white. The service wall is kept sparse. The concealed entrance and roof equipment are approximate.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

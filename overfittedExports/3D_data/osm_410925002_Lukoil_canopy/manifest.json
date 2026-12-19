@@ -1,0 +1,108 @@
+[
+  {
+    "name": "osm_410925002_Lukoil_canopy.glb",
+    "triangles": 624,
+    "bytes": 70004,
+    "survey": "skopje_region_20261218_152913_324959",
+    "frames": [
+      "110876",
+      "110877"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "d1b823ca540ef1c4b9e1657500aeeb1c79346ce252e71c4132e4e262978caa78",
+    "osm": "osm_410925002",
+    "address": "Lukoil canopy, Skopje",
+    "description": "The forecourt roof projects far beyond its supports. A narrower neck links the broad canopy to the service side. The roof follows the mapped outline. Equipment positions are approximate.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3554.6800665340766,
+        -1373.6768101997477,
+        2.9349633076182777
+      ],
+      "id": "410925002",
+      "stem": "osm_410925002_Lukoil_canopy",
+      "name": "Lukoil canopy",
+      "x": 3554.6800665340766,
+      "north": -1373.6768101997477,
+      "angle": 2.9349633076182777,
+      "ring": [
+        [
+          3566.7697461951634,
+          -1365.1888392412825
+        ],
+        [
+          3564.387222892778,
+          -1376.5656912004226
+        ],
+        [
+          3558.9438189588395,
+          -1375.4302323945087
+        ],
+        [
+          3556.9004743208893,
+          -1385.1595558896386
+        ],
+        [
+          3548.751913720446,
+          -1383.4563676803723
+        ],
+        [
+          3550.844894260523,
+          -1373.482141305799
+        ],
+        [
+          3544.68176974545,
+          -1372.1908352125351
+        ],
+        [
+          3547.0146571457094,
+          -1361.0477541836287
+        ],
+        [
+          3566.7697461951634,
+          -1365.1888392412825
+        ]
+      ],
+      "error": 4.547473508864641e-13,
+      "triangles": 624,
+      "description": "The forecourt roof projects far beyond its supports. A narrower neck links the broad canopy to the service side. The roof follows the mapped outline. Equipment positions are approximate.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_FIXTURE_ID",
+      "count": 7,
+      "windows": 0,
+      "fixtures": 7,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.93,
+        0.81
+      ]
+    }
+  }
+]

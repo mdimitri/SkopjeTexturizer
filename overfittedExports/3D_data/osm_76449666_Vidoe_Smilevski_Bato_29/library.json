@@ -1,0 +1,46 @@
+{
+  "key": "nl_court_end",
+  "order": 56,
+  "spec": {
+    "family": "nl_court_end",
+    "title": "Offset courtyard pair",
+    "number": 31,
+    "address": "Bato 29",
+    "osm": "76449666",
+    "stem": "osm_76449666_Vidoe_Smilevski_Bato_29",
+    "levels": 4,
+    "native": [
+      43.209999999999994,
+      25.1236
+    ],
+    "centre": [
+      -1.6500000000000004,
+      0.6882000000000001
+    ],
+    "size": [
+      43,
+      25
+    ],
+    "height": 14.692499999999999,
+    "kind": "west",
+    "residential": true,
+    "note": "Two staggered low wings.",
+    "inferred": true
+  },
+  "roofFinishes": {
+    "254,250": "716d72",
+    "326,250": "a09d9a",
+    "254,167": "a39a97",
+    "326,167": "9d9593",
+    "242,209": "9b908d",
+    "290,209": "beb9b3",
+    "338,209": "c4bcb9",
+    "399,279": "6a6b6f",
+    "468,279": "605f67",
+    "399,197": "b6b3af",
+    "468,197": "948c8a",
+    "388,239": "9e9594",
+    "434,239": "9b9291",
+    "480,239": "9c9596"
+  }
+}

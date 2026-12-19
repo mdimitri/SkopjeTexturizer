@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_127325231_ASNOM_6_128.glb",
+    "triangles": 28864,
+    "bytes": 3150580,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "42",
+      "31"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "8392200730c5cbc88a3d40846cbda16b93ab56e5d4231df95625329d5c6234dc",
+    "osm": "osm_127325231",
+    "address": "ASNOM 6/128, Skopje",
+    "description": "The satellite tile shows a deep notch and several changes in roof finish. Little wall is exposed at street level. The four low sections follow that notch. The red end panel is an estimate from the overhead colour.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3733.016927744996,
+        -1443.6523823271164,
+        1.0325160702996452
+      ],
+      "id": "127325231",
+      "stem": "osm_127325231_ASNOM_6_128",
+      "name": "ASNOM 6/128",
+      "x": 3733.016927744996,
+      "north": -1443.6523823271164,
+      "angle": 1.0325160702996452,
+      "ring": [
+        [
+          3738.6092393856093,
+          -1417.831826437236
+        ],
+        [
+          3753.094650158569,
+          -1426.481350872499
+        ],
+        [
+          3727.4246161043834,
+          -1469.4729382169976
+        ],
+        [
+          3712.9474779818756,
+          -1460.8234137817346
+        ],
+        [
+          3738.6092393856093,
+          -1417.831826437236
+        ]
+      ],
+      "error": 6.431098710768743e-13,
+      "triangles": 28864,
+      "description": "The satellite tile shows a deep notch and several changes in roof finish. Little wall is exposed at street level. The four low sections follow that notch. The red end panel is an estimate from the overhead colour.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 102,
+      "windows": 102,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

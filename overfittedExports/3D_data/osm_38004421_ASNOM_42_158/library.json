@@ -1,0 +1,31 @@
+{
+  "key": "nl_silver",
+  "order": 28,
+  "spec": {
+    "family": "nl_silver",
+    "title": "Stepped metal towers",
+    "number": 16,
+    "address": "ASNOM 42/158",
+    "osm": "38004421",
+    "stem": "osm_38004421_ASNOM_42_158",
+    "levels": 12,
+    "native": [
+      29.7464,
+      25.7326
+    ],
+    "centre": [
+      0.0,
+      0.0
+    ],
+    "size": [
+      30,
+      26
+    ],
+    "height": 38.175,
+    "kind": "tower",
+    "residential": true,
+    "note": "Paired terrace stacks sit behind flanking window bays. A tall glazed stair slot turns onto the side. Unequal silver crowns project over the top balconies. Rear glazing is inferred.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

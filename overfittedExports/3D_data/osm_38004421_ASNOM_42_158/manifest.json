@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_38004421_ASNOM_42_158.glb",
+    "triangles": 59880,
+    "bytes": 6491756,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1108",
+      "56"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "74615e452ae69bef139c00045f9c7698492fc57ffeb5929323a27f948fec99a2",
+    "osm": "osm_38004421",
+    "address": "ASNOM 42/158, Skopje",
+    "description": "Paired terrace stacks sit behind flanking window bays. A tall glazed stair slot turns onto the side. Unequal silver crowns project over the top balconies. Rear glazing is inferred.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        4015.4824378178664,
+        -1644.5784972344761,
+        1.0757303772188183
+      ],
+      "id": "38004421",
+      "stem": "osm_38004421_ASNOM_42_158",
+      "name": "ASNOM 42/158",
+      "x": 4015.4824378178664,
+      "north": -1644.5784972344761,
+      "angle": 1.0757303772188183,
+      "ring": [
+        [
+          4031.783695344127,
+          -1638.533848884555
+        ],
+        [
+          4019.366447159887,
+          -1661.5324556822786
+        ],
+        [
+          3999.1811802919005,
+          -1650.623145584397
+        ],
+        [
+          4011.5984284758474,
+          -1627.6245387866736
+        ],
+        [
+          4031.783695344127,
+          -1638.533848884555
+        ]
+      ],
+      "error": 9.094947017729282e-13,
+      "triangles": 59880,
+      "description": "Paired terrace stacks sit behind flanking window bays. A tall glazed stair slot turns onto the side. Unequal silver crowns project over the top balconies. Rear glazing is inferred.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 361,
+      "windows": 361,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

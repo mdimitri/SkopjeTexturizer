@@ -1,0 +1,132 @@
+[
+  {
+    "name": "osm_1174844533_Kindergarten.glb",
+    "triangles": 24522,
+    "bytes": 2669140,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1047",
+      "1051"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "1681a2c81803b6dec2dbd347051a71406eba16afd68df567681f02c2637d0728",
+    "osm": "osm_1174844533",
+    "address": "Kindergarten, Skopje",
+    "description": "A diagonal wing turns away from the long courtyard edge. The photo shows a blue entrance hood on a cream elevation. The model keeps the diagonal edge and adds the entrance canopy. The internal courtyard elevations are inferred.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        4036.2972321473567,
+        -1767.70387950756,
+        -2.100259219829063
+      ],
+      "id": "1174844533",
+      "stem": "osm_1174844533_Kindergarten",
+      "name": "Kindergarten",
+      "x": 4036.2972321473567,
+      "north": -1767.70387950756,
+      "angle": -2.100259219829063,
+      "ring": [
+        [
+          4038.707903691714,
+          -1723.2591133271255
+        ],
+        [
+          4076.2574636566096,
+          -1745.7122546199155
+        ],
+        [
+          4061.358420366022,
+          -1772.9855298642237
+        ],
+        [
+          4048.56890291583,
+          -1765.2265613562224
+        ],
+        [
+          4056.3286489497104,
+          -1751.1669096692517
+        ],
+        [
+          4043.952764017439,
+          -1744.2428373416737
+        ],
+        [
+          4027.3743727044016,
+          -1771.5161125859822
+        ],
+        [
+          4034.091764793323,
+          -1800.0584300251355
+        ],
+        [
+          4020.0365318388936,
+          -1804.043667795439
+        ],
+        [
+          4015.4203929402083,
+          -1785.9987783381648
+        ],
+        [
+          4008.2893683336606,
+          -1787.6797026490124
+        ],
+        [
+          4004.9306722890533,
+          -1773.1970368968298
+        ],
+        [
+          4013.534228659091,
+          -1758.714371144647
+        ],
+        [
+          4017.0997409623646,
+          -1760.1837884228887
+        ],
+        [
+          4038.707903691714,
+          -1723.2591133271255
+        ]
+      ],
+      "error": 9.374856803373542e-13,
+      "triangles": 24522,
+      "description": "A diagonal wing turns away from the long courtyard edge. The photo shows a blue entrance hood on a cream elevation. The model keeps the diagonal edge and adds the entrance canopy. The internal courtyard elevations are inferred.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 163,
+      "windows": 163,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

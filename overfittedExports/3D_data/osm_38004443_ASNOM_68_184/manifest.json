@@ -1,0 +1,109 @@
+[
+  {
+    "name": "osm_38004443_ASNOM_68_184.glb",
+    "triangles": 104316,
+    "bytes": 11319008,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "259",
+      "255",
+      "250"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "ce482950efc5bd9b58a3cfc01c4bc4442923a1b4fdddc3b9f0583dce73190926",
+    "osm": "osm_38004443",
+    "address": "Bul. ASNOM 68/184, Skopje",
+    "description": "Stepped brick ends with opposing inclined roof slabs and glazed staircase. Cornice separation inferred.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        4253.968470437021,
+        -1797.4410304981193,
+        1.0107396829186914
+      ],
+      "id": "38004443",
+      "stem": "osm_38004443_ASNOM_68_184",
+      "name": "ASNOM 68/184",
+      "x": 4253.968470437021,
+      "north": -1797.4410304981193,
+      "angle": 1.0107396829186914,
+      "ring": [
+        [
+          4275.1733414614055,
+          -1769.8908480203906
+        ],
+        [
+          4262.8470924312605,
+          -1789.5387381456285
+        ],
+        [
+          4272.269641186687,
+          -1795.449803106223
+        ],
+        [
+          4241.445745960871,
+          -1844.60849024076
+        ],
+        [
+          4227.779327573299,
+          -1836.0257575007531
+        ],
+        [
+          4252.845458151216,
+          -1796.050928357204
+        ],
+        [
+          4240.651571526841,
+          -1788.3921473905054
+        ],
+        [
+          4258.73558520459,
+          -1759.5715312234895
+        ],
+        [
+          4275.1733414614055,
+          -1769.8908480203906
+        ]
+      ],
+      "error": 0.0,
+      "triangles": 104316,
+      "description": "Stepped brick ends with opposing inclined roof slabs and glazed staircase. Cornice separation inferred.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 406,
+      "windows": 406,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

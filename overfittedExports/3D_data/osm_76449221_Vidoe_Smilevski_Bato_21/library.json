@@ -1,0 +1,40 @@
+{
+  "key": "nl_bay_point",
+  "order": 49,
+  "spec": {
+    "family": "nl_bay_point",
+    "title": "Brick bay towers",
+    "number": 27,
+    "address": "Bato 21",
+    "osm": "76449221",
+    "stem": "osm_76449221_Vidoe_Smilevski_Bato_21",
+    "levels": 9,
+    "native": [
+      26.407600000000002,
+      20.756999999999998
+    ],
+    "centre": [
+      0.1875,
+      -1.3854999999999995
+    ],
+    "size": [
+      26,
+      21
+    ],
+    "height": 30.2893,
+    "kind": "west",
+    "residential": true,
+    "note": "Ochre balconies and projecting corner strips with side returns.",
+    "inferred": false
+  },
+  "roofFinishes": {
+    "339,291": "686c82",
+    "434,291": "727071",
+    "339,191": "67636c",
+    "434,191": "777e94",
+    "323,245": "999eaf",
+    "387,245": "7d7e81",
+    "450,245": "484848",
+    "390,245": "7c7d81"
+  }
+}

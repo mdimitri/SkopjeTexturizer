@@ -1,0 +1,102 @@
+[
+  {
+    "name": "osm_38004472_Vidoe_Smilevski_Bato_13.glb",
+    "triangles": 45672,
+    "bytes": 5038584,
+    "sha256": "7ebf4f4a24a5af9c3cc769e5659bb94bff0aa1b3c8ea27286bfd6debac2d2942",
+    "osm": "osm_38004472",
+    "address": "Bul. Vidoe Smilevski Bato 13, Skopje",
+    "description": "Recessed commercial stair with red display bays, canopy and stepped landing.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03",
+    "site": {
+      "mapped": [
+        3591.97651182934,
+        -1873.9356100902785,
+        -0.5597204987967582
+      ],
+      "id": "38004472",
+      "stem": "osm_38004472_Vidoe_Smilevski_Bato_13",
+      "name": "Bato 13",
+      "x": 3591.97651182934,
+      "north": -1873.9356100902785,
+      "angle": -0.5597204987967582,
+      "ring": [
+        [
+          3621.782871061222,
+          -1877.5701914646381
+        ],
+        [
+          3611.7067829279877,
+          -1893.6558578839933
+        ],
+        [
+          3595.186300167236,
+          -1883.303145240255
+        ],
+        [
+          3591.1988826958836,
+          -1889.67062011369
+        ],
+        [
+          3551.4901609881726,
+          -1864.7907139217218
+        ],
+        [
+          3562.625148366978,
+          -1847.01299124231
+        ],
+        [
+          3599.4467151005806,
+          -1870.0783897344988
+        ],
+        [
+          3602.3752333266566,
+          -1865.402971121121
+        ],
+        [
+          3621.782871061222,
+          -1877.5701914646381
+        ]
+      ],
+      "error": 2.2737367544323206e-13,
+      "triangles": 45672,
+      "description": "Recessed commercial stair with red display bays, canopy and stepped landing.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 156,
+      "windows": 156,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

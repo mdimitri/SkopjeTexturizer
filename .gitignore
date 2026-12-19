@@ -22,3 +22,32 @@ work/facade_atlas/
 work/facade_atlas_archive_*/
 work/geometry-qa/
 work/learning-500/
+# Local imagery, render boards and archives are separate from game assets.
+/overfittedExports/renders/
+
+# Keep photographs, satellite tiles, generated imagery and render bundles local.
+*.jpg
+*.jpeg
+*.jfif
+*.png
+*.webp
+*.avif
+*.gif
+*.bmp
+*.heic
+*.tif
+*.tiff
+*.geotiff
+*.exr
+*.hdr
+*.ktx
+*.ktx2
+*.dds
+*.mbtiles
+*.pmtiles
+*.mp4
+*.webm
+*.mov
+*.pdf
+*.zip
+satellite_tiles/

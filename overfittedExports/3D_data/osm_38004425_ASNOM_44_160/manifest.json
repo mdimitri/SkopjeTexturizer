@@ -1,0 +1,110 @@
+[
+  {
+    "name": "osm_38004425_ASNOM_44_160.glb",
+    "triangles": 109296,
+    "bytes": 11845356,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "198",
+      "202",
+      "196",
+      "1125"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "89f852b1b6f6c9b13ea52326a3f3add28bf42f72d22310d7ee42bcb4aa3ec219",
+    "osm": "osm_38004425",
+    "address": "Bul. ASNOM 44/160, Skopje",
+    "description": "Two stepped pairs of parallel wings, pale green infill, screened balconies and a ground extension. Best reference. Height prior hit the lower bound.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        4076.3122699653427,
+        -1665.4954295544599,
+        -2.1074587987082207
+      ],
+      "id": "38004425",
+      "stem": "osm_38004425_ASNOM_44_160",
+      "name": "ASNOM 44/160",
+      "x": 4076.3122699653427,
+      "north": -1665.4954295544599,
+      "angle": -2.1074587987082207,
+      "ring": [
+        [
+          4038.037819013001,
+          -1701.9748266870868
+        ],
+        [
+          4063.5341274094485,
+          -1659.11682273231
+        ],
+        [
+          4071.0622392333053,
+          -1663.60299821071
+        ],
+        [
+          4099.007252135172,
+          -1616.615041147489
+        ],
+        [
+          4115.585643448208,
+          -1626.47794803155
+        ],
+        [
+          4087.3428151335816,
+          -1673.9557108544482
+        ],
+        [
+          4080.567514492081,
+          -1669.9259452880979
+        ],
+        [
+          4055.360748857942,
+          -1712.2941434839877
+        ],
+        [
+          4038.037819013001,
+          -1701.9748266870868
+        ]
+      ],
+      "error": 0.0,
+      "triangles": 109296,
+      "description": "Two stepped pairs of parallel wings, pale green infill, screened balconies and a ground extension. Best reference. Height prior hit the lower bound.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 405,
+      "windows": 405,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

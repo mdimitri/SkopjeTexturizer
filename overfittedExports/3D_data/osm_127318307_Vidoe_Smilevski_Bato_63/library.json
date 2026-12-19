@@ -1,0 +1,53 @@
+{
+  "key": "nl_court_127318307",
+  "order": 59,
+  "spec": {
+    "family": "nl_court",
+    "title": "Red attic courtyard",
+    "number": 32,
+    "address": "Bato 63",
+    "osm": "127318307",
+    "stem": "osm_127318307_Vidoe_Smilevski_Bato_63",
+    "levels": 4,
+    "native": [
+      63.59,
+      25.6735
+    ],
+    "centre": [
+      1.5000000000000018,
+      -0.8367500000000003
+    ],
+    "size": [
+      64,
+      26
+    ],
+    "height": 14.237599999999999,
+    "kind": "east",
+    "residential": true,
+    "note": "Four levels with red pitched roofs, paired rear returns and a shallow court. Obscured by trees.",
+    "inferred": true
+  },
+  "roofFinishes": {
+    "360,176": "a97c7d",
+    "360,151": "7c515e",
+    "360,200": "a87b7b",
+    "384,108": "4d4d4d",
+    "384,116": "4d4d4d",
+    "384,124": "4d4d4d",
+    "484,232": "a97879",
+    "484,202": "714d59",
+    "484,261": "a8777a",
+    "608,228": "aa908b",
+    "608,200": "7f7070",
+    "608,255": "b5a096",
+    "680,196": "7f5c63",
+    "680,148": "825c64",
+    "680,243": "a77c7d",
+    "752,176": "a77879",
+    "752,151": "6a4d57",
+    "752,200": "a27373",
+    "727,108": "534d56",
+    "727,116": "755c69",
+    "727,124": "755a67"
+  }
+}

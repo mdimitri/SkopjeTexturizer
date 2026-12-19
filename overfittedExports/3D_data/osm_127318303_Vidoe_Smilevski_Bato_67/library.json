@@ -1,0 +1,53 @@
+{
+  "key": "nl_court",
+  "order": 58,
+  "spec": {
+    "family": "nl_court",
+    "title": "Red attic courtyard",
+    "number": 32,
+    "address": "Bato 67",
+    "osm": "127318303",
+    "stem": "osm_127318303_Vidoe_Smilevski_Bato_67",
+    "levels": 4,
+    "native": [
+      63.59,
+      27.6735
+    ],
+    "centre": [
+      0.5000000000000018,
+      -0.8367500000000003
+    ],
+    "size": [
+      64,
+      28
+    ],
+    "height": 14.237599999999999,
+    "kind": "east",
+    "residential": true,
+    "note": "Four inferred levels replace the eight on the map. The five staggered runs, roof finishes and paired corner returns follow the court plan. The height is inferred from 63, 71, 73, 79, 81 and 85.",
+    "inferred": true
+  },
+  "roofFinishes": {
+    "352,184": "baaba2",
+    "352,154": "7c7071",
+    "352,213": "afa095",
+    "376,108": "4d4d4d",
+    "376,116": "4d4d4d",
+    "376,124": "92636f",
+    "468,236": "afa097",
+    "468,204": "716972",
+    "468,267": "a2938d",
+    "592,232": "ba8985",
+    "592,202": "8b616a",
+    "592,261": "a07372",
+    "672,192": "7e5a62",
+    "672,146": "7e5c69",
+    "672,237": "baada8",
+    "744,168": "af827c",
+    "744,143": "7e5b63",
+    "744,192": "ab7d7c",
+    "719,100": "574d56",
+    "719,108": "604d52",
+    "719,116": "745063"
+  }
+}

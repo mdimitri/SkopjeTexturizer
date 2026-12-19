@@ -1,0 +1,31 @@
+{
+  "key": "nl_red_court_38004444",
+  "order": 21,
+  "spec": {
+    "family": "nl_red_court",
+    "title": "Red roof terraces",
+    "number": 11,
+    "address": "ASNOM 70/186",
+    "osm": "38004444",
+    "stem": "osm_38004444_ASNOM_70_186",
+    "levels": 3,
+    "native": [
+      52.88,
+      18.058500000000002
+    ],
+    "centre": [
+      0.0,
+      0.6157499999999994
+    ],
+    "size": [
+      53,
+      18
+    ],
+    "height": 10.9478,
+    "kind": "low",
+    "residential": true,
+    "note": "Three floors. Partial end visible in 274. Cream walls and mixed roof panels. Balcony rhythm inferred from 68.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

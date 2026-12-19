@@ -1,0 +1,31 @@
+{
+  "key": "nl_brick_slab",
+  "order": 25,
+  "spec": {
+    "family": "nl_brick_slab",
+    "title": "Brick gallery slab",
+    "number": 14,
+    "address": "Bato 7",
+    "osm": "76449638",
+    "stem": "osm_76449638_Vidoe_Smilevski_Bato_7",
+    "levels": 7,
+    "native": [
+      54.458400000000005,
+      17.772
+    ],
+    "centre": [
+      0.0,
+      -0.020000000000000462
+    ],
+    "size": [
+      54,
+      18
+    ],
+    "height": 24.17,
+    "kind": "block",
+    "residential": true,
+    "note": "Dense foliage dominates both views. The roof shows a chain of narrower projections along the street edge. The brick palette and stacked terraces are contextual, transferred from 9. Individual bays are unconfirmed.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

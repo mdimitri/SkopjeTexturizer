@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_127325229_ASNOM_22_132.glb",
+    "triangles": 46188,
+    "bytes": 5031464,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "15",
+      "0"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "de732133f71c7174d9d82b470894db1a39a4f01c3ebb6e3b0bdd616ddb769374",
+    "osm": "osm_127325229",
+    "address": "ASNOM 22/132, Skopje",
+    "description": "Separate light and dark roof patches run across a staggered site. Taller street-facing blocks obscure the target. The five-level model borrows its cadence from 16. The exact window count is an assumption.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3829.1144777610534,
+        -1384.7491246923328,
+        -0.5358415151005382
+      ],
+      "id": "127325229",
+      "stem": "osm_127325229_ASNOM_22_132",
+      "name": "ASNOM 22/132",
+      "x": 3829.1144777610534,
+      "north": -1384.7491246923328,
+      "angle": -0.5358415151005382,
+      "ring": [
+        [
+          3807.2474193875655,
+          -1358.19797522003
+        ],
+        [
+          3862.889265680369,
+          -1391.2264681383738
+        ],
+        [
+          3850.9766491681435,
+          -1411.3085042772423
+        ],
+        [
+          3795.334802875046,
+          -1378.2688794096891
+        ],
+        [
+          3807.2474193875655,
+          -1358.19797522003
+        ]
+      ],
+      "error": 4.547473508864641e-13,
+      "triangles": 46188,
+      "description": "Separate light and dark roof patches run across a staggered site. Taller street-facing blocks obscure the target. The five-level model borrows its cadence from 16. The exact window count is an assumption.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 164,
+      "windows": 164,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

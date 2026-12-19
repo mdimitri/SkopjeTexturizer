@@ -1,0 +1,31 @@
+{
+  "key": "nl_linear_court",
+  "order": 18,
+  "spec": {
+    "family": "nl_linear_court",
+    "title": "Shallow courtyard bar",
+    "number": 10,
+    "address": "ASNOM 52/168",
+    "osm": "38004438",
+    "stem": "osm_38004438_ASNOM_52_168",
+    "levels": 3,
+    "native": [
+      62.818,
+      20.0585
+    ],
+    "centre": [
+      0.0,
+      -0.38424999999999976
+    ],
+    "size": [
+      63,
+      20
+    ],
+    "height": 10.950000000000001,
+    "kind": "low",
+    "residential": true,
+    "note": "Three floors. Stepped pale west end, long dark metal roof, restrained slate and cream palette based on 54.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_1301502671_Kiper_market.glb",
+    "triangles": 704,
+    "bytes": 78796,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1056",
+      "1032"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "31772d4839fe188526c3e20b465017d1608a3e926510ccbb8a21a91331608bb7",
+    "osm": "osm_1301502671",
+    "address": "Kiper market, Skopje",
+    "description": "A pale, largely blank wall has a small red sign and service equipment. The satellite roof is nearly white. The service wall is kept sparse. The concealed entrance and roof equipment are approximate.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3630.1299752701734,
+        -1451.3111632938153,
+        1.3192981685681509
+      ],
+      "id": "1301502671",
+      "stem": "osm_1301502671_Kiper_market",
+      "name": "Kiper market",
+      "x": 3630.1299752701734,
+      "north": -1451.3111632938153,
+      "angle": 1.3192981685681509,
+      "ring": [
+        [
+          3624.603844832592,
+          -1439.8508217163956
+        ],
+        [
+          3640.495606166011,
+          -1443.936247028793
+        ],
+        [
+          3635.6561057077543,
+          -1462.7715048712353
+        ],
+        [
+          3619.764344374336,
+          -1458.6860795588377
+        ],
+        [
+          3624.603844832592,
+          -1439.8508217163956
+        ]
+      ],
+      "error": 6.431098710768743e-13,
+      "triangles": 704,
+      "description": "A pale, largely blank wall has a small red sign and service equipment. The satellite roof is nearly white. The service wall is kept sparse. The concealed entrance and roof equipment are approximate.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 1,
+      "windows": 1,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "key": "nl_wash",
+  "order": 82,
+  "spec": {
+    "family": "nl_wash",
+    "title": "Glazed service bays",
+    "number": 45,
+    "address": "OKTA wash",
+    "osm": "1301505191",
+    "stem": "osm_1301505191_OKTA_wash",
+    "levels": 1,
+    "native": [
+      14.7672,
+      8.8972
+    ],
+    "centre": [
+      0.0,
+      -0.8434999999999997
+    ],
+    "size": [
+      15,
+      9
+    ],
+    "height": 4.55,
+    "kind": "fixed",
+    "residential": false,
+    "note": "The wash building is a narrow rectangle next to the forecourt. Trees screen most of its low roof. The open-bay rhythm is a contextual proposal. Canopy lighting and signage are simplified.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

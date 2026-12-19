@@ -1,0 +1,56 @@
+{
+  "key": "nl_court_east_127318572",
+  "order": 63,
+  "spec": {
+    "family": "nl_court_east",
+    "title": "Pale attic courtyard",
+    "number": 34,
+    "address": "Bato 79",
+    "osm": "127318572",
+    "stem": "osm_127318572_Vidoe_Smilevski_Bato_79",
+    "levels": 4,
+    "native": [
+      54.589999999999996,
+      25.7635
+    ],
+    "centre": [
+      0.0,
+      1.3982500000000009
+    ],
+    "size": [
+      55,
+      26
+    ],
+    "height": 14.237599999999999,
+    "kind": "east",
+    "residential": true,
+    "note": "Four levels with reversed stepped plan and varied roof finishes. Rear projections inferred.",
+    "inferred": true
+  },
+  "roofFinishes": {
+    "360,208": "594d59",
+    "360,183": "574e5f",
+    "360,232": "7e6a71",
+    "436,196": "4d4d4d",
+    "436,164": "4d4d4d",
+    "436,227": "a5918b",
+    "436,123": "4d4d4d",
+    "436,130": "4d4d4d",
+    "436,136": "4d4d5d",
+    "512,208": "807878",
+    "512,183": "777276",
+    "512,232": "aba098",
+    "572,244": "929297",
+    "572,221": "97949d",
+    "572,266": "d1c6c4",
+    "632,248": "999397",
+    "632,218": "97979b",
+    "632,277": "cdc3c0",
+    "632,179": "4d4d4d",
+    "632,186": "4d4d4d",
+    "632,192": "7b7d8b",
+    "712,244": "939297",
+    "712,216": "97969c",
+    "712,271": "cbc2bd"
+  }
+}

@@ -1,0 +1,100 @@
+[
+  {
+    "name": "osm_410925021_Lukoil_shop.glb",
+    "triangles": 1676,
+    "bytes": 183772,
+    "survey": "skopje_region_20261218_152913_324959",
+    "frames": [
+      "110882",
+      "110881"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "7d897c767e07b60bc32e8e4a614476c10f526eeff4de50e5c27b4ca5efdac042",
+    "osm": "osm_410925021",
+    "address": "Lukoil shop, Skopje",
+    "description": "Closely spaced horizontal ribs appear below a broad white fascia. The service side has very few openings. The ribbed screen is geometric. The rear face and rooftop equipment remain schematic.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3552.573931555284,
+        -1390.608390992764,
+        -0.2071299251184137
+      ],
+      "id": "410925021",
+      "stem": "osm_410925021_Lukoil_shop",
+      "name": "Lukoil shop",
+      "x": 3552.573931555284,
+      "north": -1390.608390992764,
+      "angle": -0.2071299251184137,
+      "ring": [
+        [
+          3561.665520925662,
+          -1386.1614313066216
+        ],
+        [
+          3559.1092719658313,
+          -1398.339783599348
+        ],
+        [
+          3543.482235443658,
+          -1395.0558586213278
+        ],
+        [
+          3546.038484403782,
+          -1382.8775063286014
+        ],
+        [
+          3548.751913720446,
+          -1383.4563676803723
+        ],
+        [
+          3556.9004743208893,
+          -1385.1595558896386
+        ],
+        [
+          3561.665520925662,
+          -1386.1614313066216
+        ]
+      ],
+      "error": 9.374856803373542e-13,
+      "triangles": 1676,
+      "description": "Closely spaced horizontal ribs appear below a broad white fascia. The service side has very few openings. The ribbed screen is geometric. The rear face and rooftop equipment remain schematic.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 1,
+      "windows": 1,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

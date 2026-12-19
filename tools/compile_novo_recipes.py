@@ -7,7 +7,7 @@ from shapely.ops import unary_union
 from shapely.affinity import rotate
 from backend.grammar.novo import MEMBERS, HERE, EXPORTS
 
-OUT = HERE / "recipes"
+OUT = EXPORTS
 MASS = {"wall", "structure", "wing", "court corner", "corner mass", "stair bridge", "landing", "low hall"}
 GLASS = {"pane", "window", "side window", "end window", "stair glazing", "end glazing"}
 DECK = {"deck","balcony","end slab","balcony soffit","rail"}
@@ -129,7 +129,7 @@ def compile_one(key):
                 size=s["size"],levels=[s["levels"]]*2,storey=round(min(4.5,max(2.85,(s["height"]-1)/s["levels"])),3),
                 outline=plan(rows,s),colors=colors,front=front,back=elevation(1,-1),side=elevation(0,1),left=elevation(0,-1),roof=roof)
     recipe["class"]=("point_tower" if s["size"][0]<1.4*s["size"][1] else "long_slab_block") if home else "public_building"
-    (OUT/(stem+".json")).write_text(json.dumps(recipe,indent=2,ensure_ascii=False),encoding="utf8")
+    (OUT/stem/"recipe.json").write_text(json.dumps(recipe,indent=2,ensure_ascii=False),encoding="utf8")
 
 if __name__=="__main__":
     OUT.mkdir(exist_ok=True)

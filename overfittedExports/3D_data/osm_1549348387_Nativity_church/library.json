@@ -1,0 +1,31 @@
+{
+  "key": "nl_chapel",
+  "order": 92,
+  "spec": {
+    "family": "nl_chapel",
+    "title": "Nativity church",
+    "number": 52,
+    "address": "Nativity church",
+    "osm": "1549348387",
+    "stem": "osm_1549348387_Nativity_church",
+    "levels": 1,
+    "native": [
+      11.6042,
+      11.164100000000001
+    ],
+    "centre": [
+      0.0,
+      1.0007500000000005
+    ],
+    "size": [
+      12,
+      11
+    ],
+    "height": 12.379999999999999,
+    "kind": "fixed",
+    "residential": false,
+    "note": "The map identifies a small church. A circular highlight in the tree canopy suggests a compact raised centre. The drum and dome are a contextual interpretation. There is no assigned street photograph.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

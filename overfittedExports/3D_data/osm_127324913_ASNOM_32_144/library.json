@@ -1,0 +1,31 @@
+{
+  "key": "nl_long_court_127324913",
+  "order": 15,
+  "spec": {
+    "family": "nl_long_court",
+    "title": "Long courtyard slab",
+    "number": 8,
+    "address": "ASNOM 32/144",
+    "osm": "127324913",
+    "stem": "osm_127324913_ASNOM_32_144",
+    "levels": 6,
+    "native": [
+      82.3348,
+      22.7618
+    ],
+    "centre": [
+      0.0,
+      0.47999999999999954
+    ],
+    "size": [
+      82,
+      23
+    ],
+    "height": 20.51,
+    "kind": "block",
+    "residential": true,
+    "note": "Repeated pale blades project in front of the window strips. A wide eave crosses the most visible stair bay. Different roof depths follow the satellite breaks. The central recess and the end bay widths remain estimates.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

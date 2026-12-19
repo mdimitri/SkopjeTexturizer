@@ -1,0 +1,108 @@
+[
+  {
+    "name": "osm_173694041_School_link.glb",
+    "triangles": 7232,
+    "bytes": 787972,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "986",
+      "946"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "287f805ed6cff558c70b8207a36b6dc68e9059fa4fdc7b03736ef2326835db11",
+    "osm": "osm_173694041",
+    "address": "School link, Skopje",
+    "description": "A dark regular grid covers part of the light roof between the adjoining school volumes. The grid is represented as panel modules. Its function and the precise panel count are unverified.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        4151.798008370911,
+        -1887.7633499280562,
+        -0.558631719923961
+      ],
+      "id": "173694041",
+      "stem": "osm_173694041_School_link",
+      "name": "School link",
+      "x": 4151.798008370911,
+      "north": -1887.7633499280562,
+      "angle": -0.558631719923961,
+      "ring": [
+        [
+          4167.761249241992,
+          -1887.7893207194456
+        ],
+        [
+          4166.421079884271,
+          -1889.9489188407613
+        ],
+        [
+          4160.572316082865,
+          -1899.3220199659356
+        ],
+        [
+          4158.835059508128,
+          -1902.1050072358598
+        ],
+        [
+          4146.368175422055,
+          -1894.3126428802304
+        ],
+        [
+          4135.828818868773,
+          -1887.7336609741894
+        ],
+        [
+          4144.763281252795,
+          -1873.4179744577752
+        ],
+        [
+          4154.9303685401255,
+          -1879.7743173827914
+        ],
+        [
+          4167.761249241992,
+          -1887.7893207194456
+        ]
+      ],
+      "error": 9.374856803373542e-13,
+      "triangles": 7232,
+      "description": "A dark regular grid covers part of the light roof between the adjoining school volumes. The grid is represented as panel modules. Its function and the precise panel count are unverified.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 44,
+      "windows": 44,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

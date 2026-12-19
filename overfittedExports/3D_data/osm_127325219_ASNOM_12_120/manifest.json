@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_127325219_ASNOM_12_120.glb",
+    "triangles": 46460,
+    "bytes": 5042748,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "0",
+      "7"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "f76af85746939f231507f0a300975188d817a41617b5809cc66c43a412a7d430",
+    "osm": "osm_127325219",
+    "address": "ASNOM 12/120, Skopje",
+    "description": "The narrow end presents pale panels, ochre slab edges and a taller central bay below a projecting roof. The long face extends out of frame. Its repeated openings are a reconstruction from the visible corner.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3728.891938958836,
+        -1344.1568342217283,
+        -2.1050784298097365
+      ],
+      "id": "127325219",
+      "stem": "osm_127325219_ASNOM_12_120",
+      "name": "ASNOM 12/120",
+      "x": 3728.891938958836,
+      "north": -1344.1568342217283,
+      "angle": -2.1050784298097365,
+      "ring": [
+        [
+          3728.9798743715164,
+          -1326.060038227366
+        ],
+        [
+          3744.70618269765,
+          -1335.3774796072842
+        ],
+        [
+          3728.79787606362,
+          -1362.2500046847993
+        ],
+        [
+          3713.079840387645,
+          -1352.9325633048811
+        ],
+        [
+          3728.9798743715164,
+          -1326.060038227366
+        ]
+      ],
+      "error": 4.547473508864641e-13,
+      "triangles": 46460,
+      "description": "The narrow end presents pale panels, ochre slab edges and a taller central bay below a projecting roof. The long face extends out of frame. Its repeated openings are a reconstruction from the visible corner.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 190,
+      "windows": 190,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -4,6 +4,30 @@ import struct
 import numpy as np
 
 
+GLAZING = frozenset({"pane","window","end window","side window","end glazing","stair glazing",
+                     "return glazing","return light","stair light","landing light"})
+
+
+def light_channels(boxes, vertex_count):
+    """IDs address entire glazed solids, never surrounding frames or roof triangles."""
+    channels = np.zeros(vertex_count, dtype="<f4")
+    targets = []
+    windows = 0
+    for i, row in enumerate(boxes):
+        tag = row[7]
+        if tag not in GLAZING and tag != "light":
+            continue
+        windows += int(tag in GLAZING)
+        start = i * 24
+        targets.append([start,tag,*[round(float(x),5) for x in row[:3]]])
+        channels[start:start+24] = len(targets)
+    info = dict(version=1, attribute="_WINDOW_ID" if windows else "_FIXTURE_ID",
+                count=len(targets), windows=windows, fixtures=len(targets)-windows,
+                defaultOn=False, emissionLinear=[1.0,0.66,0.34] if windows else [1.0,0.93,0.81],
+                verticesPerTarget=24, fields=["firstVertex","tag","x","y","z"], targets=targets)
+    return channels,info
+
+
 def export(path,boxes):
     if not boxes:raise ValueError("Empty asset")
     surfaces=[row[11] for row in boxes if row[7]=="roofMesh"]
@@ -69,6 +93,15 @@ def export(path,boxes):
                                     indices=4,material=0)])],
        materials=[dict(pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=.85))],
        buffers=[dict(byteLength=len(buf))],bufferViews=views,accessors=access)
+    channels,info=light_channels(boxes,len(data))
+    if info["count"]:
+        mesh=doc["meshes"][0]
+        mesh["extras"]={"nightLighting":info}
+        mesh["primitives"][0]["attributes"][info["attribute"]]=len(access)
+        access.append(dict(bufferView=len(views),componentType=5126,count=len(data),type="SCALAR"))
+        views.append(dict(buffer=0,byteOffset=len(buf),byteLength=channels.nbytes,target=34962))
+        buf.extend(channels.tobytes())
+        doc["buffers"][0]["byteLength"]=len(buf)
     meta=json.dumps(doc,allow_nan=False).encode()
     meta+=b" "*(-len(meta)%4)
     tmp=path.with_suffix(".tmp")

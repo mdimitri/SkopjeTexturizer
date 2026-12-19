@@ -1,0 +1,89 @@
+[
+  {
+    "name": "osm_38004444_ASNOM_70_186.glb",
+    "triangles": 27048,
+    "bytes": 2961752,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "a6713888afade1a760352019ada5ebec34f8dca89269dd550e62c76d12991306",
+    "osm": "osm_38004444",
+    "address": "Bul. ASNOM 70/186, Skopje",
+    "description": "Three floors. Partial end visible in 274. Cream walls and mixed roof panels. Balcony rhythm inferred from 68.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from outer ASNOM blocks, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        4224.141429579155,
+        -1770.397351703487,
+        -2.155924389425082
+      ],
+      "id": "38004444",
+      "stem": "osm_38004444_ASNOM_70_186",
+      "name": "ASNOM 70/186",
+      "x": 4224.141429579155,
+      "north": -1770.397351703487,
+      "angle": -2.155924389425082,
+      "ring": [
+        [
+          4242.198557143228,
+          -1752.1687850862345
+        ],
+        [
+          4214.4024519477425,
+          -1794.1362331153314
+        ],
+        [
+          4206.080165689855,
+          -1788.6259183207392
+        ],
+        [
+          4233.884543535793,
+          -1746.6584702916423
+        ],
+        [
+          4242.198557143228,
+          -1752.1687850862345
+        ]
+      ],
+      "error": 0.0,
+      "triangles": 27048,
+      "description": "Three floors. Partial end visible in 274. Cream walls and mixed roof panels. Balcony rhythm inferred from 68.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 109,
+      "windows": 109,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

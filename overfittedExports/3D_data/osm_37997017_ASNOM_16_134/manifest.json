@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_37997017_ASNOM_16_134.glb",
+    "triangles": 148200,
+    "bytes": 16073708,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "914",
+      "915"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "12f32326ac03cd335982acfb9c6663193938a39e268d26c4864a7dc991707bdd",
+    "osm": "osm_37997017",
+    "address": "ASNOM 16/134, Skopje",
+    "description": "Blue panels run across two upper floors and turn into the gap between the pale projecting wings. The roof has separate returns and unequal eaves. The large trees obscure most of the lower balcony fronts.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3846.1826482869337,
+        -1348.129127277572,
+        2.6335260963547316
+      ],
+      "id": "37997017",
+      "stem": "osm_37997017_ASNOM_16_134",
+      "name": "ASNOM 16/134",
+      "x": 3846.1826482869337,
+      "north": -1348.129127277572,
+      "angle": 2.6335260963547316,
+      "ring": [
+        [
+          3810.233846165927,
+          -1317.911451501781
+        ],
+        [
+          3890.801187980719,
+          -1362.7732062913142
+        ],
+        [
+          3882.131450407943,
+          -1378.3468030533638
+        ],
+        [
+          3801.5641085931506,
+          -1333.4850482638305
+        ],
+        [
+          3810.233846165927,
+          -1317.911451501781
+        ]
+      ],
+      "error": 1.3830600733622803e-12,
+      "triangles": 148200,
+      "description": "Blue panels run across two upper floors and turn into the gap between the pale projecting wings. The roof has separate returns and unequal eaves. The large trees obscure most of the lower balcony fronts.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 556,
+      "windows": 556,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_38004420_ASNOM_40_156.glb",
+    "triangles": 77436,
+    "bytes": 8392692,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "57",
+      "1110"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "6fbbc249f8380fbb2d453e7ceb020e73da386db45ceefd59940b5668efb68792",
+    "osm": "osm_38004420",
+    "address": "ASNOM 40/156, Skopje",
+    "description": "The tall stair slit is flanked by ribbed blue-grey projections. Paired loggias cut into the side elevations below deep upper rooms. The rear and exact roof pitches remain inferred.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3997.6135130497346,
+        -1582.4510894231119,
+        2.6422930913292886
+      ],
+      "id": "38004420",
+      "stem": "osm_38004420_ASNOM_40_156",
+      "name": "ASNOM 40/156",
+      "x": 3997.613513049543,
+      "north": -1582.451089422843,
+      "angle": 2.6423079812672974,
+      "ring": [
+        [
+          4001.3817052863906,
+          -1598.970901856217
+        ],
+        [
+          3981.6845247895158,
+          -1588.2285709948947
+        ],
+        [
+          3993.8453208123747,
+          -1565.9312769886635
+        ],
+        [
+          4013.5425013095432,
+          -1576.6736078507768
+        ],
+        [
+          4001.3817052863906,
+          -1598.970901856217
+        ]
+      ],
+      "error": 1.0517078341649195,
+      "triangles": 77436,
+      "description": "The tall stair slit is flanked by ribbed blue-grey projections. Paired loggias cut into the side elevations below deep upper rooms. The rear and exact roof pitches remain inferred.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 482,
+      "windows": 482,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "key": "nl_hall_1414503893",
+  "order": 90,
+  "spec": {
+    "family": "nl_hall",
+    "title": "Low halls and annexes",
+    "number": 50,
+    "address": "Neighbourhood annex",
+    "osm": "1414503893",
+    "stem": "osm_1414503893_Neighbourhood_annex",
+    "levels": 1,
+    "native": [
+      11.393999999999998,
+      16.5805
+    ],
+    "centre": [
+      8.5,
+      -0.9732499999999993
+    ],
+    "size": [
+      11,
+      17
+    ],
+    "height": 5.815,
+    "kind": "fixed",
+    "residential": false,
+    "note": "The mapped rectangle partly covers an open-looking area beside an existing low building. Only the eastern roof strip is represented to avoid filling the apparent void. The use and remaining mass are uncertain.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

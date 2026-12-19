@@ -5,9 +5,14 @@ from pathlib import Path
 from . import block, low, east, west, screen, bato, tower, details
 
 HERE = Path(__file__).parent
-EXPORTS = HERE.parents[2] / "overfittedExports"
-MEMBERS = json.loads((HERE / "catalog.json").read_bytes())
-FINISHES = json.loads((HERE / "roof_finishes.json").read_bytes())
+EXPORTS = HERE.parents[2] / "overfittedExports" / "3D_data"
+def _catalog():
+    items = [json.loads(p.read_bytes()) for p in EXPORTS.glob("osm_*/library.json")]
+    items.sort(key=lambda item:item["order"])
+    return ({item["key"]:item["spec"] for item in items},
+            {item["key"]:item["roofFinishes"] for item in items})
+
+MEMBERS, FINISHES = _catalog()
 ENGINES = dict(block=block, low=low, east=east, west=west, screen=screen)
 
 def entries():
@@ -24,7 +29,7 @@ def entries():
 @lru_cache(maxsize=128)
 def recipe(key):
     spec = MEMBERS[key]
-    model = json.loads((HERE / "recipes" / (spec["stem"] + ".json")).read_bytes())
+    model = json.loads((EXPORTS / spec["stem"] / "recipe.json").read_bytes())
     if model["id"] != key or model["osm"] != spec["osm"]:
         raise ValueError(f"Wrong recipe for {key}")
     return model

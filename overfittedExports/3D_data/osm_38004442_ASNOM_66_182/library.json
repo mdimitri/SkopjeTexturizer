@@ -1,0 +1,31 @@
+{
+  "key": "nl_linear_court_38004442",
+  "order": 19,
+  "spec": {
+    "family": "nl_linear_court",
+    "title": "Shallow courtyard bar",
+    "number": 10,
+    "address": "ASNOM 66/182",
+    "osm": "38004442",
+    "stem": "osm_38004442_ASNOM_66_182",
+    "levels": 3,
+    "native": [
+      56.88,
+      19.0585
+    ],
+    "centre": [
+      0.0,
+      0.11575000000000024
+    ],
+    "size": [
+      57,
+      19
+    ],
+    "height": 10.63,
+    "kind": "low",
+    "residential": true,
+    "note": "Three floors. No assigned view. Light metal roof with grey centre and ochre facade based on 64.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

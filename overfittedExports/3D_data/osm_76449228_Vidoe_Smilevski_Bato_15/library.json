@@ -1,0 +1,48 @@
+{
+  "key": "nl_blue_roof",
+  "order": 46,
+  "spec": {
+    "family": "nl_blue_roof",
+    "title": "Twin attic wings",
+    "number": 25,
+    "address": "Bato 15",
+    "osm": "76449228",
+    "stem": "osm_76449228_Vidoe_Smilevski_Bato_15",
+    "levels": 9,
+    "native": [
+      47.1368,
+      20.555
+    ],
+    "centre": [
+      -2.6933000000000007,
+      0.09579999999999966
+    ],
+    "size": [
+      47,
+      21
+    ],
+    "height": 29.5616,
+    "kind": "west",
+    "residential": true,
+    "note": "Twin sections with a recessed stair, pink window infill, variable balcony enclosures and sun screens.",
+    "inferred": false
+  },
+  "roofFinishes": {
+    "210,250": "50586f",
+    "303,250": "86858b",
+    "210,149": "848a96",
+    "303,149": "d3cfc7",
+    "195,199": "48484e",
+    "257,199": "818396",
+    "319,199": "c8c0b9",
+    "259,199": "818396",
+    "404,253": "858a9b",
+    "502,253": "5e6576",
+    "404,149": "888b99",
+    "502,149": "989aa9",
+    "387,201": "a59e9c",
+    "453,201": "a49d96",
+    "518,201": "7e7f8d",
+    "442,201": "9f9891"
+  }
+}

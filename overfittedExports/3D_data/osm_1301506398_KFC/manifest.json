@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_1301506398_KFC.glb",
+    "triangles": 1976,
+    "bytes": 216516,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1013",
+      "1012"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "de5fc2d3b9821316b52078d6781011ad290e9a186290823323933f0464f0aeed",
+    "osm": "osm_1301506398",
+    "address": "KFC, Skopje",
+    "description": "The mapped restaurant sits by the service station. Red awnings and a light roof appear in the nearby imagery. The image may include adjoining businesses. The model omits brand lettering and assumes the storefront divisions.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3656.8746052015103,
+        -1344.9269128463447,
+        -1.7912599349120375
+      ],
+      "id": "1301506398",
+      "stem": "osm_1301506398_KFC",
+      "name": "KFC",
+      "x": 3656.8746052015103,
+      "north": -1344.9269128463447,
+      "angle": -1.7912599349120375,
+      "ring": [
+        [
+          3649.049526633922,
+          -1334.9544655420723
+        ],
+        [
+          3668.200712207401,
+          -1339.2513978862846
+        ],
+        [
+          3664.7013811068655,
+          -1354.8917863428
+        ],
+        [
+          3645.5419228829337,
+          -1350.605985947797
+        ],
+        [
+          3649.049526633922,
+          -1334.9544655420723
+        ]
+      ],
+      "error": 4.547473508864641e-13,
+      "triangles": 1976,
+      "description": "The mapped restaurant sits by the service station. Red awnings and a light roof appear in the nearby imagery. The image may include adjoining businesses. The model omits brand lettering and assumes the storefront divisions.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 11,
+      "windows": 11,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

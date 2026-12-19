@@ -1,0 +1,108 @@
+[
+  {
+    "name": "osm_76449671_Vidoe_Smilevski_Bato_5.glb",
+    "triangles": 40600,
+    "bytes": 4408200,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1256",
+      "580"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "db27ac3a04f7ff8bef3c7df9c91ee93984572137edbd541492e00c581d682db2",
+    "osm": "osm_76449671",
+    "address": "Bato 5, Skopje",
+    "description": "The end steps towards the street and carries a shallower upper section. Wide windows sit over a commercial base. The plan reverses the offset seen at 3. Shop divisions and the rear roof edge are approximate.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3584.061386068297,
+        -1989.0745839033816,
+        -0.5580613735603157
+      ],
+      "id": "76449671",
+      "stem": "osm_76449671_Vidoe_Smilevski_Bato_5",
+      "name": "Bato 5",
+      "x": 3584.061386068297,
+      "north": -1989.0745839033816,
+      "angle": -0.5580613735603157,
+      "ring": [
+        [
+          3602.1684170676967,
+          -2007.2240023919985
+        ],
+        [
+          3581.8094245419725,
+          -1994.511316542757
+        ],
+        [
+          3578.0867318818655,
+          -2000.4780412493983
+        ],
+        [
+          3556.081481935502,
+          -1986.7412160855458
+        ],
+        [
+          3565.8432093553633,
+          -1971.1008276290306
+        ],
+        [
+          3583.4556819629074,
+          -1982.0991933197965
+        ],
+        [
+          3587.285919077721,
+          -1975.9543574281772
+        ],
+        [
+          3612.0376889419713,
+          -1991.4166346989239
+        ],
+        [
+          3602.1684170676967,
+          -2007.2240023919985
+        ]
+      ],
+      "error": 5.084229945850415e-13,
+      "triangles": 40600,
+      "description": "The end steps towards the street and carries a shallower upper section. Wide windows sit over a commercial base. The plan reverses the offset seen at 3. Shop divisions and the rear roof edge are approximate.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 159,
+      "windows": 159,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

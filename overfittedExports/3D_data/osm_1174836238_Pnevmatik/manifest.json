@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_1174836238_Pnevmatik.glb",
+    "triangles": 4436,
+    "bytes": 482960,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1031",
+      "1059"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "dd5062e8dc648a091f15cb5c637d51fac7626039b6508639330231a5578ce096",
+    "osm": "osm_1174836238",
+    "address": "Pnevmatik, Skopje",
+    "description": "A red projecting end adjoins a darker glazed frontage. The shared roof line links the two retail units. The red element changes sides relative to Tehnomarket. The angled edge is simplified.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3622.006232620794,
+        -1482.864672959313,
+        1.3231331144789749
+      ],
+      "id": "1174836238",
+      "stem": "osm_1174836238_Pnevmatik",
+      "name": "Pnevmatik",
+      "x": 3622.006232620794,
+      "north": -1482.864672959313,
+      "angle": 1.3231331144789749,
+      "ring": [
+        [
+          3616.2650132737995,
+          -1469.9961398235123
+        ],
+        [
+          3633.1743106011145,
+          -1474.270808270097
+        ],
+        [
+          3627.747451967787,
+          -1495.7332060951135
+        ],
+        [
+          3610.838154640472,
+          -1491.4585376485288
+        ],
+        [
+          3616.2650132737995,
+          -1469.9961398235123
+        ]
+      ],
+      "error": 1.016845989170083e-12,
+      "triangles": 4436,
+      "description": "A red projecting end adjoins a darker glazed frontage. The shared roof line links the two retail units. The red element changes sides relative to Tehnomarket. The angled edge is simplified.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 29,
+      "windows": 29,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

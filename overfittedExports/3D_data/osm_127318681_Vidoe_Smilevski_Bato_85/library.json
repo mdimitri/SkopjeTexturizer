@@ -1,0 +1,50 @@
+{
+  "key": "nl_court_east_127318681",
+  "order": 64,
+  "spec": {
+    "family": "nl_court_east",
+    "title": "Pale attic courtyard",
+    "number": 34,
+    "address": "Bato 85",
+    "osm": "127318681",
+    "stem": "osm_127318681_Vidoe_Smilevski_Bato_85",
+    "levels": 4,
+    "native": [
+      62.59,
+      25.560000000000002
+    ],
+    "centre": [
+      -1.0000000000000018,
+      -0.5
+    ],
+    "size": [
+      63,
+      26
+    ],
+    "height": 14.237599999999999,
+    "kind": "east",
+    "residential": true,
+    "note": "Four levels with staggered courtyard wings, pale hipped roofs and open loggias.",
+    "inferred": true
+  },
+  "roofFinishes": {
+    "344,232": "ccc6c2",
+    "344,202": "8c8c91",
+    "344,261": "b5abab",
+    "420,200": "d1c8c5",
+    "420,154": "c3bebb",
+    "420,245": "d1c8bf",
+    "508,176": "c1bbb6",
+    "508,151": "8c8f92",
+    "508,200": "d1c7c2",
+    "608,172": "d1d0cf",
+    "608,144": "8a8d96",
+    "608,199": "d1d1cf",
+    "660,204": "afa9a9",
+    "660,160": "85878f",
+    "660,247": "c0bbb8",
+    "732,232": "d1d1d1",
+    "732,202": "878992",
+    "732,261": "d1d1cd"
+  }
+}

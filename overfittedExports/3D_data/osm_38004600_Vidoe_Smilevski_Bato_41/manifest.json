@@ -1,0 +1,87 @@
+[
+  {
+    "name": "osm_38004600_Vidoe_Smilevski_Bato_41.glb",
+    "triangles": 91236,
+    "bytes": 9869628,
+    "osm": "osm_38004600",
+    "address": "Bul. Vidoe Smilevski Bato 41, Skopje",
+    "sha256": "1b2f5b1aee34a9e30b6245641823f221067b710416b6137bc0155849e5a95b5b",
+    "description": "Stepped concrete residential tower with paired recessed balconies, brick service core, stair glazing and capped terrace bays. Tall central tower with mixed balcony closures and coloured shades.",
+    "units": "metres",
+    "up": "Y",
+    "origin": "building centre at grade",
+    "material": "Linear vertex colours with opaque nonmetallic PBR, roughness 0.85",
+    "uncertainty": "Roof details and obscured openings are inferred. Estimated face indices are in studio.estimatedFaces.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03",
+    "site": {
+      "mapped": [
+        3869.757904166076,
+        -1884.9481066859166,
+        -2.110789400035977
+      ],
+      "id": "38004600",
+      "stem": "osm_38004600_Vidoe_Smilevski_Bato_41",
+      "name": "Bato 41",
+      "x": 3870.33154296875,
+      "north": -1884.77197265625,
+      "angle": -2.0786125659942627,
+      "ring": [
+        [
+          3888.129121916024,
+          -1879.4514908588824
+        ],
+        [
+          3873.5692572895796,
+          -1903.74140374987
+        ],
+        [
+          3851.3902816857703,
+          -1890.4387246004387
+        ],
+        [
+          3865.950146311921,
+          -1866.159943658661
+        ],
+        [
+          3888.129121916024,
+          -1879.4514908588824
+        ]
+      ],
+      "error": 0.43421982267559933,
+      "triangles": 91236,
+      "description": "Stepped concrete residential tower with paired recessed balconies, brick service core, stair glazing and capped terrace bays. Tall central tower with mixed balcony closures and coloured shades.",
+      "uncertainty": "Roof details and obscured openings are inferred. Estimated face indices are in studio.estimatedFaces.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 325,
+      "windows": 325,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "key": "nl_grey_court_38004437",
+  "order": 17,
+  "spec": {
+    "family": "nl_grey_court",
+    "title": "Grey roof terraces",
+    "number": 9,
+    "address": "ASNOM 46/162",
+    "osm": "38004437",
+    "stem": "osm_38004437_ASNOM_46_162",
+    "levels": 4,
+    "native": [
+      58.849000000000004,
+      18.8585
+    ],
+    "centre": [
+      0.01550000000000118,
+      1.0157499999999997
+    ],
+    "size": [
+      59,
+      19
+    ],
+    "height": 13.770000000000001,
+    "kind": "low",
+    "residential": true,
+    "note": "Four floors inferred from OSM. Offset end, pale and grey pitched caps and green facade based on 44.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

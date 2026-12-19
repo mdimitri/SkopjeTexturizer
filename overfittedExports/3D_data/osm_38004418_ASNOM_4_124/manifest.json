@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_38004418_ASNOM_4_124.glb",
+    "triangles": 31836,
+    "bytes": 3467244,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "34",
+      "38"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "c760771ddb6d9d2c1d6ea2bca201206cd3740c39d89033bdcf6122b5f265314f",
+    "osm": "osm_38004418",
+    "address": "ASNOM 4/124, Skopje",
+    "description": "The entrance sits at the back of a tall narrow slot. The two flanking walls carry a buff strip and pale outer return. The full-height slot and separate inclined caps distinguish this pair from the blue-clad blocks.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3685.632379105951,
+        -1494.6292694536937,
+        -0.5668264004836351
+      ],
+      "id": "38004418",
+      "stem": "osm_38004418_ASNOM_4_124",
+      "name": "ASNOM 4/124",
+      "x": 3685.632379105951,
+      "north": -1494.6292694536937,
+      "angle": -0.5668264004836351,
+      "ring": [
+        [
+          3666.0167325135226,
+          -1496.8686649010274
+        ],
+        [
+          3679.343972236659,
+          -1475.9072047841069
+        ],
+        [
+          3705.2539131510266,
+          -1492.3936213710463
+        ],
+        [
+          3691.918400777439,
+          -1513.3550814871758
+        ],
+        [
+          3666.0167325135226,
+          -1496.8686649010274
+        ]
+      ],
+      "error": 9.374856803373542e-13,
+      "triangles": 31836,
+      "description": "The entrance sits at the back of a tall narrow slot. The two flanking walls carry a buff strip and pale outer return. The full-height slot and separate inclined caps distinguish this pair from the blue-clad blocks.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 150,
+      "windows": 150,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

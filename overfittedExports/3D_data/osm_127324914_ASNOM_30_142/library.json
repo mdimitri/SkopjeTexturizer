@@ -1,0 +1,31 @@
+{
+  "key": "nl_long_court",
+  "order": 14,
+  "spec": {
+    "family": "nl_long_court",
+    "title": "Long courtyard slab",
+    "number": 8,
+    "address": "ASNOM 30/142",
+    "osm": "127324914",
+    "stem": "osm_127324914_ASNOM_30_142",
+    "levels": 4,
+    "native": [
+      76.09519999999999,
+      17.506999999999998
+    ],
+    "centre": [
+      0.0,
+      3.7678000000000003
+    ],
+    "size": [
+      76,
+      18
+    ],
+    "height": 14.510000000000002,
+    "kind": "block",
+    "residential": true,
+    "note": "The low building runs behind the taller row. Gaps in the roofline define several separate sections. The five runs vary in height and depth. The visible foreground building is not used as a direct facade match.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

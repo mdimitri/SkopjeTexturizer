@@ -1,0 +1,31 @@
+{
+  "key": "nl_market_410925021",
+  "order": 81,
+  "spec": {
+    "family": "nl_market",
+    "title": "Single-storey shops",
+    "number": 44,
+    "address": "Lukoil shop",
+    "osm": "410925021",
+    "stem": "osm_410925021_Lukoil_shop",
+    "levels": 1,
+    "native": [
+      16.7512,
+      14.9542
+    ],
+    "centre": [
+      0.0,
+      -1.0084999999999997
+    ],
+    "size": [
+      17,
+      15
+    ],
+    "height": 5.45,
+    "kind": "fixed",
+    "residential": false,
+    "note": "Closely spaced horizontal ribs appear below a broad white fascia. The service side has very few openings. The ribbed screen is geometric. The rear face and rooftop equipment remain schematic.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

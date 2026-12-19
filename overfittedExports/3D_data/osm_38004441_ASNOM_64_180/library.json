@@ -1,0 +1,31 @@
+{
+  "key": "nl_red_screen_38004441",
+  "order": 36,
+  "spec": {
+    "family": "nl_red_screen",
+    "title": "Brick end screens",
+    "number": 19,
+    "address": "ASNOM 64/180",
+    "osm": "38004441",
+    "stem": "osm_38004441_ASNOM_64_180",
+    "levels": 8,
+    "native": [
+      77.11999999999999,
+      23.087
+    ],
+    "centre": [
+      0.0,
+      0.0
+    ],
+    "size": [
+      77,
+      23
+    ],
+    "height": 23.759,
+    "kind": "screen",
+    "residential": true,
+    "note": "Ochre three-section block, recessed landing links and projecting balconies. Rear treatment inferred.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

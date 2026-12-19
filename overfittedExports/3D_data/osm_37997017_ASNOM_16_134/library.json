@@ -1,0 +1,31 @@
+{
+  "key": "nl_asnom_long_37997017",
+  "order": 3,
+  "spec": {
+    "family": "nl_asnom_long",
+    "title": "Long stepped slabs · ASNOM",
+    "number": 2,
+    "address": "ASNOM 16/134",
+    "osm": "37997017",
+    "stem": "osm_37997017_ASNOM_16_134",
+    "levels": 9,
+    "native": [
+      93.13719999999999,
+      22.0882
+    ],
+    "centre": [
+      0.0,
+      0.9800000000000004
+    ],
+    "size": [
+      93,
+      22
+    ],
+    "height": 31.23,
+    "kind": "block",
+    "residential": true,
+    "note": "Blue panels run across two upper floors and turn into the gap between the pale projecting wings. The roof has separate returns and unequal eaves. The large trees obscure most of the lower balcony fronts.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

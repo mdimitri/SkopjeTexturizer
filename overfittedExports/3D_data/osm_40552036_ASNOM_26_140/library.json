@@ -1,0 +1,31 @@
+{
+  "key": "nl_tile_end_40552036",
+  "order": 11,
+  "spec": {
+    "family": "nl_tile_end",
+    "title": "Tile roof end wings",
+    "number": 6,
+    "address": "ASNOM 26/140",
+    "osm": "40552036",
+    "stem": "osm_40552036_ASNOM_26_140",
+    "levels": 4,
+    "native": [
+      38.750600000000006,
+      18.506999999999998
+    ],
+    "centre": [
+      0.0,
+      3.8348000000000004
+    ],
+    "size": [
+      39,
+      19
+    ],
+    "height": 14.510000000000002,
+    "kind": "block",
+    "residential": true,
+    "note": "The roof has two strong offsets and different finishes. Only the upper edge is visible through foliage. The short central link follows the satellite plan. The lower floors and paint are contextual.",
+    "inferred": true
+  },
+  "roofFinishes": {}
+}

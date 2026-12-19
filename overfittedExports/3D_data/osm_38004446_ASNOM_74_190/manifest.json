@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_38004446_ASNOM_74_190.glb",
+    "triangles": 47632,
+    "bytes": 5168008,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "290",
+      "193"
+    ],
+    "method": "Manually registered street views and satellite trace",
+    "revision": "Novo Lisice 03",
+    "sha256": "145c2fe6c0d34754d795ca6085cb38934b0eda3ba4eb02c11b3206d91df83c51",
+    "osm": "osm_38004446",
+    "address": "Bul. ASNOM 74/190, Skopje",
+    "description": "Eight levels including ground inferred from the street elevation in frame 290. OSM lists seven. Height needs confirmation.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        4144.252445093454,
+        -1781.4068493430666,
+        1.0132611681874286
+      ],
+      "id": "38004446",
+      "stem": "osm_38004446_ASNOM_74_190",
+      "name": "ASNOM 74/190",
+      "x": 4144.252445093454,
+      "north": -1781.4068493430666,
+      "angle": 1.0132611681874286,
+      "ring": [
+        [
+          4159.695415145192,
+          -1778.6071641493284
+        ],
+        [
+          4148.52733716487,
+          -1796.5184702184624
+        ],
+        [
+          4128.805338716638,
+          -1784.206534536805
+        ],
+        [
+          4139.981689347118,
+          -1766.2952284676708
+        ],
+        [
+          4159.695415145192,
+          -1778.6071641493284
+        ]
+      ],
+      "error": 0.0,
+      "triangles": 47632,
+      "description": "Eight levels including ground inferred from the street elevation in frame 290. OSM lists seven. Height needs confirmation.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 212,
+      "windows": 212,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

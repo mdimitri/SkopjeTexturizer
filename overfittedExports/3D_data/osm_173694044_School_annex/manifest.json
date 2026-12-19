@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_173694044_School_annex.glb",
+    "triangles": 1528,
+    "bytes": 170784,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "982",
+      "957"
+    ],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "fad34982181a9430ba892db5cb63d3c539f1e77de7fc475548fee79fdf6ab7ea",
+    "osm": "osm_173694044",
+    "address": "School annex, Skopje",
+    "description": "The broad light roof has a smaller dark array at one edge. The street view is almost entirely vegetation. A high single hall with clerestory glazing is proposed. Clear height and equipment are uncertain.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        4127.026718890257,
+        -1871.8372376887355,
+        -0.555026255828098
+      ],
+      "id": "173694044",
+      "stem": "osm_173694044_School_annex",
+      "name": "School annex",
+      "x": 4127.026718890257,
+      "north": -1871.8372376887355,
+      "angle": -0.555026255828098,
+      "ring": [
+        [
+          4144.664009448542,
+          -1872.4717587860484
+        ],
+        [
+          4135.440004301918,
+          -1887.3551747058152
+        ],
+        [
+          4109.38942833162,
+          -1871.2027165912034
+        ],
+        [
+          4118.613433478245,
+          -1856.3193006722279
+        ],
+        [
+          4144.664009448542,
+          -1872.4717587860484
+        ]
+      ],
+      "error": 1.016845989170083e-12,
+      "triangles": 1528,
+      "description": "The broad light roof has a smaller dark array at one edge. The street view is almost entirely vegetation. A high single hall with clerestory glazing is proposed. Clear height and equipment are uncertain.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 9,
+      "windows": 9,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

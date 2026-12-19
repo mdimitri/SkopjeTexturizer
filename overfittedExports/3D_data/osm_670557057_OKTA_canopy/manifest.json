@@ -1,0 +1,132 @@
+[
+  {
+    "name": "osm_670557057_OKTA_canopy.glb",
+    "triangles": 1044,
+    "bytes": 116172,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "1016",
+      "1430"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "01886c95e7a7f8ab9c9d4a31c89df7f91192a1d3f008797e6e1a59cad20f253c",
+    "osm": "osm_670557057",
+    "address": "OKTA canopy, Skopje",
+    "description": "A red fascia turns around a white soffit. The satellite footprint narrows where the canopy links to the shop. The canopy follows its polygon. Column and pump spacing are illustrative.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3651.931300318672,
+        -1372.8056402625316,
+        -1.7911106355095736
+      ],
+      "id": "670557057",
+      "stem": "osm_670557057_OKTA_canopy",
+      "name": "OKTA canopy",
+      "x": 3651.931300318672,
+      "north": -1372.8056402625316,
+      "angle": -1.7911106355095736,
+      "ring": [
+        [
+          3638.6342598359574,
+          -1390.5919470405559
+        ],
+        [
+          3641.2732352994312,
+          -1378.8366088130415
+        ],
+        [
+          3645.7073758902197,
+          -1379.827352280815
+        ],
+        [
+          3647.701084625749,
+          -1370.9551888645274
+        ],
+        [
+          3641.3063259009473,
+          -1369.5191674331231
+        ],
+        [
+          3645.5419228829337,
+          -1350.605985947797
+        ],
+        [
+          3664.7013811068655,
+          -1354.8917863428
+        ],
+        [
+          3660.6808730339962,
+          -1372.8587521571903
+        ],
+        [
+          3656.6934555626435,
+          -1371.9681962307197
+        ],
+        [
+          3654.1868425049406,
+          -1383.1669370048821
+        ],
+        [
+          3659.6137011382684,
+          -1384.3914514036805
+        ],
+        [
+          3660.647782432775,
+          -1384.614090384705
+        ],
+        [
+          3658.3148950322216,
+          -1395.0001988760716
+        ],
+        [
+          3656.6851829121915,
+          -1394.643976505325
+        ],
+        [
+          3638.6342598359574,
+          -1390.5919470405559
+        ]
+      ],
+      "error": 9.374856803373542e-13,
+      "triangles": 1044,
+      "description": "A red fascia turns around a white soffit. The satellite footprint narrows where the canopy links to the shop. The canopy follows its polygon. Column and pump spacing are illustrative.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_FIXTURE_ID",
+      "count": 13,
+      "windows": 0,
+      "fixtures": 13,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.93,
+        0.81
+      ]
+    }
+  }
+]

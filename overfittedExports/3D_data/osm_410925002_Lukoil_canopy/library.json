@@ -1,0 +1,31 @@
+{
+  "key": "nl_fuel_410925002",
+  "order": 84,
+  "spec": {
+    "family": "nl_fuel",
+    "title": "Filling station canopies",
+    "number": 46,
+    "address": "Lukoil canopy",
+    "osm": "410925002",
+    "stem": "osm_410925002_Lukoil_canopy",
+    "levels": 1,
+    "native": [
+      21.47548380931794,
+      22.07859476588836
+    ],
+    "centre": [
+      0.39285809534102967,
+      -3.738294417932053e-05
+    ],
+    "size": [
+      21,
+      22
+    ],
+    "height": 5.1785,
+    "kind": "fixed",
+    "residential": false,
+    "note": "The forecourt roof projects far beyond its supports. A narrower neck links the broad canopy to the service side. The roof follows the mapped outline. Equipment positions are approximate.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

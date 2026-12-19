@@ -1,0 +1,31 @@
+{
+  "key": "nl_red_screen_38004443",
+  "order": 37,
+  "spec": {
+    "family": "nl_red_screen",
+    "title": "Brick end screens",
+    "number": 19,
+    "address": "ASNOM 68/184",
+    "osm": "38004443",
+    "stem": "osm_38004443_ASNOM_68_184",
+    "levels": 8,
+    "native": [
+      82.11999999999999,
+      33.087
+    ],
+    "centre": [
+      -5.5,
+      -1.0000000000000009
+    ],
+    "size": [
+      82,
+      33
+    ],
+    "height": 27.6337,
+    "kind": "screen",
+    "residential": true,
+    "note": "Stepped brick ends with opposing inclined roof slabs and glazed staircase. Cornice separation inferred.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

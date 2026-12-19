@@ -1,0 +1,38 @@
+{
+  "key": "nl_attic_127318305",
+  "order": 69,
+  "spec": {
+    "family": "nl_attic",
+    "title": "Setback attics · Bato",
+    "number": 37,
+    "address": "Bato 61",
+    "osm": "127318305",
+    "stem": "osm_127318305_Vidoe_Smilevski_Bato_61",
+    "levels": 7,
+    "native": [
+      71.26884999999999,
+      23.2765
+    ],
+    "centre": [
+      -0.3710249999999995,
+      -2.19175
+    ],
+    "size": [
+      71,
+      23
+    ],
+    "height": 22.312900000000003,
+    "kind": "east",
+    "residential": true,
+    "note": "Three linked sections. Trees hide most windows, so the balcony rhythm and red setback are informed by 65.",
+    "inferred": false
+  },
+  "roofFinishes": {
+    "351,249": "776d71",
+    "351,149": "cdc4bb",
+    "540,262": "917975",
+    "540,153": "d1c7c6",
+    "729,256": "c4c3be",
+    "729,152": "a79c92"
+  }
+}

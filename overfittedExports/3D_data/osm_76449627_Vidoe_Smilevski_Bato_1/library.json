@@ -1,0 +1,31 @@
+{
+  "key": "nl_brick_point",
+  "order": 24,
+  "spec": {
+    "family": "nl_brick_point",
+    "title": "Brick point tower",
+    "number": 13,
+    "address": "Bato 1",
+    "osm": "76449627",
+    "stem": "osm_76449627_Vidoe_Smilevski_Bato_1",
+    "levels": 9,
+    "native": [
+      27.2166,
+      20.2431
+    ],
+    "centre": [
+      0.0,
+      -0.1957500000000003
+    ],
+    "size": [
+      27,
+      20
+    ],
+    "height": 29.87,
+    "kind": "block",
+    "residential": true,
+    "note": "A red side wall rises above a shaded base. The narrow end changes direction at the balcony line. The roof is divided over the two runs. Tree cover limits the street-level detail and the corner setback.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

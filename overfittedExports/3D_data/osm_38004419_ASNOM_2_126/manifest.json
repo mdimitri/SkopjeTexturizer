@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_38004419_ASNOM_2_126.glb",
+    "triangles": 34540,
+    "bytes": 3759520,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "48",
+      "44"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "74f087e6b1137b3649cfc9ba4f4bec4f2f11ee15cde29834f61c3de6ae55865b",
+    "osm": "osm_38004419",
+    "address": "ASNOM 2/126, Skopje",
+    "description": "The paired buff wings are visible in fragments between leaves. The overhead plan supports a short recessed centre. The entrance recess follows the much clearer view of number 4. Window spacing is an estimate.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3735.6837331596244,
+        -1522.3323133890954,
+        -0.5472163041717069
+      ],
+      "id": "38004419",
+      "stem": "osm_38004419_ASNOM_2_126",
+      "name": "ASNOM 2/126",
+      "x": 3735.6837331596244,
+      "north": -1522.3323133890954,
+      "angle": -0.5472163041717069,
+      "ring": [
+        [
+          3717.166529663252,
+          -1525.8117325069736
+        ],
+        [
+          3730.286953127722,
+          -1504.2825429874918
+        ],
+        [
+          3754.1949126558143,
+          -1518.8542643325586
+        ],
+        [
+          3741.082761841797,
+          -1540.3834538520407
+        ],
+        [
+          3717.166529663252,
+          -1525.8117325069736
+        ]
+      ],
+      "error": 5.084229945850415e-13,
+      "triangles": 34540,
+      "description": "The paired buff wings are visible in fragments between leaves. The overhead plan supports a short recessed centre. The entrance recess follows the much clearer view of number 4. Window spacing is an estimate.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 164,
+      "windows": 164,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_76449217_Vidoe_Smilevski_Bato_27.glb",
+    "triangles": 31388,
+    "bytes": 3458208,
+    "sha256": "0b4f9e0cd6c8b4967c96f5de02ccc9e12d1a03446846eefeac599e2d3ab08393",
+    "osm": "osm_76449217",
+    "address": "Bul. Vidoe Smilevski Bato 27, Skopje",
+    "description": "Long low block with three linked sections.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from outer Bato blocks, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03",
+    "site": {
+      "mapped": [
+        3616.3932393544164,
+        -1840.7735337830036,
+        -0.5197023022499515
+      ],
+      "id": "76449217",
+      "stem": "osm_76449217_Vidoe_Smilevski_Bato_27",
+      "name": "Bato 27",
+      "x": 3616.3932393544164,
+      "north": -1840.7735337830036,
+      "angle": -0.5197023022499515,
+      "ring": [
+        [
+          3588.7005422883376,
+          -1837.094424612202
+        ],
+        [
+          3599.181990289335,
+          -1818.7601044786463
+        ],
+        [
+          3644.0859364203484,
+          -1844.4526429534098
+        ],
+        [
+          3633.604488419646,
+          -1862.786963087756
+        ],
+        [
+          3588.7005422883376,
+          -1837.094424612202
+        ]
+      ],
+      "error": 0.0,
+      "triangles": 31388,
+      "description": "Long low block with three linked sections.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 112,
+      "windows": 112,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

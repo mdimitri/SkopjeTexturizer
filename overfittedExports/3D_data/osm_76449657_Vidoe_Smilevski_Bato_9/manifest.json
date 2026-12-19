@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_76449657_Vidoe_Smilevski_Bato_9.glb",
+    "triangles": 85184,
+    "bytes": 9233668,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "574",
+      "542"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "15c496770e5feca4624390187c078f23bb492aa187d8fc14990855ed738209f3",
+    "osm": "osm_76449657",
+    "address": "Bato 9, Skopje",
+    "description": "The exposed end shows orange brick and light balcony slabs. The main frontage is largely behind trees. The horizontal joints and projecting terrace caps follow the end view. The balcony count is provisional.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3608.2623947032803,
+        -1957.9629327110895,
+        -0.5658978794493861
+      ],
+      "id": "76449657",
+      "stem": "osm_76449657_Vidoe_Smilevski_Bato_9",
+      "name": "Bato 9",
+      "x": 3608.2623947032803,
+      "north": -1957.9629327110895,
+      "angle": -0.5658978794493861,
+      "ring": [
+        [
+          3634.952930427525,
+          -1965.4457974970887
+        ],
+        [
+          3626.3907373094553,
+          -1978.9488517299164
+        ],
+        [
+          3581.5612450313374,
+          -1950.4733259852287
+        ],
+        [
+          3590.1317107998602,
+          -1936.9814037008198
+        ],
+        [
+          3634.952930427525,
+          -1965.4457974970887
+        ]
+      ],
+      "error": 9.374856803373542e-13,
+      "triangles": 85184,
+      "description": "The exposed end shows orange brick and light balcony slabs. The main frontage is largely behind trees. The horizontal joints and projecting terrace caps follow the end view. The balcony count is provisional.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 284,
+      "windows": 284,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

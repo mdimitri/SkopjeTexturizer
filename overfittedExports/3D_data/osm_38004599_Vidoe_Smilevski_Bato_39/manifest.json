@@ -1,0 +1,87 @@
+[
+  {
+    "name": "osm_38004599_Vidoe_Smilevski_Bato_39.glb",
+    "triangles": 71016,
+    "bytes": 7682940,
+    "osm": "osm_38004599",
+    "address": "Bul. Vidoe Smilevski Bato 39, Skopje",
+    "sha256": "98b8bfef8a0c8f79869030f842f3b85de258a3cba5bed047a78d8c74ec75ed5e",
+    "description": "Stepped concrete residential tower with paired recessed balconies, brick service core, stair glazing and capped terrace bays. Antenna above roof. Lower bays heavily obscured by trees.",
+    "units": "metres",
+    "up": "Y",
+    "origin": "building centre at grade",
+    "material": "Linear vertex colours with opaque nonmetallic PBR, roughness 0.85",
+    "uncertainty": "Roof details and obscured openings are inferred. Estimated face indices are in studio.estimatedFaces.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03",
+    "site": {
+      "mapped": [
+        3855.092292720324,
+        -1822.9401513581895,
+        -2.114945325000445
+      ],
+      "id": "38004599",
+      "stem": "osm_38004599_Vidoe_Smilevski_Bato_39",
+      "name": "Bato 39",
+      "x": 3857.2314453125,
+      "north": -1825.5745849609375,
+      "angle": -2.153768984831599,
+      "ring": [
+        [
+          3873.5444393385155,
+          -1817.5244581306388
+        ],
+        [
+          3858.8604849570474,
+          -1841.8032390732078
+        ],
+        [
+          3836.640146101565,
+          -1828.344712635636
+        ],
+        [
+          3851.3241004830325,
+          -1804.0770636430673
+        ],
+        [
+          3873.5444393385155,
+          -1817.5244581306388
+        ]
+      ],
+      "error": 3.236105328760244,
+      "triangles": 71016,
+      "description": "Stepped concrete residential tower with paired recessed balconies, brick service core, stair glazing and capped terrace bays. Antenna above roof. Lower bays heavily obscured by trees.",
+      "uncertainty": "Roof details and obscured openings are inferred. Estimated face indices are in studio.estimatedFaces.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 263,
+      "windows": 263,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,100 @@
+[
+  {
+    "name": "osm_284468247_Police_station.glb",
+    "triangles": 7820,
+    "bytes": 849408,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "995",
+      "1003"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "e31887e829f7eadb5321880cf9727079b84bd983bfbd9add77f8cda9502844cc",
+    "osm": "osm_284468247",
+    "address": "Police station, Skopje",
+    "description": "The mapped construction outline includes an open area. A long dark roof and two rows of windows identify the visible structure. The exterior uses a reduced bar and two levels despite a single mapped level. The captured condition includes scaffolding.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3594.789322723877,
+        -1593.0928670514486,
+        1.2791734475148664
+      ],
+      "id": "284468247",
+      "stem": "osm_284468247_Police_station",
+      "name": "Police station",
+      "x": 3594.789322723877,
+      "north": -1593.0928670514486,
+      "angle": 1.2791734475148664,
+      "ring": [
+        [
+          3584.1340392920733,
+          -1553.797452492775
+        ],
+        [
+          3613.278586495438,
+          -1562.54716446855
+        ],
+        [
+          3625.3318380638852,
+          -1566.1650479196885
+        ],
+        [
+          3605.4526592588195,
+          -1632.3890129929357
+        ],
+        [
+          3564.2465878368494,
+          -1620.021417565231
+        ],
+        [
+          3573.2555040740613,
+          -1590.031946745464
+        ],
+        [
+          3584.1340392920733,
+          -1553.797452492775
+        ]
+      ],
+      "error": 1.4380373887290168e-12,
+      "triangles": 7820,
+      "description": "The mapped construction outline includes an open area. A long dark roof and two rows of windows identify the visible structure. The exterior uses a reduced bar and two levels despite a single mapped level. The captured condition includes scaffolding.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 56,
+      "windows": 56,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

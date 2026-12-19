@@ -1,0 +1,92 @@
+[
+  {
+    "name": "osm_127325221_ASNOM_20_148.glb",
+    "triangles": 54372,
+    "bytes": 5906316,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [
+      "875",
+      "883"
+    ],
+    "method": "Street view review and overhead interpretation",
+    "revision": "Novo Lisice 03",
+    "sha256": "fd8eb28366bfbe10056a30fc2c9fed8e55208e0fd34c74f80ccc91d8c1126dab",
+    "osm": "osm_127325221",
+    "address": "ASNOM 20/148, Skopje",
+    "description": "An exposed stack of corner balconies marks the transition between the narrower end and the recessed centre. The outer caps use the nearby wing pattern. Perspective and tree cover leave the court face uncertain.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Street view fits and local overhead traces",
+    "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3989.74208623601,
+        -1444.2479416027018,
+        2.5995956535046156
+      ],
+      "id": "127325221",
+      "stem": "osm_127325221_ASNOM_20_148",
+      "name": "ASNOM 20/148",
+      "x": 3989.74208623601,
+      "north": -1444.2479416027018,
+      "angle": 2.5995956535046156,
+      "ring": [
+        [
+          3979.6659981026287,
+          -1424.3551485980206
+        ],
+        [
+          4012.0368789448307,
+          -1443.8471914359086
+        ],
+        [
+          3999.8181743693917,
+          -1464.140734607383
+        ],
+        [
+          3967.4472935271897,
+          -1444.648691769495
+        ],
+        [
+          3979.6659981026287,
+          -1424.3551485980206
+        ]
+      ],
+      "error": 6.431098710768743e-13,
+      "triangles": 54372,
+      "description": "An exposed stack of corner balconies marks the transition between the narrower end and the recessed centre. The outer caps use the nearby wing pattern. Perspective and tree cover leave the court face uncertain.",
+      "uncertainty": "Rear, obscured areas, roof slopes, service details and some apartment alterations are inferred.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 230,
+      "windows": 230,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "key": "nl_screen_38004429",
+  "order": 34,
+  "spec": {
+    "family": "nl_screen",
+    "title": "Blue screened wings",
+    "number": 18,
+    "address": "ASNOM 58/174",
+    "osm": "38004429",
+    "stem": "osm_38004429_ASNOM_58_174",
+    "levels": 10,
+    "native": [
+      43.254,
+      25.867
+    ],
+    "centre": [
+      0.0,
+      0.9335000000000004
+    ],
+    "size": [
+      43,
+      26
+    ],
+    "height": 32.519999999999996,
+    "kind": "screen",
+    "residential": true,
+    "note": "Paired projecting wings with red rear roof sheets. Trees obscure podium.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

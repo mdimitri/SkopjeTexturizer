@@ -1,0 +1,89 @@
+[
+  {
+    "name": "osm_1549348387_Nativity_church.glb",
+    "triangles": 836,
+    "bytes": 108104,
+    "survey": "skopje_region_20261218_120750_345353",
+    "frames": [],
+    "method": "Satellite trace and inferred elevations",
+    "revision": "Novo Lisice 03",
+    "sha256": "94048edd668336a9878ec9164758019a64266badddda34b6779bfb485320c046",
+    "osm": "osm_1549348387",
+    "address": "Nativity church, Skopje",
+    "description": "The map identifies a small church. A circular highlight in the tree canopy suggests a compact raised centre. The drum and dome are a contextual interpretation. There is no assigned street photograph.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from adjacent buildings, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "site": {
+      "mapped": [
+        3759.4976815340933,
+        -1629.1329178868716,
+        -2.3450396394530792
+      ],
+      "id": "1549348387",
+      "stem": "osm_1549348387_Nativity_church",
+      "name": "Nativity church",
+      "x": 3759.4976815340933,
+      "north": -1629.1329178868716,
+      "angle": -2.3450396394530792,
+      "ring": [
+        [
+          3752.6561996895857,
+          -1629.9511161445482
+        ],
+        [
+          3760.167766212832,
+          -1622.270071279431
+        ],
+        [
+          3766.3391633780625,
+          -1628.3147196297475
+        ],
+        [
+          3758.82759685511,
+          -1635.9957644940741
+        ],
+        [
+          3752.6561996895857,
+          -1629.9511161445482
+        ]
+      ],
+      "error": 1.016845989170083e-12,
+      "triangles": 836,
+      "description": "The map identifies a small church. A circular highlight in the tree canopy suggests a compact raised centre. The drum and dome are a contextual interpretation. There is no assigned street photograph.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 3,
+      "windows": 3,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "key": "nl_blue_roof_76449223",
+  "order": 47,
+  "spec": {
+    "family": "nl_blue_roof",
+    "title": "Twin attic wings",
+    "number": 25,
+    "address": "Bato 17",
+    "osm": "76449223",
+    "stem": "osm_76449223_Vidoe_Smilevski_Bato_17",
+    "levels": 9,
+    "native": [
+      43.5616,
+      21.912
+    ],
+    "centre": [
+      0.41999999999999993,
+      -2.3705999999999996
+    ],
+    "size": [
+      44,
+      22
+    ],
+    "height": 30.939,
+    "kind": "west",
+    "residential": true,
+    "note": "Two offset wings refitted against two corner views. Relative depth remains uncertain.",
+    "inferred": false
+  },
+  "roofFinishes": {
+    "238,241": "716b6d",
+    "320,241": "736f70",
+    "238,152": "ccc4c0",
+    "320,152": "8a8b99",
+    "224,193": "a39791",
+    "279,193": "978e89",
+    "334,193": "9e948a",
+    "268,193": "9f9692",
+    "411,223": "848488",
+    "506,223": "858588",
+    "411,130": "84849a",
+    "506,130": "967f7f",
+    "395,175": "98908a",
+    "459,175": "988f8b",
+    "522,175": "999193",
+    "445,175": "8c8480"
+  }
+}

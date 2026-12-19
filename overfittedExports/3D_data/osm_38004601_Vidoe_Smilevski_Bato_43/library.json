@@ -1,0 +1,31 @@
+{
+  "key": "nl_core_light_38004601",
+  "order": 67,
+  "spec": {
+    "family": "nl_core_light",
+    "title": "Pale core towers",
+    "number": 36,
+    "address": "Bato 43",
+    "osm": "38004601",
+    "stem": "osm_38004601_Vidoe_Smilevski_Bato_43",
+    "levels": 11,
+    "native": [
+      30.854999999999997,
+      25.19135
+    ],
+    "centre": [
+      0.0,
+      0.07327499999999976
+    ],
+    "size": [
+      31,
+      25
+    ],
+    "height": 33.535000000000004,
+    "kind": "bato",
+    "residential": true,
+    "note": "Stepped concrete residential tower with paired recessed balconies, brick service core, stair glazing and capped terrace bays. Lower tower with glazed commercial frontage.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}

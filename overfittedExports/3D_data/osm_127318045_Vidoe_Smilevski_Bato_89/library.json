@@ -1,0 +1,34 @@
+{
+  "key": "nl_compact",
+  "order": 75,
+  "spec": {
+    "family": "nl_compact",
+    "title": "Compact towers · Bato",
+    "number": 41,
+    "address": "Bato 89",
+    "osm": "127318045",
+    "stem": "osm_127318045_Vidoe_Smilevski_Bato_89",
+    "levels": 9,
+    "native": [
+      30.796300000000002,
+      26.56
+    ],
+    "centre": [
+      -1.9657499999999999,
+      -3.313699999999999
+    ],
+    "size": [
+      31,
+      27
+    ],
+    "height": 28.5666,
+    "kind": "east",
+    "residential": true,
+    "note": "Lowest coverage. Offset wings with end slit and balcony return. Nine levels inferred from 91. Registration uncertain.",
+    "inferred": false
+  },
+  "roofFinishes": {
+    "533,281": "b2a69e",
+    "581,142": "bcb1ac"
+  }
+}

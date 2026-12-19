@@ -1,0 +1,102 @@
+[
+  {
+    "name": "osm_76449668_Vidoe_Smilevski_Bato_31.glb",
+    "triangles": 20748,
+    "bytes": 2293632,
+    "sha256": "afb6e48c53b766c062c8933910709fba71706df4d2ef930649045a582d95146c",
+    "osm": "osm_76449668",
+    "address": "Bul. Vidoe Smilevski Bato 31, Skopje",
+    "description": "Low two-part offset building with unequal bays.",
+    "units": "metres, Y up, local coordinates at grade",
+    "material": "Linear vertex colours, opaque nonmetallic PBR, roughness 0.85",
+    "source": "Contextual reconstruction from outer Bato blocks, OSM and local satellite tiles",
+    "uncertainty": "Facade layout inferred. No complete facade observation.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "revision": "Novo Lisice 03",
+    "site": {
+      "mapped": [
+        3715.919427622166,
+        -1851.3961961920056,
+        1.0616416404224351
+      ],
+      "id": "76449668",
+      "stem": "osm_76449668_Vidoe_Smilevski_Bato_31",
+      "name": "Bato 31",
+      "x": 3715.919427622166,
+      "north": -1851.3961961920056,
+      "angle": 1.0616416404224351,
+      "ring": [
+        [
+          3711.756216330536,
+          -1868.063506951324
+        ],
+        [
+          3697.7754372292966,
+          -1860.2600106464847
+        ],
+        [
+          3705.92399782974,
+          -1845.6548934545806
+        ],
+        [
+          3711.3343111624563,
+          -1848.6716516547385
+        ],
+        [
+          3721.1043112327716,
+          -1831.1722277023978
+        ],
+        [
+          3736.5576220972066,
+          -1839.799488238451
+        ],
+        [
+          3724.893185095616,
+          -1860.6941566601151
+        ],
+        [
+          3718.010339999704,
+          -1856.8536342279517
+        ],
+        [
+          3711.756216330536,
+          -1868.063506951324
+        ]
+      ],
+      "error": 0.0,
+      "triangles": 20748,
+      "description": "Low two-part offset building with unequal bays.",
+      "uncertainty": "Facade layout inferred. No complete facade observation.",
+      "revision": "03"
+    },
+    "projection": {
+      "type": "local_equirectangular",
+      "originLat": 42.0,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "units": "metres",
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "validation03": [
+      0,
+      0
+    ],
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 79,
+      "windows": 79,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

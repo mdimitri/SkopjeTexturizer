@@ -1,0 +1,31 @@
+{
+  "key": "nl_nursery",
+  "order": 88,
+  "spec": {
+    "family": "nl_nursery",
+    "title": "Kindergarten court",
+    "number": 49,
+    "address": "Kindergarten",
+    "osm": "1174844533",
+    "stem": "osm_1174844533_Kindergarten",
+    "levels": 2,
+    "native": [
+      79.81486815444572,
+      49.36077178729731
+    ],
+    "centre": [
+      -0.06054572322932472,
+      0.00802978178050573
+    ],
+    "size": [
+      80,
+      49
+    ],
+    "height": 8.372,
+    "kind": "fixed",
+    "residential": false,
+    "note": "A diagonal wing turns away from the long courtyard edge. The photo shows a blue entrance hood on a cream elevation. The model keeps the diagonal edge and adds the entrance canopy. The internal courtyard elevations are inferred.",
+    "inferred": false
+  },
+  "roofFinishes": {}
+}
