@@ -12,6 +12,14 @@ def family(fid):
     return import_module(f"photogrammetry.surveys.jane_sandanski.family{int(fid)}")
 
 
+def site_record(model,num):
+    key=model.PLANS[num][0]
+    extra=getattr(model,"EXTRA_VIEWS",{}).get(num,[])
+    views=list(data[key]["views"])
+    views.extend(data[source]["views"][i] for source,i in extra)
+    return dict(data[key],views=views)
+
+
 def camera(record,deg,v):
     lat,lon=record['center']
     e,n=(v[2]-lon)*82727,(v[1]-lat)*111319
@@ -42,16 +50,22 @@ def location(fid,num):
     return base/f'family{fid}'/str(num)
 
 
+def address(fid,num):
+    if fid==14:return 'Jane Sandanski 113A' if num==113 else f'Adjoining section  /  osm_{num}'
+    if fid in (15,16):return f'ASNOM {num}'
+    return f'Jane Sandanski {num}'
+
+
 def sheet(fid,num,stage,model):
     key,w,d,n,deg=model.PLANS[num]
-    views=data[key]['views']
+    views=site_record(model,num)['views']
     count=len(views)
     root=location(fid,num)
     def frame(i):return root/f'{stage}_{i}.jpg'
     font=ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf",17)
     out=Image.new('RGB',(1280,6*304),"#152337")
     def row(j,title,items):
-        ImageDraw.Draw(out).text((12,j*304+4),f"Jane Sandanski {num}   /   pass {stage:02}   /   {title}",fill="white",font=font)
+        ImageDraw.Draw(out).text((12,j*304+4),f"{address(fid,num)}   /   pass {stage:02}   /   {title}",fill="white",font=font)
         for k,it in enumerate(items):paste(out,it,k*(1280//len(items)),j*304+26,1280//len(items),277)
     for j,i in enumerate(model.VIEWS[num]):
         row(j,f"Camera {i:02}",[views[i][0],frame(i)])
@@ -71,9 +85,13 @@ def run(fid,stage):
     for num,(key,w,d,n,deg) in model.PLANS.items():
         rc.root=location(fid,num)
         rc.root.mkdir(parents=True,exist_ok=True)
-        rc.r=data[key]
+        rc.r=site_record(model,num)
         count=len(rc.r['views'])
         extra=inspection(w,d,n)
+        if fid==15:
+            extra[0]=[0,n*1.52,w*.75+d*.5,None,n*1.52,44]
+            extra[3]=[0,n*3+w*1.16,.02,None,n*3,32]
+            extra[4]=[.36*w,n*3+.69*w,.68*w,None,n*1.8,46]
         if stage>=4:
             # Entrance, residential bays and roof at closer range.
             x = (-.33*w if num==107 else .33*w) if fid==11 else 0
@@ -89,6 +107,9 @@ def run(fid,stage):
             rc.review([stage],generator=partial(model.build,num),project=project,extra=extra,
                       finish=lambda _:None,capture_canvas=True,selected=selected if stage<3 else None)
         sheet(fid,num,stage,model)
+    if fid==14:
+        from tools.jane_assembly import assembly
+        assembly(model,stage,rc,data,base,camera,render_slot,paste)
 
 
 if __name__=="__main__":

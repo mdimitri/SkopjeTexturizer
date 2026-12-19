@@ -39,8 +39,8 @@
 |33|osm_38003266|apartments|Булевар Асном|54|11|13|7|5|Pending|
 |34|osm_38084127|apartments|Булевар Асном|26|8|13|7|5|Pending|
 |35|osm_45421437|office|Булевар Асном|66|3|13|8|5|Pending|
-|36|osm_38004669|apartments|Булевар Јане Сандански|113А|6|12|9|5|Pending|
-|37|osm_763789584|apartments||||12|6|5|Pending|
+|36|osm_38004669|apartments|Булевар Јане Сандански|113А|6|12|9|5|Review 14|
+|37|osm_763789584|apartments||||12|6|5|Review 14|
 |38|osm_127328383|apartments|Јане Сандански|101|9|11|6|5|Exported 04|
 |39|osm_38003211|apartments|Булевар Јане Сандански|39|6|31|10|4|Pending|
 |40|osm_38003195|apartments|Булевар Јане Сандански|17|8|24|8|4|Exported 03|
@@ -49,17 +49,17 @@
 |43|osm_79989375|apartments|Булевар Асном|46|5|23|10|4|Pending|
 |44|osm_127328368|apartments|Булевар Јане Сандански|45|11|21|6|4|Exported 05|
 |45|osm_38003197|apartments|Булевар Јане Сандански|19|8|21|7|4|Exported 03|
-|46|osm_38003248|apartments|Булевар Асном|32|4|20|9|4|Pending|
+|46|osm_38003248|apartments|Булевар Асном|32|4|20|9|4|Review 15|
 |47|osm_79989357|apartments|Булевар Асном|44|8|19|10|4|Pending|
 |48|osm_488866604|apartments|Булевар Јане Сандански|109|6;10|18|11|4|Pending|
-|49|osm_38003256|apartments|Булевар Асном|36|4|16|10|4|Pending|
+|49|osm_38003256|apartments|Булевар Асном|36|4|16|10|4|Review 15|
 |50|osm_127328365|apartments|Булевар Јане Сандански|37|6|14|10|4|Pending|
 |51|osm_38003245|apartments|Булевар Асном|62|11|13|6|4|Pending|
 |52|osm_79989347|apartments|Булевар Јане Сандански|69|7|13|6|4|Pending|
 |53|osm_127328378|apartments|Булевар Јане Сандански|79|7|12|8|4|Pending|
 |54|osm_136175231|apartments|Булевар Асном|92|4|11|7|4|Pending|
-|55|osm_40012373|apartments|Булевар Асном|116|11|10|8|4|Pending|
-|56|osm_763789586|apartments||||9|6|4|Pending|
+|55|osm_40012373|apartments|Булевар Асном|116|11|10|8|4|Review 16|
+|56|osm_763789586|apartments||||9|6|4|Review 14|
 |57|osm_1458613879|office|АСНОМ|74Б||8|6|4|Pending|
 |58|osm_488874782|Saint Nicholas Church|Булевар Србија|||8|5|4|Pending|
 |59|osm_127328366|apartments|Булевар Јане Сандански|51|6|25|8|3|Exported 04|
@@ -68,7 +68,7 @@
 |62|osm_53724734|apartments|Булевар Асном|80|6|17|6|3|Pending|
 |63|osm_136175232|apartments|Булевар АСНОМ|94|4|16|5|3|Pending|
 |64|osm_179484774|school|||2|16|8|3|Pending|
-|65|osm_38003250|apartments|Булевар Асном|34|4|15|6|3|Pending|
+|65|osm_38003250|apartments|Булевар Асном|34|4|15|6|3|Review 15|
 |66|osm_79989368|apartments|Булевар Асном|48|5|15|6|3|Pending|
 |67|osm_38003259|apartments|Булевар Асном|58|11|13|8|3|Pending|
 |68|osm_53724725|apartments|Булевар Асном|78|6|13|6|3|Pending|
@@ -78,16 +78,16 @@
 |72|osm_127328375|apartments|Јане Сандански|93|4|10|9|3|Pending|
 |73|osm_38003221|apartments|Булевар Јане Сандански|29|8|10|3|3|Exported 03|
 |74|osm_1360423594|yes||||9|5|3|Pending|
-|75|osm_136175226|apartments|Булевар Асном|112|11|9|5|3|Pending|
+|75|osm_136175226|apartments|Булевар Асном|112|11|9|5|3|Review 16|
 |76|osm_38004416|apartments|Булевар Асном|102|8|9|5|3|Pending|
 |77|osm_127328364|apartments|Булевар Јане Сандански|41|4|8|5|3|Pending|
 |78|osm_38003270|apartments|Булевар Асном|52|5|8|6|3|Pending|
 |79|osm_38004414|apartments|Булевар Асном|100|8|8|5|3|Pending|
 |80|osm_127328369|apartments|Јане Сандански|95|9|7|5|3|Pending|
 |81|osm_127328385|apartments|Јане Сандански|103|9|7|5|3|Exported 04|
-|82|osm_136175227|apartments|Булевар Асном|110|11|7|5|3|Pending|
+|82|osm_136175227|apartments|Булевар Асном|110|11|7|5|3|Review 16|
 |83|osm_136175234|apartments|Булевар Асном|114|5|7|4|3|Pending|
-|84|osm_763789585|apartments||||7|5|3|Pending|
+|84|osm_763789585|apartments||||7|5|3|Review 14|
 |85|osm_79989373|apartments|Булевар Асном|38|4|6|3|3|Pending|
 |86|osm_127328370|apartments|Булевар Јане Сандански|47|6|20|6|2|Exported 04|
 |87|osm_475240711|kindergarten|||2|14|4|2|Pending|

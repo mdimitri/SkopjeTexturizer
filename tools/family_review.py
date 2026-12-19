@@ -11,15 +11,19 @@ LIMITS = {
     11: ((48,140),(16,36),(5,25)),
     12: ((14,48),(14,40),(3,18)),
     13: ((16,70),(14,45),(4,30)),
+    14: ((14,54),(10,38),(3,20)),
+    15: ((19,130),(13,36),(3,20)),
+    16: ((14,48),(14,40),(4,25)),
 }
 
 
 def audit(fid):
     model = family(fid)
+    final = 3 if fid in (14,15,16) else 4
     variants = [dict(width=w, depth=d, levels=n, changes=c)
                 for w,d,n,c in product(*LIMITS[fid], (0,4))]
-    jobs = [(num,stage,{}) for num in model.PLANS for stage in range(1,5)]
-    jobs.extend((num,4,v) for num in model.PLANS for v in variants)
+    jobs = [(num,stage,{}) for num in model.PLANS for stage in range(1,final+1)]
+    jobs.extend((num,final,v) for num in model.PLANS for v in variants)
     results = [None]*len(jobs)
     with ThreadPoolExecutor(4) as pool:
         pending = {pool.submit(test_model,job,model.build,location(fid,job[0])):i
@@ -34,7 +38,7 @@ def audit(fid):
                 print(fid,completed,len(jobs),jobs[i][:2],result['triangles'],result['channels'],flush=True)
     for num in model.PLANS:
         hashes = [r['sha256'] for r in results if r['number']==num and not r['settings']]
-        if len(set(hashes)) != 4:
+        if len(set(hashes)) != final:
             raise ValueError(f"Unchanged stage for {num}")
     (base/f'family{fid}_checks.json').write_text(json.dumps(results,indent=2))
 
@@ -78,7 +82,7 @@ def boards(ids):
 
 
 if __name__=="__main__":
-    ids = list(map(int,sys.argv[1:])) or list(LIMITS)
+    ids = list(map(int,sys.argv[1:])) or [11,12,13]
     for fid in ids:
         audit(fid)
-    boards(ids)
+    if all(fid in (11,12,13) for fid in ids):boards(ids)
