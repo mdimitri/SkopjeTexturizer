@@ -52,18 +52,18 @@ def variant(case, build=capitol.build):
 def main(number=None):
     from functools import partial
     from photogrammetry.surveys.jane_sandanski import brick_towers
-    from photogrammetry.surveys.jane_sandanski import ochre, frame_blocks
+    from photogrammetry.surveys.jane_sandanski import ochre, frame_blocks, gallery_blocks
     if number in frame_blocks.PLANS:
         key,w,d,n,bearing=frame_blocks.PLANS[number]
         stem=f"{key}_ASNOM_{number}"
         out=Path("overfittedExports/3D_data/Jane_Sandanski")/stem
         generator=frame_blocks
         build=partial(generator.build,number,stage=3)
-    elif number in ochre.PLANS:
-        key,w,d,n,bearing=ochre.PLANS[number]
+    elif number in ochre.PLANS or number in gallery_blocks.PLANS:
+        generator=gallery_blocks if number in gallery_blocks.PLANS else ochre
+        key,w,d,n,bearing=generator.PLANS[number]
         stem=f"{key}_Jane_Sandanski_{number}"
         out=Path("overfittedExports/3D_data/Jane_Sandanski")/stem
-        generator=ochre
         build=partial(generator.build,number,stage=3)
     elif number:
         from tools.review_asnom import ids
@@ -81,6 +81,10 @@ def main(number=None):
     source=out/'source'
     source.mkdir(parents=True,exist_ok=True)
     for module in (generator,tower_asset):shutil.copyfile(module.__file__,source/Path(module.__file__).name)
+    if generator is gallery_blocks:
+        shutil.copyfile(frame_blocks.__file__,source/'frame_blocks.py')
+        snapshot=source/'gallery_blocks.py'
+        snapshot.write_text(snapshot.read_text().replace("from .frame_blocks import ridge","from frame_blocks import ridge"))
     settings=dict(width=74,depth=56,levels=8,stage=3,changes=1)
     if number:
         if generator is brick_towers:w,d,n,_=generator.plans[number]
@@ -108,8 +112,8 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
     angle=math.atan2(q[1]-p[1],q[0]-p[0])
     if number:
         angle=math.radians(-35.87+(90 if number==72 else 0))
-    if generator in (ochre,frame_blocks):angle=math.radians(-bearing)
-    address=f"Jane Sandanski {number}" if generator is ochre else f"ASNOM {number}" if number else "Jane Sandanski 71A"
+    if generator in (ochre,frame_blocks,gallery_blocks):angle=math.radians(-bearing)
+    address=f"Jane Sandanski {number}" if generator in (ochre,gallery_blocks) else f"ASNOM {number}" if number else "Jane Sandanski 71A"
     meta.update(osm=key,address=address,
         status='approved pass 03' if number else 'visual review approved',
         site=dict(stem=stem,x=x,north=north,angle=angle,ring=list(map(xy,r['polygon']))),
@@ -128,6 +132,7 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
     bounds=([16,52],[17,44],[6,30]) if number else ([54,128],[44,88],[6,15])
     if generator is ochre:bounds=([20,48],[19,40],[7,27])
     if generator is frame_blocks:bounds=([45,135],[19,42],[5,19])
+    if generator is gallery_blocks:bounds=([32,110],[16,36],[5,18])
     with ThreadPoolExecutor(3) as pool:
         write(out/'checks.json',list(pool.map(partial(variant,build=build),[(w,d,n,c) for w in bounds[0] for d in bounds[1] for n in bounds[2] for c in [0,4]])))
     print(meta['sha256'])
