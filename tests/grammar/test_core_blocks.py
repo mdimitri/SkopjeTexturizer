@@ -21,3 +21,23 @@ class CoreBlockTests(unittest.TestCase):
                 self.assertEqual(sum(r[7]=='shaft' for r in rows),count)
                 self.assertFalse(any(r[7] in ('blind','planter','compressor') for r in rows))
                 self.assertTrue(all(r[5]<=1.55 for r in rows if r[7]=='slab'))
+
+    def test_refined_junctions(self):
+        for number in PLANS:
+            rows=build(number)
+            tags=[r[7] for r in rows]
+            self.assertEqual(tags.count("head flashing"),4)
+            self.assertEqual(tags.count("dormer ridge"),16)
+            self.assertEqual(tags.count("portal"),8)
+            self.assertEqual(tags.count("pull"),16)
+            self.assertEqual(tags.count("light"),8)
+            self.assertEqual(tags.count("projecting wall"),16)
+            mesh=rows[-1][11]
+            self.assertEqual(len(mesh["xyz"]),9*len(mesh["colors"]))
+            self.assertEqual(mesh["colors"].count("#777571"),64)
+            for x,y,z,a,b,c,_,tag,*rest in rows:
+                if tag=="projecting wall":
+                    self.assertLess(c,1.49)
+                if tag=="slab":
+                    self.assertLessEqual(c,1.55)
+            self.assertFalse(any(r[7]=="infill" for r in build(number,changes=0)))
