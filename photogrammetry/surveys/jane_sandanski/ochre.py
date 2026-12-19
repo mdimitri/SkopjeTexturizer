@@ -8,7 +8,7 @@ PLANS={65:("osm_38003228",29.1,22.7,15,38),
 def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
     _,w,d,n,_=PLANS[number]
     w,d,n=width or w,depth or d,levels or n
-    if not (20<=w<=48 and 19<=d<=40 and 7<=n<=27 and stage in (0,1,2) and 0<=changes<=4):
+    if not (20<=w<=48 and 19<=d<=40 and 7<=n<=27 and stage in (0,1,2,3) and 0<=changes<=4):
         raise ValueError("outside family limits")
     rows=[]
     def box(x,y,z,a,h,b,c,tag="wall",roll=0,yaw=0):
@@ -34,6 +34,9 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
     X,Z=w/2,d/2
     pitch=2.86
     top=4+(n-1)*pitch
+    if stage==3:
+        sculpt(number,n,changes,rows,box,face,window,X,Z,top,pitch,(white,pale,ochre,orange,brick,grey,glass,iron))
+        return rows
     if not stage:
         box(0,0,0,w,top,d,pale)
         for k in (-1,1):
@@ -233,3 +236,254 @@ def roof(num,X,Z,top,box,grey,iron,rows):
                     box(u+k*w*.21,h-.1,v,.48,2*rise+.76,.52,grey,"flue")
                     box(u+k*w*.21,h+2*rise+.66,v,.62,.08,.64,iron,"cap")
     rows.append([0,0,0,1,1,1,grey,"roofMesh",0,0,0,mesh])
+
+# Local percent plans traced in entrance-up coordinate axes (+Z towards street).
+# Each N-S section starts at its own rear wall. Each stop describes the next
+# roof boundary, relative eave, finish and direction of fall. Shared boundaries
+# are exact, even when width and depth change independently.
+SECTIONS={
+    65:[
+        (15,39,[(65,-.6,5,0),(91,.45,5,1)]),
+        (42,31,[(51,1.1,5,1),(70,.32,4,0),(89,1.36,5,-1),(98,-2.66,4,0)]),
+        (55,6,[(29,1.66,5,1),(56,1.46,4,0),(86,.52,3,-1)]),
+        (79,0,[(29,1.66,6,1),(56,1.46,4,0),(94,.02,3,-1)]),
+        (94,19,[(42,-.45,3,0),(64,.17,4,0),(100,-2.62,4,0)]),
+        (100,33,[(62,1.29,5,-1),(90,-2.62,4,0)])],
+    63:[
+        (18,16,[(44,-1.0,5,0),(67,1.0,0,1),(83,.1,2,-1),(93,-2.62,4,0)]),
+        (44,24,[(34,-2.62,5,0),(67,1.0,0,1),(97,1.03,1,-1)]),
+        (57,2,[(29,1.65,2,0),(58,1.9,1,1),(88,.56,3,0)]),
+        (81,0,[(29,1.65,0,-1),(58,1.9,1,1),(93,.04,2,-1)]),
+        (100,5,[(29,1.31,1,1),(52,1.43,0,1),(82,.12,2,-1),(96,-2.63,4,0)])],
+    61:[
+        (16,8,[(33,.15,0,1),(66,-.42,5,0),(97,.29,2,-1)]),
+        (39,2,[(32,1.46,2,1),(65,1.86,0,1),(94,1.21,0,-1)]),
+        (51,3,[(32,1.46,2,1),(57,1.86,0,1),(78,-2.73,5,0)]),
+        (68,0,[(32,1.46,1,1),(65,1.86,0,1),(85,.35,1,-1),(100,-2.63,4,0)]),
+        (84,5,[(32,1.1,2,1),(58,-1.82,4,0),(95,-.13,0,-1)]),
+        (100,10,[(34,-2.59,4,0),(62,-2.59,4,0),(89,.19,1,-1)])]
+}
+# Address-specific ordering of the painted stair, balcony and return walls.
+FRONTS={65:[4,2,3,1,0,0],63:[4,2,3,1,0],61:[4,2,3,1,1,0]}
+
+def sculpt(num,n,changes,rows,box,face,window,X,Z,top,pitch,colors):
+    white,pale,ochre,orange,brick,grey,glass,iron=colors
+    mesh=dict(xyz=[],colors=[])
+    roofpaint=["#9b554b","#b97460","#90483f","#b49687","#d1c5ae","#837b76","#846960"]
+    def quad(a,b,c,d,paint):
+        for v in [a,b,c,a,c,d]:
+            mesh["xyz"].extend(v)
+        mesh["colors"].extend([paint,paint])
+    def cap(x0,x1,z0,z1,h,finish,fall):
+        # The lower cap is seated on the same volume that carries the windows.
+        w,d=x1-x0,z1-z0
+        rise=min(1.13,d*{61:.128,63:.141,65:.096}[num])*abs(fall)
+        y0=h+.16+(rise if fall<0 else 0)
+        y1=h+.16+(rise if fall>0 else 0)
+        a,b,c,e=(x0,h,z0),(x1,h,z0),(x1,h,z1),(x0,h,z1)
+        A,B,C,E=(x0,y0,z0),(x1,y0,z0),(x1,y1,z1),(x0,y1,z1)
+        quad(A,E,C,B,roofpaint[finish])
+        quad(a,b,c,e,grey)
+        quad(a,A,B,b,iron)
+        quad(e,c,C,E,iron)
+        quad(a,e,E,A,grey)
+        quad(b,B,C,c,grey)
+        for x in [x0+.055,x1-.055]:
+            box(x,(y0+y1)/2-.035,(z0+z1)/2,math.hypot(d,rise),.125,.105,iron,
+                "flashing",math.atan2(y1-y0,d),-math.pi/2)
+        return y0,y1
+
+    sections=[]
+    l=-X
+    for i,(right,start,stops) in enumerate(SECTIONS[num]):
+        r=(right/50-1)*X
+        z=(start/50-1)*Z
+        sections.append([])
+        for j,(end,dh,color,fall) in enumerate(stops):
+            v=(end/50-1)*Z
+            h=top+dh
+            x=(l+r)/2
+            # Recess the ground-level entrance lobby independently from the flats.
+            paint=colors[FRONTS[num][i]] if j==len(stops)-1 else pale
+            box(x,4,(z+v)/2,r-l,h-4,v-z,paint,"structural volume")
+            inset=min(.87,(v-z)*.29) if j==len(stops)-1 else 0
+            box(x,0,(z+v-inset)/2,r-l,4,v-z-inset,grey,"base")
+            low,high=cap(l,r,z,v,h,color,fall)
+            sections[-1].append((l,r,z,v,h,low,high))
+            if dh<-1.5:
+                for k in (-1,1):
+                    if (k>0 and j==len(stops)-1) or (k<0 and j==0):
+                        box(x,h+.16,(z+v)/2+k*((v-z)/2-.1),r-l,.53,.19,white,"terrace curb")
+                        box(x,h+.69,(z+v)/2+k*((v-z)/2-.1),r-l,.42,.09,grey,"guard")
+                    box(x+k*((r-l)/2-.09),h+.16,(z+v)/2,.18,.53,v-z,white,"terrace curb")
+            if (i,j) in {61:[(2,0),(2,2),(4,1)],63:[(2,0),(2,2)],65:[(2,0),(1,1)]}[num]:
+                for k in (-1,1):
+                    t=(z+v)/2+k*min(.75,(v-z)*.19)
+                    box(x,h,t,.62,max(low,high)-h+.54,.61,grey,"flue")
+                    box(x,max(low,high)+.54,t,.81,.115,.81,iron,"hood")
+            z=v
+        l=r
+    rows.append([0,0,0,1,1,1,grey,"roofMesh",0,0,0,mesh])
+
+    def bays(f,u,a,h,paint,role,idx,side=False):
+        f(u,4,.034,a,h-4,.085,paint,"cladding")
+        f(u,h-.14,.13,a+.08,.18,.32,iron,"cornice")
+        if role=="shaft":
+            f(u-a*.13,4,.21,.23,h-4,.44,brick,"fin")
+        for floor in range(1,n):
+            y=4+(floor-1)*pitch
+            if y+2.42>h:break
+            if role=="shaft":
+                p=u+a*.07
+                f(p,y,.095,.8,min(pitch,h-y),.06,iron,"slot")
+                window(f,p,y+.94,.57,1.05,.13)
+            elif role=="spine":
+                for k in [-1,1]:
+                    window(f,u+k*(a/2-.49),y+.98,.65,.95,.08)
+                f(u,y+1.49,.09,.16,.13,.06,iron,"vent")
+            elif role=="balcony" and a>=3.1 and floor>1:
+                b=min(3.41,a*.56)
+                s=1 if paint==ochre else -1
+                bx=u+s*(a/2-b/2-.16)
+                free=a-b-.27
+                count=max(1,round(free/3.3))
+                for j in range(count):
+                    px=u-s*(a/2-free*(j+.5)/count)
+                    window(f,px,y+.85,min(1.48,free/count*.64),t=.08)
+                seed=(floor*7+idx*11+num*5)%23
+                closed=seed<changes*5
+                if num==65 and not side and changes:
+                    closed=floor in ([3,6,9,10,12] if s==1 else [3,5,7,8,11,13])
+                window(f,bx,y+.2,b*.83,2.13,.08)
+                f(bx,y-.09,.58,b,.17,1.24,white,"slab")
+                f(bx,y+.08,1.12,b,.82,.16,paint,"parapet")
+                for k in (-1,1):
+                    f(bx+k*(b/2-.06),y+.08,.59,.12,2.56 if closed else .83,1.14,paint,"return")
+                if closed:
+                    window(f,bx,y+.98,b-.18,1.53,1.07,glass if seed%2 else "#768894")
+                    f(bx,y+2.58,.59,b,.17,1.22,paint,"lintel")
+                else:
+                    f(bx,y+.9,1.12,b,.07,.17,iron,"rail")
+                    if seed%5<changes:
+                        f(bx,y+.96,1.05,b*.72,.21,.28,"#687446","planter")
+                if seed%6<changes:
+                    f(px,y+.22,.27,.68,.44,.44,grey,"condenser")
+                    for k in [-1,1]:f(px+k*.24,y+.12,.29,.07,.10,.46,iron,"bracket")
+            else:
+                count=max(1,round(a/3.52))
+                for j in range(count):
+                    window(f,u+a*((j+.5)/count-.5),y+.86,min(a/count*.54,1.65),1.42,.08)
+
+    # Model the revealed walls of the deep cuts only. Suppress openings where
+    # another wing blocks the view, and trim projections at shared corners.
+    for i,strip in enumerate(sections):
+        l,r,z,v,h,_,_=strip[-1]
+        a=r-l
+        u=(l+r)/2
+        f=face(0,v,0,1)
+        role={4:"shaft",2:"balcony",1:"balcony",3:"spine",0:"plain"}[FRONTS[num][i]]
+        bays(f,u,a,h,colors[FRONTS[num][i]],role,i)
+        if i==2:
+            portal(num,face(0,v-min(.87,(v-z)*.29),0,1),u,a,window,white,grey,iron)
+        else:
+            g=face(0,v-min(.87,(v-z)*.29),0,1)
+            count=max(1,round(a/2.87))
+            for j in range(count):
+                p=u+a*((j+.5)/count-.5)
+                sill=.98 if num==65 else (1.29 if num==63 else .56)
+                window(g,p,sill,a/count-.34,2.95-sill,c="#4a545c" if (j+i)%2 else glass)
+                if num==65 or (i+j)%3==0:
+                    for k in range(5):g(p,sill+.16+k*.32,.24,a/count-.36,.034,.09,iron,"grille")
+                g(p,0,.064,a/count,sill-.08,.15,grey if num==65 else "#998579","skirt")
+            g(u,3.54,.35,a,.46,.88,grey,"beam")
+            for k in (-1,1):g(u+k*(a/2-.16),0,.29,.32,4,.65,grey,"support")
+        z=strip[0][2]
+        g=face(0,z,0,-1)
+        bays(g,-u,a,strip[0][4],pale if i%2 else white,"balcony" if i==1 else "plain",i+9,True)
+        window(g,-u,1.2,min(a-.33,2.4),1.25)
+        for k in (-1,1):
+            ii=i+k
+            # At plan edges, a full side wall. At inner returns expose only
+            # the portions outside the adjacent section's depth interval.
+            exterior=not 0<=ii<len(sections)
+            side=face(r if k>0 else l,0,k,0)
+            for j,(_,_,start,end,h,_,_) in enumerate(strip):
+                cuts=[(start,end)]
+                if not exterior:
+                    near=sections[ii]
+                    cuts=[(start,min(end,near[0][2])),(max(start,near[-1][3]),end)]
+                for b,c in cuts:
+                    if c-b<.25:continue
+                    p=-k*(b+c)/2
+                    if not exterior or c-b<1.6:
+                        side(p,4,.03,c-b,h-4,.07,brick if j==0 else pale,"reveal")
+                        continue
+                    paint=(brick if k==1 else white) if j==0 else (white if k==1 else brick) if j==len(strip)-1 else pale
+                    if k==1 and j==1:paint=ochre if num!=63 else "#d2ae76"
+                    kind="shaft" if paint==brick else ("balcony" if j==1 else "plain")
+                    bays(side,p,c-b,h,paint,kind,14+j+k,True)
+                    window(side,p,1.1,min(c-b-.45,2.21),1.53)
+    # Recessed doors on exposed high walls above the lower walk-out roofs.
+    for i,strip in enumerate(sections):
+        for lower,upper in zip(strip,strip[1:]):
+            if abs(lower[4]-upper[4])<2.32:continue
+            s=1 if lower[4]>upper[4] else -1
+            floor=upper if s==1 else lower
+            threshold=floor[5 if s==1 else 6]
+            head=max(lower[4],upper[4])
+            if head-threshold<2.04:continue
+            door=face(0,lower[3],0,s)
+            center=s*(floor[0]+floor[1])/2
+            window(door,center,threshold+.12,min(1.95,(floor[1]-floor[0])*.65),1.81,.06)
+            door(center,threshold+1.98,.2,1.87,.08,.51,grey,"drip")
+    # A continuous service enclosure spans the seam between the two tall
+    # middle bays. Its base descends through the roofing into the support.
+    i=1 if num==61 else 2
+    left,right=sections[i][1],sections[i+1][1]
+    z=(max(left[2],right[2])+min(left[3],right[3]))/2
+    a=(right[1]-left[0])*.65
+    x=left[1]
+    h=max(*left[5:],*right[5:])
+    base=min(left[4],right[4])-.02
+    box(x,base,z,a,h-base+.64,1.84,grey,"service bridge")
+    box(x,h+.64,z,a+.29,.14,2.09,roofpaint[5 if num==65 else 0],"service roof")
+    for j in (-1,0,1):
+        box(x+j*a*.29,h+.09,z+.94,a*.19,.39,.09,iron,"louvre")
+
+def portal(num,f,u,a,window,white,grey,iron):
+    # Recess ground doors behind the upper bay. Keep the head of the stair
+    # clear and vary the reveal, steps and canopy with the observed frontage.
+    n={65:6,63:4,61:3}[num]
+    h=n*.163
+    w=min(3.35,a-.15)
+    stone="#938270" if num==65 else "#ada698"
+    f(u,0,.62,w,h,1.28,stone,"landing")
+    for k in [-1,1]:
+        x=u+k*w*.21
+        window(f,x,h+.13,w*.38,1.96,.03,"#35434a")
+        f(x,h+.47,.24,w*.4,.11,.08,iron,"kick rail")
+        f(u+k*.145,h+.82,.27,.04,.48,.13,white,"handle")
+        f(u+k*(w/2-.1),0,.41,.21,4,.91,stone,"jamb")
+        for j in range(6):
+            f(u+k*(w/2-.1),.6+j*.56,.88,.22,.025,.06,grey,"joint")
+    f(u,h+2.25,.25,w-.24,.16,.53,iron,"lintel")
+    f(u,3.45,.49,a,.54,1.18,stone,"beam")
+    f(u,3.34,.83,w+.19,.12,1.87,iron,"hood")
+    f(u,3.27,.68,w*.59,.07,.17,"#f1deb2","light")
+    steel="#684032" if num==65 else "#61594c"
+    for j in (-1,1):
+        f(u+j*w*.193,h+.08,.239,.094,2.1,.09,steel,"door surround")
+        f(u+j*w*.342,h+.96,.212,w*.105,.61,.077,"#a09c83","notice panel")
+        f(u+j*w*.089,h+.22,.236,w*.163,.21,.08,steel,"kick plate")
+        f(u+j*(w/2-.1),h+1.12,.956,.15,.28,.11,iron,"intercom")
+    f(u,h+.11,.2,.08,2.13,.14,steel,"door surround")
+    if num==61:
+        # Project a shallow entrance hood into the exceptionally deep return.
+        f(u,3.16,1.64,w-.18,.13,3.33,"#9d9687","porch")
+        for j in (-1,1):f(u+j*(w/2-.17),0,3.12,.15,3.16,.19,stone,"porch support")
+    for j in range(n):
+        y=h-j*.163
+        f(u,0,1.41+j*.315,w-.26,y,.318,stone,"step")
+        f(u,y-.04,1.56+j*.315,w-.26,.05,.066,grey,"nosing")
+        for k in [-1,1]:
+            f(u+k*(w/2-.07),0,1.41+j*.315,.14,y+.17,.32,grey,"curb")

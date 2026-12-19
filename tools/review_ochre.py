@@ -17,7 +17,9 @@ def project(v,num):
     return [math.cos(t)*e-math.sin(t)*n,2.4,-math.sin(t)*e-math.cos(t)*n+(3 if near else 0),float(v[4])-deg+(13 if near else 0),float(v[5]),float(v[6])]
 def sheets(stage):
     font=ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf',17)
-    for name in ['street','roof','sequence','orbit']:
+    names=['street','roof','sequence','orbit']
+    if stage==3:names.extend(['entries','plan'])
+    for name in names:
         out=Image.new('RGB',(1260,3*388),'#192637')
         for j,(num,(key,w,d,n,deg)) in enumerate(PLANS.items()):
             views=data[key]['views']
@@ -31,9 +33,19 @@ def sheets(stage):
             elif name=='roof':
                 pair=[Image.open(root/'satellite.jpg').crop((114,105,396,387)),im(count)]
                 label='North-up satellite    /    oblique roof study'
+            elif name=='entries':
+                pair=[im(count+3,2),im(count+3)]
+                label='Entrance   /   pass 02 and pass 03'
+            elif name=='plan':
+                x,y={65:(258,228),63:(252,226),61:(268,230)}[num]
+                pair=[Image.open(root/'satellite.jpg').crop((x-89,y-89,x+89,y+89)),im(count+4).crop((210,0,750,540))]
+                label='North up   /   overhead tile and roof plan'
             elif name=='orbit':
                 pair=[im(count+1),im(count+2)]
                 label='Entrance side   /   inferred rear'
+            elif stage==3:
+                pair=[im(count+1,s) for s in (2,3)]
+                label="Pass 02    /    revised massing"
             else:
                 pair=[im(count+1,s) for s in range(stage+1)]
                 label='Envelope    /    wall bays    /    refinement'
@@ -62,6 +74,10 @@ scene.add(new T.HemisphereLight""").replace("1.98),sun","1.61),sun").replace("sc
         h=4+(n-1)*2.86
         count=len(rc.r['views'])
         extra=[[22,h+44,27,None,h-1,45],[40,h*.78,66,None,h*.51,51],[-49,h*.88,-61,None,h*.51,51],[3,4,29,None,3,43]]
+        if 3 in stages:
+            theta=math.radians(deg)
+            extra+=[[.05*math.sin(theta),h+190,.05*math.cos(theta),None,h,11.6],
+                    [-19,h+26,-33,None,h-3,49]]
         rc.review(stages,generator=partial(build,num),project=partial(project,num=num),extra=extra,
             baseline=indices[num]+list(range(count,count+4)),finish=lambda _:None)
     for stage in stages:sheets(stage)
