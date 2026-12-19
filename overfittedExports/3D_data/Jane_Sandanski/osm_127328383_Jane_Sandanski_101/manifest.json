@@ -1,0 +1,77 @@
+[
+  {
+    "name": "osm_127328383_Jane_Sandanski_101.glb",
+    "triangles": 19984,
+    "bytes": 2175004,
+    "osm": "osm_127328383",
+    "address": "Jane Sandanski 101",
+    "status": "approved pass 04",
+    "site": {
+      "stem": "osm_127328383_Jane_Sandanski_101",
+      "x": 3451.5973784040325,
+      "north": -1602.3513178032695,
+      "angle": -3.77340184281174,
+      "ring": [
+        [
+          3447.3126750577567,
+          -1587.4493345589365
+        ],
+        [
+          3467.0925820585676,
+          -1601.9431322603284
+        ],
+        [
+          3455.8831408262786,
+          -1617.249562244516
+        ],
+        [
+          3436.1032338257605,
+          -1602.7668964923337
+        ],
+        [
+          3447.3126750577567,
+          -1587.4493345589365
+        ]
+      ],
+      "id": "127328383",
+      "name": "Jane Sandanski 101",
+      "mapped": [
+        3451.5973784040325,
+        -1602.3513178032695,
+        -3.77340184281174
+      ],
+      "triangles": 19984,
+      "description": "approved pass 04",
+      "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "73aa011ef86a11d024fa3fb5b1d11a121487def121b1439929c3549e0debd9fa",
+    "units": "metres, Y up",
+    "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
+    "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 200,
+      "windows": 198,
+      "fixtures": 2,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

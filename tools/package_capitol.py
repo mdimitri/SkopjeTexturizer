@@ -57,11 +57,21 @@ def district_fields(meta):
                 description=meta['status'],uncertainty=meta['uncertainty'])
 
 
-def main(number=None):
+def main(number=None, *, jane=False):
     from functools import partial
     from photogrammetry.surveys.jane_sandanski import brick_towers
     from photogrammetry.surveys.jane_sandanski import ochre, frame_blocks, gallery_blocks, boulevard, mint_towers, split_blocks, core_blocks
-    if str(number) in boulevard.PLANS:
+    stage=3
+    if jane:
+        from photogrammetry.surveys.jane_sandanski import paired_towers, family11, family12, family13
+        generator,=[g for g in (paired_towers,family11,family12,family13) if number in g.PLANS]
+        key,w,d,n,bearing=generator.PLANS[number]
+        stage=5 if generator is paired_towers else 4
+        stem=f"{key}_Jane_Sandanski_{number}"
+        out=Path("overfittedExports/3D_data/Jane_Sandanski")/stem
+        build=partial(generator.build,number,stage=stage)
+        print(f"Packaging {stem} pass {stage}",flush=True)
+    elif str(number) in boulevard.PLANS:
         number=str(number)
         generator=boulevard
         key,w,d,n,bearing=generator.PLANS[number]
@@ -102,6 +112,15 @@ def main(number=None):
     source=out/'source'
     source.mkdir(parents=True,exist_ok=True)
     for module in (generator,tower_asset):shutil.copyfile(module.__file__,source/Path(module.__file__).name)
+    if jane:
+        if generator is paired_towers:
+            snapshot=source/"paired_towers.py"
+            snapshot.write_text(snapshot.read_text().replace("from .pair","from pair"))
+            shutil.copyfile(folder/f"pair{number}.py",source/f"pair{number}.py")
+            notes=folder/f"PAIR{number}.md"
+        else:
+            notes=folder/(Path(generator.__file__).stem.upper()+".md")
+        shutil.copyfile(notes,source/"review.md")
     if generator in (gallery_blocks,boulevard,split_blocks,core_blocks):
         shutil.copyfile(frame_blocks.__file__,source/'frame_blocks.py')
         snapshot=source/Path(generator.__file__).name
@@ -109,7 +128,7 @@ def main(number=None):
     settings=dict(width=74,depth=56,levels=8,stage=3,changes=1)
     if number:
         if generator is brick_towers:w,d,n,_=generator.plans[number]
-        settings=dict(number=number,width=w,depth=d,levels=n,stage=3,changes=2)
+        settings=dict(number=number,width=w,depth=d,levels=n,stage=stage,changes=2)
     write(out/'recipe.json',settings)
     r=json.loads((folder/'inventory.json').read_bytes())['buildings'][key]
     write(source/'evidence.json',r)
@@ -133,19 +152,22 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
     angle=math.atan2(q[1]-p[1],q[0]-p[0])
     if number:
         angle=math.radians(-35.87+(90 if number==72 else 0))
-    if generator in (ochre,frame_blocks,gallery_blocks,boulevard,mint_towers,split_blocks,core_blocks):angle=math.radians(-bearing)
-    address=f"Jane Sandanski {number}" if generator in (ochre,gallery_blocks,boulevard,mint_towers,split_blocks) else f"ASNOM {number}" if number else "Jane Sandanski 71A"
+    if jane or generator in (ochre,frame_blocks,gallery_blocks,boulevard,mint_towers,split_blocks,core_blocks):angle=math.radians(-bearing)
+    address=f"Jane Sandanski {number}" if jane or generator in (ochre,gallery_blocks,boulevard,mint_towers,split_blocks) else f"ASNOM {number}" if number else "Jane Sandanski 71A"
     meta.update(osm=key,address=address,
-        status='approved pass 03' if number else 'visual review approved',
+        status=f'approved pass {stage:02}' if number else 'visual review approved',
         site=dict(stem=stem,x=x,north=north,angle=angle,ring=list(map(xy,r['polygon']))),
         projection=dict(originLat=42,originLon=21.43,radius=6378137,axes=['east','north','yawRadians']),
         sha256=hashlib.sha256(f.read_bytes()).hexdigest(),units='metres, Y up',
         material='opaque linear vertex colours, roughness 0.85',
         uncertainty='Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment.' if number else 'Approximate dimensions, registration, shop bays, rear loading doors, vents, roof heights and signage.',
         attribution='© OpenStreetMap contributors, https://www.openstreetmap.org/copyright')
-    if generator in (boulevard,mint_towers,split_blocks,core_blocks):
+    if jane or generator in (boulevard,mint_towers,split_blocks,core_blocks):
         meta.update(material="Opaque vertex colors and separate PBR primitives for glass, metal and masonry. Use each index accessor offset.",
                     uncertainty="Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.")
+    if jane:
+        meta["material"]="Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets."
+        if number==103:meta["uncertainty"]+=" Most elevations inferred from 101 due to tree cover."
     meta['nightLighting']=verify(f.read_bytes(),dict(asset=meta,boxes=boxes))
     district_fields(meta)
     write(out/'manifest.json',[meta])
@@ -162,8 +184,14 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
     if generator is split_blocks:bounds=([34,80],[19,34],[5,18])
     if generator is mint_towers:bounds=([15,48],[15,40],[5,24])
     if generator is boulevard:bounds=([32,95],[16,36],[3,12])
+    if jane:
+        bounds={paired_towers:((16,48),(18,40),(5,25)),family11:((48,140),(16,36),(5,25)),
+                family12:((14,48),(14,40),(3,18)),family13:((16,70),(14,45),(4,30))}[generator]
     with ThreadPoolExecutor(3) as pool:
         write(out/'checks.json',list(pool.map(partial(variant,build=build),[(w,d,n,c) for w in bounds[0] for d in bounds[1] for n in bounds[2] for c in [0,4]])))
     print(meta['sha256'])
 if __name__=='__main__':
-    for number in sys.argv[1:] or [None]:main(int(number) if number and number.isdigit() else number)
+    jane=sys.argv[1:2]==['--jane']
+    args=sys.argv[2:] if jane else sys.argv[1:]
+    if jane and not args:raise SystemExit("Specify approved Jane Sandanski addresses")
+    for number in args or [None]:main(int(number) if number and number.isdigit() else number,jane=jane)

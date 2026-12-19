@@ -1,0 +1,77 @@
+[
+  {
+    "name": "osm_127328385_Jane_Sandanski_103.glb",
+    "triangles": 20836,
+    "bytes": 2267044,
+    "osm": "osm_127328385",
+    "address": "Jane Sandanski 103",
+    "status": "approved pass 04",
+    "site": {
+      "stem": "osm_127328385_Jane_Sandanski_103",
+      "x": 3434.043343886906,
+      "north": -1664.8442105337178,
+      "angle": -3.7524578917878086,
+      "ring": [
+        [
+          3429.981472562363,
+          -1649.910700843695
+        ],
+        [
+          3418.6231236239864,
+          -1666.1410826011906
+        ],
+        [
+          3438.1052152117427,
+          -1679.7777202229493
+        ],
+        [
+          3449.463564150413,
+          -1663.5473384654538
+        ],
+        [
+          3429.981472562363,
+          -1649.910700843695
+        ]
+      ],
+      "id": "127328385",
+      "name": "Jane Sandanski 103",
+      "mapped": [
+        3434.043343886906,
+        -1664.8442105337178,
+        -3.7524578917878086
+      ],
+      "triangles": 20836,
+      "description": "approved pass 04",
+      "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Most elevations inferred from 101 due to tree cover."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "8ccbe60fba4ea0f61300a2fa7557c66e359d40c0a4e42d6a766406b3cd338107",
+    "units": "metres, Y up",
+    "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
+    "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Most elevations inferred from 101 due to tree cover.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 200,
+      "windows": 198,
+      "fixtures": 2,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]
