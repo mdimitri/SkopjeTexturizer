@@ -31,9 +31,10 @@ def verify(raw,model):
         acc=doc["accessors"][i]
         view=doc["bufferViews"][acc["bufferView"]]
         assert acc["type"]=="SCALAR"
-        return np.frombuffer(payload,"<f4" if acc["componentType"]==5126 else "<u4",acc["count"],view["byteOffset"])
+        return np.frombuffer(payload,"<f4" if acc["componentType"]==5126 else "<u4",acc["count"],view["byteOffset"]+acc.get("byteOffset",0))
     ids=array(attrs[info["attribute"]])
-    triangles=array(prim["indices"]).reshape(-1,3)
+    assert all(part["attributes"]==attrs for part in mesh["primitives"])
+    triangles=np.concatenate([array(part["indices"]) for part in mesh["primitives"]]).reshape(-1,3)
     assert len(triangles)==model["asset"]["triangles"]
     assert len(ids)==doc["accessors"][attrs["POSITION"]]["count"]
     assert info["count"]>0 and info["count"]==len(info["targets"])==info["windows"]+info["fixtures"]

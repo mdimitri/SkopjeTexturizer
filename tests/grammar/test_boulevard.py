@@ -22,3 +22,30 @@ class Boulevard(unittest.TestCase):
             for r in rows:
                 if r[7]=="roofMesh":
                     self.assertEqual(len(r[-1]["xyz"]),9*len(r[-1]["colors"]))
+
+    def test_unbranded_materials_and_light_ids(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from backend.facade_atlas.tower_asset import export
+        from tools.novo_lighting import unpack, verify
+        with TemporaryDirectory() as tmp:
+            for number in PLANS:
+                rows=build(number,stage=3)
+                banned={"sign","letter","roof badge","roof sign","sign support","logo"}
+                self.assertFalse(banned.intersection(r[7] for r in rows))
+                path=Path(tmp)/(number+".glb")
+                meta=export(path,rows)
+                raw=path.read_bytes()
+                info=verify(raw,dict(boxes=rows,asset=meta))
+                self.assertEqual(info["windows"],sum(r[7]=="pane" for r in rows))
+                doc,_=unpack(raw)
+                parts=doc["meshes"][0]["primitives"]
+                self.assertEqual(len(parts),3)
+                offset=0
+                for part in parts:
+                    a=doc["accessors"][part["indices"]]
+                    self.assertEqual(a["byteOffset"],offset)
+                    offset+=4*a["count"]
+                self.assertEqual(offset,meta["triangles"]*12)
+                self.assertTrue(any(m["pbrMetallicRoughness"]["roughnessFactor"]<.3
+                                    for m in doc["materials"]))

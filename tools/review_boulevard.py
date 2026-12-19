@@ -28,7 +28,7 @@ def camera(num,v):
 
 def sheets(stage):
     font=ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf',18)
-    for name in ['street','roof','orbit','plan','second','sequence','detail']:
+    for name in ['street','roof','orbit','plan','second','sequence','detail']+(['entries','compare'] if stage>=3 else []):
         out=Image.new("RGB",(1344,1242),"#152337")
         for j,(num,(key,w,d,n,deg)) in enumerate(PLANS.items()):
             v=data[key]['views']
@@ -39,6 +39,12 @@ def sheets(stage):
             if name in ('street','second'):
                 pair=[Image.open(v[idx][0]),im(idx)]
                 label=f'Camera {idx:02}   /   pass {stage:02}'
+            elif name=='entries':
+                pair=[im(count+4),im(count+5)]
+                label="Entrance and facade detail" if num!="113" else "Inferred entry and roof details"
+            elif name=='compare':
+                pair=[im(idx,2),im(idx)]
+                label="Pass 02   /   pass 03, same camera"
             elif name=='detail':
                 i=views[num][2]
                 pair=[Image.open(v[i][0]),im(i)]
@@ -80,6 +86,12 @@ scene.add(new T.HemisphereLight""").replace("1.98),sun","1.68),sun").replace("sc
         h=n*4
         count=len(rc.r['views'])
         extra=[[21,h+63,31,None,h-6,43],[29,h+7,-57,None,h*.51,41],[-29,h+7,57,None,h*.51,41],[0,h+150,.05,None,h,15]]
+        if 3 in stages:
+            extra.extend({
+              "111":[[-w/2-14,2.4,0,90,4,36],[-w*.38,10,d/2+20,0,4,48]],
+              "109A":[[0,2,d/2+15,0,6,37],[-w*.38,2,-d/2-14,180,4,33]],
+              "113":[[-2.46,2,-d/2-14,180,1,33],[5,h+17,10,None,h,39]]
+            }[num])
         rc.review(stages,generator=partial(build,num),project=partial(camera,num),extra=extra,
             baseline=views[num]+list(range(count,count+4)),finish=lambda _:None)
     for stage in stages:sheets(stage)

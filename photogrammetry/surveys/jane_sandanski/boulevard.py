@@ -7,10 +7,10 @@ PLANS={"111":("osm_38004667",54.7,20.9,4,36.98),
        "113":("osm_38004668",40.2,24.1,3,37.28)}
 stone,trim,iron,brick,blue="#b6a997","#e2ddd0","#45413b","#98543e","#386880"
 
-def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
+def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
     _,W,D,N,_=PLANS[number]
     w,d,n=width or W,depth or D,levels or N
-    if not (32<=w<=95 and 16<=d<=36 and 3<=n<=12 and 0<=changes<=4 and stage in (0,1,2)):
+    if not (32<=w<=95 and 16<=d<=36 and 3<=n<=12 and 0<=changes<=4 and stage in (0,1,2,3)):
         raise ValueError("outside commercial recipe range")
     rows=[]
     mesh=dict(xyz=[],colors=[])
@@ -19,13 +19,13 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
         rows.append([round(v,5) for v in (x,y+h/2,z,a,h,b)]+[col,tag,0,roll,yaw])
     def face(x,z,rot):
         co,si=math.cos(rot),math.sin(rot)
-        def f(u,y,t,a,h,b,c,tag="wall",angle=0):
-            box(x+co*u+si*t,y,z-si*u+co*t,a,h,b,c,tag,0,rot+angle)
+        def f(u,y,t,a,h,b,c,tag="wall",angle=0,roll=0):
+            box(x+co*u+si*t,y,z-si*u+co*t,a,h,b,c,tag,roll,rot+angle)
         return f
     def glass(f,u,y,t,a,h,col="#60717a",frame=trim):
         f(u,y-.065,t+.04,a+.13,h+.13,.12,frame,"frame")
         f(u,y,t+.11,a,h,.068,col,"pane")
-        if stage==2:
+        if stage>=2:
             count=math.ceil(a/1.26)
             for i in range(1,count):f(u+a*(i/count-.5),y,t+.17,.061,h,.065,frame,"mullion")
     pitch={"111":4.05,"109A":3.86,"113":3.49}[number]
@@ -41,9 +41,9 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
                 for i in range(cells):
                     for j in range(n):glass(f,length*((i+.5)/cells-.5),j*pitch+1,0,1.98,1.86)
                 continue
-            if stage==2:
+            if stage>=2:
                 if number=="111":market(f,length,h,n,s,end,changes)
-                elif number=="109A":office(f,length,h,n,s,end,changes,glass)
+                elif number=="109A":office(f,length,h,n,s,end,changes,glass,stage)
                 else:institute(f,length,h,n,s,end,changes,glass)
                 continue
             if number=="111":
@@ -98,7 +98,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
         else:
             ridge(mesh,box,-w/2,w/2,-d/2,d/2,h,1.36 if number=="113" else .92,
                   "#a56054" if number=="113" else "#bdb8ae",color)
-            if stage==2:
+            if stage>=2:
                 if number=="113":
                     skylight(box,w*.067,h+1.07,w*.36,d*.29,True)
                     box(-w*.21,h,0,.61,2.1,.61,brick,"flue")
@@ -112,6 +112,21 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
                     for side in (-1,1):
                         box(side*w*.25,h+.88,0,.57,1.34,.57,stone,"exhaust")
                     box(0,h+.91,0,w,.09,.24,iron,"ridge cover")
+    if stage==3:
+        if number=="111":
+            rows[:]=[r for r in rows if r[7] not in ("fan","rooftop plant","roof sign","sign support")]
+        refine(box,face,w,d,h,number,rows)
+        for row in rows:
+            if row[7] in ("red fascia","blue fascia","bank fascia","sign"):
+                row[6]="#908678" if number=="111" else "#797a76"
+                row[7]="plain fascia"
+            if row[7]=="pane":
+                finish={"111":"bronze","109A":"cobalt","113":"clear"}[number]
+                row.append(dict(finish=finish))
+                if number=="111" and row[1]>4:
+                    row[6]="#696961" if row[1]<h*.55 else "#898c8b"
+            elif row[7] in ("coping","flashing","duct","rib","curtain mullion","grille","drip","handrail"):
+                row.append(dict(finish="alloy"))
     if mesh["xyz"]:rows.append([0,0,0,1,1,1,trim,"roofMesh",0,0,0,mesh])
     return rows
 
@@ -243,14 +258,16 @@ def market(f,L,h,n,s,end,changes):
             f(L*.21,4.16,1.54,L*.33,1.54,.18,"#476378","blue fascia")
 
 
-def office(f,L,h,n,s,end,changes,glass):
+def office(f,L,h,n,s,end,changes,glass,stage):
     front=not end and s==1
     count=max(5,round(L/3.15))
     bay=L/count
     f(0,0,.07,L,3.98,.17,"#9f8977","base")
     for j in range(count):
         u=bay*(j+.5-count/2)
-        if not end and j%5==2:door(f,u,.17,.27,min(2.27,bay-.34))
+        reserved=stage==3 and not end and ((front and abs(u)<2.4) or (s<0 and abs(u-(L/2-min(10.64,L*.23)/2-1.42))<2.31))
+        if reserved:pass
+        elif not end and j%5==2:door(f,u,.17,.27,min(2.27,bay-.34))
         else:
             ribbon(f,u,.38,.28,bay-.31,2.38,3,2,["#5b635e","#625e58"],trim)
         f(u,2.91,.37,bay-.26,.63,.24,["#60634c","#7e4145","#2b5180","#9e8766"][j%4],"sign")
@@ -283,7 +300,12 @@ def office(f,L,h,n,s,end,changes,glass):
         g(0,h+.41,0,width+.03,.17,.24,iron,"curved coping")
         g(0,h,-curve((a+b)/2)/2,width+.04,.29,curve((a+b)/2)+.32,stone,"curtain top")
         if j%5==2 and changes:
-            g(0,h-4.39,.17,width-.13,1.31,.23,"#6792aa","vent sash")
+            if stage==3:
+                y=h-3.99-(1.59 if j%2 else 0)
+                g(0,y,.17,width-.13,1.46,.21,iron,"sash")
+                g(0,y+.07,.31,width-.24,1.31,.11,"#6293aa","pane")
+                g(0,y,.32,width-.1,.08,.28,iron,"sash lip")
+            else:g(0,h-4.39,.17,width-.13,1.31,.23,"#6792aa","vent sash")
     for k in (-1,1):
         cx=k*center
         for i in range(13):
@@ -339,3 +361,106 @@ def institute(f,L,h,n,s,end,changes,glass):
         door(f,u,.21,2.86,3.1)
         f(u,3.54,1.91,5.84,.31,4.14,trim,"porch roof")
         f(u,0,3.19,4.36,.2,1.12,stone,"step")
+
+
+def plant(box,x,y,z,size):
+    for k in (-1,1):
+        box(x+k*.38*size,y,z,.135,.21,size,iron,"plant foot")
+    box(x,y+.21,z,size,.82,size,"#c0bdb4","compressor")
+    for j in range(6):
+        box(x,y+.28+.12*j,z+size/2,size*.83,.059,.06,"#6b6e69","grille")
+    box(x,y+1.03,z,size*.72,.053,size*.72,"#666663","fan")
+    for j in range(5):box(x+(j-2)*size*.13,y+1.08,z,.046,.026,size*.72,trim,"fan guard")
+
+
+def refine(box,face,w,d,h,num,rows):
+    front=face(0,d/2,0)
+    rear=face(0,-d/2,math.pi)
+    west=face(-w/2,0,-math.pi/2)
+    if num=="111":
+        for sign in (-1,1):
+            box(0,h+.66,sign*d/2,w+.21,.09,.35,iron,"coping")
+            end=face(sign*w/2,0,sign*math.pi/2)
+            for k in (-1,1):
+                end(k*d*.37,h+.66,.02,d*.26,.1,.35,iron,"coping")
+                end(k*(d*.24+.64),h+1.55,.72,2.1,.095,.33,iron,"coping",k*.84)
+            end(0,h+1.55,1.52,d*.48,.105,.36,iron,"coping")
+        for i in range(5):
+            plant(box,-w*.16+1.65*i,h+.19,d*.39-(i%2)*.49,1.26)
+        box(-w*.16+3.3,h+.19,d*.39-1.42,7.88,.41,.38,"#858680","duct")
+        for k in (-1,1):
+            plant(box,w*.26*k,h+.19,-d*.25,1.05)
+            box(w*.26*k,h+.19,-d*.25+1.21,.29,1.88,.29,iron,"exhaust")
+        # Neutral architectural fascia, no commercial graphics or rooftop boards.
+        for f,u,t in [(front,-(w-4.2)*.414,.35),(west,(d-4.2)*.25,1.76)]:
+            for k in (-1,1):
+                f(u+k*1.22,4.19,t,.07,h-4.86,.08,iron,"fascia trim")
+        for k in (-1,1):
+            west(k*1.35,1.29,.82,.16,2.74,.34,"#912c2d","entry reveal")
+            west(k*2.16,1.29,.75,1.39,2.52,.12,"#943538","side frame")
+            west(k*2.16,1.47,.85,1.19,2.12,.09,"#745454","pane")
+            rear(k*1.43,0,6.24,.15,3.06,.53,iron,"entry reveal")
+        west(0,3.81,.94,5.91,.24,.31,"#942a30","lintel")
+        rear(0,3,6.64,3.54,.21,1.57,iron,"entry hood")
+        rear(0,0,6.59,3.49,.08,1.31,stone,"threshold")
+        for i in range(3):west(-.04*d,1.53+i*.29,1.87,d*.78,.062,.074,"#922334","handrail")
+        for i in range(10):west(d*(.78*(i/9-.5)-.04),1.29,1.87,.063,.95,.07,"#922334","post")
+    elif num=="109A":
+        bank(box,front,rear,w,d,h)
+    else:
+        rear_access(box,rear,w,d,h)
+
+
+def bank(box,front,rear,w,d,h):
+    # Recessed entrance between the two stair drums.
+    for k in (-1,1):
+        front(k*1.79,0,.51,.23,3.35,1.12,trim,"door jamb")
+        front(k*2.35,.17,.89,.77,2.77,.16,iron,"side frame")
+        front(k*2.35,.28,.99,.63,2.54,.069,blue,"pane")
+        front(k*2.48,0,3.8,.15,3.33,.15,iron,"canopy post")
+        front(k*1.48,3.29,2.24,.08,.08,3.38,"#ffedcd","light")
+        center=k*w*.253
+        plant(box,center,h+.97,d/2+1.6,1.04)
+        front(center,h+1.2,1.01,.22,.21,1.2,iron,"duct")
+        box(0,h+.15,k*d/2,w+.47,.14,.29,iron,"drip")
+        for z in (-1,1):
+            box(k*(w/2-.22),h+.49,z*d/4,math.hypot(d/2,.76),.18,.21,iron,
+                "flashing",-z*math.atan2(.76,d/2),-math.pi/2)
+    for i in range(3):front(0,0,1.05+i*.29,3.56,.055,.34,stone,"threshold")
+    front(0,3.24,4.21,5.46,.51,.18,trim,"entry fascia")
+    # Blank fascia and vestibule on the parking elevation.
+    length=min(10.64,w*.23)
+    u=w*.5-length/2-1.42
+    rear(u,3.10,.57,length,.58,.16,"#1e4382","bank fascia")
+    for k in (-1,1):
+        rear(u+k*(length/2-.42),.06,.81,.19,2.82,1.46,stone,"jamb")
+    rear(u,.16,.58,length-.47,2.62,.29,iron,"vestibule")
+    for k in (-1,1):
+        a=(length-3.1)/2
+        ribbon(rear,u+k*(a/2+1.23),.37,.79,a,2.19,3,1,["#586a75","#566979"],iron)
+    door(rear,u,.18,.88,2.27)
+    rear(u,.0,1.27,length,.17,1.14,stone,"bank landing")
+    plant(box,-w*.16,h+.99,0,1.43)
+    plant(box,-w*.16+1.65,h+.99,0,1.43)
+    box(-w*.16+.81,h+.91,0,3.33,.1,1.67,stone,"roof curb")
+
+
+def rear_access(box,rear,w,d,h):
+    # The tile supports a porch, but the openings below are inferred.
+    u=w/round(w/5)*.49
+    for k in (-1,1):
+        rear(u+2.42*k,0,3.57,.22,3.54,.22,trim,"porch post")
+        rear(u+1.96*k,.34,2.9,.54,2.51,.13,iron,"side frame")
+        rear(u+1.96*k,.43,3,.43,2.29,.08,"#5b6b72","pane")
+        rear(u+1.56*k,3.49,3.27,.41,.054,.41,"#f2e4cd","light")
+        box(0,h+.17,k*d/2,w+.52,.16,.42,"#79645c","drip")
+        for end in (-1,1):
+            box(end*(w/2+.02),h+.75,k*d/4,math.hypot(d/2,1.2),.16,.19,
+                trim,"flashing",-k*math.atan2(1.2,d/2),-math.pi/2)
+    rear(u,0,3.94,4.72,.1,.59,stone,"step")
+    rear(u,3.65,4.02,5.92,.17,.16,iron,"drip")
+    for x,z in [(-w*.18,d*.11),(-w*.24,d*.11)]:
+        base=h+1.36-abs(z)*2.4/d
+        box(x,base-.17,z,.55,.31,.52,iron,"curb")
+        box(x,base+.14,z,.27,.68,.27,"#867b6c","exhaust")
+        box(x,base+.82,z,.52,.11,.52,iron,"vent cap")

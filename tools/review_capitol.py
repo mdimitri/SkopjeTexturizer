@@ -39,15 +39,43 @@ sun.position.set(45,76,53);
 scene.add(new T.HemisphereLight(0xffffff,0xc0c9d1,1.98),sun);
 const floor=new T.Mesh(new T.PlaneGeometry(370,370),new T.MeshStandardMaterial({color:0xbdb9b2}));
 floor.rotation.x=-Math.PI/2;floor.position.y=-.02;scene.add(floor);
-let mesh;
+let mesh,sky;
+function reflectionSky(){
+ if(sky)return sky;
+ const data=new Uint8Array(512*256*4);
+ for(let y=0;y<256;y++)for(let x=0;x<512;x++){
+   const h=(y-128)/128;
+   const roof=.04+.067*(1+Math.cos(Math.floor(x/11)*7.2));
+   const b=h<0?.29:h<roof?.35+.08*Math.sin(x*3):.98-.48*h;
+   data.set([b*219,b*237,b*255,255],4*(y*512+x));
+ }
+ sky=new T.DataTexture(data,512,256);
+ sky.mapping=T.EquirectangularReflectionMapping;
+ sky.needsUpdate=true;
+ return sky;
+}
 window.setup=async(file)=>{
  const buf=await (await fetch('/'+file)).arrayBuffer(),n=new DataView(buf).getUint32(12,true);
  const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,n)));
  const geo=new T.BufferGeometry();
  function attr(i,w,C=Float32Array){const v=doc.bufferViews[i];return new T.BufferAttribute(new C(buf,28+n+v.byteOffset,v.byteLength/4),w)}
  geo.setAttribute("position",attr(0,3));geo.setAttribute("normal",attr(1,3));geo.setAttribute("color",attr(2,3));geo.setIndex(attr(4,1,Uint32Array));
- if(mesh){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()}
- mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true}));scene.add(mesh);
+ if(mesh){scene.remove(mesh);mesh.geometry.dispose();[].concat(mesh.material).forEach(m=>m.dispose())}
+ const parts=doc.meshes[0].primitives;
+ let mat;
+ if(parts.length===1)mat=new T.MeshStandardMaterial({vertexColors:true});
+ else {
+   for(const p of parts){
+     const idx=doc.accessors[p.indices];
+     geo.addGroup((idx.byteOffset||0)/4,idx.count,p.material);
+   }
+   mat=doc.materials.map(m=>{
+     const p=m.pbrMetallicRoughness;
+     return new T.MeshStandardMaterial({vertexColors:true,metalness:p.metallicFactor,
+       roughness:p.roughnessFactor,envMap:p.metallicFactor?reflectionSky():null,envMapIntensity:.82});
+   });
+ }
+ mesh=new T.Mesh(geo,mat);scene.add(mesh);
 };
 window.show=([x,y,z,heading,pitch,lens])=>{
  camera.position.set(x,y,z);
