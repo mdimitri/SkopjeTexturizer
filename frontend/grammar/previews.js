@@ -2,7 +2,7 @@ import { portraits } from "./portraits.js?v=25";
 import { bakedOptions, optionCamera, optionLabels, optionQuery } from "./option_views.js";
 import { linkPlans } from "./plan_groups.js?v=24";
 import { menuIcon } from "./menu_icons.js";
-import { Stage } from "./stage.js?v=library-ui-34";
+import { Stage } from "./stage.js?v=library-ui-35";
 
 // A separate, on-demand renderer keeps reference images out of the editor scene.
 export function references(lib, form, assign, inSite, currentDesign) {

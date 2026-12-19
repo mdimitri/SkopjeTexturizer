@@ -18,6 +18,8 @@ from tools.library_rtx import create_app
 def cases(spec):
     w, d = spec["size"]
     n = spec["levels"]
+    yield "occupied", dict(width=140,depth=80,levels=min(50,limits(spec)[1]),changes=4)
+    yield "residents", dict(width=140,depth=80,levels=limits(spec)[0],changes=4)
     yield "deep", dict(width=140,depth=80,levels=limits(spec)[0])
     yield "tall", dict(width=140,depth=80,levels=min(50,limits(spec)[1]))
     yield "pinched", dict(width=9,depth=10,levels=min(50,limits(spec)[1]))
@@ -36,7 +38,7 @@ def cases(spec):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("revision", help="Unique label per code revision. Reusing the label resumes it.")
-    parser.add_argument("--view",choices=["front","rear","roof"],default="front")
+    parser.add_argument("--view",choices=["front","rear","roof","inside","garden"],default="front")
     parser.add_argument("--port", type=int, default=8192)
     parser.add_argument("--only", nargs="+", choices=list(MEMBERS))
     parser.add_argument("--case", choices=[k for k,_ in cases(next(iter(MEMBERS.values())))])
@@ -106,9 +108,26 @@ RENDER = """async view=>{
  Object.assign(camera,{top:h,bottom:-h,left:-1.4*h,right:1.4*h});camera.updateProjectionMatrix();
  scene.add(new T.HemisphereLight(0xfffaff,0xaaa79f,1.66));
  const light=new T.DirectionalLight(0xfff6e8,2.1);light.position.set(4,7,3);scene.add(light);
- r.render(scene,camera);const img=r.domElement.toDataURL('image/jpeg',.95);
+ let eye=camera;
+ if(view==="garden" || (view==="inside" && !buildings[0].novo.court?.links?.length)){
+   const court=buildings[0].novo.court;
+   if(!court)throw Error("No inner court");
+   const [a,b,,d]=court.frame;
+   const at=(u,v,h)=>new T.Vector3(a[0]+u*(b[0]-a[0])+v*(d[0]-a[0]),h,-a[1]-u*(b[1]-a[1])-v*(d[1]-a[1])).sub(centre);
+   eye=new T.PerspectiveCamera(73,1.4,.05,1000);
+   eye.position.copy(at(.18,.22,4.7));
+   eye.lookAt(at(.86,.61,2.7));
+ }else if(view==="inside"){
+   const passage=buildings[0].novo.court.links[0], [a,b,,d]=passage.frame;
+   const start=new T.Vector3((a[0]+d[0])/2,1.65,-(a[1]+d[1])/2).sub(centre);
+   const dir=new T.Vector3(b[0]-a[0],0,a[1]-b[1]).normalize();
+   eye=new T.PerspectiveCamera(67,1.4,.05,1000);
+   eye.position.copy(start).addScaledVector(dir,-7);
+   eye.lookAt(start.addScaledVector(dir,6).add(new T.Vector3(0,1.6,0)));
+ }
+ r.render(scene,eye);const img=r.domElement.toDataURL('image/jpeg',.95);
  group.traverse(o=>{if(o.geometry){o.geometry.dispose();o.material.dispose()}});
- return [img.split(',')[1],buildings.map(b=>({levels:b.levels??b.novo?.key.split("/")[1],height:b.height,court:b.novo?.court?.size||null,clear:b.novo?.court?.clear,wings:b.surveyWings?.items?.length||0}))]};
+ return [img.split(',')[1],buildings.map(b=>({levels:b.levels??b.novo?.key.split("/")[1],height:b.height,links:b.novo?.court?.links.length,form:b.novo?.mass?.kind,arms:b.novo?.mass?.upper.length,courts:b.novo?.court?1+b.novo.court.others.length:0,stepped:!!b.novo?.court?.step,court:b.novo?.court?.size||null,clear:b.novo?.court?.clear,wings:b.surveyWings?.items?.length||0}))]};
  return true;
 }"""
 

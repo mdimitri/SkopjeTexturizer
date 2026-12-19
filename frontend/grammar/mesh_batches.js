@@ -3,8 +3,8 @@
 import * as THREE from "../vendor/three.module.js";
 import { BuildingMeshBuilder } from "../js/building_mesh.js";
 
-import { bakeNovo } from "./novo_mesh.js?v=25";
-import { bakeWing } from "./novo_wing.js?v=25";
+import { bakeNovo } from "./novo_mesh.js?v=26";
+import { bakeWing } from "./novo_wing.js?v=26";
 const builder = new BuildingMeshBuilder();
 Object.assign(builder, {
   state: { selectedBuildingIds: new Set() }, buildingView: "fitted", showInferred: true, showWireframe: false,

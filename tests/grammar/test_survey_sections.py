@@ -86,6 +86,36 @@ class SurveySectionsTest(unittest.TestCase):
             self.assertLess(b.levels,50)
             self.assertGreaterEqual(b.levels,MEMBERS[key]["levels"])
 
+    def test_linked_courts_leave_occupied_bridges(self):
+        from backend.grammar.studio import generate
+        from backend.grammar.novo.court import plan
+        from shapely.geometry import Polygon
+        key="nl_asnom_wings"
+        block=generate(key,3,140,80,0,False,1)[1][0]
+        court=plan(block,key,3)
+        openings=[court,*court["others"]]
+        self.assertEqual(len(openings),3)
+        self.assertEqual(len(court["links"]),2)
+        for opening in openings:
+            self.assertGreaterEqual(min(opening["size"])-2*opening["step"],opening["clear"])
+        for link in court["links"]:
+            self.assertGreaterEqual(link["height"],2.3)
+            self.assertGreater(Polygon(link["frame"]).area,20)
+            self.assertEqual(len(link["footprint"]),2)
+
+    def test_open_plans_and_shared_podium(self):
+        from backend.grammar.novo.massing import compose
+        from shapely.geometry import Polygon
+        for key,form in [("nl_core","towers"),("nl_offset_long","H"),("nl_brick","U")]:
+            plan=compose(key,25,140,80,lambda x,y:[x,y])
+            self.assertEqual(plan["kind"],form)
+            deck=Polygon(plan["bands"][-1]["outline"])
+            self.assertTrue(all(deck.covers(Polygon(u["frame"])) for u in plan["upper"]))
+            self.assertEqual(plan["base"]+max(u["levels"] for u in plan["upper"]),25)
+            self.assertGreater(len({u["levels"] for u in plan["upper"]}),1)
+            for court in plan["gardens"]:
+                self.assertFalse(Polygon(court["frame"]).intersects(deck))
+
     def test_reject_incomplete_recipe(self):
         model=copy.deepcopy(recipe("nl_attic"))
         model["layout"]["segments"]["repeat"]=[]

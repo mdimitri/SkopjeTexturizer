@@ -1,12 +1,30 @@
 import * as T from "../vendor/three.module.js";
 
 // Local Y-up metres, with the front at +Z. Plot coordinates are east/north.
-import { lining } from "./novo_court.js";
+import {yard,passage} from "./novo_ground.js";
+import { podium } from "./novo_podium.js";
+import { lining } from "./novo_court.js?v=26";
 import { cutMesh } from "./novo_cut.js?v=25";
 import { reflow, dress } from "./novo_layout.js?v=23";
 const cube = new T.BoxGeometry();
 const glazing = new Set(["pane","window","end window","side window","end glazing","stair glazing","glazing","glass","light"]);
 export function bakeNovo({novo,footprint_local,height}) {
+  if(novo.mass){
+    const m=novo.mass;
+    const base={size:m.size,centre:[m.size[0]/2,-m.size[1]/2],boxes:podium(m,novo.rules)};
+    const packets=bakeNovo({novo:base,footprint_local:m.frame,height:m.pitch*m.base});
+    for(const garden of m.gardens||[]){
+      const inner={size:garden.size,centre:[0,0],boxes:yard(...garden.size,novo.residents)};
+      packets.push(...bakeNovo({novo:inner,footprint_local:garden.frame,height:0}));
+    }
+    for(const upper of m.upper){
+      const block={...m.models[upper.source],rules:novo.rules};
+      const [packet]=bakeNovo({novo:block,footprint_local:upper.frame,height});
+      for(let i=1;i<packet.positions.length;i+=3)packet.positions[i]+=m.pitch*m.base;
+      packets.push(packet);
+    }
+    return packets;
+  }
   const {size,centre,splice} = novo;
   const ring=splice?.frame||footprint_local;
   const [x,y]=ring[0], [a,b]=ring[1], [c,d]=ring[3];
@@ -67,11 +85,28 @@ export function bakeNovo({novo,footprint_local,height}) {
   const host=splice?cutMesh(packet,splice,height):packet;
   const court=novo.court;
   if(!court)return [host];
+  const packets=[host];
+  for(const opening of [court,...(court.others||[])]){
+    packets.push(bakeOpening(host,{...opening,residents:novo.residents}));
+  }
+  if(court.links?.length){
+    for(const mesh of packets)cutMesh(mesh,{cut:[],masks:[],contacts:court.links},height);
+    for(const link of court.links){
+      const inner={size:link.size,centre:[0,0],boxes:passage(link.size,link.height)};
+      packets.push(...bakeNovo({novo:inner,footprint_local:link.frame,height:link.height}));
+    }
+  }
+  return packets;
+}
+
+function bakeOpening(host,court){
   const loop=court.frame.slice();
   const area=loop.reduce((a,[x,y],i)=>a+x*loop[(i+1)%4][1]-y*loop[(i+1)%4][0],0);
   if(area<0)loop.reverse();
   const edges=loop.map((p,i)=>[p,loop[(i+1)%4]]);
-  const body=cutMesh(host,{cut:court.cut,masks:[],edges},court.eave);
-  const inner={size:court.size,centre:[0,0],boxes:lining(court)};
-  return [body,...bakeNovo({novo:inner,footprint_local:court.frame,height:court.eave})];
+  cutMesh(host,{cut:court.cut,masks:[],edges},court.eave);
+  const delta=2*(court.step||0);
+  const ground=yard(court.size[0]-delta,court.size[1]-delta,court.residents,court.phase);
+  const inner={size:court.size,centre:[0,0],boxes:lining(court).concat(ground)};
+  return bakeNovo({novo:inner,footprint_local:court.frame,height:court.eave})[0];
 }

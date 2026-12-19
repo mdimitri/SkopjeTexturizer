@@ -300,15 +300,26 @@ def preview(type: str, adaptive_recipe: bool = False, levels: Optional[int] = Qu
                     model["extensions"]=extensions(model["splice"],recipe["layout"]["segments"]["extensionRoof"],b.height)
                 from .novo.court import plan as courtyard
                 court=courtyard(b,key,count)
-                if court:model["court"]=court
+                if court:
+                    if "mass" in court:
+                        model["mass"]=court["mass"]
+                        # Original wall coordinates no longer exist on this podium.
+                        if model.pop("splice",None):
+                            retained=[e for e in b.facade_elements if e.category=="Surroundings"]
+                            data=b.model_copy(update={"facade_elements":retained}).model_dump_json(include=SHOWN)
+                    else:model["court"]=court
+                    model["residents"]=dict(level=changes,seed=seed)
                 model["rules"]=dict(recipe["layout"],frame=recipe["colors"]["frame"])
                 sequence=getattr(b,"_sequence",())
-                if sequence:
+                if sequence and "mass" not in model:
                     from .novo.segments import bounds
                     model.update(bounds(novo.build(key,count,sequence)))
                     model["key"]+="/"+",".join(map(str,sequence))
                 model["sections"]=len(sequence) or len(recipe["layout"]["segments"]["widths"])
-                if model["key"] not in sent:
+                if "mass" in model:
+                    model["key"]+="/"+model["mass"]["kind"]
+                    model["boxes"]=[]
+                elif model["key"] not in sent:
                     model["boxes"] = novo.build(key,count,sequence)
                     sent.add(model["key"])
                 data = data[:-1] + ',"novo":' + json.dumps(model, separators=(",", ":"),allow_nan=False) + '}'

@@ -181,11 +181,11 @@ def generate(
     lib = load_library()
     # Retain exact survey parts when the requested design fits the native generator.
     adaptive = set()
-    redesign = (revision or changes or around or kit or lift or register or rear or side or roof
+    explicit_design = (revision or around or kit or lift or register or rear or side or roof
                 or rise != 1 or construction or motif or detail or front_angle is not None
                 or joinery != "original" or treatment != "baseline" or finish != "graphite"
                 or layout.get("adaptive_recipe"))
-    from .novo import segments
+    from .novo import segments, massing
     sequences={}
     def prototype(key, floors=None, span=None, length=None):
         if key in novo.MEMBERS:
@@ -213,7 +213,7 @@ def generate(
             if n != target:
                 adjustments.append({"id": "fit.storeys_for_survey_style", "parts": n})
             height = s["height"] + novo.recipe(key)["layout"]["storeys"]["pitch"] * (n - s["levels"])
-            if redesign:
+            if explicit_design or (changes and not massing.eligible(key,n,span,length)):
                 if rule["special"]!="canopy":
                     height=max(n*2.35,rule["eave"]+novo.recipe(key)["layout"]["storeys"]["pitch"]*(n-s["levels"]))
                 adaptive.add(key)
@@ -588,7 +588,8 @@ def generate(
                            novo.storeys(s,block.levels),roles,front_angle,change_roof,parts[1:])
                     parent_splice=block._splice
                     from .craft import FINISH
-                    block._splice.update(hardware=detail, trim=FINISH[joinery][2] if joinery!="original" else None,
+                    block._splice.update(automaticPlan=not (revision or roles or kit or lift or motif or change_roof),
+                                         hardware=detail, trim=FINISH[joinery][2] if joinery!="original" else None,
                                          metal=design["colors"]["roof"] if finish!="graphite" else None)
                     root.params["survey_models"][selected]="edited"
                 if (revision and parent_splice and not change_roof and not simplified

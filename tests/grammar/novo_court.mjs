@@ -19,6 +19,19 @@ for(const gap of [12,20]){
   assert.equal(rows.some(r=>r[4]===1.04),gap===20);
 }
 
+import {yard,passage} from "../../frontend/grammar/novo_ground.js";
+const plain=yard(28,20),occupied=yard(28,20,{level:4,seed:1});
+assert(plain.some(r=>r[7]==="bench"));
+assert(!plain.some(r=>r[7]==="trellis"));
+assert(occupied.some(r=>r[7]==="trellis"));
+assert.deepEqual(occupied,yard(28,20,{level:4,seed:1}));
+for(const r of occupied.filter(row=>row[7]!=="paving")){
+  assert(Math.abs(r[2])-r[5]/2>1.8);
+}
+for(const r of passage([13,4],2.65)){
+  assert(r[1]-r[4]/2>=2.4 || r[1]+r[4]/2<.05 || Math.abs(r[2])-r[5]/2>1.6);
+}
+
 const small={palette:colors,rules:{balcony:{nominalWidth:3},segments:{
   special:"building",extensionRoof:{pitch:.14}},interventions:{partyLap:2}}};
 const facet={faceted:true,width:4,frame:[[0,0],[4,0],[0,-1]],

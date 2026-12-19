@@ -1,7 +1,7 @@
 // Small and protected additions need edge-level assemblies, since cropping
 // a full-width bay here could expose half a window across a party wall.
 import * as T from "../vendor/three.module.js";
-import {bakeNovo} from "./novo_mesh.js?v=25";
+import {bakeNovo} from "./novo_mesh.js?v=26";
 
 export function facetedWing(model,wing){
   const {width:w,frame:[origin,end,normal],profile,closed,blank,levels,edit}=wing;

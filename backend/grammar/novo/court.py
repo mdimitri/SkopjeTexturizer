@@ -23,6 +23,10 @@ def plan(block,key,levels):
     def world(x,y):
         p=a+x*u+y*v
         return [p.real,p.imag]
+    if not splice or splice.get("automaticPlan"):
+        from .massing import compose
+        mass=compose(key,levels,w,h,world)
+        if mass:return dict(mass=mass)
     def local(p):
         z=complex(*p)-a
         return ((z/u).real,(z/v).real)
@@ -45,7 +49,10 @@ def plan(block,key,levels):
     from shapely.affinity import translate
     body=translate(scale(body,w/dims["size"][0],h/dims["size"][1],origin=(0,0)),w/2,h/2)
     shell=shell.intersection(body)
-    eave=m["eave"]+(levels-spec["levels"])*layout["storeys"]["pitch"]
+    # Some survey wings bottom out at three occupied floors even if the
+    # parent's linear eave estimate would compress those floors further.
+    pitch=layout["storeys"]["pitch"]
+    eave=max(min(2.85,pitch)*levels,m["eave"]+(levels-spec["levels"])*pitch)
     bay=max(2.6,min(4.4,layout["balcony"]["nominalWidth"]))
     band=max(6.5,min(9,bay*2.15))
     clear=max(10,m["windowClearance"],.58*eave)
@@ -66,8 +73,45 @@ def plan(block,key,levels):
                         options.append((r*s,cx,cy,r,s))
                         break
     if not options:return
-    _,x,y,r,s=max(options)
-    frame=[world(i,j) for i,j in [(x-r,y-s),(x+r,y-s),(x+r,y+s),(x-r,y+s)]]
-    return dict(frame=frame,cut=triangles(Polygon(frame)),size=[2*r,2*s],
-                levels=levels,eave=eave,bay=bay,clear=max(clear,m["terraceClearance"]),
-                colors=dict(design["colors"],frame=splice.get("trim") or design["colors"]["frame"]))
+    # Divide a very long court with occupied cross-wings, leaving a clear
+    # daylight rectangle inside each lower terrace. Keep other independent
+    # cores when they are physically separated by the occupied bands.
+    courts=[]
+    for _,x,y,r,s in sorted(options,reverse=True):
+        if any(abs(cx-x)<cr+r+band and abs(cy-y)<cs+s+band
+               for cx,cy,cr,cs in courts):
+            continue
+        length=2*r
+        n=1
+        bridge=max(9,band*1.5)
+        while n<3 and length/n>max(48,s*2.35) and (length-n*bridge)/(n+1)>=clear+5:
+            n+=1
+        span=(length-(n-1)*bridge)/n
+        for j in range(n):
+            courts.append((x-r+j*(span+bridge)+span/2,y,span/2,s))
+    def opening(i,x,y,r,s):
+        frame=[world(u,v) for u,v in [(x-r,y-s),(x+r,y-s),(x+r,y+s),(x-r,y+s)]]
+        setback=min(2.4,(2*min(r,s)-clear)/2)
+        return dict(frame=frame,cut=triangles(Polygon(frame)),size=[2*r,2*s],
+                    step=setback if levels>=3 and setback>=1.65 else 0,
+                    phase=i,levels=levels,eave=eave,bay=bay,clear=max(clear,m["terraceClearance"]),
+                    colors=dict(design["colors"],frame=splice.get("trim") or design["colors"]["frame"]))
+    openings=[opening(i,*c) for i,c in enumerate(courts)]
+    links=[]
+    # Only pierce the shared wing between aligned courts in continuous
+    # supported mass. Never tunnel across a gap in the original building.
+    for i,(x,y,r,s) in enumerate(courts):
+        for j,(cx,cy,rx,ry) in enumerate(courts):
+            if abs(cy-y)>.01 or not 0<cx-rx-x-r<=max(10,band*1.5)+.01:continue
+            if not shell.covers(box(x+r,y-3,cx-rx,y+3)):continue
+            left=x+r-openings[i]["step"]
+            right=cx-rx+openings[j]["step"]
+            def rect(lo,hi,half):
+                return [world(t,z) for t,z in [(lo,y-half),(hi,y-half),(hi,y+half),(lo,y+half)]]
+            width=min(4.2,2*min(s,ry)*.32)
+            head=min(3.2,max(2.35,eave/levels-.25))
+            links.append(dict(frame=rect(left,right,width/2),size=[right-left,width],height=head,
+                              footprint=triangles(Polygon(rect(left-.5,right+.5,width/2)))))
+            openings[i].setdefault("doors",{})[3]=width
+            openings[j].setdefault("doors",{})[1]=width
+    return dict(openings[0],others=openings[1:],links=links)
