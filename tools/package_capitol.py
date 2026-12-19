@@ -14,7 +14,7 @@ out=folder/"review"/stem
 def write(path,data):
     path.write_text(json.dumps(data,ensure_ascii=False,allow_nan=False,indent=2)+"\n","utf8")
 
-def drawing(boxes):
+def drawing(boxes, out=out, stem=stem):
     lines=['0','SECTION','2','ENTITIES']
     for plane,(a,b,offset) in {'PLAN':(0,2,0),'FRONT':(0,1,80),'SIDE':(2,1,130)}.items():
         for row in boxes:
@@ -26,22 +26,40 @@ def drawing(boxes):
                 lines.extend(['0','LINE','8',plane,'10',str(round(p[0],5)),'20',str(round(p[1],5)),'11',str(round(q[0],5)),'21',str(round(q[1],5))])
     (out/(stem+'.dxf')).write_text('\n'.join(lines+['0','ENDSEC','0','EOF'])+'\n','ascii')
 
-def variant(case):
+def variant(case, build=capitol.build):
     w,d,n,c=case
-    rows=capitol.build(w,d,n,changes=c)
+    rows=build(width=w,depth=d,levels=n,changes=c)
     with TemporaryDirectory() as t:
         f=Path(t)/'check.glb'
         meta=tower_asset.export(f,rows)
         info=verify(f.read_bytes(),dict(asset=meta,boxes=rows))
     return dict(width=w,depth=d,levels=n,changes=c,triangles=meta['triangles'],windows=info['windows'])
 
-def main():
+def main(number=None):
+    from functools import partial
+    from photogrammetry.surveys.jane_sandanski import brick_towers
+    if number:
+        from tools.review_asnom import ids
+        key=ids[number]
+        stem=key+"_ASNOM_"+str(number)
+        out=folder/"review"/stem
+        generator=brick_towers
+        build=partial(generator.build,number)
+    else:
+        key="osm_279717410"
+        stem="osm_279717410_Jane_Sandanski_71A"
+        out=folder/"review"/stem
+        generator=capitol
+        build=generator.build
     source=out/'source'
     source.mkdir(parents=True,exist_ok=True)
-    for module in (capitol,tower_asset):shutil.copyfile(module.__file__,source/Path(module.__file__).name)
+    for module in (generator,tower_asset):shutil.copyfile(module.__file__,source/Path(module.__file__).name)
     settings=dict(width=74,depth=56,levels=8,stage=3,changes=1)
+    if number:
+        w,d,n,_=generator.plans[number]
+        settings=dict(number=number,width=w,depth=d,levels=n,stage=2,changes=2)
     write(out/'recipe.json',settings)
-    r=json.loads((folder/'inventory.json').read_bytes())['buildings']['osm_279717410']
+    r=json.loads((folder/'inventory.json').read_bytes())['buildings'][key]
     write(source/'evidence.json',r)
     (source/'rebuild.py').write_text("""from pathlib import Path
 import json,sys
@@ -51,9 +69,9 @@ p=Path(__file__).resolve().parents[1]
 dst=Path(sys.argv[1]) if len(sys.argv)>1 else p/'rebuilt'
 dst.mkdir(exist_ok=True,parents=True)
 export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
-""",'utf8')
+""".replace("from capitol import", "from "+Path(generator.__file__).stem+" import"),'utf8')
     f=out/(stem+'.glb')
-    boxes=capitol.build(**settings)
+    boxes=generator.build(**settings)
     meta=tower_asset.export(f,boxes)
     def xy(pt):
         a,b=pt
@@ -61,21 +79,26 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
     x,north=xy(r['center'])
     p,q=map(xy,r['polygon'][1:3])
     angle=math.atan2(q[1]-p[1],q[0]-p[0])
-    meta.update(osm='osm_279717410',address='Jane Sandanski 71A',status='family review pending',
+    if number:
+        angle=math.radians(-35.87+(90 if number==72 else 0))
+    meta.update(osm=key,address=f'ASNOM {number}' if number else 'Jane Sandanski 71A',
+        status='family review pending' if number else 'visual review approved',
         site=dict(stem=stem,x=x,north=north,angle=angle,ring=list(map(xy,r['polygon']))),
         projection=dict(originLat=42,originLon=21.43,radius=6378137,axes=['east','north','yawRadians']),
         sha256=hashlib.sha256(f.read_bytes()).hexdigest(),units='metres, Y up',
         material='opaque linear vertex colours, roughness 0.85',
-        uncertainty='Approximate dimensions, registration, shop bays, rear loading doors, vents, roof heights and signage.',
+        uncertainty='Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment.' if number else 'Approximate dimensions, registration, shop bays, rear loading doors, vents, roof heights and signage.',
         attribution='© OpenStreetMap contributors, https://www.openstreetmap.org/copyright')
     meta['nightLighting']=verify(f.read_bytes(),dict(asset=meta,boxes=boxes))
     write(out/'manifest.json',[meta])
     (out/(stem+'.json')).write_text(json.dumps(dict(asset=meta,boxes=boxes,center=[x,north],angle=angle,studio=settings),allow_nan=False)+'\n','utf8')
-    drawing(boxes)
+    drawing(boxes,out,stem)
     with TemporaryDirectory() as t:
         subprocess.run([sys.executable,str(source/'rebuild.py'),t],check=True)
         assert f.read_bytes()==(Path(t)/f.name).read_bytes()
+    bounds=([16,52],[17,44],[6,30]) if number else ([54,128],[44,88],[6,15])
     with ThreadPoolExecutor(3) as pool:
-        write(out/'checks.json',list(pool.map(variant,[(w,d,n,c) for w in [54,128] for d in [44,88] for n in [6,15] for c in [0,4]])))
+        write(out/'checks.json',list(pool.map(partial(variant,build=build),[(w,d,n,c) for w in bounds[0] for d in bounds[1] for n in bounds[2] for c in [0,4]])))
     print(meta['sha256'])
-if __name__=='__main__':main()
+if __name__=='__main__':
+    for number in sys.argv[1:] or [None]:main(int(number) if number else None)

@@ -31,7 +31,7 @@ The only tagged retail object is first with seven sectors, 36 frames and 19 dist
 
 ### Verification and decision
 
-The [generator](capitol.py) and [package settings](review/osm_279717410_Jane_Sandanski_71A/recipe.json) define the candidate. A separate process rebuilt the GLB and matched its bytes. 30,636 triangles and 392 glazing targets passed structural and lighting checks. [Sixteen combinations](review/osm_279717410_Jane_Sandanski_71A/checks.json) exercised 54/128 m width, 44/88 m depth, 6/15 levels and 0/4 equipment settings. These are export and channel integrity tests. The DXF contains unculled box outlines in metres on PLAN, FRONT and SIDE layers. It is a study drawing. No live catalog integration, full structural intervention matrix, night appearance sign-off or district release yet. Pending user review.
+The [generator](capitol.py) and [package settings](review/osm_279717410_Jane_Sandanski_71A/recipe.json) define the candidate. A separate process rebuilt the GLB and matched its bytes. 30,636 triangles and 392 glazing targets passed structural and lighting checks. [Sixteen combinations](review/osm_279717410_Jane_Sandanski_71A/checks.json) exercised 54/128 m width, 44/88 m depth, 6/15 levels and 0/4 equipment settings. These are export and channel integrity tests. The DXF contains unculled box outlines in metres on PLAN, FRONT and SIDE layers. It is a study drawing. No live catalog integration, full structural intervention matrix, night appearance sign-off or district release yet. The user approved Capitol visually. Production integration remains separate.
 
 ```powershell
 python -m tools.jane_inventory

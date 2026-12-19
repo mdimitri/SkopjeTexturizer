@@ -4,10 +4,10 @@
 
 |Map|OSM way|Building|Street|Number|Levels|Frames|Positions|45° sectors|Status|
 |---:|---|---|---|---|---:|---:|---:|---:|---|
-|1|osm_279717410|Shopping Center Capitol Mall|Булевар Јане Сандански|71 А|8|36|19|7|Review|
-|2|osm_38003235|apartments|Булевар Асном|68|15|30|14|7|Pending|
-|3|osm_38003238|apartments|Булевар Асном|72|12|30|12|7|Pending|
-|4|osm_38003230|apartments|Булевар Асном|70|18|29|14|7|Pending|
+|1|osm_279717410|Shopping Center Capitol Mall|Булевар Јане Сандански|71 А|8|36|19|7|Visual approval|
+|2|osm_38003235|apartments|Булевар Асном|68|15|30|14|7|Review 02|
+|3|osm_38003238|apartments|Булевар Асном|72|12|30|12|7|Review 02|
+|4|osm_38003230|apartments|Булевар Асном|70|18|29|14|7|Review 02|
 |5|osm_136167846|apartments|Булевар Асном|24|9|21|14|7|Pending|
 |6|osm_38004667|commercial|Булевар Јане Сандански|111|4|21|15|7|Pending|
 |7|osm_79989330|apartments|Булевар Јане Сандански|67|7|20|12|7|Pending|

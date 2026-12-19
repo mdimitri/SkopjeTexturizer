@@ -1,0 +1,66 @@
+[
+  {
+    "name": "osm_38003230_ASNOM_70.glb",
+    "triangles": 45204,
+    "bytes": 4901176,
+    "osm": "osm_38003230",
+    "address": "ASNOM 70",
+    "status": "family review pending",
+    "site": {
+      "stem": "osm_38003230_ASNOM_70",
+      "x": 3147.3767242666136,
+      "north": -1223.2009514065703,
+      "angle": -0.6260496026903659,
+      "ring": [
+        [
+          3164.9092098625442,
+          -1221.6200919650921
+        ],
+        [
+          3149.9439853689264,
+          -1240.6223290440932
+        ],
+        [
+          3129.8414450042897,
+          -1224.7815655041813
+        ],
+        [
+          3144.8149421483604,
+          -1205.77932842518
+        ],
+        [
+          3164.9092098625442,
+          -1221.6200919650921
+        ]
+      ]
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "1a668d4cc141eb8a8913fe01009f841a6b7b542ab2f025f30b9ee7d5c6e05f3d",
+    "units": "metres, Y up",
+    "material": "opaque linear vertex colours, roughness 0.85",
+    "uncertainty": "Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 449,
+      "windows": 449,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

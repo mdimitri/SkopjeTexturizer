@@ -51,7 +51,7 @@ window.setup=async(file)=>{
 };
 window.show=([x,y,z,heading,pitch,lens])=>{
  camera.position.set(x,y,z);
- if(heading===null)camera.lookAt(0,10,0);
+ if(heading===null)camera.lookAt(0,pitch??10,0);
  else camera.rotation.set(pitch*Math.PI/180,-heading*Math.PI/180,0,'YXZ');
  camera.fov=lens;camera.updateProjectionMatrix();renderer.render(scene,camera);
 };
@@ -66,7 +66,7 @@ def pose(v):
         x-=6
         z+=4
     return [x,2.45,z,float(h)-35.87,float(p),float(f)]
-def review(stages):
+def review(stages, *, generator=build, project=pose, extra=None, finish=None):
     overhead()
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel="chrome",args=["--force_high_performance_gpu"])
@@ -74,7 +74,7 @@ def review(stages):
         def route(req):
             name=req.request.url.split('review.local/')[-1]
             if not name:return req.fulfill(body=html,content_type='text/html')
-            if name in ('frontend/vendor/three.module.js','frontend/vendor/three.core.js') or name.startswith('overfittedExports/renders/jane_sandanski/capitol/') and '..' not in name:
+            if name in ('frontend/vendor/three.module.js','frontend/vendor/three.core.js') or name.startswith(root.as_posix()+'/') and '..' not in name:
                 return req.fulfill(path=name)
             req.abort()
         page.route('**/*',route)
@@ -83,12 +83,12 @@ def review(stages):
         page.wait_for_function("window.show!==undefined")
         print(page.evaluate("window.gpu"),flush=True)
         for stage in stages:
-            boxes=build(stage=stage)
+            boxes=generator(stage=stage)
             f=root/f'pass{stage}.glb'
             meta=export(f,boxes)
             print(meta,verify(f.read_bytes(),dict(asset=meta,boxes=boxes))['count'],flush=True)
             page.evaluate("name=>setup(name)",f.as_posix())
-            cams=[pose(v) for v in r['views']]+[[58,145,80,None,0,34],[-49,49,-85,None,0,40],[0,155,.01,None,0,27]]
+            cams=[project(v) for v in r['views']]+(extra or [[58,145,80,None,0,34],[-49,49,-85,None,0,40],[0,155,.01,None,0,27]])
             for i,c in enumerate(cams):
                 if stage==0 and i not in (0,3,8,11,36,37,38):continue
                 dst=root/f'{stage}_{i}.jpg'
@@ -98,7 +98,7 @@ def review(stages):
                 page.evaluate('c=>show(c)',c)
                 page.screenshot(path=str(dst),quality=94)
                 stamp.write_text(sig)
-            sheets(stage)
+            (finish or sheets)(stage)
         browser.close()
 def sheets(stage):
     def make(name,indices,w,cols):
