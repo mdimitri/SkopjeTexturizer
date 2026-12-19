@@ -1,0 +1,203 @@
+"""Jane Sandanski 51 and 47. Local +Z boulevard. Metres."""
+import math
+
+PLANS={51:("osm_127328366",18.16,17.66,6,34),47:("osm_127328370",17.13,19.44,6,34.8)}
+VIEWS={51:[22,3,0],47:[0,8,5]}
+
+
+def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
+    _,W,D,N,_=PLANS[number]
+    w,d,n=W if width is None else width,D if depth is None else depth,N if levels is None else levels
+    if int(n)!=n or not (14<=w<=48 and 14<=d<=40 and 3<=n<=18 and 0<=changes<=4 and stage in range(4)):
+        raise ValueError("outside family 12 recipe limits")
+    n=int(n)
+    rows=[]
+    mesh=dict(xyz=[],colors=[])
+    warm,stone,green,trim,cream="#e9e5d7","#c1beb2","#a4b689","#536546","#f1eee0"
+    pitch=2.86
+    h=3.28+(n-1)*pitch
+    def box(x,y,z,a,b,c,color,tag="wall",finish=None,roll=0):
+        assert min(a,b,c)>0,(a,b,c,tag)
+        row=[round(v,5) for v in (x,y+b/2,z,a,b,c)]+[color,tag,0,roll,0]
+        if finish:row.append({"finish":finish})
+        rows.append(row)
+    def quad(A,B,C,D,color):
+        for v in (A,B,C,A,C,D):mesh['xyz'].extend(v)
+        mesh['colors'].extend([color,color])
+    def face(x,z,nx,nz):
+        def f(u,y,t,a,b,c,color,tag="wall",finish=None):
+            box(x+nz*u+nx*t,y,z-nx*u+nz*t,a if nz else c,b,c if nz else a,color,tag,finish)
+        return f
+    def pane(f,u,y,a,b=1.5,t=0):
+        f(u,y-.052,t+.055,a+.11,b+.105,.121,cream,"frame")
+        f(u,y,t+.132,a,b,.056,"#64727c","pane","clear")
+        if stage>=2:
+            f(u,y,t+.173,.061,b,.043,cream,"mullion")
+            f(u,y-.124,t+.133,a+.23,.079,.31,stone,"sill")
+
+    def shed(l,r,a,b,H,left,right,paint):
+        A,B,C,D=(l,H,a),(r,H,a),(r,H,b),(l,H,b)
+        E,F,G,J=(l,H+left,a),(r,H+right,a),(r,H+right,b),(l,H+left,b)
+        quad(E,J,G,F,paint)
+        quad(A,B,C,D,stone)
+        for pts in ((A,E,F,B),(D,C,G,J),(A,D,J,E),(B,F,G,C)):
+            quad(*pts,warm)
+        for z in (a,b):
+            box((l+r)/2,H+(left+right)/2-.185,z,math.hypot(r-l,right-left)+.1,.23,.17,
+                trim,"verge","alloy",math.atan2(right-left,r-l))
+    front=d/2-1.42
+    back=-d/2
+    count=max(1,int(w/14))
+    span=w/count
+    # Ground floor inset, recessed landings and oriel pairs
+    box(0,0,(back+front)/2,w,3.28,front-back,stone)
+    box(0,3.28,(back+front)/2,w,h-3.28,front-back,warm)
+    def terrace(f,u,y,size,out,closed):
+        f(u,y,out/2,size,.19,out,cream,"slab")
+        if stage>=2 and not closed:
+            f(u,y+.19,out-.068,size,.22,.11,stone,"kick")
+        if closed:
+            if stage==3:
+                for edge in (-1,1):
+                    f(u+edge*(size/2-.055),y+.19,out/2,.11,2.61,out,cream,"cheek")
+                f(u,y+2.80,out/2,size,.06,out,stone,"lintel")
+            f(u,y+.19,out-.08,size,.83,.15,stone)
+            pane(f,u,y+1.02,size-.15,1.73,out-.15)
+        else:
+            for t in (.26,1.16):
+                f(u,y+t,out-.05,size,.07,.07,trim,"rail","alloy")
+                for sign in (-1,1):
+                    f(u+sign*(size/2-.05),y+t,out/2,.065,.07,out,trim,"rail","alloy")
+            for j in range(6):
+                f(u+(j/5-.5)*(size-.1),y+.19,out-.05,.055,1,.05,trim,"rail")
+    for m in range(count):
+        cx=span*(m+.5-count/2)
+        f=face(cx,front,0,1)
+        rear=face(cx,back,0,-1)
+        central=.34*span
+        wing=(span-central)/2
+        mid=(span+central)/4
+        f(0,.1,.07,2.1,2.75,.16,trim,"entry")
+        pane(f,0,.26,1.72,2.25,.16)
+        f(0,2.94,.88,3.52,.21,1.8,trim,"canopy")
+        if stage==3:
+            # Raised threshold, canopy ties and a pair of glazed returns
+            for j in range(2):
+                f(0,j*.103,.98-.1*j,3.55-j*.18,.103,2-.22*j,stone,"step")
+            for edge in (-1,1):
+                f(edge*1.56,.206,.86,.12,2.74,1.67,trim,"jamb")
+                f(edge*1.56,.38,.96,.14,2.31,1.33,"#59716f","pane","clear")
+                f(edge*.125,1.03,.39,.043,.55,.084,trim,"handle")
+                f(edge*1.21,2.19,.062,.27,.15,.13,"#ffe7b0","light")
+                for k in range(5):
+                    f(edge*2.15,.42+k*.4,.116,.65,.182,.238,"#856450","screen")
+            f(0,2.84,.93,3.25,.1,1.78,"#825945","soffit")
+            rear(0,0,.7,1.84,2.55,.18,trim,"entry")
+            pane(rear,0,.08,1.54,2.14,.79)
+            rear(0,2.58,1.2,2.36,.16,1.27,trim,"canopy")
+        for sign in (-1,1):
+            pane(f,mid*sign,.88,2.18,1.65)
+            pane(rear,mid*sign,.88,2.18,1.65)
+            if stage:
+                f(mid*sign,h-2*pitch,.64,wing,2*pitch,1.28,cream)
+                f(mid*sign,h-.12,.78,wing+.14,.84 if stage==3 else .7,1.65,trim,"fascia")
+        if not stage:
+            f(0,h,0,span,.5,.21,trim,"fascia")
+        for j in range(1,n):
+            y=3.28+(j-1)*pitch
+            pane(f,-central*.29,y+.8,.86)
+            if stage==3 and j<n-2:
+                pane(f,central*.14,y+.73,min(central*.35,2.35),1.71)
+            else:
+                pane(f,central*.14,y+.38,min(central*.35,2.35) if stage==3 else central*.35,2.06)
+            if stage==3:
+                if j>=n-2:
+                    terrace(f,.14*central,y,central*.42,.65,False)
+                if changes and (j*2+number)%6<changes:
+                    f(-central*.159,y+.21,.21,.71,.46,.43,cream,"ac")
+                    for k in range(4):
+                        f(-central*.159,y+.26+.094*k,.429,.52,.034,.027,trim,"grille")
+            for sign in (-1,1):
+                u=sign*mid
+                top=stage and j>=n-2
+                t=1.28 if top else 0
+                pane(f,u+sign*wing*.175,y+.85,min(2.12,wing*.39),1.46,t)
+                door=u-sign*wing*.235
+                pane(f,door,y+.22,min(wing*.32,2.15) if stage==3 else wing*.32,2.18,t)
+                if stage>=2 and changes and (j*5+number+sign*2)%7<=changes:
+                    drop=.45+((j*number+sign)%3)*.41
+                    f(u+sign*wing*.175,y+2.31-drop,t+.231,min(2.12,wing*.39)+.08,drop,.055,"#e1dfd4","shutter")
+                if stage:
+                    out=(1.34 if sign<0 else .81) if not top else (.72 if sign<0 else .44)
+                    if stage==3:
+                        if sign<0:
+                            out=.98 if top else 1.34
+                            if j==n-1:
+                                f(door,h-.14,t+out/2,min(wing*.44,3.0),.2,out+.18,cream,"lintel")
+                        if number==47 and sign>0 and j==n-1 and changes:
+                            # Canvas sunshade and narrow stripes
+                            a=min(2.12,wing*.39)+.27
+                            for b in range(12):
+                                z0,z1=front+t+.10,front+t+.84
+                                x=cx+u+sign*wing*.175+a*(b/12-.5)
+                                tone="#d3b479" if b%2 else "#f0e2b9"
+                                quad((x,y+2.58,z0),(x,y+1.35,z1),(x+a/12,y+1.35,z1),(x+a/12,y+2.58,z0),tone)
+                                box(x+a/24,y+1.22,z1,a/12,.13,.06,tone,"valance")
+                    terrace(face(cx,front+t,0,1),door,y,min(wing*.44,3.0) if stage==3 else wing*.44,out,
+                            j<n-2 and (j+number+sign*2)%7<changes)
+                pane(rear,u,y+.8,1.92)
+            pane(rear,0,y+.61,1.65,1.5,.64 if stage>=2 else 0)
+        if stage:
+            f(0,h-.09,.06,central,.56,.27,trim,"fascia")
+        if stage<2:
+            box(cx,h,(back+front)/2,span,.28,front-back,green,"roof")
+        else:
+            # Three roof fields. High edges flank a recessed strip. Rear cap crosses the valley.
+            l,r=cx-span/2,cx+span/2
+            valley=cx+(-.042 if number==47 else -.06)*span
+            line=back+min(4.5,.25*d)
+            roof="#c6bdab" if number==47 else "#d7d2c5"
+            shed(l,valley,line,front,h,.99 if stage==3 else 1.63,.37,roof)
+            shed(valley,r,line,front,h,.38,1.14 if stage==3 else 1.82,roof)
+            shed(l,r,back,line,h,.64,.59,stone)
+            if stage==3:
+                box(valley,h+.4,(line+front)/2,.26,.055,front-line,trim,"valley")
+                for x in (l+.08,r-.08):
+                    box(x,h+.5,(line+front)/2,.15,.6,front-line,trim,"verge")
+                f(-central*.46,0,.065,.09,h,.14,trim,"drain")
+                rear(-central*.34,0,.065,.11,h,.14,trim,"drain")
+            for sign in (-1,1):
+                f(mid*sign,h-.01,.64,wing,.45,1.28,stone,"roof")
+                if stage==3:
+                    f(mid*sign,h+.72,.65,wing+.14,.105,1.34,roof,"roof")
+                else:
+                    f(mid*sign,h+.42,.65,wing+.14,.105,1.34,roof,"roof")
+            shed(cx-.17*span,cx+.19*span,back+.27,line+.26,h+.57,1.45,1.75,roof)
+            for sign in (-1,1):
+                x=cx+sign*span*.265
+                z=front-d*(.54 if sign==1 else .27)
+                box(x,h,z,.56,2.18,.74,stone,"vent")
+                box(x,h+2.18,z,.72,.14,.9,trim,"vent")
+            for j in range(3):
+                rear(0,h+.91+j*.22,-.23,1.23,.085,.14,trim,"vent")
+            rear(0,0,.32,central*.62,h,.64,stone,"core")
+            rear(0,h,.32,central*.63,.35,.74,trim,"roof")
+    for sign in (-1,1):
+        side=face(sign*w/2,back,sign,0)
+        for j in range(1,n):
+            y=3.28+(j-1)*pitch
+            stacks=max(1,round((d-6)/10))
+            for index in range(stacks):
+                u=-sign*(4.2+index*((d-12)/max(1,stacks-1) if stage==3 else 9))
+                pane(side,u,y+.23,1.87,2.18)
+                if stage:
+                    terrace(side,u,y,2.65,1.14,False)
+                if stage>=2 and j==n-1 and (stage==3 or index==stacks-1):
+                    side(u,y+2.76,.69,3.04,.16,1.51,trim,"canopy")
+            if stage==3 and j==1:
+                side(-sign*4.2,.7,.095,2.1,1.57,.22,trim,"screen")
+                for k in range(6):
+                    side(-sign*4.2,.73+k*.26,.23,2.16,.11,.14,stone,"louvre")
+            if sign<0:pane(side,sign*(5.2-d),y+.8,1.1)
+    if mesh['xyz']:rows.append([0,0,0,1,1,1,cream,'roofMesh',0,0,0,mesh])
+    return rows

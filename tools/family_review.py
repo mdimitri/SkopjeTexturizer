@@ -1,0 +1,84 @@
+"""Audit local family review meshes, lighting and variants. Assemble comparison boards."""
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from itertools import product
+import json
+import sys
+from PIL import Image, ImageDraw, ImageFont
+from tools.family_cycle import base, data, location, family, paste
+from tools.verify_paired_towers import test_model
+
+LIMITS = {
+    11: ((48,140),(16,36),(5,25)),
+    12: ((14,48),(14,40),(3,18)),
+    13: ((16,70),(14,45),(4,30)),
+}
+
+
+def audit(fid):
+    model = family(fid)
+    variants = [dict(width=w, depth=d, levels=n, changes=c)
+                for w,d,n,c in product(*LIMITS[fid], (0,4))]
+    jobs = [(num,stage,{}) for num in model.PLANS for stage in range(1,4)]
+    jobs.extend((num,3,v) for num in model.PLANS for v in variants)
+    results = [None]*len(jobs)
+    with ThreadPoolExecutor(4) as pool:
+        pending = {pool.submit(test_model,job,model.build,location(fid,job[0])):i
+                   for i,job in enumerate(jobs)}
+        for completed,future in enumerate(as_completed(pending),1):
+            i = pending[future]
+            try:
+                result = results[i] = future.result()
+            except Exception as exc:
+                raise RuntimeError(f"Family {fid}, {jobs[i]}") from exc
+            if completed%5==0 or not result["settings"] or completed==len(jobs):
+                print(fid,completed,len(jobs),jobs[i][:2],result['triangles'],result['channels'],flush=True)
+    for num in model.PLANS:
+        hashes = [r['sha256'] for r in results if r['number']==num and not r['settings']]
+        if len(set(hashes)) != 3:
+            raise ValueError(f"Unchanged stage for {num}")
+    (base/f'family{fid}_checks.json').write_text(json.dumps(results,indent=2))
+
+
+def boards(ids):
+    entries = [(fid,num) for fid in ids for num in family(fid).PLANS]
+    font = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf",21)
+    for mode in ('street','above','rounds'):
+        full = Image.new("RGB",(1536,354*len(entries)),"#122137")
+        draw = ImageDraw.Draw(full)
+        for j,(fid,num) in enumerate(entries):
+            model = family(fid)
+            key,w,d,n,deg = model.PLANS[num]
+            views = data[key]['views']
+            count = len(views)
+            root = location(fid,num)
+            idx = model.VIEWS[num][0]
+            y = j*354
+            if mode=='street':
+                items = [views[idx][0],root/f'3_{idx}.jpg']
+                label = f'Camera {idx:02}    /    Photograph and isolated model'
+            elif mode=='above':
+                tile = Image.open(root/'satellite.jpg').rotate(deg,resample=Image.Resampling.BICUBIC)
+                x,z = min(253,int(w*2.7+16)), min(253,int(d*2.7+16))
+                items = [tile.crop((255-x,255-z,255+x,255+z)),root/f'3_{count+3}.jpg',root/f'3_{count+4}.jpg']
+                if w>2*d:
+                    for col,scale in [(1,.56),(2,.75)]:
+                        im = Image.open(items[col])
+                        dx,dy = (int(s*(1-scale)/2) for s in im.size)
+                        items[col] = im.crop((dx,dy,im.width-dx,im.height-dy))
+                label = 'Satellite in local axes    /    Plan    /    Aerial'
+            else:
+                items = [root/f'{stage}_{count}.jpg' for stage in (1,2,3)]
+                label = 'From left to right    /    Pass 01    /    Pass 02    /    Pass 03'
+            note = '     |     Tree cover, inferred elevations' if num==103 else ''
+            draw.text((15,y+5),f'Jane Sandanski {num}    |    Family {fid}    |    {label}{note}',font=font,fill="white")
+            span = full.width//len(items)
+            for i,image in enumerate(items):
+                paste(full,image,span*i,y+34,span,318)
+        full.save(base/('review_'+'_'.join(map(str,ids))+'_'+mode+'.jpg'),quality=95)
+
+
+if __name__=="__main__":
+    ids = list(map(int,sys.argv[1:])) or list(LIMITS)
+    for fid in ids:
+        audit(fid)
+    boards(ids)

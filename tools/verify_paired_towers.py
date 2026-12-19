@@ -10,16 +10,16 @@ from tools.novo_lighting import verify, unpack
 from backend.facade_atlas import tower_asset
 
 
-def test_model(job):
+def test_model(job, generator=build, directory=None):
     num,stage,settings=job
-    rows=build(num,stage=stage,**settings)
+    rows=generator(num,stage=stage,**settings)
     with TemporaryDirectory() as td:
         path=Path(td)/f'pass{stage}.glb'
         meta=tower_asset.export(path,rows)
         raw=path.read_bytes()
     info=verify(raw,dict(boxes=rows,asset=meta))
     if not settings:
-        reviewed=base/f'pair{num}'/path.name
+        reviewed=(directory or base/f'pair{num}')/path.name
         if raw!=reviewed.read_bytes():
             raise ValueError(f"{num} stage {stage} differs from reviewed GLB")
     return dict(number=num,stage=stage,settings=settings,sha256=sha256(unpack(raw)[1]).hexdigest(),
