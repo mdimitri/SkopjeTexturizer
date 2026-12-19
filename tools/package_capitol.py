@@ -1,4 +1,4 @@
-"""Create independent, unapproved review package outside the production catalog."""
+"""Package Capitol for review or publish approved ASNOM towers."""
 from pathlib import Path
 import math, json, shutil, hashlib, subprocess, sys
 from tempfile import TemporaryDirectory
@@ -15,15 +15,29 @@ def write(path,data):
     path.write_text(json.dumps(data,ensure_ascii=False,allow_nan=False,indent=2)+"\n","utf8")
 
 def drawing(boxes, out=out, stem=stem):
-    lines=['0','SECTION','2','ENTITIES']
+    # Use the actual transformed GLB vertices for inclined rails, ramp and roof wedges.
+    from tools.novo_lighting import unpack
+    import numpy as np
+    from shapely.geometry import MultiPoint
+    doc,payload=unpack((out/(stem+'.glb')).read_bytes())
+    pos=doc["meshes"][0]["primitives"][0]["attributes"]["POSITION"]
+    acc=doc["accessors"][pos]
+    vertices=np.frombuffer(payload,"<f4",count=acc["count"]*3,
+        offset=doc["bufferViews"][acc["bufferView"]]["byteOffset"]).reshape(-1,3)
+    count=sum(row[7]!="roofMesh" for row in boxes)
+    solids=vertices[:24*count].reshape(-1,24,3)
+    triangles=vertices[24*count:].reshape(-1,3,3)
+    lines=['0','SECTION','2','HEADER','9','$INSUNITS','70','6','0','ENDSEC','0','SECTION','2','ENTITIES']
     for plane,(a,b,offset) in {'PLAN':(0,2,0),'FRONT':(0,1,80),'SIDE':(2,1,130)}.items():
-        for row in boxes:
-            x,y=row[a],row[b]
-            w,h=row[a+3]/2,row[b+3]/2
-            y=(-y if plane=='PLAN' else y)+offset
-            points=[(x-w,y-h),(x+w,y-h),(x+w,y+h),(x-w,y+h)]
-            for p,q in zip(points,points[1:]+points[:1]):
-                lines.extend(['0','LINE','8',plane,'10',str(round(p[0],5)),'20',str(round(p[1],5)),'11',str(round(q[0],5)),'21',str(round(q[1],5))])
+        for group in (solids,triangles):
+            for points3d in group:
+                pts=points3d[:,[a,b]].astype(float)
+                pts[:,1]=offset+pts[:,1]*(-1 if plane=='PLAN' else 1)
+                hull=MultiPoint(pts).convex_hull
+                if hull.geom_type=="Point":continue
+                points=list(hull.exterior.coords if hull.geom_type=="Polygon" else hull.coords)
+                for p,q in zip(points,points[1:]):
+                    lines.extend(['0','LINE','8',plane,'10',str(round(p[0],5)),'20',str(round(p[1],5)),'11',str(round(q[0],5)),'21',str(round(q[1],5))])
     (out/(stem+'.dxf')).write_text('\n'.join(lines+['0','ENDSEC','0','EOF'])+'\n','ascii')
 
 def variant(case, build=capitol.build):
@@ -42,9 +56,9 @@ def main(number=None):
         from tools.review_asnom import ids
         key=ids[number]
         stem=key+"_ASNOM_"+str(number)
-        out=folder/"review"/stem
+        out=Path("overfittedExports/3D_data/Jane_Sandanski")/stem
         generator=brick_towers
-        build=partial(generator.build,number)
+        build=partial(generator.build,number,stage=3)
     else:
         key="osm_279717410"
         stem="osm_279717410_Jane_Sandanski_71A"
@@ -57,7 +71,7 @@ def main(number=None):
     settings=dict(width=74,depth=56,levels=8,stage=3,changes=1)
     if number:
         w,d,n,_=generator.plans[number]
-        settings=dict(number=number,width=w,depth=d,levels=n,stage=2,changes=2)
+        settings=dict(number=number,width=w,depth=d,levels=n,stage=3,changes=2)
     write(out/'recipe.json',settings)
     r=json.loads((folder/'inventory.json').read_bytes())['buildings'][key]
     write(source/'evidence.json',r)
@@ -82,7 +96,7 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
     if number:
         angle=math.radians(-35.87+(90 if number==72 else 0))
     meta.update(osm=key,address=f'ASNOM {number}' if number else 'Jane Sandanski 71A',
-        status='family review pending' if number else 'visual review approved',
+        status='approved pass 03' if number else 'visual review approved',
         site=dict(stem=stem,x=x,north=north,angle=angle,ring=list(map(xy,r['polygon']))),
         projection=dict(originLat=42,originLon=21.43,radius=6378137,axes=['east','north','yawRadians']),
         sha256=hashlib.sha256(f.read_bytes()).hexdigest(),units='metres, Y up',
