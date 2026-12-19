@@ -2,9 +2,25 @@
 
 Interactive, non-blocking 3D/2D web studio for reconstructing and painting 3D OpenStreetMap (OSM) building facades from Street View captures.
 
+## One-click setup on Windows
+
+Windows 11 x64 is recommended. Setup also runs on Windows 10 x64, where [Playwright browser automation](https://playwright.dev/python/docs/intro#system-requirements) is outside the supported desktop versions. Windows 7, 8 and 8.1 cannot run [current Chrome](https://support.google.com/chrome/a/answer/7100626).
+
+On x64 Windows, put the entire project in a writable folder with several GB free. Double-click [imageCapture.exe](imageCapture.exe) or [libraryExplorer.exe](libraryExplorer.exe). Either app can go first. The matching BAT files run the same setup. Keep the whole folder together.
+
+The first launch needs internet access. Setup reuses compatible software and installs missing Python, Google Chrome, the Microsoft Visual C++ runtime, Python packages and the YOLO building model. Windows may ask for permission. Leave the window open until the app starts. If setup is interrupted, launch again to retry. Both apps share `.venv`. Setup saves unusable environments as `.venv-backup-*`.
+
+The launcher tries to install CUDA-enabled PyTorch on fresh environments when NVIDIA reports CUDA 12.6 or newer. Atlas GPU processing still needs compatible NVIDIA hardware and drivers. Optional cached depth and facade models are separate.
+
+Both apps check the current branch's Git upstream on every Windows launch, whether you use the EXE or BAT. **Update and sync** downloads the displayed revision for the shared project and opens the selected app. **Use current version**, Escape or closing the prompt skips this launch only. Restart any other running app to load the updated files.
+
+The check requires a Git clone with an upstream and Python with Tk. If the check is unavailable or offline, startup continues locally. Sync only fast-forwards and never pushes, resets or stashes your work. If edits conflict or the branches have diverged, resolve them manually in Git.
+
+To rebuild both launchers and icons, run `.venv\Scripts\python.exe tools\build_launchers.py`.
+
 ## Building Library on a Windows hybrid-GPU laptop
 
-After the usual installation, double-click [start_library_rtx.bat](start_library_rtx.bat) to open the explorer in a dedicated Chrome process requesting the high-performance GPU. Check **Graphics preference** for the selected adapter, FPS, draw calls and triangle count. Windows and Chrome ultimately select the device.
+Library Explorer opens a dedicated Chrome process requesting the high-performance GPU. Check **Graphics preference** for the selected adapter, FPS, draw calls and triangle count. Windows and Chrome ultimately select the device.
 
 The launcher serves the library on 127.0.0.1 port 8175 until the dedicated browser closes. It uses its own profile in `%LOCALAPPDATA%\SkopjeTexturizer\LibraryChrome`. Browser-saved designs and settings are separate from the main studio. The original studio launcher remains available.
 

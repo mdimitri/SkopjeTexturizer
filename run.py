@@ -40,7 +40,7 @@ def main() -> None:
     parser.add_argument(
         "--data-dir",
         default=None,
-        help=r"Street-view capture directory (default on Windows: D:\SkopjeTexturizer\points_skopje_height_10k)",
+        help="Street-view capture directory (Windows default is points_skopje_height_10k in the project folder)",
     )
     parser.add_argument(
         "--yolo-model",

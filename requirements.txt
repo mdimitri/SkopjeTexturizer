@@ -12,3 +12,6 @@ python-multipart>=0.0.12
 playwright>=1.45
 # Ultralytics YOLO26 (semantic & instance segmentation: yolo26n-sem.pt, yolo26s-sem.pt, yolo26n-seg.pt)
 ultralytics>=8.4.0
+# Facade Atlas model loading
+transformers>=4.45,<6
+huggingface-hub>=0.26

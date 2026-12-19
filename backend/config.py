@@ -23,7 +23,7 @@ def default_data_dir() -> str:
     if env_val:
         return env_val
     if platform.system().lower().startswith("win"):
-        return r"D:\SkopjeTexturizer\points_skopje_height_10k"
+        return str(BASE_DIR / "points_skopje_height_10k")
     # On non-Windows machines (or dev containers), default to demo_data if present
     return str(DEMO_DATA_DIR)
 
