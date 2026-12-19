@@ -33,3 +33,5 @@ Both towers now have separate front and rear penthouses joined by a narrower lin
 Street reinspection prompted a clearer separation between balcony doors and kitchen windows, recessed glazing and lower open rails. Entrance views were widened to include steps. Open balconies have no full-height posts. Side and rear window repetition is still more regular than the observed resident alterations.
 
 Run python -m tools.review_mint_towers 0 1 2 3 to rebuild the series or use 3 with prior passes present. The pass 03 sheets include upper3 for penthouses, doors3 for side entries and entries3 for balcony details. The four unittest modules above passed 11 tests. Both pass 02 review GLBs reproduced byte for byte. All 32 pass 03 variant checks above passed for generation and lighting. These checks do not certify every intersection. Production export awaits review.
+
+Approved and exported via python -m tools.package_capitol 27 29. Each package includes GLB, DXF, settings, source, metadata and checks. Binary mesh and lighting payloads match the reviewed GLBs. Production node names use the address and OSM ID.

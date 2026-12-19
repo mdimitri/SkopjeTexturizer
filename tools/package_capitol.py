@@ -52,13 +52,19 @@ def variant(case, build=capitol.build):
 def main(number=None):
     from functools import partial
     from photogrammetry.surveys.jane_sandanski import brick_towers
-    from photogrammetry.surveys.jane_sandanski import ochre, frame_blocks, gallery_blocks, boulevard
+    from photogrammetry.surveys.jane_sandanski import ochre, frame_blocks, gallery_blocks, boulevard, mint_towers
     if str(number) in boulevard.PLANS:
         number=str(number)
         generator=boulevard
         key,w,d,n,bearing=generator.PLANS[number]
         stem=f"{key}_Jane_Sandanski_{number}"
         out=Path("overfittedExports/3D_data/Jane_Sandanski")/stem
+        build=partial(generator.build,number,stage=3)
+    elif number in mint_towers.PLANS:
+        generator=mint_towers
+        key,w,d,n,bearing=generator.PLANS[number]
+        stem=f'{key}_Jane_Sandanski_{number}'
+        out=Path('overfittedExports/3D_data/Jane_Sandanski')/stem
         build=partial(generator.build,number,stage=3)
     elif number in frame_blocks.PLANS:
         key,w,d,n,bearing=frame_blocks.PLANS[number]
@@ -119,8 +125,8 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
     angle=math.atan2(q[1]-p[1],q[0]-p[0])
     if number:
         angle=math.radians(-35.87+(90 if number==72 else 0))
-    if generator in (ochre,frame_blocks,gallery_blocks,boulevard):angle=math.radians(-bearing)
-    address=f"Jane Sandanski {number}" if generator in (ochre,gallery_blocks,boulevard) else f"ASNOM {number}" if number else "Jane Sandanski 71A"
+    if generator in (ochre,frame_blocks,gallery_blocks,boulevard,mint_towers):angle=math.radians(-bearing)
+    address=f"Jane Sandanski {number}" if generator in (ochre,gallery_blocks,boulevard,mint_towers) else f"ASNOM {number}" if number else "Jane Sandanski 71A"
     meta.update(osm=key,address=address,
         status='approved pass 03' if number else 'visual review approved',
         site=dict(stem=stem,x=x,north=north,angle=angle,ring=list(map(xy,r['polygon']))),
@@ -129,7 +135,7 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
         material='opaque linear vertex colours, roughness 0.85',
         uncertainty='Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment.' if number else 'Approximate dimensions, registration, shop bays, rear loading doors, vents, roof heights and signage.',
         attribution='© OpenStreetMap contributors, https://www.openstreetmap.org/copyright')
-    if generator is boulevard:
+    if generator in (boulevard,mint_towers):
         meta.update(material="Opaque vertex colors and separate PBR primitives for glass, metal and masonry. Use each index accessor offset.",
                     uncertainty="Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.")
     meta['nightLighting']=verify(f.read_bytes(),dict(asset=meta,boxes=boxes))
@@ -143,6 +149,7 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
     if generator is ochre:bounds=([20,48],[19,40],[7,27])
     if generator is frame_blocks:bounds=([45,135],[19,42],[5,19])
     if generator is gallery_blocks:bounds=([32,110],[16,36],[5,18])
+    if generator is mint_towers:bounds=([15,48],[15,40],[5,24])
     if generator is boulevard:bounds=([32,95],[16,36],[3,12])
     with ThreadPoolExecutor(3) as pool:
         write(out/'checks.json',list(pool.map(partial(variant,build=build),[(w,d,n,c) for w in bounds[0] for d in bounds[1] for n in bounds[2] for c in [0,4]])))
