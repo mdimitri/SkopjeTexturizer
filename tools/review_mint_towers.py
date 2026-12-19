@@ -34,7 +34,7 @@ def camera(num,v):
 
 def sheets(stage):
     font=ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf',18)
-    for name in ['street','roof','orbit','plan','second','sequence','detail']+(['entries','compare'] if stage>=2 else []):
+    for name in ['street','roof','orbit','plan','second','sequence','detail']+(['entries','compare'] if stage>=2 else [])+(['doors','upper'] if stage==3 else []):
         out=Image.new("RGB",(1344,828),"#152337")
         for j,(num,(key,w,d,n,deg)) in enumerate(PLANS.items()):
             v=data[key]['views']
@@ -49,8 +49,14 @@ def sheets(stage):
                 pair=[im(count+4),im(count+5)]
                 label="Balconies and top floor"
             elif name=='compare':
-                pair=[im(idx,1),im(idx)]
-                label="Pass 01   /   pass 02, same camera"
+                pair=[im(idx,stage-1),im(idx)]
+                label=f"Pass {stage-1:02}   /   pass {stage:02}, same camera"
+            elif name=='doors':
+                pair=[im(count+6),im(count+7)]
+                label="Side and inferred entrance"
+            elif name=='upper':
+                pair=[im(count+8),im(count+9)]
+                label="Penthouse and terrace roofs"
             elif name=='detail':
                 i=views[num][2]
                 pair=[Image.open(v[i][0]),im(i)]
@@ -93,6 +99,11 @@ scene.add(new T.HemisphereLight""").replace("1.98),sun","1.68),sun").replace("sc
         count=len(rc.r['views'])
         extra=[[16,h+41,-21,None,h-7,44],[29,h+3,-48,None,h*.49,38],[-29,h+4,48,None,h*.49,38],[0,h+75,.05,None,h,19],
                [-8,10,-22,159,5,43],[4,h+1,-24,196,-15,45]]
+        if 3 in stages:
+            s=1 if num==27 else -1
+            extra.extend([[s*(w/2+30),9,-6,None,11,45],
+                          [s*(w/2+12.6),1.89,-.38 if num==27 else .26,-90*s,0,34],
+                          [13,h+6,-21,None,h-2,37],[-12,h+13,11,None,h-1,49]])
         rc.review(stages,generator=partial(build,num),project=partial(camera,num),extra=extra,
             baseline=views[num]+list(range(count,count+4)),finish=lambda _:None)
     for stage in stages:sheets(stage)

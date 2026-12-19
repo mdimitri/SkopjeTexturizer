@@ -20,3 +20,16 @@ The satellite source supports a roughly three-by-three subdivision. Heights, cap
 Run `python -m tools.review_mint_towers 0 1 2` with local captures and satellite tiles. Review uses resumable WebGL on the RTX 4070 Laptop. Find mint_towers_street2, detail2, second2, orbit2, plan2, roof2, entries2, compare2 and sequence2 under overfittedExports/renders/jane_sandanski with the mint_towers_ prefix.
 
 Run `python -m unittest tests.grammar.test_mint_towers tests.grammar.test_boulevard tests.grammar.test_gallery_blocks tests.grammar.test_frame_blocks`. Ten tests passed. Separately, tools.package_capitol.variant with four threads checked GLB generation and night IDs for both towers at all combinations of width 15/48, depth 15/40, levels 5/24 and changes 0/4. All 32 combinations passed. Visual checks cover the native models only.
+
+## Supervised pass 03
+
+The review covers 12 assigned rows for 27, 10 for 29 and three neighboring rows per tower. The 28 camera rows include repeated positions. Images remain separate. The overhead comparison uses rotated local tiles for plan inspection and north-up tiles for context.
+
+Both towers now have separate front and rear penthouses joined by a narrower link, three upper caps and six uneven wing slabs with individual curbs, flashing and vents. The sides carry offset stair bays with landing windows, projecting galleries, downpipes and base bands. Sheltered side doors have glazing, sidelights, intercom, steps, handrails and canopy lights. Hedges obscure the entrances. Their positions and details, the rear apartments, exact projections and relative roof heights remain estimates.
+
+- 27 (osm_38003218) has a stronger left roof step, a 1.55 m front upper projection and estimated street slab projections of 1.39 and 1.63 m including edges. The upper left closures contrast with the open right bays. Review mesh has 27,780 triangles and 205 lighting channels.
+- 29 (osm_38003221) has a 1.28 m upper projection, bracketed top canopy, orange right shade, 1.51 and 1.44 m street slab projections and warmer roof sections. The dark central patch is modeled as a skylight provisionally. Review mesh has 28,200 triangles and 203 lighting channels.
+
+Street reinspection prompted a clearer separation between balcony doors and kitchen windows, recessed glazing and lower open rails. Entrance views were widened to include steps. Open balconies have no full-height posts. Side and rear window repetition is still more regular than the observed resident alterations.
+
+Run python -m tools.review_mint_towers 0 1 2 3 to rebuild the series or use 3 with prior passes present. The pass 03 sheets include upper3 for penthouses, doors3 for side entries and entries3 for balcony details. The four unittest modules above passed 11 tests. Both pass 02 review GLBs reproduced byte for byte. All 32 pass 03 variant checks above passed for generation and lighting. These checks do not certify every intersection. Production export awaits review.
