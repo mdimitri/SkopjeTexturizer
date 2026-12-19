@@ -1,0 +1,130 @@
+[
+  {
+    "width": 14,
+    "depth": 10,
+    "levels": 3,
+    "changes": 0,
+    "triangles": 4874,
+    "windows": 35
+  },
+  {
+    "width": 14,
+    "depth": 10,
+    "levels": 3,
+    "changes": 4,
+    "triangles": 5174,
+    "windows": 35
+  },
+  {
+    "width": 14,
+    "depth": 10,
+    "levels": 20,
+    "changes": 0,
+    "triangles": 31394,
+    "windows": 273
+  },
+  {
+    "width": 14,
+    "depth": 10,
+    "levels": 20,
+    "changes": 4,
+    "triangles": 34742,
+    "windows": 273
+  },
+  {
+    "width": 14,
+    "depth": 38,
+    "levels": 3,
+    "changes": 0,
+    "triangles": 5090,
+    "windows": 41
+  },
+  {
+    "width": 14,
+    "depth": 38,
+    "levels": 3,
+    "changes": 4,
+    "triangles": 5390,
+    "windows": 41
+  },
+  {
+    "width": 14,
+    "depth": 38,
+    "levels": 20,
+    "changes": 0,
+    "triangles": 33446,
+    "windows": 330
+  },
+  {
+    "width": 14,
+    "depth": 38,
+    "levels": 20,
+    "changes": 4,
+    "triangles": 36794,
+    "windows": 330
+  },
+  {
+    "width": 54,
+    "depth": 10,
+    "levels": 3,
+    "changes": 0,
+    "triangles": 13694,
+    "windows": 104
+  },
+  {
+    "width": 54,
+    "depth": 10,
+    "levels": 3,
+    "changes": 4,
+    "triangles": 14642,
+    "windows": 104
+  },
+  {
+    "width": 54,
+    "depth": 10,
+    "levels": 20,
+    "changes": 0,
+    "triangles": 107534,
+    "windows": 852
+  },
+  {
+    "width": 54,
+    "depth": 10,
+    "levels": 20,
+    "changes": 4,
+    "triangles": 120290,
+    "windows": 852
+  },
+  {
+    "width": 54,
+    "depth": 38,
+    "levels": 3,
+    "changes": 0,
+    "triangles": 13910,
+    "windows": 110
+  },
+  {
+    "width": 54,
+    "depth": 38,
+    "levels": 3,
+    "changes": 4,
+    "triangles": 14858,
+    "windows": 110
+  },
+  {
+    "width": 54,
+    "depth": 38,
+    "levels": 20,
+    "changes": 0,
+    "triangles": 109586,
+    "windows": 909
+  },
+  {
+    "width": 54,
+    "depth": 38,
+    "levels": 20,
+    "changes": 4,
+    "triangles": 122342,
+    "windows": 909
+  }
+]

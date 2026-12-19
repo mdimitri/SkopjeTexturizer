@@ -1,0 +1,130 @@
+[
+  {
+    "width": 14,
+    "depth": 10,
+    "levels": 3,
+    "changes": 0,
+    "triangles": 2464,
+    "windows": 16
+  },
+  {
+    "width": 14,
+    "depth": 10,
+    "levels": 3,
+    "changes": 4,
+    "triangles": 2692,
+    "windows": 16
+  },
+  {
+    "width": 14,
+    "depth": 10,
+    "levels": 20,
+    "changes": 0,
+    "triangles": 15928,
+    "windows": 118
+  },
+  {
+    "width": 14,
+    "depth": 10,
+    "levels": 20,
+    "changes": 4,
+    "triangles": 17884,
+    "windows": 118
+  },
+  {
+    "width": 14,
+    "depth": 38,
+    "levels": 3,
+    "changes": 0,
+    "triangles": 2464,
+    "windows": 16
+  },
+  {
+    "width": 14,
+    "depth": 38,
+    "levels": 3,
+    "changes": 4,
+    "triangles": 2692,
+    "windows": 16
+  },
+  {
+    "width": 14,
+    "depth": 38,
+    "levels": 20,
+    "changes": 0,
+    "triangles": 15928,
+    "windows": 118
+  },
+  {
+    "width": 14,
+    "depth": 38,
+    "levels": 20,
+    "changes": 4,
+    "triangles": 17884,
+    "windows": 118
+  },
+  {
+    "width": 54,
+    "depth": 10,
+    "levels": 3,
+    "changes": 0,
+    "triangles": 8224,
+    "windows": 58
+  },
+  {
+    "width": 54,
+    "depth": 10,
+    "levels": 3,
+    "changes": 4,
+    "triangles": 9016,
+    "windows": 58
+  },
+  {
+    "width": 54,
+    "depth": 10,
+    "levels": 20,
+    "changes": 0,
+    "triangles": 55348,
+    "windows": 415
+  },
+  {
+    "width": 54,
+    "depth": 10,
+    "levels": 20,
+    "changes": 4,
+    "triangles": 62260,
+    "windows": 415
+  },
+  {
+    "width": 54,
+    "depth": 38,
+    "levels": 3,
+    "changes": 0,
+    "triangles": 8224,
+    "windows": 58
+  },
+  {
+    "width": 54,
+    "depth": 38,
+    "levels": 3,
+    "changes": 4,
+    "triangles": 9016,
+    "windows": 58
+  },
+  {
+    "width": 54,
+    "depth": 38,
+    "levels": 20,
+    "changes": 0,
+    "triangles": 55348,
+    "windows": 415
+  },
+  {
+    "width": 54,
+    "depth": 38,
+    "levels": 20,
+    "changes": 4,
+    "triangles": 62260,
+    "windows": 415
+  }
+]

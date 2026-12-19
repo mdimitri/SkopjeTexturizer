@@ -1,0 +1,77 @@
+[
+  {
+    "name": "osm_136175226_ASNOM_112.glb",
+    "triangles": 36380,
+    "bytes": 3957076,
+    "osm": "osm_136175226",
+    "address": "ASNOM 112",
+    "status": "approved pass 04",
+    "site": {
+      "stem": "osm_136175226_ASNOM_112",
+      "x": 3407.46041459228,
+      "north": -1135.0156430987192,
+      "angle": -3.797836452339661,
+      "ring": [
+        [
+          3406.371328447032,
+          -1123.0912106642036
+        ],
+        [
+          3395.658246236305,
+          -1137.0284109114525
+        ],
+        [
+          3408.5553081409103,
+          -1146.935845592351
+        ],
+        [
+          3419.260117701478,
+          -1133.0097772943113
+        ],
+        [
+          3406.371328447032,
+          -1123.0912106642036
+        ]
+      ],
+      "id": "136175226",
+      "name": "ASNOM 112",
+      "mapped": [
+        3407.46041459228,
+        -1135.0156430987192,
+        -3.797836452339661
+      ],
+      "triangles": 36380,
+      "description": "approved pass 04",
+      "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "16784eab47f3f17deedca2b5de69baa520f21cc85325e59247575c2a218d50c7",
+    "units": "metres, Y up",
+    "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
+    "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 262,
+      "windows": 260,
+      "fixtures": 2,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

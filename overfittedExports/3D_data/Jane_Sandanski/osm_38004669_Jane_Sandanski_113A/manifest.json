@@ -1,0 +1,90 @@
+[
+  {
+    "name": "osm_38004669_Jane_Sandanski_113A.glb",
+    "triangles": 17616,
+    "bytes": 1919324,
+    "osm": "osm_38004669",
+    "address": "Jane Sandanski 113A",
+    "status": "approved pass 04",
+    "site": {
+      "stem": "osm_38004669_Jane_Sandanski_113A",
+      "x": 3347.5523308534616,
+      "north": -1817.98713145853,
+      "angle": -0.6335545184739416,
+      "ring": [
+        [
+          3329.5184066418947,
+          -1821.1312096325682
+        ],
+        [
+          3349.968398321419,
+          -1836.1704728388938
+        ],
+        [
+          3365.58716219314,
+          -1814.7637347591335
+        ],
+        [
+          3345.1206252127104,
+          -1799.8469229925295
+        ],
+        [
+          3337.1871535216796,
+          -1810.6671774983174
+        ],
+        [
+          3329.5184066418947,
+          -1821.1312096325682
+        ]
+      ],
+      "id": "38004669",
+      "name": "Jane Sandanski 113A",
+      "mapped": [
+        3347.5523308534616,
+        -1817.98713145853,
+        -0.6335545184739416
+      ],
+      "triangles": 17616,
+      "description": "approved pass 04",
+      "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "ab09efbd49d805369b6951e12f1353b1cf01369bf9f898e7bdb7326c83d1719c",
+    "units": "metres, Y up",
+    "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
+    "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "assembly": {
+      "group": "Jane Sandanski 113A",
+      "members": [
+        "osm_38004669",
+        "osm_763789586",
+        "osm_763789585",
+        "osm_763789584"
+      ]
+    },
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 188,
+      "windows": 175,
+      "fixtures": 13,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

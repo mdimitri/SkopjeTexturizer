@@ -63,11 +63,16 @@ def main(number=None, *, jane=False):
     from photogrammetry.surveys.jane_sandanski import ochre, frame_blocks, gallery_blocks, boulevard, mint_towers, split_blocks, core_blocks
     stage=3
     if jane:
-        from photogrammetry.surveys.jane_sandanski import paired_towers, family11, family12, family13
-        generator,=[g for g in (paired_towers,family11,family12,family13) if number in g.PLANS]
+        from photogrammetry.surveys.jane_sandanski import paired_towers, family11, family12, family13, family14, family15, family16
+        generator,=[g for g in (paired_towers,family11,family12,family13,family14,family15,family16) if number in g.PLANS]
         key,w,d,n,bearing=generator.PLANS[number]
         stage=5 if generator is paired_towers else 4
-        stem=f"{key}_Jane_Sandanski_{number}"
+        label=f"Jane Sandanski {number}"
+        if generator is family14:
+            label="Jane Sandanski 113A"+{113:"",763789586:" adjoining front",763789585:" adjoining rear",763789584:" adjoining west"}[number]
+        elif generator in (family15,family16):
+            label=f"ASNOM {number}"
+        stem=key+"_"+label.replace(" ","_")
         out=Path("overfittedExports/3D_data/Jane_Sandanski")/stem
         build=partial(generator.build,number,stage=stage)
         print(f"Packaging {stem} pass {stage}",flush=True)
@@ -131,6 +136,11 @@ def main(number=None, *, jane=False):
         settings=dict(number=number,width=w,depth=d,levels=n,stage=stage,changes=2)
     write(out/'recipe.json',settings)
     r=json.loads((folder/'inventory.json').read_bytes())['buildings'][key]
+    if jane:
+        extra=getattr(generator,"EXTRA_VIEWS",{}).get(number,[])
+        if extra:
+            inventory=json.loads((folder/'inventory.json').read_bytes())['buildings']
+            r["additionalViews"]=[dict(source=k,index=i,view=inventory[k]["views"][i]) for k,i in extra]
     write(source/'evidence.json',r)
     (source/'rebuild.py').write_text("""from pathlib import Path
 import json,sys
@@ -154,6 +164,7 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
         angle=math.radians(-35.87+(90 if number==72 else 0))
     if jane or generator in (ochre,frame_blocks,gallery_blocks,boulevard,mint_towers,split_blocks,core_blocks):angle=math.radians(-bearing)
     address=f"Jane Sandanski {number}" if jane or generator in (ochre,gallery_blocks,boulevard,mint_towers,split_blocks) else f"ASNOM {number}" if number else "Jane Sandanski 71A"
+    if jane:address=label
     meta.update(osm=key,address=address,
         status=f'approved pass {stage:02}' if number else 'visual review approved',
         site=dict(stem=stem,x=x,north=north,angle=angle,ring=list(map(xy,r['polygon']))),
@@ -167,6 +178,11 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
                     uncertainty="Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.")
     if jane:
         meta["material"]="Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets."
+        if generator is family14:
+            meta["assembly"]={"group":"Jane Sandanski 113A","members":[v[0] for v in generator.PLANS.values()]}
+            if number!=113:meta["uncertainty"]+=" Section label relative to 113A, no mapped street number. Shared party walls."
+        if number in (34,36):meta["uncertainty"]+=" Most elevations inferred from ASNOM 32 and satellite roof pattern."
+        if number==110:meta["uncertainty"]+=" Five levels inferred from adjoining views despite eleven mapped levels."
         if number==103:meta["uncertainty"]+=" Most elevations inferred from 101 due to tree cover."
     meta['nightLighting']=verify(f.read_bytes(),dict(asset=meta,boxes=boxes))
     district_fields(meta)
@@ -174,7 +190,7 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
     (out/(stem+'.json')).write_text(json.dumps(dict(asset=meta,boxes=boxes,center=[x,north],angle=angle,studio=settings),allow_nan=False)+'\n','utf8')
     drawing(boxes,out,stem)
     with TemporaryDirectory() as t:
-        subprocess.run([sys.executable,str(source/'rebuild.py'),t],check=True)
+        subprocess.run([sys.executable,"-B",str(source/'rebuild.py'),t],check=True)
         assert f.read_bytes()==(Path(t)/f.name).read_bytes()
     bounds=([16,52],[17,44],[6,30]) if number else ([54,128],[44,88],[6,15])
     if generator is ochre:bounds=([20,48],[19,40],[7,27])
@@ -186,7 +202,9 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
     if generator is boulevard:bounds=([32,95],[16,36],[3,12])
     if jane:
         bounds={paired_towers:((16,48),(18,40),(5,25)),family11:((48,140),(16,36),(5,25)),
-                family12:((14,48),(14,40),(3,18)),family13:((16,70),(14,45),(4,30))}[generator]
+                family12:((14,48),(14,40),(3,18)),family13:((16,70),(14,45),(4,30)),
+                family14:((14,54),(10,38),(3,20)),family15:((19,130),(13,36),(3,20)),
+                family16:((14,48),(14,40),(4,25))}[generator]
     with ThreadPoolExecutor(3) as pool:
         write(out/'checks.json',list(pool.map(partial(variant,build=build),[(w,d,n,c) for w in bounds[0] for d in bounds[1] for n in bounds[2] for c in [0,4]])))
     print(meta['sha256'])
