@@ -63,7 +63,8 @@ def sheet(fid,num,stage,model):
     root=location(fid,num)
     def frame(i):return root/f'{stage}_{i}.jpg'
     font=ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf",17)
-    out=Image.new('RGB',(1280,6*304),"#152337")
+    details=fid in (14,15,16) and stage>=3
+    out=Image.new('RGB',(1280,(8 if details else 6)*304),"#152337")
     def row(j,title,items):
         ImageDraw.Draw(out).text((12,j*304+4),f"{address(fid,num)}   /   pass {stage:02}   /   {title}",fill="white",font=font)
         for k,it in enumerate(items):paste(out,it,k*(1280//len(items)),j*304+26,1280//len(items),277)
@@ -74,9 +75,27 @@ def sheet(fid,num,stage,model):
     row(3,"Local roof comparison",[tile.crop((255-radius,255-radius,255+radius,255+radius)),frame(count+3),frame(count+4)])
     row(4,"Street, side and rear",[frame(count+i) for i in [0,5,2]])
     row(5,"Oblique, detail and roof",[frame(count+i) for i in [1,6,7]])
+    if details:
+        row(6,"Ground floor and residential bays",[frame(count+8),frame(count+9)])
+        row(7,"Roof junctions",[frame(count+10),frame(count+11)])
     path=base/f'family{fid}_{num}_{stage}.jpg'
     out.save(path,quality=95)
     print(path,flush=True)
+
+
+def closeups(fid,num,w,d,n):
+    # Same facade-relative inspection cameras for the previous and current pass.
+    side=-1 if fid==15 or num==763789585 else 1
+    yaw=180 if side<0 else 0
+    z={763789586:1.3,763789585:5.5}.get(num,d/2)
+    x={113:6.4,763789584:-3.2,116:-5.9,112:-5.8,36:-11}.get(num,0)
+    bay={113:-4,763789584:4,763789585:-4,763789586:-4,
+         32:-16,34:-5,36:-16,116:5,112:5,110:6}.get(num,0)
+    roof_x=-.24*w if fid==15 else 0
+    return [[x,2.1,side*(z+11),yaw,2,34],
+            [bay+side*3,2.9*n*.65,side*(z+14),yaw-12,0,38],
+            [roof_x+9,2.95*n+22,16,-29,-50,55],
+            [roof_x-10,2.95*n+12,-16,149,-32,45]]
 
 
 def run(fid,stage):
@@ -92,7 +111,9 @@ def run(fid,stage):
             extra[0]=[0,n*1.52,w*.75+d*.5,None,n*1.52,44]
             extra[3]=[0,n*3+w*1.16,.02,None,n*3,32]
             extra[4]=[.36*w,n*3+.69*w,.68*w,None,n*1.8,46]
-        if stage>=4:
+        if fid in (14,15,16) and stage>=3:
+            extra.extend(closeups(fid,num,w,d,n))
+        elif stage>=4:
             # Entrance, residential bays and roof at closer range.
             x = (-.33*w if num==107 else .33*w) if fid==11 else 0
             door_x=x-.054*w if fid==11 else x

@@ -14,11 +14,11 @@ class JaneClusters(unittest.TestCase):
                     seen.add(key)
                     self.assertEqual(len(set(recipe.VIEWS[number])),3)
                     model=recipe.build(number)
-                    self.assertTrue(model==recipe.build(number,w,d,n,2,3))
-                    self.assertTrue(model!=recipe.build(number,stage=2))
+                    self.assertTrue(model==recipe.build(number,w,d,n,2,4))
+                    self.assertTrue(model!=recipe.build(number,stage=3))
                     self.assertTrue(any(row[7]=='pane' for row in model))
                     self.assertTrue(all(min(row[3:6])>0 for row in model))
-                    self.assertEqual(isolated(model),[])
+                    self.assertEqual(isolated(model,details=True),[])
                     for bad in (dict(width=0),dict(depth=0),dict(levels=2.5),dict(changes=6)):
                         with self.assertRaises(ValueError):
                             recipe.build(number,**bad)

@@ -3,14 +3,25 @@ from PIL import Image,ImageDraw,ImageFont
 from tools.family_cycle import base,site_record,family,location,paste,address
 
 
-def sheets(ids=(14,15,16)):
+def sheets(ids=(14,15,16),stage=4):
+    if stage not in (3,4):raise ValueError('Expected pass 3 or 4')
+    prefix='clusters' if stage==3 else 'clusters_refined'
     font=ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf",21)
     rows=[(fid,number) for fid in ids for number in family(fid).PLANS]
-    for mode,title in (('street','Photograph   /   Matched camera   /   Model in isolation'),
-                       ('roof','Satellite   /   Roof plan   /   Oblique'),
-                       ('rounds','Study 01   /   Study 02   /   Study 03'),
-                       ('details','Residential bays   /   Side or party wall   /   Rear')):
-        out=Image.new("RGB",(1728,360*len(rows)),'#152337')
+    modes=[('street','Photograph   /   Matched camera   /   Model in isolation'),
+           ('roof','Satellite   /   Roof plan   /   Oblique'),
+           ('rounds','Study 01   /   Study 02   /   Study 03'),
+           ('details','Residential bays   /   Side or party wall   /   Rear')]
+    if stage==4:
+        modes=[('street','Photograph   /   Earlier model   /   Refined model'),
+               ('roof','Satellite   /   Previous plan   /   Refined plan   /   Aerial'),
+               ('details','Ground floor   /   Residential bays   /   Roof junctions'),
+               ('entries','Original ground floor   /   Revised   /   Original balconies   /   Revised'),
+               ('changes','Earlier oblique   /   Revised   /   Earlier roof   /   Revised'),
+               ('rear','Elevation   /   Rear   /   Upper storeys')]
+    for mode,title in modes:
+        cols=4 if stage==4 and mode in ('roof','entries','changes') else 3
+        out=Image.new("RGB",(576*cols,360*len(rows)),'#152337')
         for j,(fid,num) in enumerate(rows):
             m=family(fid)
             key,w,d,n,deg=m.PLANS[num]
@@ -18,39 +29,50 @@ def sheets(ids=(14,15,16)):
             views=site_record(m,num)['views']
             count=len(views)
             idx=m.VIEWS[num][0]
-            def frame(index,stage=3):
-                return root/f'{stage}_{index}.jpg'
-            def extra(index,stage=3):
-                return frame(count+index,stage)
+            def frame(index,version=stage):
+                return root/f'{version}_{index}.jpg'
+            def extra(index,version=stage):
+                return frame(count+index,version)
+            def street(version):
+                if fid==14:
+                    return base/'family14'/'assembly'/f'{version}_{3*list(m.PLANS).index(num)}.jpg'
+                return frame(idx,version)
             note={34:'Partly hidden, inferred elevation',36:'Behind utility building, inferred elevation',
                   110:('Low section on right, height disputed' if mode=='street' else 'Five-level hypothesis')}.get(num,'')
+            oblique=2 if num==763789585 else 1
             if mode=='street':
-                matched=frame(idx)
-                if fid==14:
-                    matched=base/'family14'/'assembly'/f'3_{3*list(m.PLANS).index(num)}.jpg'
-                    note='Combined view, then individual section'
-                items=[views[idx][0],matched,extra(2 if num==763789585 else 1)]
+                if fid==14:note='Assembled complex' if stage==4 else 'Combined view, then individual section'
+                items=[views[idx][0],street(3),street(4) if stage==4 else extra(oblique)]
             elif mode=='roof':
                 tile=Image.open(root/'satellite.jpg').rotate(deg,resample=Image.Resampling.BICUBIC)
                 x,z=[min(251,int(size*2.7+16)) for size in (w,d)]
-                items=[tile.crop((255-x,255-z,255+x,255+z)),extra(3),extra(4)]
+                items=[tile.crop((255-x,255-z,255+x,255+z)),extra(3,3)]
+                if stage==4:items.append(extra(3))
+                items.append(extra(4))
             elif mode=='rounds':
-                items=[extra(2 if num==763789585 else 1,s) for s in (1,2,3)]
+                items=[extra(oblique,s) for s in (1,2,3)]
+            elif mode=='entries':
+                items=[extra(i,s) for i in (8,9) for s in (3,4)]
+            elif mode=='changes':
+                items=[extra(i,s) for i in (oblique,10) for s in (3,4)]
+            elif mode=='rear':
+                items=[extra(i) for i in (0,2,11)]
             else:
-                items=[extra(i) for i in (6,5,2)]
+                items=[extra(i) for i in ((8,9,10) if stage==4 else (6,5,2))]
             text=address(fid,num)+'    |    '+title
             if note:text+='    |    '+note
             ImageDraw.Draw(out).text((12,j*360+5),text,font=font,fill="white")
             for k,src in enumerate(items):
                 paste(out,src,576*k,j*360+34,575,324)
-        out.save(base/f'clusters_{mode}.jpg',quality=95)
+        out.save(base/f'{prefix}_{mode}.jpg',quality=95)
         for group,filename in [([14],'113A'),([15,16],'ASNOM')]:
             indices=[j for j,(fid,num) in enumerate(rows) if fid in group]
             if indices:
-                out.crop((0,360*min(indices),1728,360*(max(indices)+1))).save(
-                    base/f'clusters_{filename}_{mode}.jpg',quality=95)
+                out.crop((0,360*min(indices),576*cols,360*(max(indices)+1))).save(
+                    base/f'{prefix}_{filename}_{mode}.jpg',quality=95)
         print(mode,flush=True)
 
 
 if __name__=="__main__":
-    sheets()
+    import sys
+    sheets(stage=int(sys.argv[1]) if len(sys.argv)>1 else 4)

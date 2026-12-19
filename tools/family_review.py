@@ -19,7 +19,7 @@ LIMITS = {
 
 def audit(fid):
     model = family(fid)
-    final = 3 if fid in (14,15,16) else 4
+    final = 4
     variants = [dict(width=w, depth=d, levels=n, changes=c)
                 for w,d,n,c in product(*LIMITS[fid], (0,4))]
     jobs = [(num,stage,{}) for num in model.PLANS for stage in range(1,final+1)]
