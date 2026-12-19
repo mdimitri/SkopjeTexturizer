@@ -1,0 +1,66 @@
+[
+  {
+    "name": "osm_38003197_Jane_Sandanski_19.glb",
+    "triangles": 36312,
+    "bytes": 3956420,
+    "osm": "osm_38003197",
+    "address": "Jane Sandanski 19",
+    "status": "approved pass 03",
+    "site": {
+      "stem": "osm_38003197_Jane_Sandanski_19",
+      "x": 2841.5188984797073,
+      "north": -1400.0207079109864,
+      "angle": -0.6265732014659643,
+      "ring": [
+        [
+          2817.995617192951,
+          -1394.187566593276
+        ],
+        [
+          2854.4449146606016,
+          -1420.5257581150668
+        ],
+        [
+          2865.042179766169,
+          -1405.853849227906
+        ],
+        [
+          2828.5928822988126,
+          -1379.515657706906
+        ],
+        [
+          2817.995617192951,
+          -1394.187566593276
+        ]
+      ]
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "4c244061e6277ecb1093e9a71dc93c400017d510e8516c5fd58c34402c87fbf4",
+    "units": "metres, Y up",
+    "material": "Opaque vertex colors and separate PBR primitives for glass, metal and masonry. Use each index accessor offset.",
+    "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 396,
+      "windows": 394,
+      "fixtures": 2,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    }
+  }
+]

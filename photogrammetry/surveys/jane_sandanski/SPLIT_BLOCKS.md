@@ -35,3 +35,5 @@ The side-by-side roof joins split metal strips at both ridges and at crossings o
 Rebuild the series with python -m tools.review_split_blocks 0 1 2 3 or resume with 3 if earlier renders are present. Review sheets with suffix 3 include progress (02 versus 03), doors (balconies and inferred entries) and junctions (two aerial angles). Compare with street, second, plan, roof and orbit. Images remain local.
 
 Pass 03 review meshes for 15, 17 and 19 contain 35100, 37068 and 36312 triangles with 367, 361 and 396 lighting channels. All 14 tests passed along with the same 48 extreme generation and lighting cases. The three stage 02 GLBs reproduced byte for byte. Visual review covered native proportions only. Production export pending.
+
+Approved and published with python -m tools.package_capitol 15 17 19. Each production binary payload matched the approved mesh and lighting. Only the GLB node name changed. Rebuild and all 16 adjustment checks per package passed.
