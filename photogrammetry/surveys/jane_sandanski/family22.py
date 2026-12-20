@@ -12,14 +12,14 @@ WALL,WHITE,GLASS,BASE="#deddd5","#f2efe6","#697b88","#a7a399"
 SLATE,RAIL,METAL="#898e8b","#aa695c","#605958"
 P=2.88
 
-def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
+def build(number,width=None,depth=None,levels=None,changes=2,stage=6):
     _,W,D,N,_=PLANS[number]
     w=W if width is None else width
     d=D if depth is None else depth
     n=N if levels is None else levels
     long=number in (104,106)
     if not ((60<=w<=180 and 20<=d<=48 if long else 14<=w<=48 and 12<=d<=40)
-            and 4<=n<=18 and int(n)==n and 0<=changes<=4 and stage in range(1,6)):
+            and 4<=n<=18 and int(n)==n and 0<=changes<=4 and stage in range(1,7)):
         raise ValueError("outside family 22 limits")
     rows=[]
     mesh=dict(xyz=[],colors=[])
@@ -43,6 +43,10 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
         f(u,y,reach/2,a,.185,reach+.06,WHITE,"slab")
         window(f,u,y+.232,a*.72,2.18)
         color=RAIL if number in (106,108) else "#a09989"
+        if stage>=6 and number==114:
+            # Add independent fixed and opening panes to the wide gallery.
+            for k in (-1,1):
+                f(u+k*a*.204,y+.237,.144,.069,2.148,.111,WHITE,"stile")
         if stage>=5:
             closed=changes>0 and (i+seed+number)%9<changes
             if number==106 and seed==-2:closed=False
@@ -75,7 +79,64 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             f(u+a*.092,y+.47,reach+.05,.68*a,.526,.21,color,"parapet")
             for k in (-1,1):
                 f(u+a*(.092+.248*k),y+.085,reach+.103,.136,.97,.211,WHITE,"strap")
+        if stage>=6 and number==108 and changes and i in (4,7,n-1):
+            f(u,y+P-.235,reach*.52,a-.146,.097,reach*1.14,"#d4d0b8","awning")
+            f(u,y+P-.374,reach*1.053,a-.125,.157,.082,"#c0beaa","valance")
+        if stage>=6 and number==106 and seed==-2 and changes and i in (1,3,n-1):
+            f(u+a*.092,y+.992,reach+.044,a*.575,.211,.292,"#ad6855","trough")
+            f(u+a*.092,y+1.195,reach+.044,a*.51,.145,.257,"#6f794f","foliage")
+        if stage>=6 and number==104:
+            f(u,y+.076,reach+.048,a+.051,.119,.078,"#bab5a9","slab edge")
         if i==n-1:f(u,y+P-.19,reach/2,a+.114,.19,reach+.227,WHITE,"hood")
+
+    # Resolve each roof boundary only once. At the intersection of two
+    # unequal profiles their exposed side switches, even inside one pitch.
+    joins={}
+    def junctions():
+        def emit(a,b,c,paint):
+            if a==b or b==c or c==a:return
+            for point in (a,b,c):mesh["xyz"].extend(point)
+            mesh["colors"].append(paint)
+        def height(field,z):
+            base,start,ridge,end,peak=field
+            fraction=(z-start)/(ridge-start) if z<ridge else (end-z)/(end-ridge)
+            return base+.23+fraction*(peak-base-.23)
+        for x,pair in joins.items():
+            points=sorted(set(z for field in pair.values() for z in field[1:4]))
+            for a,b in zip(points,points[1:]):
+                if b-a<1e-6:continue
+                active={side:r for side,r in pair.items() if r[1]<(a+b)/2<r[3]}
+                cuts=[a,b]
+                if len(active)==2:
+                    east,west=active[1],active[-1]
+                    for lhs,rhs,level in ((east,west,None),(east,None,west[0]),(west,None,east[0])):
+                        def delta(z):
+                            return height(lhs,z)-(level if rhs is None else height(rhs,z))
+                        da,db=delta(a),delta(b)
+                        if da*db<0:cuts.append(a+(b-a)*da/(da-db))
+                cuts.sort()
+                for u,v in zip(cuts,cuts[1:]):
+                    if v-u<1e-6:continue
+                    for side,r in active.items():
+                        other=active.get(-side)
+                        def lower(z):
+                            return r[0] if not other else max(r[0],height(other,z))
+                        if height(r,(u+v)/2)-lower((u+v)/2)<1e-6:continue
+                        U,V=(x,height(r,u),u),(x,height(r,v),v)
+                        A,B=(x,lower(u),u),(x,lower(v),v)
+                        if abs(U[1]-A[1])<1e-7:A=U
+                        if abs(V[1]-B[1])<1e-7:B=V
+                        if side<0:U,V,A,B=V,U,B,A
+                        emit(A,U,V,WHITE)
+                        emit(A,V,B,WHITE)
+                        # Rake folded back over the high roof field.
+                        lip=x-side*.106
+                        P,Q=(x,U[1]+.016,U[2]),(x,V[1]+.016,V[2])
+                        R,S=(lip,Q[1],Q[2]),(lip,P[1],P[2])
+                        emit(U,P,Q,SLATE)
+                        emit(U,Q,V,SLATE)
+                        emit(P,R,Q,SLATE)
+                        emit(P,S,R,SLATE)
 
     def cap(x,span,z0,z1,top,index,j):
         # Individual gable fields with rakes along the local ends.
@@ -89,6 +150,21 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             # Roof patches remain tied to site coordinates when links split.
             tone="#bdb5a8"
             if (-.35<x/w<-.309 or .076<x/w<.143 or .361<x/w<.414):tone="#a5685e"
+        if stage>=6:
+            if number==106:
+                if index==0 and j==0:
+                    high+=.73
+                    line=z0+.604*run
+                # Retain the red return on the narrower strip only.
+                if .076<x/w<.143 and span>7:tone="#ac7e6f"
+            elif number==104:
+                line=z0+run*(.38 if j==1 else .536)
+                if j==1:high+=.345
+            elif number==114:
+                # The low block has one ridge above the two vent stacks.
+                high=top+1.246
+            for side,boundary in ((-1,left),(1,right)):
+                joins.setdefault(round(boundary,7),{})[side]=(top,z0-.31,line,z1+.31,high)
         def quad(a,b,c,d,col):
             for point in (a,b,c,a,c,d):mesh["xyz"].extend(point)
             mesh["colors"].extend((col,col))
@@ -97,12 +173,35 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             az,bz=sorted((line,end))
             ay,by=(lo,high) if sign<0 else (high,lo)
             A,B,C,D=(left,ay,az),(left,by,bz),(right,by,bz),(right,ay,az)
-            quad(A,B,C,D,tone)
-            quad((left,top,az),(left,top,bz),B,A,WHITE)
-            quad((right,top,bz),(right,top,az),D,C,WHITE)
+            if stage<6:
+                quad(A,B,C,D,tone)
+                quad((left,top,az),(left,top,bz),B,A,WHITE)
+                quad((right,top,bz),(right,top,az),D,C,WHITE)
+            else:
+                def field(l,r,za,zb):
+                    if r-l<1e-6 or zb-za<1e-6:return
+                    ya=ay+(by-ay)*(za-az)/(bz-az)
+                    yb=ay+(by-ay)*(zb-az)/(bz-az)
+                    quad((l,ya,za),(l,yb,zb),(r,yb,zb),(r,ya,za),tone)
+                if number==108:
+                    # Clip both pitches to the service-room footprint.
+                    notch=span*.21 if j==0 else span*.21*.51/.49
+                    n0,n1=max(az,-d*.1035),min(bz,d*.1035)
+                    field(left,right,az,n0)
+                    field(left,right,n1,bz)
+                    field(left+(notch if j else 0),right-(0 if j else notch),n0,n1)
+                else:field(left,right,az,bz)
+                if number in (104,106,114):
+                    for k in range(1,max(2,round(span/1.12))):
+                        pos=left+span*k/max(2,round(span/1.12))
+                        quad((pos,ay+.011,az),(pos,by+.011,bz),(pos+.027,by+.011,bz),
+                             (pos+.027,ay+.011,az),"#986e62" if tone in ("#a5685e","#ac7e6f") else "#a29e94")
             box(x,top-.041,end-sign*.151,span,.271,.348,WHITE,"eave")
             box(x,top+.125,end+sign*.032,span,.138,.101,SLATE,"gutter")
-        box(x,high-.061,line,span,.149,.174,SLATE,"ridge")
+        if stage>=6 and number==108:
+            cut=span*.21 if j==0 else span*.21*.51/.49
+            box(x+(.5 if j else -.5)*cut,high-.061,line,span-cut,.149,.174,SLATE,"ridge")
+        else:box(x,high-.061,line,span,.149,.174,SLATE,"ridge")
         if number==106 and (index==j==0):
             box(left-.082,top-.12,line,.192,high-top+.675,.251,WHITE,"gable fin")
             for sign in (-1,1):
@@ -115,7 +214,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                 dx=.075*span*bay
                 box(x+dx,top+.47,z,.72,.69,.66,BASE,"flue")
                 box(x+dx,top+1.16,z,.85,.132,.779,SLATE,"hood")
-        elif number==114 or (j!=1 if number==104 else index%2==0):
+        elif (number==114 and (stage<6 or j!=1)) or (number!=114 and (j!=1 if number==104 else index%2==0)):
             box(x,high-.12,line,.618,.453,.569,BASE,"stack")
             box(x,high+.32,line,.711,.112,.699,METAL,"cowl")
         if stage>=5 and number==108:
@@ -135,6 +234,12 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
         f(u,2.736,.852,w+.195,.183,1.827,RAIL if number==106 else SLATE,"canopy")
         f(u,2.644,.75,.516,.105,.165,"#f6dfb4","light")
         f(u+w/2-.081,1.15,.751,.131,.303,.094,METAL,"intercom")
+        if stage>=6:
+            fascia={104:"#9b8973",106:"#ac6355",108:"#778589",114:"#897866"}[number]
+            f(u,2.695,1.761,w+.23,.224,.111,fascia,"fascia")
+            for sign in (-1,1):
+                f(u+sign*(w*.5-.115),2.594,.889,.126,.166,1.442,SLATE,"bracket")
+            f(u,.269,.273,w-.28,.128,.091,SLATE,"kick plate")
 
     def mass(x,width,back,front,index,left,right):
         # Alternating projecting and receding parts, derived in local roof coordinates.
@@ -174,7 +279,14 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                     if j==0:
                         box(p,h,0,span*.42,2.035,d*.207,WALL,"head")
                         box(p,h+2.033,0,span*.42+.181,.15,d*.207+.194,BASE,"cap")
-                    for side in (-1,1):
+                    if stage>=6 and j==0:
+                        for sign in (-1,1):
+                            box(p,h+2.151,sign*d*.1035,span*.42+.181,.126,.118,SLATE,"coping")
+                            box(p+sign*span*.21,h+2.151,0,.117,.126,d*.206,SLATE,"coping")
+                            box(p,h+1.31,sign*(d*.1035+.029),span*.272,.473,.086,METAL,"vent")
+                            for q in range(4):
+                                box(p,h+1.34+.111*q,sign*(d*.1035+.089),span*.285,.044,.091,BASE,"louvre")
+                    for side in (() if stage>=6 else (-1,1)):
                         tx=center+side*.26*span
                         box(tx,top+.149,mid,span*.471,.73,d*.122,WHITE,"return")
                         box(tx,top+.87,mid,span*.471+.06,.167,d*.122+.06,SLATE,"return cap")
@@ -298,5 +410,6 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             x=l*w+(j+.5)*width
             slab(x,width,back*d,front*d,index,index==0,j==count-1 and r==bars[-1][1])
             index+=1
+    if stage>=6:junctions()
     if mesh["xyz"]:rows.append([0,0,0,1,1,1,WALL,"roofMesh",0,0,0,mesh])
     return rows

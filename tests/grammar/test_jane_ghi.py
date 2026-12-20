@@ -1,4 +1,4 @@
-"""One initial study and four revisions per site. No local captures required."""
+"""One initial study and five revisions per site. No local captures required."""
 from importlib import import_module
 import math
 import unittest
@@ -17,12 +17,12 @@ class JaneNextTwelve(unittest.TestCase):
                     seen.add(osm)
                     self.assertEqual(len(set(model.VIEWS[num])),3)
                     previous=None
-                    for stage in range(1,6):
+                    for stage in range(1,7):
                         current=model.build(num,stage=stage)
                         self.assertTrue(current and current!=previous,stage)
                         previous=current
                     self.assertTrue(current==model.build(num))
-                    self.assertTrue(current==model.build(num,width=w,depth=d,levels=n,changes=2,stage=5))
+                    self.assertTrue(current==model.build(num,width=w,depth=d,levels=n,changes=2,stage=6))
                     self.assertEqual(isolated(current,details=True),[])
                     self.assertTrue(any(row[7]=='pane' for row in current))
                     for row in current:

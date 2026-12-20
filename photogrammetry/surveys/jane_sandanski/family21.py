@@ -21,10 +21,10 @@ def closeups(num,w,d,n):
             [-w*.31,n*P+w*.4,-w*.44,146,-40,48]]
 
 
-def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
+def build(number,width=None,depth=None,levels=None,changes=2,stage=6):
     _,W,D,N,_=PLANS[number]
     w,d,n=W if width is None else width,D if depth is None else depth,N if levels is None else levels
-    if int(n)!=n or not (32<=w<=132 and 15<=d<=44 and 4<=n<=24 and 0<=changes<=4 and stage in range(6)):
+    if int(n)!=n or not (32<=w<=132 and 15<=d<=44 and 4<=n<=24 and 0<=changes<=4 and stage in range(7)):
         raise ValueError("outside family 21 limits")
     n=int(n)
     rows=[]
@@ -184,6 +184,12 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                 for j in range(1,n):
                     y=3.42+(j-1)*P
                     pane(front,sign*(rad+inset*.55),y+.87,inset*.43,1.34)
+                    if stage==6 and changes and (j+sign)%5<changes+1:
+                        x=sign*(rad+inset*.61)
+                        front(x,y+.21,.174,.67,.413,.363,WHITE,"ac")
+                        front(x-.08,y+.24,.361,.34,.34,.04,IRON,"grille")
+                        for k in (-1,1):
+                            front(x+k*.235,y+.143,.17,.055,.08,.381,STONE,"bracket")
                     pane(front,endx,y+.77,min(1.81,endw*.66))
                 flank=face(sign*w/2,0,sign,0)
                 for j in range(n):
@@ -223,9 +229,19 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                 r=(rad*rad+reach*reach)/(2*reach)
                 for k in range(-6,7):
                     phi=k*math.atan(reach/rad)/3
-                    front(r*math.sin(phi),3.36,reach-r+r*math.cos(phi),.048,ht-3.42+extra,.09,IRON,"mullion")
+                    if stage==6:
+                        R=r+.086
+                        box(R*math.sin(phi),3.36,z+reach-r+R*math.cos(phi),
+                            .069,ht-3.42+extra,.132,"#263e44","mullion",yaw=phi)
+                    else:
+                        front(r*math.sin(phi),3.36,reach-r+r*math.cos(phi),.048,ht-3.42+extra,.09,IRON,"mullion")
             deck(0,ht+.95+extra,z,1,rad,reach)
             deck(0,3.32,z,1,rad,reach)
+            if stage==6:
+                bow(0,3.24,z,1,rad,reach,.18,.18,IVORY,"fascia")
+                bow(0,ht+extra+1.018,z,1,rad,reach,.16,.28,STONE,"coping")
+                for k in (-1,1):
+                    front(k*(rad+inset*.94),0,.1,.129,ht+.35,.224,WHITE,"drainpipe")
         else:
             front(0,3.36,.98,rad*2,ht-2.6,2.02,"#295775","pane","clear")
         for f in (front,rear):
@@ -234,14 +250,37 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                 for k in (-1,1):
                     if f is front:
                         front(k*rad*.55,0,rad*.54,.47,3.37,.47,"#bf8e67","column")
+                        if stage==6:
+                            front(k*rad*.55,0,rad*.54,.59,.19,.59,"#815846","plinth")
+                            front(k*rad*.55,2.86,rad*.54,.55,.13,.55,"#a16a49","capital")
+                            v=k*(rad*.55-.49)
+                            front(v,.33,rad*.348,.17,2.57,rad*.68,IVORY,"return")
                         front(k*rad*.55,2.96,rad*.54,.61,.41,.61,"#ad835d","capital")
                     bays=max(3,round((w/2-rad)/3.45))
                     span=(w/2-rad*.56)/bays
                     for j in range(bays):
                         u=k*(rad*.56+span*(j+.5))
-                        pane(f,u,.17,span-.15,2.48)
+                        if stage==6:
+                            # Independent doors, stepped display plinths and
+                            # transom lighting. The fascia stays unlettered.
+                            is_door=(j%3==0)
+                            if is_door:
+                                v=u+k*span*.285
+                                f(v,.069,.153,span*.392,2.13,.124,IRON,"portal")
+                                f(v,.197,.238,span*.33,1.926,.088,"#39494c","pane","clear")
+                                f(v-k*span*.122,.941,.301,.048,.52,.074,STONE,"handle")
+                                pane(f,u-k*span*.204,.262,span*.521,1.896)
+                                pane(f,u,2.316,span-.145,.315)
+                            else:
+                                pane(f,u,.315,span-.15,2.34)
+                                f(u,.024,.134,span-.03,.255,.28,"#827b6e","plinth")
+                            f(u,2.68,.37,span-.06,.063,.831,IRON,"lintel")
+                            f(u,2.601,.656,span*.71,.081,.099,IVORY,"light")
+                            f(u-k*(span*.5-.062),0,.178,.139,3.27,.356,WHITE,"pier")
+                        else:
+                            pane(f,u,.17,span-.15,2.48)
                         f(u,2.22,.144,span,.082,.08,WHITE,"transom")
-                        f(u,.17,.148,.085,2.49,.088,WHITE,"mullion")
+                        if stage<6:f(u,.17,.148,.085,2.49,.088,WHITE,"mullion")
                         f(u,2.73,.14,span-.035,.5,.31,["#776962","#a2957a","#995e56"][(j+k)%3],"fascia")
                         f(u,3.21,.46,span,.13,.95,IVORY,"canopy")
                 continue
@@ -321,6 +360,14 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             mass(x,z,core,h-(.12 if stage>=3 else .62),thick-1.6,accent if tall else color)
             for s in (-1,1):
                 f=face(x,z+s*(thick/2-.8),0,s)
+                if stage==6 and tall:
+                    # Raised reveals frame the red recessed stair. A folded
+                    # head covers the top landing independently of the eaves.
+                    for k in (-1,1):
+                        f(k*(core/2-.087),0,.28,.183,h-.36,.61,"#975b54","pier")
+                    f(0,h-.5,.44,core,.16,.96,"#98574c","lintel")
+                    for q in range(3):
+                        f(0,h-.52-q*.124,.17,core-.45,.079,.17,IRON,"louvre")
                 for j in range(n):
                     y=.34+P*j
                     if stage>=5 and tall and j:
@@ -339,12 +386,38 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                 b=x+k*(span-tip)/2
                 off=0 if tall else (1 if end else -1)*(-.82 if number==79 else -.96)
                 mass(a,z+off,spine,h,thick+.64,color)
+                if stage==6 and slot:
+                    # Paired half-courts meet on the party line. No cover
+                    # across the opening, including in the narrow variants.
+                    gap=min(.198*thick,2.52 if number==79 else 2.26)
+                    link=min(tip*.61,2.83 if number==79 else 2.43)
                 base=tip-link if end or slot else tip
                 mass(b-k*(tip-base)/2,z+off,base,lo,thick-.62,color)
                 if end or slot:
                     for side in (-1,1):
                         l=thick/2-.31-gap
                         mass(b+k*base/2,z+off+side*(l/2+gap),link,lo,l,color)
+                if stage==6 and slot:
+                    X=b+k*base/2
+                    Z=z+off
+                    box(X,0,Z,link,.135,2*gap,"#54534b","paving")
+                    box(X+k*(link/2-.14),.13,Z,.24,.02,2*gap-.05,"#393a37","drain")
+                    sidewall=face(X-k*link/2,Z,k,0)
+                    sidewall(0,.12,.021,2*gap,lo-.12,.06,"#afa89b","lining")
+                    sidewall(0,lo-.055,0,2*gap+.2,.32,.16,"#807b72","coping")
+                    for s in (-1,1):
+                        inner=face(X,Z+s*gap,0,-s)
+                        inner(0,.12,.019,link,lo-.12,.057,"#a5988b","lining")
+                        inner(0,lo-.055,.015,link,.32,.16,"#807b72","coping")
+                        # High-level opaque vents, no face-to-face living bays.
+                        for j in range(n-1):
+                            v=k*.21*link
+                            inner(v,j*P+1.79,.084,.61,.52,.11,IRON,"vent")
+                            for q in range(3):
+                                inner(v,j*P+1.86+q*.134,.149,.64,.04,.05,STONE,"louvre")
+                        sidewall(s*(gap-.25),.11,.121,.11,lo-.08,.15,IRON,"drainpipe")
+                    if k>0:
+                        sidewall(0,.12,.085,1.04,2.24,.12,"#555249","service door")
                 if stage>=5 and tall and not end:
                     # Only the part beyond the next stair module is exposed.
                     facelet=face(b+k*tip/2,z,k,0)
@@ -355,6 +428,14 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                     box(b+k*base/2,lo-.11,z+off,link,.19,2*gap+.04,STONE,"roof")
                 if end:
                     g=face(b+k*(tip/2-link),z+off,k,0)
+                    if stage==6 and tall:
+                        # Keep the laundry gallery visibly recessed and reveal
+                        # its lower service entrance on the flank.
+                        g(0,0,.052,.23,lo,.156,"#b09483","pier")
+                        g(0,.06,.105,2*gap-.24,2.36,.1,"#48504f","portal")
+                        for sign in (-1,1):
+                            pane(g,sign*gap*.44,.39,gap*.705,1.85,.154)
+                        g(0,2.55,.59,2*gap-.07,.109,1.24,"#735755","canopy")
                     if stage>=5 and number==81:
                         shed=thick*.28
                         v=-k*thick*.29
@@ -365,8 +446,11 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                         y=.34+j*P
                         for q in (-1,1):
                             v=q*gap/2
-                            pane(g,v,y+.19,gap*.74,2.18)
-                            if j:balcony(g,v,y,gap-.04,link-.05,j+q+number)
+                            if stage<6 or not tall or j:pane(g,v,y+.19,gap*.74,2.18)
+                            if j:
+                                reach=link-.05
+                                if stage==6 and tall:reach=min(1.51,link-.25)
+                                balcony(g,v,y,gap-.04,reach,j+q+number)
                             if not(stage>=5 and number==81 and j==0 and q==-k):
                                 pane(g,q*thick*.3,y+.94,.85,1.35,link)
                 for s in (-1,1):
@@ -379,6 +463,11 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                             v=q*(spine*.5-.16)
                             f(v,0,deep-.15,.2,2.81,.21,"#dec19f","entry post")
                         f(0,0,deep/2,spine,.16,deep,"#aa977e","step")
+                    if stage==6 and s<0 and number==79:
+                        for q in (-1,1):
+                            f(q*spine*.46,0,.072,.155,h,.164,IVORY,"pilaster")
+                        f(0,2.89,1.14,spine,.16,2.39,"#466354","canopy")
+                        f(0,2.81,2.292,spine,.16,.13,"#394a40","canopy lip")
                     if stage>=4 and s<0 and number==79 and not end:
                         g(0,0,.033,(tip*.61 if stage>=5 else tip-.03),lo,.089,
                           "#8b666b" if stage>=5 else accent,"panel")
@@ -388,6 +477,12 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                         u=s*k*spine*.228
                         if j and (s<0 or tall):
                             pane(f,u,y+.21,spine*.353,2.13)
+                            if stage==6 and number==81 and j>1:
+                                # Small bronzed apron backed by a shuttered bay
+                                # in the camera 06 stack.
+                                f(u,y+P-.23,.16,spine*.49,.14,.35,"#a8977f","visor")
+                                if changes and j%2==0:
+                                    f(u,y+1.57,.23,spine*.37,.75,.084,IVORY,"shutter")
                             if stage>=5 and j==1 and not tall and end:
                                 balcony(f,0,y,spine-.08,1.57,number+k)
                             else:

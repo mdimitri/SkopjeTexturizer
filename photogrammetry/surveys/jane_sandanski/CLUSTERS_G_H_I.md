@@ -13,17 +13,17 @@ These next twelve are review builds only. The register also has 35 pending sites
 Use the repository virtual environment, original survey data, local satellite tiles and RTX viewer. In PowerShell from the repository root run
 
 ```powershell
-foreach ($stage in 1..5) {
+foreach ($stage in 1..6) {
     foreach ($family in 20,21,22) {
         .venv/Scripts/python -m tools.family_cycle $family $stage
         if ($LASTEXITCODE) { throw "Render failed for $family stage $stage" }
     }
 }
 .venv/Scripts/python -m tools.family_review 20 21 22
-.venv/Scripts/python -m tools.jane_clusters GHI
-foreach ($family in 20,21,22) { .venv/Scripts/python -m tools.jane_roof_check $family 5 }
+.venv/Scripts/python -m tools.jane_clusters GHI 6
+foreach ($family in 20,21,22) { .venv/Scripts/python -m tools.jane_roof_check $family 6 }
 ```
 
-Stage 1 is the baseline. Stages 2 through 5 are the four revisions. The 259 camera assignments include repeated views and obstructed sightlines. Individual review sheets select three views per address. The audit checks native builds against local render inputs and exercises 16 edited configurations per building. Those checks cannot establish whether a hidden elevation is correct.
+Stage 1 is the baseline. Stages 2 through 5 are the four revisions. Stage 6 is the additional supervised refinement of all twelve. The 259 camera assignments include repeated views and obstructed sightlines. Individual review sheets select three views per address. The audit checks native builds against local render inputs and exercises 16 edited configurations per building. Those checks cannot establish whether a hidden elevation is correct.
 
-Local boards are under overfittedExports/renders/jane_sandanski. Open groups_GHI_5_street.jpg and groups_GHI_5_roof.jpg for the final comparisons and groups_GHI_5_rounds.jpg and groups_GHI_5_roof_rounds.jpg for progression. The footprint sheets place geometry at the mapped anchor. Roof overhangs, height parallax and image offsets affect apparent alignment. Do not interpret the overlays as surveyed ground outlines.
+Local boards are under overfittedExports/renders/jane_sandanski. Open groups_GHI_6_street.jpg and groups_GHI_6_roof.jpg for the final comparisons and groups_GHI_6_rounds.jpg and groups_GHI_6_roof_rounds.jpg for progression. The footprint sheets place geometry at the mapped anchor. Roof overhangs, height parallax and image offsets affect apparent alignment. Do not interpret the overlays as surveyed ground outlines.

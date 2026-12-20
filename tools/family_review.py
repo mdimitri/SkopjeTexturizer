@@ -20,6 +20,9 @@ LIMITS = {
     19: ((16,52),(16,42),(4,24)),
     20: ((19,155),(11,36),(3,20)),
     21: ((32,132),(15,44),(4,24)),
+    23: ((20,130),(14,36),(3,20)),
+    24: ((20,130),(14,36),(3,20)),
+    25: ((25,120),(14,42),(3,15)),
     22: ((60,180),(20,48),(4,18)),
 }
 
@@ -56,7 +59,7 @@ def limits(fid,num):
 
 
 def audit(fid,final=None):
-    if final is None:final=5 if fid>=20 else 4
+    if final is None:final=6 if fid in (20,21,22) else 5 if fid>=23 else 4
     model = family(fid)
     jobs = [(num,stage,{}) for num in model.PLANS for stage in range(1,final+1)]
     jobs.extend((num,final,dict(width=w,depth=d,levels=n,changes=c))
@@ -77,7 +80,7 @@ def audit(fid,final=None):
         hashes = [r['sha256'] for r in results if r['number']==num and not r['settings']]
         if len(set(hashes)) != final:
             raise ValueError(f"Unchanged stage for {num}")
-    if fid in (17,18,19) or final==5:check_survey_frames(fid,model,results,final)
+    if fid in (17,18,19) or final>=5:check_survey_frames(fid,model,results,final)
     (base/(f'family{fid}_checks.json' if final==4 else f'family{fid}_stage{final}_checks.json')).write_text(json.dumps(results,indent=2))
 
 

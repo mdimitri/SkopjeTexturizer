@@ -26,12 +26,12 @@ def closeups(num,w,d,n):
             [entry-13,n*2.9+21,-18,146,-48,52]]+diagnostic
 
 
-def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
+def build(number,width=None,depth=None,levels=None,changes=2,stage=6):
     _,W,D,N,_=PLANS[number]
     w=W if width is None else width
     d=D if depth is None else depth
     n=N if levels is None else levels
-    if not (19<=w<=155 and 11<=d<=36 and 3<=n<=20 and int(n)==n and 0<=changes<=4 and stage in (1,2,3,4,5)):
+    if not (19<=w<=155 and 11<=d<=36 and 3<=n<=20 and int(n)==n and 0<=changes<=4 and stage in (1,2,3,4,5,6)):
         raise ValueError("outside family 20 bounds")
     n=int(n)
     rows=[]
@@ -95,7 +95,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
     def entry(f,L,large):
         width=min(L*.686,2.14)
         pane(f,0,.225,width,2.327)
-        if stage==5:
+        if stage>=5:
             f(0,2.609,.93,.544,.092,.331,"#f2e7c2","light")
             for sign in (-1,1):
                 u=sign*(L/2-.078)
@@ -140,7 +140,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
         tower=number==35
         start=(1.34 if stage>=4 else .72) if tower else -.77
         box(x,0,z,core,h,T+2*start,WHITE if tower else MINT)
-        if stage==5:
+        if stage>=5:
             for t in (-1,1):
                 q=facing(x,z+t*(T/2+start),t)
                 for k in range(n):
@@ -187,16 +187,35 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             u=x+side*(wing+core)/2
             passage=(stage>=4 and tower and w>=78 and abs((x+side*L/2)/w-.0706)<.002)
             gap=min(1.59,wing*.39) if passage else 0
+            if stage==6:
+                if passage:
+                    # Move the passage to the left without increasing its width.
+                    gap=min(wing*.492,1.59+side*.852)
+                inset=min(T*.173,1.73 if tower else 1.48)
+                if number==21:
+                    inset=min(T*.17,(1.31,1.58,1.19,1.53)[(j+side)%4])
+                if number==23:inset=min(T*.14,1.31 if j==0 else 1.54)
+            well=stage==6 and number==25 and 0<j<total-1
+            recess=min(1.47,T*.104) if well else 0
             if passage:
                 box(u-side*gap/2,0,z,wing-gap,2.77,T-2*inset,CREAM)
                 box(u,2.77,z,wing,h-2.77,T-2*inset,CREAM)
                 box(u+side*(wing-gap)/2,.01,z,gap,.102,T,STONE,"walk")
-                if stage==5:
+                if stage>=5:
                     line=u+side*(wing/2-gap+.029)
                     box(line,.112,z,.068,2.659,T,"#696d66","lining")
                     box(line+side*(gap/2-.029),2.697,z,gap,.078,T,DARK,"soffit")
                     for t in (-1,1):
                         box(line+side*.382,2.661,z+t*T*.32,.321,.061,.55,"#e2d59a","light")
+            elif well:
+                # The satellite shows dark slots between two opposed rows of roof pitches.
+                run=T/2-inset-recess
+                for t in (-1,1):
+                    box(u,0,z+t*(recess+run/2),wing,h,run,CREAM)
+                    box(u,h-.148,z+t*recess,wing,.163,.161,DARK,"coping")
+                box(u,0,z,wing,h-2*p,recess*2,CREAM)
+                box(u,h-2*p,z,wing,.148,recess*2,"#696f68","lower roof")
+                box(u,h-2*p+.14,z,wing,.043,.144,DARK,"channel")
             else:box(u,0,z,wing,h,T-2*inset,CREAM)
             for t in (-1,1):
                 tone=MINT if tower or number==25 else CREAM
@@ -214,19 +233,28 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                 else:box(mid,0,z+t*(T-inset)/2,room,h,inset,paint)
                 f=facing(mid,z+t*T/2,t)
                 g=facing(bay,z+t*(T/2-inset),t)
+                if stage==6 and number==23 and not j and side<0 and t>0:
+                    # Narrow projection below the first floor slab line.
+                    Lporch=min(3.83,room+.63)
+                    f(0,.01,1.19,Lporch,.148,2.52,STONE,"paving")
+                    for sign in (-1,1):
+                        f(sign*(Lporch/2-.117),.15,2.271,.124,2.709,.145,WHITE,"post")
+                        f(sign*(Lporch/2-.117),2.735,1.141,.124,.168,2.368,PINE,"bearer")
+                    f(0,2.883,1.253,Lporch+.095,.174,2.586,"#c4b8a2","porch roof")
+                    f(0,2.812,2.497,Lporch+.126,.24,.135,CREAM,"fascia")
                 for k in range(n):
                     y=.48+p*k
                     cnt=max(1,round(room/2.5))
                     if not passage or k:
-                        if stage==5 and tower:cnt=max(1,round(room/3.62))
+                        if stage>=5 and tower:cnt=max(1,round(room/3.62))
                         for i in range(cnt):
                             q=(i+.5-cnt/2)*room/cnt
                             size=min(1.46,room/cnt*.5)
-                            if stage==5:
+                            if stage>=5:
                                 if tower:q-=side*room/cnt*.097
                                 fixtures(f,q,y,size,number+5*j+t+side*7+k*3+i)
                             pane(f,q,y+.94,size)
-                    if stage==5:
+                    if stage>=5:
                         if tower:
                             if not passage or k:f(side*(room*.5-.057),y-.33,.052,.109,p,.125,"#ced8c3","joint")
                             if y>1:
@@ -237,7 +265,12 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                             f(0,y+.016,.041,room,.097,.097,"#c9b89f","belt")
                         if number==25:
                             f(.44*room*side,y-.423,.054,.121,p,.129,WHITE,"joint")
-                    pane(g,0,y+.23,L1*.681,2.19)
+                    if stage==6 and number==21:
+                        pane(g,-L1*.183,y+.23,L1*.333,2.18)
+                        pane(g,L1*.204,y+.89,L1*.31,1.52)
+                        if j in (total//2,total//2+1):
+                            g(0,y+.063,inset,L1,.116,.094,"#b7b1a3","nose")
+                    else:pane(g,0,y+.23,L1*.681,2.19)
                     g(0,y,inset/2,L1,.17,inset,WHITE,"slab")
                     if stage<3:
                         g(0,y+.17,inset-.069,L1,.896,.127,tone,"parapet")
@@ -251,11 +284,11 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                                 g(sign*(L1/2-.056),y+.79,inset/2,.095,1.949,inset,GLASS,"pane","clear")
                                 g(sign*(L1/2-.056),y+.78,inset-.044,.088,1.97,.086,WHITE,"jamb")
                             continue
-                        if stage==5 and changes and code%5<changes:
+                        if stage>=5 and changes and code%5<changes:
                             g(0,y+.972,inset+.014,L1*.624,.196,.231,"#a5765d","planter")
                             for sign in (-1,1):
                                 g(sign*L1*.233,y+.932,inset-.056,.046,.179,.251,PINE,"hook")
-                        if stage==5 and changes and code in (4,8):
+                        if stage>=5 and changes and code in (4,8):
                             for sign in (-1,1):
                                 g(sign*(L1/2-.079),y+2.773,inset/2,.095,.073,inset,DARK,"stay")
                             g(0,y+2.676,inset-.131,L1-.082,.147,.219,CREAM,"roller")
@@ -277,7 +310,8 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                     reach=z+t*(T*.5+.186)
                     rise=min(1.34,T*.066) if not tower else .41
                     col=roof_color(j,side,t,total)
-                    if stage==5 and number==25 and j in (1,2):
+                    if well:ridge=z+t*recess
+                    if stage>=5 and number==25 and j in (1,2):
                         # Secondary folded planes on the darker green strips.
                         folds=3
                         for q in range(folds):
@@ -286,7 +320,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                             plane(mid,wing/folds,ridge,reach,h,rise+diff,col)
                             box(mid,h+rise+diff+.141,ridge,wing/folds,.064,.125,PINE,"rib")
                     else:plane(u,wing,ridge,reach,h,rise,col)
-                    if stage==5:
+                    if stage>=5:
                         # Eave and downpipe stay adjacent to the solid room.
                         pos=u-side*(wing*.5-.146) if not tower else u+side*.211*wing
                         box(u,h-.037,reach,wing,.128,.198,PINE,"gutter")
@@ -306,17 +340,21 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                     for t in (-1,1):
                         xpipe=u+side*wing*.183
                         reach=z+t*(T*.5+.186)
+                        if well:ridge=z+t*recess
                         zv=ridge+(reach-ridge)*.341
                         top=h+.16+rise*.659
                         box(xpipe,top-.187,zv,.423,.872,.443,STONE,"flue")
                         box(xpipe,top-.088,zv,.621,.156,.651,DARK,"collar")
                         box(xpipe,top+.675,zv,.562,.118,.582,PINE,"cap")
-                box(u,h+rise+.118,ridge,wing,.124,.173,PINE,"ridge")
+                if well:
+                    for t in (-1,1):
+                        box(u,h+rise+.118,z+t*recess,wing,.124,.173,PINE,"ridge")
+                else:box(u,h+rise+.118,ridge,wing,.124,.173,PINE,"ridge")
             if j==(0 if side<0 else total-1):
                 e=facing(x+side*L/2,z,side,True)
                 for k in range(n):
                     pane(e,0,1.41+k*p,.88)
-                    if stage==5:
+                    if stage>=5:
                         e(0,k*p+1.295,.131,1.06,.099,.321,STONE,"sill")
                         if not tower:
                             for t in (-1,1):
@@ -327,15 +365,27 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                     if stage>=4 and tower:
                         for t in (-1,1):
                             v=t*T*.254
+                            if stage==6:
+                                v=t*T*(.247 if t>0 else .19)
+                                if t<0 and k<n-2:
+                                    pane(e,v,1.41+k*p,.853,1.39)
+                                    e(v,1.293+k*p,.128,1.017,.087,.293,STONE,"sill")
+                                    continue
+                                if t>0:
+                                    e(v-1.024,.423+k*p,.107,.116,p,.253,PINE,"rib")
+                                    if changes and k in (2,4):
+                                        pane(e,v,1.749+k*p,1.411,1.402,.697)
+                                        for q in (-1,1):
+                                            e(v+q*.757,1.738+k*p,.436,.084,1.53,.843,GLASS,"pane","clear")
                             pane(e,v,.794+k*p,1.25,2.117)
                             e(v,.49+k*p,.435,1.59,.138,.895,CREAM,"slab")
                             e(v,1.63+k*p,.831,1.59,.067,.06,DARK,"rail")
                             for q in range(-4,5):e(v+q*.178,.612+k*p,.831,.041,1.036,.051,DARK,"picket")
                             for q in (-1,1):
                                 e(v+q*.766,1.62+k*p,.413,.061,.079,.871,DARK,"rail")
-                                if stage==5:
+                                if stage>=5:
                                     for m in range(4):e(v+q*.766,.612+k*p,.128+m*.206,.047,1.047,.042,DARK,"picket")
-                            if stage==5 and k==n-1:
+                            if stage>=5 and k==n-1:
                                 e(v,h-.16,.44,1.74,.146,.961,PINE,"hood")
     if stage==1:
         count=max(1,round(w/20))

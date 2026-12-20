@@ -4,8 +4,9 @@ from tools.family_cycle import base,site_record,family,location,paste,address
 
 
 def sheets(ids=(14,15,16),stage=4):
-    if stage not in (3,4,5):raise ValueError("Expected pass 3, 4 or 5")
     latest=tuple(ids)==(20,21,22)
+    if stage==6 and not latest:raise ValueError("Stage 6 needs GHI")
+    if stage not in (3,4,5,6):raise ValueError("Expected pass 3, 4 or 5")
     if stage==5 and not latest and tuple(ids)!=(17,18,19):raise ValueError("Use stage 5 for groups D to I")
     prefix='clusters' if stage==3 else 'clusters_refined'
     batch=latest or tuple(ids)==(17,18,19)
@@ -19,8 +20,8 @@ def sheets(ids=(14,15,16),stage=4):
     if batch and stage>=4:
         modes=[("street","Photograph   /   Survey camera   /   Isolated model"),
                ("roof","Satellite   /   Roof plan   /   Oblique"),
-               ("rounds","Initial model   /   Revision 1   /   Revision 2   /   Revision 3"+("   /   Revision 4" if stage==5 else "")),
-               ("roof_rounds","Initial roof   /   Revision 1   /   Revision 2   /   Revision 3"+("   /   Revision 4" if stage==5 else "")),
+               ("rounds","Initial model   /   Revision 1   /   Revision 2   /   Revision 3"+("   /   Revision 4" if stage==5 else "   /   Revision 4   /   Revision 5" if stage==6 else "")),
+               ("roof_rounds","Initial roof   /   Revision 1   /   Revision 2   /   Revision 3"+("   /   Revision 4" if stage==5 else "   /   Revision 4   /   Revision 5" if stage==6 else "")),
                ("changes","Earlier oblique   /   Revised   /   Earlier roof   /   Revised"),
                ("entries","Earlier entrance   /   Revised   /   Earlier balconies   /   Revised"),
                ("details","Entrance   /   Residential bays   /   Roof junctions"),
@@ -36,7 +37,7 @@ def sheets(ids=(14,15,16),stage=4):
                ('changes','Earlier oblique   /   Revised   /   Earlier roof   /   Revised'),
                ('rear','Elevation   /   Rear   /   Upper storeys')]
     for mode,title in modes:
-        cols=5 if stage==5 and mode in ("rounds","roof_rounds") else 4 if stage>=4 and (mode in ('entries','changes','rounds','roof_rounds') or (mode=='roof' and not batch)) else 3
+        cols=stage if stage>=5 and mode in ("rounds","roof_rounds") else 4 if stage>=4 and (mode in ('entries','changes','rounds','roof_rounds') or (mode=='roof' and not batch)) else 3
         out=Image.new("RGB",(576*cols,360*len(rows)),'#152337')
         for j,(fid,num) in enumerate(rows):
             m=family(fid)
@@ -118,7 +119,7 @@ def sheets(ids=(14,15,16),stage=4):
 if __name__=="__main__":
     import sys
     if sys.argv[1:2]==["GHI"]:
-        sheets((20,21,22),5)
+        sheets((20,21,22),int(sys.argv[2]) if len(sys.argv)>2 else 5)
     elif sys.argv[1:2]==["next12"]:
         sheets((17,18,19),int(sys.argv[2]) if len(sys.argv)>2 else 4)
     else:

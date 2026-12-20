@@ -129,7 +129,7 @@ Floor counts use the tags. A 2.86 m storey and raised 0.48 m floor are assumed.
 
 Use `.venv/Scripts/python -m tools.family_cycle 20 1` through
 `.venv/Scripts/python -m tools.family_cycle 20 5`. The stage argument is
-explicit and the generator defaults to 5. All five passes were examined
+explicit and the generator now defaults to 6. All five passes were examined
 per address. Compared the native outputs for passes 1 through 4 with the
 corresponding generator at the time of each pass. All 16 comparisons
 matched. The renderer used the RTX 4070 Laptop GPU. No branded signs.
@@ -150,3 +150,41 @@ flagged no isolates in these 24 cases. These checks do not certify every
 structural junction. The 35 recipe uses independent intervals at width
 78 m and above. Smaller variants simplify the footprint and can omit
 the through-passage. This handoff is for review only.
+
+## Pass 5 to 6
+
+The prior five passes remain available. Compared all 20 native results with
+the preceding generator. Repeated the 24 geometry and fixture checks from
+the previous section at stage 6. No failures or flagged attachments.
+Regenerate the current review with `.venv/Scripts/python -m tools.family_cycle 20 6`.
+
+- 25. Prior obliques showed a continuous ridge where the tile has dark
+  horizontal breaks. The middle wings now split into two separate roof
+  fields above a recessed lower strip with drainage. The gap is bounded by
+  blank returns without facing windows. A two-storey depth is an estimate,
+  not a measurement.
+- 23. The near-left projection was absent despite the light patch on the
+  tile. Added a narrow, supported porch at the outer bay. This assumes a
+  low cover. A projecting upper room would change that silhouette.
+- 21. Repeated full-height door panes omitted the distinct door and low
+  window around an open loggia. Divided each into a door and adjacent
+  shorter light, varied recess depth along the sections and emphasized
+  the slab edge over the shift. The arrangement remains inferred.
+- 35. The underpass was too far right in camera 0 and the end balcony
+  stacks were overly symmetric. Moved the native opening left by 0.852 m
+  while retaining its width. Replaced the lower part of one stack by
+  punched windows, retaining upper short balconies. Offset the other stack,
+  added a service rib, and enclosed two of its bays when alterations are
+  enabled. The occupancy of these bays remains uncertain.
+
+After review, the slots separate the two rows of roof pitches at 25. The small
+porch at 23 is subtle at street scale. The larger glazing count at 21 reflects
+the new split door and window groups. The asymmetric end now reads in the
+side orbit at 35. The match to the original end camera remains approximate.
+
+|Address|Pass 6 triangles|Glazing channels|
+|---|---|---|
+|25|81,372|656|
+|23|25,200|222|
+|21|62,116|579|
+|35|129,792|1,033|
