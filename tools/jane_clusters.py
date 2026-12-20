@@ -1,6 +1,6 @@
 """Local comparison sheets for Jane Sandanski reviews 14 to 31."""
 from PIL import Image,ImageDraw,ImageFont
-from tools.family_cycle import review_base,site_record,family,location,paste,address
+from tools.family_cycle import review_stage,review_base,site_record,family,location,paste,address
 
 
 def sheets(ids=(14,15,16),stage=4):
@@ -53,9 +53,10 @@ def sheets(ids=(14,15,16),stage=4):
             views=site_record(m,num)['views']
             count=len(views)
             idx=m.VIEWS[num][0]
-            def frame(index,version=stage):
+            current=review_stage(fid,num) if star and stage==5 else stage
+            def frame(index,version=current):
                 return root/f'{version}_{index}.jpg'
-            def extra(index,version=stage):
+            def extra(index,version=current):
                 return frame(count+index,version)
             def street(version):
                 if fid==14:
@@ -66,6 +67,7 @@ def sheets(ids=(14,15,16),stage=4):
             oblique=2 if num==763789585 or (fid==26 and num==69) or (fid==28 and num in (52,56)) else 1
             if star:
                 note=getattr(m,"NOTES",{}).get(num,"")
+                if current>stage and mode not in ("rounds","roof_rounds"):note+="  Additional pass 6"
             elif newer:
                 note={127328367:"Inferred, no direct views",179484771:"Inferred frontage",28:"Inferred from 26 and roof",38:"Inferred",40:"Inferred",109:"Estimated ten floors above ground at centre",95:"Mostly obscured",37:"Partial",39:"Partial",41:"Inferred",43:"Inferred, osm_284497930",84:"Mostly hidden",88:"No direct views, borrowed cameras only"}.get(num,"Contextual" if fid==25 else "")
             elif latest:
@@ -81,7 +83,7 @@ def sheets(ids=(14,15,16),stage=4):
                       19:"Heavy tree cover"}[fid]
             if mode=='street':
                 if fid==14:note='Assembled complex' if stage>=4 else 'Combined view, then individual section'
-                items=[views[idx][0],street(stage if batch else 3),street(4) if stage>=4 and not batch else extra(oblique)]
+                items=[views[idx][0],street(current if batch else 3),street(4) if stage>=4 and not batch else extra(oblique)]
             elif mode=='roof':
                 tile=Image.open(root/'satellite.jpg').rotate(deg,resample=Image.Resampling.BICUBIC)
                 x,z=[min(251,int(size*2.7+16)) for size in (w,d)]
@@ -92,7 +94,7 @@ def sheets(ids=(14,15,16),stage=4):
                     x=round(max(w,d*1.7)*2.65+18)
                     photo=tile_local(*site_record(m,num)['center'],deg,x,round(.5625*x))
                 else:photo=tile.crop((255-x,255-z,255+x,255+z))
-                items=[photo,extra(3,stage if batch else 3)]
+                items=[photo,extra(3,current if batch else 3)]
                 if stage>=4 and not batch:items.append(extra(3))
                 items.append(extra(4))
             elif mode in ('rounds','roof_rounds'):
@@ -103,9 +105,9 @@ def sheets(ids=(14,15,16),stage=4):
                 other=m.VIEWS[num][1]
                 items=[views[other][0],frame(other),extra(2)]
             elif mode=='entries':
-                items=[extra(i,s) for i in (8,9) for s in (stage-1,stage)]
+                items=[extra(i,s) for i in (8,9) for s in (current-1,current)]
             elif mode=='changes':
-                items=[extra(i,s) for i in (oblique,10) for s in (stage-1,stage)]
+                items=[extra(i,s) for i in (oblique,10) for s in (current-1,current)]
             elif mode=='rear':
                 items=[extra(i) for i in (0,2,11)]
             else:

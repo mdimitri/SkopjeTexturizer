@@ -9,6 +9,14 @@ from PIL import Image,ImageDraw,ImageFont
 from tools.review_paired_towers import rc,data,base,configure_renderer,render_slot
 
 
+# Per-site exceptions to the normal four refinements after baseline.
+EXTRA_PASS = {106: {1001530936, 958603648}, 112: {958633150}}
+
+
+def review_stage(fid, num):
+    return 6 if num in EXTRA_PASS.get(fid, ()) else 5
+
+
 def review_base(fid):
     return base.parent/"star_aerodrom" if fid>=101 else base
 

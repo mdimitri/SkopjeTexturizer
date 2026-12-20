@@ -94,6 +94,25 @@ def audit(fid,final=None):
     (review_base(fid)/(f'family{fid}_checks.json' if final==4 else f'family{fid}_stage{final}_checks.json')).write_text(json.dumps(results,indent=2))
 
 
+def audit_extra(fid):
+    from tools.family_cycle import EXTRA_PASS
+    model=family(fid)
+    selected=EXTRA_PASS.get(fid,())
+    if not selected:return
+    results=[]
+    for num in sorted(selected):
+        def check(stage, opts):
+            return test_model((num,stage,opts),model.build,location(fid,num))
+        native=[check(stage,{}) for stage in range(1,7)]
+        if len({r["sha256"] for r in native})!=6:
+            raise ValueError(f"Unchanged revision for {num}")
+        results.extend(native)
+        results.extend(check(6,dict(width=w,depth=d,levels=n,changes=c))
+                       for w,d,n,c in product(*limits(fid,num),(0,4)))
+    check_survey_frames(fid,model,results,6)
+    (review_base(fid)/f'family{fid}_stage6_checks.json').write_text(json.dumps(results,indent=2))
+
+
 def boards(ids):
     entries = [(fid,num) for fid in ids for num in family(fid).PLANS]
     font = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf",21)
@@ -136,4 +155,5 @@ if __name__=="__main__":
     ids = list(map(int,sys.argv[1:])) or [11,12,13]
     for fid in ids:
         audit(fid)
+        audit_extra(fid)
     if all(fid in (11,12,13) for fid in ids):boards(ids)
