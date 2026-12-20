@@ -9,6 +9,9 @@ from reportlab.pdfbase.ttfonts import TTFont
 from PIL import Image
 from tools.jane_roof_check import tile_local
 
+# Explicitly recorded cases where the selected frame cannot verify the facade.
+CONTEXT = {1115010653,136172827,136174339,475231125,958633148,1115010638,38003582}
+
 
 def book(preview=False):
     data=star_data()
@@ -111,7 +114,11 @@ def book(preview=False):
             y=671-j*pitch
             cnt=len(r['views'])
             tx(48,y,title,13,'B',blue,380)
-            tx(440,y,f'{key}   F{f} / {s}    {w:.1f} × {d:.1f} m    {n} levels    {len(data[key]["views"])} assigned views',12,'M',mut,700)
+            tx(440,y,f'{key}   F{f} / {s}    {w:.1f} × {d:.1f} m    {n} model levels    {len(data[key]["views"])} assigned views',12,'M',mut,550)
+            if int(key.split('_')[-1]) in CONTEXT or not data[key]['views']:
+                tx(997,y,'Inferred facade',11,'B',red,140)
+            elif i>=len(data[key]['views']):
+                tx(997,y,'Adjacent camera',11,'B',red,140)
             h=min(110,pitch-27)
             size=round(max(w,d*1.7)*2.65+18)
             for col,src in enumerate([r['views'][i][0],root/f'{s}_{i}.jpg',None,root/f'{s}_{cnt+3}.jpg',root/f'{s}_{cnt+4}.jpg']):
