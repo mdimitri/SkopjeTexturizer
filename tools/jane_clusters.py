@@ -1,16 +1,19 @@
-"""Local comparison sheets for Jane Sandanski reviews 14 to 22."""
+"""Local comparison sheets for Jane Sandanski reviews 14 to 28."""
 from PIL import Image,ImageDraw,ImageFont
 from tools.family_cycle import base,site_record,family,location,paste,address
 
 
 def sheets(ids=(14,15,16),stage=4):
-    latest=tuple(ids)==(20,21,22)
+    newer=tuple(ids) in ((23,24,25),(26,27,28))
+    latest=newer or tuple(ids)==(20,21,22)
     if stage==6 and not latest:raise ValueError("Stage 6 needs GHI")
     if stage not in (3,4,5,6):raise ValueError("Expected pass 3, 4 or 5")
     if stage==5 and not latest and tuple(ids)!=(17,18,19):raise ValueError("Use stage 5 for groups D to I")
     prefix='clusters' if stage==3 else 'clusters_refined'
     batch=latest or tuple(ids)==(17,18,19)
     if batch:prefix=("groups_GHI_" if latest else "next12_")+str(stage)
+    letters="JKL" if ids[0]==23 else "MNO"
+    if newer:prefix=f"groups_{letters}_{stage}"
     font=ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf",21)
     rows=[(fid,number) for fid in ids for number in family(fid).PLANS]
     modes=[('street','Photograph   /   Matched camera   /   Model in isolation'),
@@ -57,7 +60,9 @@ def sheets(ids=(14,15,16),stage=4):
             note={34:'Partly hidden, inferred elevation',36:'Behind utility building, inferred elevation',
                   110:('Low section on right, height disputed' if mode=='street' else 'Five-level hypothesis')}.get(num,'')
             oblique=2 if num==763789585 else 1
-            if latest:
+            if newer:
+                note={95:"Mostly obscured",37:"Partial",39:"Partial",41:"Inferred",43:"Inferred, osm_284497930",84:"Mostly hidden",88:"No direct views, borrowed cameras only"}.get(num,"Contextual" if fid==25 else "")
+            elif latest:
                 note=getattr(m,"NOTES",{}).get(num,{
                     25:"Partial views, check foreground",
                     23:"Occluded by taller neighbours",21:"Mostly hidden",35:"Partial facade evidence",
@@ -108,6 +113,7 @@ def sheets(ids=(14,15,16),stage=4):
         groups=[([14],'113A'),([15,16],'ASNOM')]
         if batch:groups=[([17],'D'),([18],'E'),([19],'F'),([18,19],'EF')]
         if latest:groups=[([20],"G"),([21],"H"),([22],"I")]
+        if newer:groups=[([fid],letter) for fid,letter in zip(ids,letters)]
         for group,filename in groups:
             indices=[j for j,(fid,num) in enumerate(rows) if fid in group]
             if indices:
@@ -118,7 +124,9 @@ def sheets(ids=(14,15,16),stage=4):
 
 if __name__=="__main__":
     import sys
-    if sys.argv[1:2]==["GHI"]:
+    if sys.argv[1:2] in (["JKL"],["MNO"]):
+        sheets((23,24,25) if sys.argv[1]=="JKL" else (26,27,28),5)
+    elif sys.argv[1:2]==["GHI"]:
         sheets((20,21,22),int(sys.argv[2]) if len(sys.argv)>2 else 5)
     elif sys.argv[1:2]==["next12"]:
         sheets((17,18,19),int(sys.argv[2]) if len(sys.argv)>2 else 4)
