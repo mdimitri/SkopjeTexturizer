@@ -1,10 +1,12 @@
 """Local comparison sheets for Jane Sandanski reviews 14 to 31."""
 from PIL import Image,ImageDraw,ImageFont
-from tools.family_cycle import base,site_record,family,location,paste,address
+from tools.family_cycle import review_base,site_record,family,location,paste,address
 
 
 def sheets(ids=(14,15,16),stage=4):
-    newer=tuple(ids) in ((23,24,25),(26,27,28),(29,30,31))
+    star=ids[0]>=101
+    base=review_base(ids[0])
+    newer=star or tuple(ids) in ((23,24,25),(26,27,28),(29,30,31))
     latest=newer or tuple(ids)==(20,21,22)
     if stage==6 and not latest:raise ValueError("Stage 6 needs GHI")
     if stage not in (3,4,5,6):raise ValueError("Expected pass 3, 4 or 5")
@@ -13,7 +15,9 @@ def sheets(ids=(14,15,16),stage=4):
     batch=latest or tuple(ids)==(17,18,19)
     if batch:prefix=("groups_GHI_" if latest else "next12_")+str(stage)
     letters={23:"JKL",26:"MNO",29:"PQR"}.get(ids[0])
+    if star:letters=list(map(str,ids))
     if newer:prefix=f"groups_{letters}_{stage}"
+    if star:prefix=f"star_{ids[0]}_{stage}"
     font=ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf",21)
     rows=[(fid,number) for fid in ids for number in family(fid).PLANS]
     modes=[('street','Photograph   /   Matched camera   /   Model in isolation'),
@@ -60,8 +64,10 @@ def sheets(ids=(14,15,16),stage=4):
             note={34:'Partly hidden, inferred elevation',36:'Behind utility building, inferred elevation',
                   110:('Low section on right, height disputed' if mode=='street' else 'Five-level hypothesis')}.get(num,'')
             oblique=2 if num==763789585 or (fid==26 and num==69) or (fid==28 and num in (52,56)) else 1
-            if newer:
-                note={28:"Inferred from 26 and roof",38:"Inferred",40:"Inferred",109:"Estimated ten floors above ground at centre",95:"Mostly obscured",37:"Partial",39:"Partial",41:"Inferred",43:"Inferred, osm_284497930",84:"Mostly hidden",88:"No direct views, borrowed cameras only"}.get(num,"Contextual" if fid==25 else "")
+            if star:
+                note=getattr(m,"NOTES",{}).get(num,"")
+            elif newer:
+                note={127328367:"Inferred, no direct views",179484771:"Inferred frontage",28:"Inferred from 26 and roof",38:"Inferred",40:"Inferred",109:"Estimated ten floors above ground at centre",95:"Mostly obscured",37:"Partial",39:"Partial",41:"Inferred",43:"Inferred, osm_284497930",84:"Mostly hidden",88:"No direct views, borrowed cameras only"}.get(num,"Contextual" if fid==25 else "")
             elif latest:
                 note=getattr(m,"NOTES",{}).get(num,{
                     25:"Partial views, check foreground",
@@ -82,9 +88,9 @@ def sheets(ids=(14,15,16),stage=4):
                 if fid==17:z=max(z,115)
                 if latest:z=max(z,round(x*.55))
                 if latest:
-                    from tools.jane_roof_check import tile_local,data
+                    from tools.jane_roof_check import tile_local
                     x=round(max(w,d*1.7)*2.65+18)
-                    photo=tile_local(*data[key]['center'],deg,x,round(.5625*x))
+                    photo=tile_local(*site_record(m,num)['center'],deg,x,round(.5625*x))
                 else:photo=tile.crop((255-x,255-z,255+x,255+z))
                 items=[photo,extra(3,stage if batch else 3)]
                 if stage>=4 and not batch:items.append(extra(3))
@@ -124,7 +130,9 @@ def sheets(ids=(14,15,16),stage=4):
 
 if __name__=="__main__":
     import sys
-    if sys.argv[1:2] in (["JKL"],["MNO"],["PQR"]):
+    if sys.argv[1:2]==["star"]:
+        sheets(tuple(map(int,sys.argv[2:])),5)
+    elif sys.argv[1:2] in (["JKL"],["MNO"],["PQR"]):
         sheets({"JKL":(23,24,25),"MNO":(26,27,28),"PQR":(29,30,31)}[sys.argv[1]],5)
     elif sys.argv[1:2]==["GHI"]:
         sheets((20,21,22),int(sys.argv[2]) if len(sys.argv)>2 else 5)

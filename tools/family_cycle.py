@@ -1,5 +1,6 @@
 """One family per worker. Only the interactive renderer needs the shared GPU slot."""
-from functools import partial
+from functools import partial, lru_cache
+import json
 from importlib import import_module
 from pathlib import Path
 import math
@@ -8,16 +9,27 @@ from PIL import Image,ImageDraw,ImageFont
 from tools.review_paired_towers import rc,data,base,configure_renderer,render_slot
 
 
+def review_base(fid):
+    return base.parent/"star_aerodrom" if fid>=101 else base
+
+
+@lru_cache(maxsize=1)
+def star_data():
+    return json.loads(Path("photogrammetry/surveys/star_aerodrom/inventory.json").read_bytes())["buildings"]
+
+
 def family(fid):
+    if fid>=101:return import_module(f"photogrammetry.surveys.star_aerodrom.family{int(fid)}")
     return import_module(f"photogrammetry.surveys.jane_sandanski.family{int(fid)}")
 
 
 def site_record(model,num):
     key=model.PLANS[num][0]
     extra=getattr(model,"EXTRA_VIEWS",{}).get(num,[])
-    views=list(data[key]["views"])
-    views.extend(data[source]["views"][i] for source,i in extra)
-    return dict(data[key],views=views)
+    records=star_data() if ".star_aerodrom." in model.__name__ else data
+    views=list(records[key]["views"])
+    views.extend(records[source]["views"][i] for source,i in extra)
+    return dict(records[key],views=views)
 
 
 def camera(record,deg,v):
@@ -47,7 +59,7 @@ def paste(out,source,x,y,w,h):
 
 
 def location(fid,num):
-    return base/f'family{fid}'/str(num)
+    return review_base(fid)/f'family{fid}'/str(num)
 
 
 def address(fid,num):
@@ -65,7 +77,7 @@ def sheet(fid,num,stage,model):
     root=location(fid,num)
     def frame(i):return root/f'{stage}_{i}.jpg'
     font=ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf",17)
-    details=fid in (14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31) and stage>=3
+    details=fid>=14 and stage>=3
     out=Image.new('RGB',(1280,(8 if details else 6)*304),"#152337")
     def row(j,title,items):
         ImageDraw.Draw(out).text((12,j*304+4),f"{address(fid,num)}   /   pass {stage:02}   /   {title}",fill="white",font=font)
@@ -80,7 +92,7 @@ def sheet(fid,num,stage,model):
     if details:
         row(6,"Ground floor and residential bays",[frame(count+8),frame(count+9)])
         row(7,"Roof junctions",[frame(count+10),frame(count+11)])
-    path=base/f'family{fid}_{num}_{stage}.jpg'
+    path=review_base(fid)/f'family{fid}_{num}_{stage}.jpg'
     out.save(path,quality=95)
     print(path,flush=True)
 
@@ -128,7 +140,7 @@ def render_models(fid,stage,model,page):
         actual=w,d
         if fid==25:w,d=w*1.4,d*1.65
         extra=inspection(w,d,n)
-        if fid in (18,19,20,21,22,23,24,25,26,27,28,29,30,31):
+        if fid>=18:
             a=max(w,d)
             extra[4]=[.82*a,n*2.9+1.65*a,1.35*a,None,n*1.95,53]
             if fid>=20:
@@ -137,12 +149,12 @@ def render_models(fid,stage,model,page):
         if fid==19:
             extra[1][-1]=43
             extra[2][-1]=44
-        if fid==15 or (fid in (17,20,21,22,23,24,25,26,27,28,29,30,31) and w>(2.0 if fid>=29 else 1.5)*d):
+        if fid==15 or ((fid==17 or fid>=20) and w>(2.0 if fid>=29 else 1.5)*d):
             extra[0]=[0,n*1.52,w*.75+d*.5,None,n*1.52,44]
             extra[3]=[0,n*3+w*1.16,.02,None,n*3,32]
             extra[4]=[.36*w,n*3+.69*w,.68*w,None,n*1.8,46]
         w,d=actual
-        if fid in (14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31) and stage>=3:
+        if fid>=14 and stage>=3:
             extra.extend(model.closeups(num,w,d,n) if hasattr(model,"closeups") else closeups(fid,num,w,d,n))
         elif stage>=4:
             # Entrance, residential bays and roof at closer range.

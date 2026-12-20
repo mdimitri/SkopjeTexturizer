@@ -5,7 +5,7 @@ from hashlib import sha256
 import json
 import sys
 from PIL import Image, ImageDraw, ImageFont
-from tools.family_cycle import base, data, location, family, paste
+from tools.family_cycle import review_base, base, data, location, family, paste
 from tools.verify_paired_towers import test_model
 
 LIMITS = {
@@ -59,6 +59,7 @@ def check_survey_frames(fid,model,results,final):
 
 
 def limits(fid,num):
+    if fid>=101:return family(fid).LIMITS[num]
     if fid==22 and num in (108,114):
         return ((14,48),(12,40),(4,18))
     if fid==27 and num in (26,28):return ((14,54),(14,44),(4,24))
@@ -90,7 +91,7 @@ def audit(fid,final=None):
         if len(set(hashes)) != final:
             raise ValueError(f"Unchanged stage for {num}")
     if fid in (17,18,19) or final>=5:check_survey_frames(fid,model,results,final)
-    (base/(f'family{fid}_checks.json' if final==4 else f'family{fid}_stage{final}_checks.json')).write_text(json.dumps(results,indent=2))
+    (review_base(fid)/(f'family{fid}_checks.json' if final==4 else f'family{fid}_stage{final}_checks.json')).write_text(json.dumps(results,indent=2))
 
 
 def boards(ids):
