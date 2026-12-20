@@ -24,7 +24,7 @@ def verify(raw,model):
     doc,payload=unpack(raw)
     mesh=doc["meshes"][0]
     prim=mesh["primitives"][0]
-    info=mesh["extras"]["nightLighting"]
+    info=mesh.get("extras",{}).get("nightLighting")
     attrs=prim["attributes"]
     assert not doc.get("images") and not doc.get("textures")
     def array(i):
@@ -32,13 +32,20 @@ def verify(raw,model):
         view=doc["bufferViews"][acc["bufferView"]]
         assert acc["type"]=="SCALAR"
         return np.frombuffer(payload,"<f4" if acc["componentType"]==5126 else "<u4",acc["count"],view["byteOffset"]+acc.get("byteOffset",0))
-    ids=array(attrs[info["attribute"]])
+
     assert all(part["attributes"]==attrs for part in mesh["primitives"])
     triangles=np.concatenate([array(part["indices"]) for part in mesh["primitives"]]).reshape(-1,3)
     assert len(triangles)==model["asset"]["triangles"]
+    expected=sum(r[7] in tower_asset.GLAZING or r[7]=="light" for r in model["boxes"])
+    if not expected:
+        assert info is None and not {"_WINDOW_ID","_FIXTURE_ID"}.intersection(attrs)
+        assert triangles.size and triangles.max()<doc["accessors"][attrs["POSITION"]]["count"]
+        return dict(count=0,windows=0,fixtures=0,defaultOn=False)
+    assert info and info["count"]==expected
+    ids=array(attrs[info["attribute"]])
     assert len(ids)==doc["accessors"][attrs["POSITION"]]["count"]
     assert info["count"]>0 and info["count"]==len(info["targets"])==info["windows"]+info["fixtures"]
-    assert np.array_equal(np.unique(ids),np.arange(info["count"]+1))
+    assert np.array_equal(np.unique(ids),np.arange(int(len(ids)==24*expected),expected+1))
     assert np.all(ids[triangles]==ids[triangles[:,0],None])
     boxes=[r for r in model["boxes"] if r[7]!="roofMesh"]
     for i,(start,tag,x,y,z) in enumerate(info["targets"],1):
