@@ -50,3 +50,7 @@ I reviewed all six comparison sheets after each of the five passes.
 * 284497926. The court steps, arcade, projecting balconies and roof strips now read. The strips are more regular than the tile. Some court recesses, closed balconies and penthouse overhangs remain unresolved.
 
 Native geometry lists differed at every transition for all six sites, including the commercial roof change which edits mesh data without adding rows. I compared native stages 1 through 4 with the generator saved before stage 5. All 24 matched. I checked native stage 5 at change level 2 and four variants per building at change level 4. Each width limit was paired with minimum depth and levels and with maximum depth and levels. All 30 cases had positive box dimensions, finite nondegenerate mesh triangles and zero isolated fixtures reported by tools.check_jane_attachments. This does not certify continuous roof junctions or every edit combination.
+
+## Stage 5 correction for 236535217
+
+When adapting the stair arch to the neighbouring block I discovered that the curved heads were originally drawn in local facade coordinates inside the block. The corrected pass transforms them onto the three projecting stair faces, orients the triangles outward and adds a backing panel. I rerendered and confirmed three visible heads in camera 2. All five size and fixture checks on this building passed again. Among all 30 native outputs, only 236535217 stage 5 changed.

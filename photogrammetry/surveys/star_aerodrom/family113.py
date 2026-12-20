@@ -48,6 +48,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
         def f(u,y,v,L,H,T,col=WHITE,tag="wall",finish=None):
             if end:box(x+s*v,y,z+u,T,H,L,col,tag,finish)
             else:box(x+u,y,z+s*v,L,H,T,col,tag,finish)
+        f.map=lambda u,y,v: (x+s*v,y,z+u) if end else (x+u,y,z+s*v)
         return f
 
     def pane(f,u,y,L,H=1.48,v=0):
@@ -234,10 +235,12 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                     for m in range(18):
                         def pt(q,r):
                             angle=q*math.pi/18
-                            return u+r*L*math.cos(angle),H+.356+r*1.5*math.sin(angle),1.887+.153*math.cos(angle)**2
-                        quad(pt(m,.305),pt(m,.495),pt(m+1,.495),pt(m+1,.305),GLASS)
-                        for point in (pt(m,.305),pt(m+1,.305),(u,H+.343,2.058)):mesh["xyz"].extend(point)
+                            return f.map(u+r*L*math.cos(angle),H+.356+r*1.76*math.sin(angle),2.041)
+                        quad(pt(m,.305),pt(m+1,.305),pt(m+1,.495),pt(m,.495),GLASS)
+                        for point in (pt(m+1,.305),pt(m,.305),f.map(u,H+.343,2.041)):mesh["xyz"].extend(point)
                         mesh["colors"].append(trim)
+                        quad(pt(m,.495),pt(m+1,.495),pt(m+1,.524),pt(m,.524),WHITE)
+                    f(u,H+.315,1.939,L*.72,.455,.196,trim,"arch backing")
                 f(u,3.83,1.896,L*1.07,H-3.46,.146,trim,"infill")
                 for t in (-1,1):f(u+t*L*.4,3.83,1.98,L*.19,H-3.46,.11,GLASS,"pane","clear")
                 continue
