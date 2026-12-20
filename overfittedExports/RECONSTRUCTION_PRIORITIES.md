@@ -31,7 +31,11 @@ For a smaller pilot I would pair ranks 1 and 2 to test residential depth and roo
 
 ### 1. Treta Makedonska Brigada 41
 
-Star Aerodrom survey · `osm_354570873` · Street 03 and roof · [Comparison](renders/review_priorities/osm_354570873.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY155.md)
+Star Aerodrom survey · `osm_354570873` · Street 03 and roof · [Full resolution](renders/review_priorities/osm_354570873.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY155.md)
+
+![1. Treta Makedonska Brigada 41 — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_354570873.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 The courtyard walls read as a continuous grid. The right end has deeper balcony shadows and the wings step along both inside edges.
 
@@ -39,7 +43,11 @@ Rebuild the inner setbacks and open galleries around the existing court. Check t
 
 ### 2. Jane Sandanski 89
 
-Jane Sandanski survey · `osm_127329253` · Roof · [Comparison](renders/review_priorities/osm_127329253.jpg) · [Inspection notes](../photogrammetry/surveys/jane_sandanski/FAMILY17.md)
+Jane Sandanski survey · `osm_127329253` · Roof · [Full resolution](renders/review_priorities/osm_127329253.jpg) · [Inspection notes](../photogrammetry/surveys/jane_sandanski/FAMILY17.md)
+
+![2. Jane Sandanski 89 — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_127329253.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 The three groups are recognizable but the middle to east connection is too straight. The narrow offsets between the roof bands disappear.
 
@@ -47,7 +55,11 @@ Move the connecting walls with the roof breaks. Preserve the open gaps and verif
 
 ### 3. Venijamin Macukovski 36
 
-Star Aerodrom survey · `osm_476196405` · Street 02 · [Comparison](renders/review_priorities/osm_476196405.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY152.md)
+Star Aerodrom survey · `osm_476196405` · Street 02 · [Full resolution](renders/review_priorities/osm_476196405.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY152.md)
+
+![3. Venijamin Macukovski 36 — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_476196405.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 The yellow end looks narrow. The recessed entry, stair and dark vertical reveal collapse into a thin base.
 
@@ -55,7 +67,11 @@ Register the outer corners against neighboring walls before changing width. Reco
 
 ### 4. Kindergarten 1174843243
 
-Star Aerodrom survey · `osm_1174843243` · Roof · [Comparison](renders/review_priorities/osm_1174843243.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY155.md)
+Star Aerodrom survey · `osm_1174843243` · Roof · [Full resolution](renders/review_priorities/osm_1174843243.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY155.md)
+
+![4. Kindergarten 1174843243 — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_1174843243.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 The U-shaped roof reads as one slab. The satellite shows three ridged runs with a lower cross-link and a separate return.
 
@@ -63,7 +79,11 @@ Split the teaching wings and connector at their visible junctions. Keep the cour
 
 ### 5. Jane Sandanski 35
 
-Jane Sandanski survey · `osm_38004409` · Street 00 and roof · [Comparison](renders/review_priorities/osm_38004409.jpg) · [Inspection notes](../photogrammetry/surveys/jane_sandanski/FAMILY20.md)
+Jane Sandanski survey · `osm_38004409` · Street 00 and roof · [Full resolution](renders/review_priorities/osm_38004409.jpg) · [Inspection notes](../photogrammetry/surveys/jane_sandanski/FAMILY20.md)
+
+![5. Jane Sandanski 35 — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_38004409.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 Evenly repeated upper caps and shallow wall strips miss the deeper central shadow and stepped service zones.
 
@@ -71,7 +91,11 @@ Align the pale verticals and dark recesses by bay, then vary cap widths and setb
 
 ### 6. Civic block 284468249
 
-Star Aerodrom survey · `osm_284468249` · Street 06 and roof · [Comparison](renders/review_priorities/osm_284468249.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY155.md)
+Star Aerodrom survey · `osm_284468249` · Street 06 and roof · [Full resolution](renders/review_priorities/osm_284468249.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY155.md)
+
+![6. Civic block 284468249 — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_284468249.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 The corner has become a clean window grid. The photograph shows a projecting upper volume over a shaded base. The west roof has distinct pale facets.
 
@@ -79,7 +103,11 @@ Recover the corner overhang and its supports, then separate the pale end roof fr
 
 ### 7. Petar Acev 20
 
-Star Aerodrom survey · `osm_284663587` · Street 06 and roof · [Comparison](renders/review_priorities/osm_284663587.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY146.md)
+Star Aerodrom survey · `osm_284663587` · Street 06 and roof · [Full resolution](renders/review_priorities/osm_284663587.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY146.md)
+
+![7. Petar Acev 20 — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_284663587.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 The broad stair core is too planar and reads as a dark slot from above. The photo shows a framed stair screen and differing balcony closures.
 
@@ -87,7 +115,11 @@ Model a projecting stair enclosure with a light cap, recessed screen and asymmet
 
 ### 8. Jane Sandanski 81
 
-Jane Sandanski survey · `osm_127328384` · Roof · [Comparison](renders/review_priorities/osm_127328384.jpg) · [Inspection notes](../photogrammetry/surveys/jane_sandanski/FAMILY21.md)
+Jane Sandanski survey · `osm_127328384` · Roof · [Full resolution](renders/review_priorities/osm_127328384.jpg) · [Inspection notes](../photogrammetry/surveys/jane_sandanski/FAMILY21.md)
+
+![8. Jane Sandanski 81 — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_127328384.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 The paired blocks have an opening but the inner roof edges are much more symmetrical than the stepped tile.
 
@@ -95,7 +127,11 @@ Trace each inner shoulder independently. Keep the opening and adjust the connect
 
 ### 9. Jane Sandanski 79
 
-Jane Sandanski survey · `osm_127328378` · Roof and street 02 · [Comparison](renders/review_priorities/osm_127328378.jpg) · [Inspection notes](../photogrammetry/surveys/jane_sandanski/FAMILY21.md)
+Jane Sandanski survey · `osm_127328378` · Roof and street 02 · [Full resolution](renders/review_priorities/osm_127328378.jpg) · [Inspection notes](../photogrammetry/surveys/jane_sandanski/FAMILY21.md)
+
+![9. Jane Sandanski 79 — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_127328378.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 The roof perimeter is too regular across the central opening and right-hand projection. The covered frontage has little depth.
 
@@ -103,7 +139,11 @@ Separate the eastern cap and inner return, then align the green canopy with the 
 
 ### 10. Jane Sandanski 88
 
-Star Aerodrom survey · `osm_136174336` · Roof · [Comparison](renders/review_priorities/osm_136174336.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY153.md)
+Star Aerodrom survey · `osm_136174336` · Roof · [Full resolution](renders/review_priorities/osm_136174336.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY153.md)
+
+![10. Jane Sandanski 88 — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_136174336.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 The repeated red ridges obscure the wider irregular central volume and changes of direction at the west end.
 
@@ -111,7 +151,11 @@ Use the full satellite mosaic for the 138 m block. Break the repeated modules at
 
 ### 11. Vladimir Komarov 1A
 
-Star Aerodrom survey · `osm_38001275` · Street 12 and roof · [Comparison](renders/review_priorities/osm_38001275.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY154.md)
+Star Aerodrom survey · `osm_38001275` · Street 12 and roof · [Full resolution](renders/review_priorities/osm_38001275.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY154.md)
+
+![11. Vladimir Komarov 1A — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_38001275.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 The upper central bay reads as a uniform stack. The photo separates a broad projecting glazed crown from recessed balconies below.
 
@@ -119,7 +163,11 @@ Recover the crown soffit and the change in depth above the middle balconies. Pre
 
 ### 12. Metodija Satorov Sarlo 9
 
-Star Aerodrom survey · `osm_958603638` · Street 00 and roof · [Comparison](renders/review_priorities/osm_958603638.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY148.md)
+Star Aerodrom survey · `osm_958603638` · Street 00 and roof · [Full resolution](renders/review_priorities/osm_958603638.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY148.md)
+
+![12. Metodija Satorov Sarlo 9 — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_958603638.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 The balustrades read as flat red stripes. The overhead view shows a broken ridge with staggered roof penetrations.
 
@@ -127,7 +175,11 @@ Separate the open and enclosed bays around the corner and group the roof penetra
 
 ### 13. Jane Sandanski 41
 
-Jane Sandanski survey · `osm_127328364` · Roof only · [Comparison](renders/review_priorities/osm_127328364.jpg) · [Inspection notes](../photogrammetry/surveys/jane_sandanski/FAMILY23.md)
+Jane Sandanski survey · `osm_127328364` · Roof only · [Full resolution](renders/review_priorities/osm_127328364.jpg) · [Inspection notes](../photogrammetry/surveys/jane_sandanski/FAMILY23.md)
+
+![13. Jane Sandanski 41 — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_127328364.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 The middle roof loses the narrow grey link and contrasting stepped shoulders visible between the outer caps.
 
@@ -135,7 +187,11 @@ Build the central connection as distinct roof volumes. Check the outline and rid
 
 ### 14. Vasko Karangelevski 27
 
-Star Aerodrom survey · `osm_37977905` · Roof and street 02 · [Comparison](renders/review_priorities/osm_37977905.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY147.md)
+Star Aerodrom survey · `osm_37977905` · Roof and street 02 · [Full resolution](renders/review_priorities/osm_37977905.jpg) · [Inspection notes](../photogrammetry/surveys/star_aerodrom/FAMILY147.md)
+
+![14. Vasko Karangelevski 27 — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_37977905.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 The roof has a tapered red wedge where the tile shows a broader rectangular patch and an offset junction. The middle balconies look uniform.
 
@@ -143,7 +199,11 @@ Move the ridge junction and outline the patch before changing materials. Check o
 
 ### 15. ASNOM 116
 
-Jane Sandanski survey · `osm_40012373` · Roof · [Comparison](renders/review_priorities/osm_40012373.jpg) · [Inspection notes](../photogrammetry/surveys/jane_sandanski/FAMILY16.md)
+Jane Sandanski survey · `osm_40012373` · Roof · [Full resolution](renders/review_priorities/osm_40012373.jpg) · [Inspection notes](../photogrammetry/surveys/jane_sandanski/FAMILY16.md)
+
+![15. ASNOM 116 — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_40012373.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 The stepped side wings appear as broad rectangular fields. The satellite shows narrower interlocking roof runs around the core.
 
@@ -151,7 +211,11 @@ Recheck local rotation and trace the pale connector and short red returns. Keep 
 
 ### 16. Jane Sandanski 37
 
-Jane Sandanski survey · `osm_127328365` · Roof and street 11 · [Comparison](renders/review_priorities/osm_127328365.jpg) · [Inspection notes](../photogrammetry/surveys/jane_sandanski/FAMILY23.md)
+Jane Sandanski survey · `osm_127328365` · Roof and street 11 · [Full resolution](renders/review_priorities/osm_127328365.jpg) · [Inspection notes](../photogrammetry/surveys/jane_sandanski/FAMILY23.md)
+
+![16. Jane Sandanski 37 — street photograph, matching render, satellite crop and roof plan](renders/review_priorities/osm_127328365.jpg)
+
+*Street photograph · Camera render · Satellite crop · Roof plan*
 
 The end shoulders are simplified and the exposed fragment of left wall appears over-windowed.
 
