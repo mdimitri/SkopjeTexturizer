@@ -2,25 +2,25 @@
 
 |OSM|Scope|Targeted|Views|Sectors|Status|
 |---|---|---|---|---|---|
-|osm_34159646|inside|True|27|8|Pending|
-|osm_958603649|inside|True|25|8|Pending|
-|osm_236542248|inside|True|22|8|Pending|
-|osm_1292629354|inside|True|21|8|Pending|
-|osm_1316985097|inside|True|19|8|Pending|
-|osm_174471987|inside|True|19|8|Pending|
-|osm_38002603|inside|True|18|8|Pending|
-|osm_958625694|inside|True|18|8|Pending|
+|osm_34159646|inside|True|27|8|Review 103|
+|osm_958603649|inside|True|25|8|Review 101|
+|osm_236542248|inside|True|22|8|Review 102|
+|osm_1292629354|inside|True|21|8|Review 101|
+|osm_1316985097|inside|True|19|8|Review 103|
+|osm_174471987|inside|True|19|8|Review 102|
+|osm_38002603|inside|True|18|8|Review 102|
+|osm_958625694|inside|True|18|8|Review 101|
 |osm_284663562|inside|True|16|8|Pending|
-|osm_1239177963|inside|True|14|8|Pending|
-|osm_660789864|inside|True|14|8|Pending|
-|osm_660789863|inside|True|13|8|Pending|
+|osm_1239177963|inside|True|14|8|Review 101|
+|osm_660789864|inside|True|14|8|Review 103|
+|osm_660789863|inside|True|13|8|Review 103|
 |osm_136173361|inside|True|10|8|Pending|
-|osm_250274955|inside|True|30|7|Pending|
-|osm_284497927|inside|True|23|7|Pending|
-|osm_958633149|inside|True|22|7|Pending|
+|osm_250274955|inside|True|30|7|Review 102|
+|osm_284497927|inside|True|23|7|Review 102|
+|osm_958633149|inside|True|22|7|Review 103|
 |osm_970921471|inside|True|22|7|Pending|
 |osm_174467383|inside|True|21|7|Pending|
-|osm_958625695|inside|True|20|7|Pending|
+|osm_958625695|inside|True|20|7|Review 101|
 |osm_127517683|inside|True|19|7|Pending|
 |osm_236534582|inside|True|19|7|Pending|
 |osm_284663566|inside|True|19|7|Pending|
