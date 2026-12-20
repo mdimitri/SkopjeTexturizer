@@ -364,23 +364,23 @@
 |osm_1499931512|inside|True|6|2|Review 153|
 |osm_1576221216|inside|True|6|2|Review 153|
 |osm_489593263|inside|True|6|2|Review 153|
-|osm_492441632|inside|True|6|2|Pending|
-|osm_136174332|inside|True|5|2|Pending|
-|osm_489591139|inside|True|5|2|Pending|
+|osm_492441632|inside|True|6|2|Review 156|
+|osm_136174332|inside|True|5|2|Review 156|
+|osm_489591139|inside|True|5|2|Review 156|
 |osm_1112331820|inside|True|4|2|Review 143|
-|osm_242205063|inside|True|4|2|Pending|
-|osm_1174585302|inside|True|12|1|Pending|
-|osm_35541790|inside|True|10|1|Pending|
-|osm_660789862|inside|True|8|1|Pending|
-|osm_1174843243|inside|True|6|1|Pending|
-|osm_475562237|inside|True|3|1|Pending|
-|osm_477567371|inside|True|2|1|Pending|
-|osm_489593266|inside|True|2|1|Pending|
-|osm_40010240|inside|True|1|1|Pending|
-|osm_136174335|inside|False|0|0|Pending|
-|osm_475562235|inside|False|0|0|Pending|
-|osm_475562236|inside|False|0|0|Pending|
-|osm_489593264|inside|False|0|0|Pending|
-|osm_354570873|edge|True|19|7|Pending|
-|osm_284468249|edge|True|14|5|Pending|
-|osm_1112336213|edge|True|13|5|Pending|
+|osm_242205063|inside|True|4|2|Review 155|
+|osm_1174585302|inside|True|12|1|Review 157|
+|osm_35541790|inside|True|10|1|Review 157|
+|osm_660789862|inside|True|8|1|Review 155|
+|osm_1174843243|inside|True|6|1|Review 155|
+|osm_475562237|inside|True|3|1|Review 157|
+|osm_477567371|inside|True|2|1|Review 157|
+|osm_489593266|inside|True|2|1|Review 156|
+|osm_40010240|inside|True|1|1|Review 157|
+|osm_136174335|inside|False|0|0|Review 156|
+|osm_475562235|inside|False|0|0|Review 157|
+|osm_475562236|inside|False|0|0|Review 157|
+|osm_489593264|inside|False|0|0|Review 156|
+|osm_354570873|edge|True|19|7|Review 155|
+|osm_284468249|edge|True|14|5|Review 155|
+|osm_1112336213|edge|True|13|5|Review 155|

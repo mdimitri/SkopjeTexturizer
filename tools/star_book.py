@@ -125,7 +125,7 @@ def book(preview=False):
             cnt=len(r['views'])
             tx(48,y,title,13,'B',blue,380)
             tx(440,y,f'{key}   F{f} / {s}    {w:.1f} × {d:.1f} m    {n} model levels    {len(data[key]["views"])} assigned views',12,'M',mut,550)
-            if int(key.split('_')[-1]) in CONTEXT or not data[key]['views']:
+            if f==157 or int(key.split('_')[-1]) in CONTEXT or not data[key]['views']:
                 tx(997,y,'Inferred facade',11,'B',red,140)
             elif i>=len(data[key]['views']):
                 tx(997,y,'Adjacent camera',11,'B',red,140)
