@@ -31,7 +31,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
     d=T0 if depth is None else depth
     n=N if levels is None else levels
     if not (all(lo<=value<=hi for (lo,hi),value in zip(LIMITS[number],(w,d,n))) and
-            int(n)==n and 0<=changes<=4 and stage in (1,2,3,4,5)):
+            int(n)==n and 0<=changes<=4 and stage in (1,2,3,4,5,7)):
         raise ValueError("outside family 152 bounds")
     n=int(n)
     rows=[]
@@ -389,6 +389,96 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             u=(i+.5-bays/2)*L/bays
             for k in range(n):pane(f,u,base+.563+k*p,min(L/bays*.67,1.56))
 
+
+    def shopping_end():
+        # Tile-derived candidate. Keep the existing origin and use the original
+        # OSM dimensions as the procedural control reference, not as the envelope.
+        left,right=-10.64*w/W,17.74*w/W
+        north,south=-11.63*d/T0,6.42*d/T0
+        orange="#e59c41"
+        sun="#ebb552"
+        dark="#464452"
+        beam="#707381"
+        sill=base+p
+        segments=((0,.318,0),(.318,.626,.135),(.626,1,.297))
+        for index,(lo,hi,offset) in enumerate(segments):
+            z1,z2=south-(south-north)*hi,south-(south-north)*lo
+            x1=left+(right-left)*offset
+            L=right-x1
+            T=z2-z1
+            z=(z1+z2)/2
+            x=(x1+right)/2
+            inset=min(2.82,L*.176) if index<=1 else .672
+            box(x,sill-.239,z,L,h-sill+.239,T,wall)
+            box(x+inset*.5,0,z,L-inset,sill-.193,T,dark,"base")
+            box(x,sill-.283,z,L+.049,.126,T+.036,beam,"soffit")
+            box(x,h,z,L,.22,T,STONE,"deck")
+            for side in (-1,1):
+                box(x+side*(L/2-.078),h+.171,z,.158,.411,T,CREAM,"coping")
+            if index==0:box(x,h+.173,z2-.071,L,.431,.149,WHITE,"coping")
+            if index==2:box(x,h+.17,z1+.075,L,.431,.149,WHITE,"coping")
+            f=facing(x1,z,-1,True)
+            if index==0:
+                # Deep shop reveal below the yellow staircase and entrance landing.
+                pane(f,.03,.529,T*.739,2.608,-inset)
+                f(0,.01,-inset*.5-.255,T+.04,.493,inset-.491,STONE,"landing")
+                for m in range(3):
+                    f(0,0,-.339+.326*m,T+.042,.496-.153*m,.352,CREAM,"step")
+                for t in (-1,1):
+                    f(t*T*.451,.48,-inset*.51,.295,sill-.644,inset+.046,beam,"reveal")
+                    f(t*T*.463,.466,-.844,.103,.971,.947,dark,"guard")
+                f(0,3.073,-1.08,T+.219,.242,3.511,dark,"canopy")
+                f(0,3.189,.672,T+.231,.217,.151,orange,"edge")
+            else:
+                pane(f,0,.189,T*.837,2.685,-inset)
+                f(0,.02,-inset+.194,T*.897,.134,.531,STONE,"plinth")
+            for k in range(1,n):
+                y=base+k*p
+                if index==0:
+                    spine=.627*T
+                    u=.184*T
+                    f(u,y,.211,spine,p,.469,sun,"spine")
+                    pane(f,u,y+.108,min(.899,T*.129),p-.227,.44)
+                    deck(f,-T*.309,y,T*.356,0,1.286)
+                else:
+                    m=max(2,round(T/3.412))
+                    for g in range(m):
+                        u=T*((g+.5)/m-.5)
+                        if (g+k)%2:
+                            f(u,y,.545,T/m-.009,p,1.117,orange if g==0 else dark,"projection")
+                            pane(f,u,y+.627,T/m*.639,1.452,1.103)
+                        else:deck(f,u,y,T/m-.028,0,1.157)
+            # Window boxes on the two orthogonal returns.
+            if index>0:
+                reach=(right-left)*(offset-segments[index-1][2])
+                # The exposed side of the previous (wider) body faces north.
+                back=facing(x1-reach/2,z2,-1)
+                for k in range(1,n):
+                    pane(back,0,base+p*k+.54,min(1.562,reach*.617))
+            # Keep the eastern boundary solid, without projecting bays.
+            service=facing(right,z,1,True)
+            service(0,0,.015,T,.451,.046,STONE,"plinth")
+            service(0,h-.201,.034,T,.255,.079,CREAM,"course")
+            if index==0:
+                # The storefront return starts at the recessed shopfront.
+                side=facing(x,south,1)
+                count=max(4,round(L/3.24))
+                for i in range(count):
+                    u=L*((i+.5)/count-.5)
+                    pane(side,(L-inset)*((i+.5)/count-.5)+inset*.5,.221,(L-inset)/count*.822,2.638)
+                    for k in range(1,n):pane(side,u,base+p*k+.54,min(1.813,L/count*.606))
+            if index==2:
+                side=facing(x,north,-1)
+                count=max(3,round(L/3.25))
+                for i in range(count):
+                    u=L*((i+.5)/count-.5)
+                    pane(side,(L-inset)*((i+.5)/count-.5)+inset*.5,.221,(L-inset)/count*.822,2.638)
+                    for k in range(1,n):pane(side,u,base+p*k+.54,min(1.813,L/count*.606))
+        box(w*.237,h+.201,-d*.214,w*.206,1.077,d*.319,wall,"core")
+        box(w*.237,h+1.23,-d*.214,w*.206+.335,.152,d*.319+.34,STONE,"cap")
+        for t in (-1,1):box(w*.267,h+.137,d*.441*t,.752,1.014,.762,trim,"vent")
+        # A small pitched skylight mounted above the flat roof.
+        plane(w*.079,w*.139,-d*.49,-d*.27,h+.211,.341,"#a4a8ae")
     def mass(x,z,L,T,first,last):
         if stage>=3 and number==C:return shell(x,z,L,T,first,last)
         box(x,0,z,L,h,T,wall)
@@ -404,6 +494,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
         count=max(1,round(w/20))
         for j in range(count):
             block((j+.5-count/2)*w/count,0,w/count,d,j,count)
+    elif stage==7 and number==A:shopping_end()
     elif number==A:
         for i,(l,r,t) in enumerate(((0,.171,.419),(.171,.348,.774),(.348,1,1.))):
             mass(w*((l+r)/2-.5),d*(1-t)*.5,w*(r-l),t*d,i==0,i==2)

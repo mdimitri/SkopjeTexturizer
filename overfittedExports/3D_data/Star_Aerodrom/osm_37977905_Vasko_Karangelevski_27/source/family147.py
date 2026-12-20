@@ -35,7 +35,7 @@ WHITE,IRON,GLASS,STONE="#eeeae0","#41494d","#596673","#a39d92"
 def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
     _,W,D,N,_=PLANS[number]
     w,d,n=W if width is None else width,D if depth is None else depth,N if levels is None else levels
-    if int(n)!=n or not (all(lo<=v<=hi for v,(lo,hi) in zip((w,d,n),LIMITS[number])) and 0<=changes<=4 and stage in range(6)):
+    if int(n)!=n or not (all(lo<=v<=hi for v,(lo,hi) in zip((w,d,n),LIMITS[number])) and 0<=changes<=4 and (stage in range(6) or stage==7 and number==37977905)):
         raise ValueError("outside family 147 limits")
     n=int(n)
     rows=[]
@@ -204,7 +204,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                     if nx and role=="shield" and j==0 and mid>0 and number==V25:
                         glazing(f,0,y+.868,a*.442,.713,WHITE,GLASS,False,2,0)
                     if nx and role=="deck" and j:
-                        depth=1.516 if number==V27 else 1.641
+                        depth=(1.451 if mid<0 else 1.583) if stage==7 and nx>0 else 1.516 if number==V27 else 1.641
                         f(0,y+.991,depth+.079,a*.933,.101,.116,WHITE,"rail")
                         for sign in (-1,1):
                             f(sign*.393*a,y+.583,depth+.092,.047,.438,.058,WHITE,"post")
@@ -293,7 +293,20 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                         f(0,y+.124,.044,a,.634,.125,"#ddd9cf","apron")
                     elif role=="deck" and j:
                         closed=changes>0 and (state<changes*2 or (number==V27 and j in (3,5,8)))
-                        gallery(f,0,y,a*.974,1.516 if number==V27 else 1.641,closed)
+                        if stage==7 and number==V27 and nx>0:
+                            # Camera 02 shows unequal infills on the two sides of the well.
+                            pattern=(1,3,7,9) if mid<0 else (2,5,8,9)
+                            closed=changes>0 and (j in pattern or changes>=3 and state<changes)
+                            depth=1.451 if mid<0 else 1.583
+                            gallery(f,0,y,a*.974,depth,closed)
+                            if closed:
+                                f(0,y+1.846,depth+.092,a*.89,.063,.071,WHITE,"transom")
+                                for side in (-1,1):
+                                    f(side*.237*a,y+1.134,depth+.092,.063,1.408,.076,WHITE,"mullion")
+                            else:
+                                for m in range(10):
+                                    f((m-4.5)*.084*a,y+.55,depth+.038,.044,.52,.057,WHITE,"baluster")
+                        else:gallery(f,0,y,a*.974,1.516 if number==V27 else 1.641,closed)
                     continue
                 if role!="shield" or a<12:continue
                 for sign in (-1,1):
@@ -418,6 +431,36 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             H=top+1.993
             Y=top+.147
             box(0,top-.202,0,W0,.354,D0,cap,"rim")
+            if stage==7 and number==V27:
+                # The east repair is a constant-width strip between opposing
+                # hip shoulders. Its course ends against the offset lift wall.
+                left,right=-.148*w,.064*w
+                back,front=-.213*d,.089*d
+                X=(left+right)*.5
+                Z=(front+back)*.5
+                box(X,top+.127,Z,right-left,H-top-.127,front-back,"#998b7e","head")
+                box(X,H-.031,Z,right-left+.19,.147,front-back+.152,"#c4baaf","cap")
+                box(X-.033*w,H,Z-.017*d,.085*w,.681,.237*d,STONE,"lift")
+                box(X-.033*w,H+.657,Z-.017*d,.085*w+.136,.132,.237*d+.123,"#cfc2b3","lift coping")
+                quad((-A,Y,-B0),(left,H,back),(right,H,back),(A,Y,-B0),"#b9a497")
+                quad((-A,Y,B0),(A,Y,B0),(right,H,front),(left,H,front),"#c9b9a7")
+                for edge,inner,tint in ((A,right,"#a56457"),(-A,left,"#a6958e")):
+                    s=1 if edge>0 else -1
+                    P,Q=(edge,Y,back),(edge,Y,front)
+                    U,V=(inner,H,back),(inner,H,front)
+                    corners=((Q,P,U,V) if s>0 else (P,Q,V,U))
+                    quad(*corners,tint)
+                    for z,t in ((back,-B0),(front,B0)):
+                        tri=((edge,Y,t),(edge,Y,z),(inner,H,z))
+                        if (t>0)!=(s>0):tri=tuple(reversed(tri))
+                        for v in tri:mesh["xyz"].extend(v)
+                        mesh["colors"].append("#cdb9aa")
+                        q=.134 if z==front else -.134
+                        strip=((inner,H+.011,z),(edge,Y+.011,z),(edge,Y+.011,z+q),(inner,H+.011,z+q))
+                        quad(*(tuple(reversed(strip)) if q*s>0 else strip),STONE)
+                for a,c in ((-.34,-.277),(-.311,.151),(.149,-.283),(.291,.233),(.116,-.094)):
+                    flue(w*a,d*c,2.116,.459)
+                return
             box(0,top+.126,0,ia*2,H-top-.126,ib*2,"#a59581","head")
             for side in (-1,1):
                 tone="#b28e78" if number==V25 else "#b29683" if number==V23 else "#b89e8d"

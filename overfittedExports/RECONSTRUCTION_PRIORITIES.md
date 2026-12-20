@@ -1,4 +1,6 @@
-# Jane Sandanski and Star Aerodrom | Next reconstruction round
+# Jane Sandanski and Star Aerodrom | Published pass 7
+
+All 16 revisions below have been published. The ranking and proposed changes record the original review. Inline comparisons show the updated models. [Before and after sheets](renders/review_priorities/pass7/index.md).
 
 I would start with ranks 1–6. These have the clearest potential to change the silhouette, usable courtyard space or street-level depth. Ranks 7–12 target individual assemblies. Ranks 13–16 are narrower corrections. Within each group I prefer evidence visible in more than one view. This is a visual priority order, not a measured error score.
 

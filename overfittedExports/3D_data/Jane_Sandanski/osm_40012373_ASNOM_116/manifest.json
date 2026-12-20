@@ -1,11 +1,12 @@
 [
   {
     "name": "osm_40012373_ASNOM_116.glb",
-    "triangles": 40136,
-    "bytes": 4363536,
+    "triangles": 38520,
+    "bytes": 4197836,
     "osm": "osm_40012373",
     "address": "ASNOM 116",
-    "status": "approved pass 05",
+    "status": "approved pass 07",
+    "family": 16,
     "site": {
       "stem": "osm_40012373_ASNOM_116",
       "x": 3359.464013445324,
@@ -40,9 +41,9 @@
         -1108.0126471717651,
         -3.7926004645836784
       ],
-      "triangles": 40136,
-      "description": "approved pass 05",
-      "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising."
+      "triangles": 38520,
+      "description": "approved pass 07",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
       "originLat": 42,
@@ -54,10 +55,10 @@
         "yawRadians"
       ]
     },
-    "sha256": "e003131137a657a5a073f04a7d935d656fca1c859729a24411aaa4af910e078f",
+    "sha256": "8b5ab893175748a57cb9624a1d9b659dcfee80c78654f7578e2189e17ee67293",
     "units": "metres, Y up",
-    "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
-    "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
     "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
     "nightLighting": {
       "version": 1,

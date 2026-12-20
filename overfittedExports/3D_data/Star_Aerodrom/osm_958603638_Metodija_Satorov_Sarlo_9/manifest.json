@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_958603638_Metodija_Satorov_Sarlo_9.glb",
-    "triangles": 74490,
-    "bytes": 8079704,
+    "triangles": 86970,
+    "bytes": 9422316,
     "osm": "osm_958603638",
     "address": "Metodija Satorov Sarlo 9",
-    "status": "approved pass 06",
+    "status": "approved pass 07",
     "family": 148,
     "site": {
       "stem": "osm_958603638_Metodija_Satorov_Sarlo_9",
@@ -41,8 +41,8 @@
         -1457.3446015266643,
         1.036900108609831
       ],
-      "triangles": 74490,
-      "description": "approved pass 06",
+      "triangles": 86970,
+      "description": "approved pass 07",
       "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
@@ -55,7 +55,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "1688c85dad2eb3862867628666209d2651c140c6cb3cdea04e05444950fe557e",
+    "sha256": "b25e880e8e3036d42797e4a1911e0e64f513d538d7cf45069248a8ea23778e74",
     "units": "metres, Y up",
     "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
@@ -63,8 +63,8 @@
     "nightLighting": {
       "version": 1,
       "attribute": "_WINDOW_ID",
-      "count": 596,
-      "windows": 596,
+      "count": 620,
+      "windows": 620,
       "fixtures": 0,
       "defaultOn": false,
       "emissionLinear": [

@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_284663587_Petar_Acev_20.glb",
-    "triangles": 8772,
-    "bytes": 955368,
+    "triangles": 10876,
+    "bytes": 1186244,
     "osm": "osm_284663587",
     "address": "Petar Acev 20",
-    "status": "approved pass 05",
+    "status": "approved pass 07",
     "family": 146,
     "site": {
       "stem": "osm_284663587_Petar_Acev_20",
@@ -41,8 +41,8 @@
         -1348.8062526242632,
         1.0192722831646885
       ],
-      "triangles": 8772,
-      "description": "approved pass 05",
+      "triangles": 10876,
+      "description": "approved pass 07",
       "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
@@ -55,7 +55,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "6d263e0bb51b2ce4a030c71281810a41f43869187e8a32ee8170e36f8af4b0f7",
+    "sha256": "aaf5b2968c22ba39095177a7f6282aa674432893aeb3585322f19ddd7432963b",
     "units": "metres, Y up",
     "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
@@ -63,8 +63,8 @@
     "nightLighting": {
       "version": 1,
       "attribute": "_WINDOW_ID",
-      "count": 133,
-      "windows": 133,
+      "count": 144,
+      "windows": 144,
       "fixtures": 0,
       "defaultOn": false,
       "emissionLinear": [

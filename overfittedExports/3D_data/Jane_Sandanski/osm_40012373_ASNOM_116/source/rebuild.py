@@ -1,5 +1,5 @@
 from pathlib import Path
-import json,sys
+import sys,json
 from family16 import build
 from tower_asset import export
 p=Path(__file__).resolve().parents[1]

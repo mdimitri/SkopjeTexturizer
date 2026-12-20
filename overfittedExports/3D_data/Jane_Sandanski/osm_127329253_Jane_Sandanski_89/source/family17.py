@@ -25,8 +25,10 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
     w=W if width is None else width
     d=D if depth is None else depth
     n=N if levels is None else levels
-    if not (20<=w<=130 and 14<=d<=36 and 3<=n<=20 and int(n)==n and 0<=changes<=4 and stage in (1,2,3,4,5)):
+    if not (20<=w<=130 and 14<=d<=36 and 3<=n<=20 and int(n)==n and 0<=changes<=4 and (stage in (1,2,3,4,5) or stage==7 and number==89)):
         raise ValueError("outside family 17 bounds")
+    traced=stage==7
+    if traced:stage=5
     n=int(n)
     rows=[]
     mesh=dict(xyz=[],colors=[])
@@ -131,10 +133,14 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
         court=not end and number in (85,87,93)
         if stage>=4 and court:
             void=L*{85:.458,87:.435,93:.469}[number]
+        if traced:
+            void=L*({(0,1):.396,(1,-1):.363,(1,1):.391,(2,-1):.477,(2,1):.481}.get((j,s),.43))
         rib=L-void
         inner=x-s*void/2
         bz=min(1.42,L*.15)
         slotZ=min(4.14,T*.261)
+        if traced and not end:
+            slotZ=min(T*.31,5.06 if (j,s)==(2,-1) else 4.19)
         box(inner,0,z,rib,h,T-2*bz,accent)
         if stage>=4:
             box(inner,h+min(1.04,T*.047)+.268,z,rib,.081,.31,"#696966","ridge")
@@ -184,7 +190,14 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     mesh["colors"].extend(["#87847c","#87847c"])
             balcony(facing(bay,z+t*(T/2-bz),t),width,bz,number+j*11+3*s+t)
             # No windows into the tight internal light wells.
-            cut=(T-slotZ)/2-.38
+            # The near shoulders stop short on alternate sides of each connection.
+            # Only the narrow central part of the junction carries across the stagger.
+            setback=0.
+            if traced:
+                setback=T*{(0,-1,-1):.086,(0,1,1):.121,(1,-1,-1):.113,
+                           (1,1,1):.133,(1,1,-1):.04,(2,-1,-1):.059,
+                           (2,-1,1):.124,(2,1,-1):.073}.get((j,s,t),0.)
+            cut=(T-slotZ)/2-.38-setback
             center=z+t*(slotZ+cut)*.5
             tip=x+s*rib/2
             box(tip,0,center,void,h-.26,cut,WARM)
@@ -208,7 +221,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                         # Short local extensions visible just beyond the main eaves.
                         L=.86*void
                         apron=1.28 if number==85 else .97
-                        rz=z+t*(T*.5-.38+apron*.5)
+                        rz=z+t*(T*.5-.38-setback+apron*.5)
                         roof(tip,rz,L,apron,h-.47,*((.24,.125) if t>0 else (.125,.24)),"#a16c64")
                         for sign in (-1,1):
                             box(tip+sign*L*.388,h-.552,rz,.084,.093,apron+.074,METAL,"stay")
@@ -223,7 +236,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                         outside(t*cut*.193,k*p+1.17,.109,1.24,.088,.272,STONE,"sill")
             else:
                 roof(tip,center,void,cut+.338,h-.26,r0,r1,tint(j,s,t,True))
-            f=facing(tip,z+t*(T/2-.38),t)
+            f=facing(tip,z+t*(T/2-.38-setback),t)
             for i in range(max(1,round(void/4))):
                 size=void/max(1,round(void/4))
                 u=(i+.5)*size-void/2
@@ -369,6 +382,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             if long:
                 shift=min(T*(.55 if stage>=3 else .51),10.43)
                 z=.127*T-(shift if j%2 else 0)
+                if traced and j==2:z+=.068*T
                 offset=.0
             else:
                 z=0
@@ -377,6 +391,10 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             if stage>=3:
                 for t in (-1,1):box(x,h+.01,z+t*(T/2-2.05),slot,.126,.14,METAL,'gutter')
             for s in (-1,1):
-                stepped(x+s*(slot+wing)/2,z+offset*s,wing,T,j,s)
+                delta=0.
+                if traced:
+                    delta=T*{(0,1):.024,(1,-1):-.015,(1,1):.011,
+                             (2,-1):.039,(2,1):-.032}.get((j,s),0.)
+                stepped(x+s*(slot+wing)/2,z+offset*s+delta,wing,T,j,s)
     if mesh["xyz"]:rows.append([0,0,0,1,1,1,IVORY,"roofMesh",0,0,0,mesh])
     return rows

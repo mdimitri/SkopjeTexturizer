@@ -2,10 +2,10 @@
   {
     "name": "osm_127328384_Jane_Sandanski_81.glb",
     "triangles": 19440,
-    "bytes": 2123128,
+    "bytes": 2123244,
     "osm": "osm_127328384",
     "address": "Jane Sandanski 81",
-    "status": "approved pass 06",
+    "status": "approved pass 07",
     "family": 21,
     "site": {
       "stem": "osm_127328384_Jane_Sandanski_81",
@@ -42,7 +42,7 @@
         0.8779006137531478
       ],
       "triangles": 19440,
-      "description": "approved pass 06",
+      "description": "approved pass 07",
       "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
@@ -55,7 +55,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "4999ae0c4920861d1b0384687a49d13f2fb0153c26b658419946c91fe3c2808f",
+    "sha256": "5ff793a43df310fd05a39e4e4262246e7313b5cceebf8c4f7a63f11c5c61947c",
     "units": "metres, Y up",
     "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",

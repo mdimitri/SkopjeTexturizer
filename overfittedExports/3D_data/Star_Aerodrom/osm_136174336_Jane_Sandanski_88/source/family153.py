@@ -38,7 +38,7 @@ WHITE,IRON,GLASS,STONE="#eeeae0","#41494d","#596673","#a39d92"
 def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
     _,W,D,N,_=PLANS[number]
     w,d,n=W if width is None else width,D if depth is None else depth,N if levels is None else levels
-    if int(n)!=n or not (all(lo<=v<=hi for v,(lo,hi) in zip((w,d,n),LIMITS[number])) and 0<=changes<=4 and stage in range(6)):
+    if int(n)!=n or not (all(lo<=v<=hi for v,(lo,hi) in zip((w,d,n),LIMITS[number])) and 0<=changes<=4 and (stage in range(6) or stage==7 and number==136174336)):
         raise ValueError("outside family 153 limits")
     n=int(n)
     rows=[]
@@ -394,7 +394,39 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             for side in (-1,1):
                 box(u,top+.141,v+side*length*.5,width+.194,rise,.184,tone,"parapet")
                 box(u+side*width*.5,top+.141,v,.184,rise,length,tone,"parapet")
-        if number==J66:
+        if stage==7 and number==J88:
+            if k:return
+            # Western spur, broad cross ridge and asymmetric inner returns
+            # traced independently of the count of residential modules.
+            fold(-.410*w,.207*d,.038*w,top,.455*d,"#9c4941",.966,True)
+            hip(-.329*w,.165*d,.124*w,top,.62*d,1.219,"#aca08e")
+            box(-.303*w,top+.128,-.102*d,.063*w,.332,.126*d,STONE,"curb")
+            fold(-.303*w,-.102*d,.063*w,top+.451,.126*d,"#b6aea1",.513)
+            cuts=(-.267,-.167,-.036,.138,.244,.335,.428,.478)
+            for i,(l,r) in enumerate(zip(cuts,cuts[1:])):
+                L=(r-l)*w
+                u=(r+l)*.5*w
+                tone=("#aba28f","#b09e8c","#955047","#975049","#93483f","#995849","#ad9987")[i]
+                back=(-.39,-.448,-.489,-.434,-.392,-.449,-.362)[i]*d
+                front=(.196,.157,.211,.152,.182,.264,.198)[i]*d
+                if i==2 or i==4:
+                    fold(u,(front+back)*.5,L,top,front-back,tone,1.696 if i==2 else 1.231,True)
+                else:
+                    hip(u,(back+front)*.5,L,top,front-back,1.41 if i!=3 else 1.814,tone)
+                for side in (-1,1):
+                    q=.176 if i in (0,2,5) else .293
+                    flue(u+side*q*L,back*.594 if side>0 else front*.347,1.723+.064*i)
+            for j,(l,r,B,F,_,kind) in enumerate(pieces[2:]):
+                mid=.5*(l+r)
+                if kind=="landing":
+                    Z=B+.058*d
+                    box(mid,top+.11,Z,r-l,1.166,.212*d,"#b9ae9d","stair")
+                    fold(mid,Z,r-l,top+1.251,.225*d,"#8e5147" if mid>-.14*w else STONE,.487)
+                elif kind=="bay":
+                    hip(mid,F-.007*d,r-l,top,.164*d,.561,"#d4c6b5")
+                else:
+                    box(mid,top+.118,F-.029*d,r-l,.209,.118*d,"#cbbbab","curb")
+        elif number==J66:
             if role in ("west","east"):
                 sign=1 if role=="east" else -1
                 fold(x+.816*sign,z+.213,b+1.723,top,e+.676,"#ae7468",1.219)

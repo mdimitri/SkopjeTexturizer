@@ -4,6 +4,7 @@ from tools.jane_fourth import sites
 from tools.review_legacy_f import brick,core,frame,gallery
 from tools import review_paired_towers as pair
 from pathlib import Path
+from tools.approved_stages import approved_stage
 import math
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.colors import HexColor
@@ -25,7 +26,7 @@ def entries():
     for fid in range(11,32):
         m=family(fid)
         for num,(key,w,d,n,deg) in m.PLANS.items():
-            yield fid,address(fid,num),key,w,d,n,deg,location(fid,num),6 if 20<=fid<=22 else 5,m.VIEWS[num][0],site_record(m,num)
+            yield fid,address(fid,num),key,w,d,n,deg,location(fid,num),approved_stage(fid,num),m.VIEWS[num][0],site_record(m,num)
 
 def book():
     rows=list(entries())
@@ -35,7 +36,7 @@ def book():
     out.parent.mkdir(exist_ok=True,parents=True)
     for k,name in zip('RBM',['arial','arialbd','consola']):
         pdfmetrics.registerFont(TTFont(k,'C:/Windows/Fonts/'+name+'.ttf'))
-    c=Canvas(str(out),pagesize=(1190,842),pageCompression=1)
+    c=Canvas(str(out.with_suffix(".building.pdf")),pagesize=(1190,842),pageCompression=1)
     c.setTitle('Jane Sandanski / 101 architectural studies')
     ink,blue,mut,red='#142D39','#196C77','#465F68','#B44321'
     def rect(x,y,w,h,color):
@@ -125,5 +126,6 @@ def book():
         c.showPage()
         if c.getPageNumber()%10==0:print(c.getPageNumber(),flush=True)
     c.save()
+    out.with_suffix(".building.pdf").replace(out)
     print(out)
 if __name__=='__main__':book()

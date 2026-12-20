@@ -18,8 +18,10 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
     w=W if width is None else width
     d=D if depth is None else depth
     n=N if levels is None else levels
-    if not (20<=w<=130 and 14<=d<=36 and 3<=n<=20 and int(n)==n and 0<=changes<=4 and stage in (1,2,3,4,5)):
+    if not (20<=w<=130 and 14<=d<=36 and 3<=n<=20 and int(n)==n and 0<=changes<=4 and (stage in (1,2,3,4,5) or stage==7 and number in (37,41))):
         raise ValueError("outside family 23 bounds")
+    traced=stage==7
+    if traced:stage=5
     n=int(n)
     rows=[]
     mesh=dict(xyz=[],colors=[])
@@ -72,16 +74,26 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
         palette={"s":"#ab9f91","g":"#819088","c":"#b9b2a1","b":"#6c777e","w":"#d7cfc0"}
         r=z+T*(.073 if number==41 else -.044 if number==43 else 0)
         rise=min(1.16,T*.051)
+        bridge=traced and number==41 and total>=4 and j==total-2 and side>0
+        if bridge:
+            r=z-.094*T
+            rise=min(.63,T*.039)
+        elif traced and number==41 and j==0:
+            r=z-.116*T
+        elif traced and number==37 and j in (0,total-1):
+            r=z+side*T*(.093 if j==0 else .058)
         for t in (-1,1):
             order=keys[int(t>0)]
             idx=round((j*2+int(side>0))*(len(order)-1)/(2*total-1))
             col=palette[order[idx]]
+            if bridge:col="#6f7882" if t<0 else "#83898c"
+            if traced and number==41 and j==total-1 and t<0:col="#9a9896"
             reach=z+t*(T*.5+.246)
             if stage>=4 and number in (41,43) and t>0:
                 cut=reach-min(1.521,T*.109)
                 rem=rise*(reach-cut)/(reach-r)
                 plane(u,wing,r,cut,h+rem,rise-rem,col)
-                plane(u,wing,cut,reach,h,rem,"#e1d9cb" if number==41 and j in (1,2) else col)
+                plane(u,wing,cut,reach,h,rem,"#e1d9cb" if number==41 and j in (1,2) and not bridge else col)
                 box(u,h,(r+cut)/2,wing,rem,cut-r,WHITE,"closure")
             else:plane(u,wing,r,reach,h,rise,col)
             box(u,h-.189,reach,wing,.267,.153,PINE,"eave")
@@ -144,6 +156,16 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             for sign in (-1,1):
                 f(u+sign*.252,y+.11,.167,.063,.078,.426,DARK,"bracket")
             for i in range(5):f(u,y+.236+i*.073,.372,.526,.035,.041,PINE,"grille")
+    def bounds(z,T,j,total,side):
+        if not traced or total<3:return z,T
+        if number==37:
+            a,b={(0,-1):(.151,-.015),(0,1):(-.026,-.114),
+                 (total-1,-1):(-.041,-.044),(total-1,1):(.192,.024)}.get((j,side),(0.,0.))
+        else:
+            a,b={(0,-1):(.044,-.035),(0,1):(-.012,-.015),
+                 (total-2,1):(-.015,-.022),(total-1,-1):(.074,-.005),
+                 (total-1,1):(.029,-.039)}.get((j,side),(0.,0.))
+        return z+(a+b)*T/2,T*(1+b-a)
     def section(x,z,L,T,j,total):
         core=min(2.94,L*.226)
         wing=(L-core)/2
@@ -165,7 +187,9 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             if stage>=4:portal(f,core)
             else:pane(f,0,.24,core*.632,2.38)
             for k in range(1,n):pane(f,0,p*k+.71,core*.56,2.02)
+        station=z,T
         for side in (-1,1):
+            z,T=bounds(*station,j,total,side)
             u=x+side*(wing+core)/2
             box(u,0,z,wing,h,T,CREAM if number!=43 else WHITE)
             if stage<3:box(u,h,z,wing,.21,T+.096,STONE,"roof")
@@ -191,6 +215,9 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                     elif stage>=4 and wing>6.49:
                         for q in (-1,1):pane(f,side*wing*.241+q*wing*.095,y+.91,wing*.15)
                     else:pane(f,side*wing*.241,y+.91,wing*.272)
+                    if traced and number==37 and j==0 and side>0 and t>0 and k==n-1:
+                        # Only the small fragment to the right of the high stair slot is legible.
+                        continue
                     pane(f,-side*wing*.223,y+.231,wing*.324,2.092)
                     if stage<3:
                         f(-side*wing*.223,y,.512,wing*.512,.154,1.043,WHITE,"slab")
@@ -299,6 +326,8 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                     adj=j+side
                     if not 0<=adj<len(parts):continue
                     _,other,_,dep=parts[adj]
+                    z,T=bounds(args[1],args[3],j,len(parts),side)
+                    other,dep=bounds(other,dep,adj,len(parts),-side)
                     for sign in (-1,1):
                         clear=(z-other)*sign+(T-dep)/2
                         if clear<4.2:continue

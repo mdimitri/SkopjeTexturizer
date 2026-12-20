@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_37977905_Vasko_Karangelevski_27.glb",
-    "triangles": 25054,
-    "bytes": 2716936,
+    "triangles": 26552,
+    "bytes": 2878624,
     "osm": "osm_37977905",
     "address": "Vasko Karangelevski 27",
-    "status": "approved pass 05",
+    "status": "approved pass 07",
     "family": 147,
     "site": {
       "stem": "osm_37977905_Vasko_Karangelevski_27",
@@ -41,8 +41,8 @@
         -1059.5130395222475,
         -0.5480333851262195
       ],
-      "triangles": 25054,
-      "description": "approved pass 05",
+      "triangles": 26552,
+      "description": "approved pass 07",
       "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
@@ -55,7 +55,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "d4fd6408971de28313527dd7a8776107d602ecf78ca0e58209eb44c50b78714c",
+    "sha256": "62243bcff5621a287c0595bcffe2a93ddfb06486bab777352c5a2c8b206989b9",
     "units": "metres, Y up",
     "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",

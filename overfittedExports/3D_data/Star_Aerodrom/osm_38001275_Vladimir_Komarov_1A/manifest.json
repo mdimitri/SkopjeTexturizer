@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_38001275_Vladimir_Komarov_1A.glb",
-    "triangles": 132108,
-    "bytes": 14842624,
+    "triangles": 125928,
+    "bytes": 14166692,
     "osm": "osm_38001275",
     "address": "Vladimir Komarov 1A",
-    "status": "approved pass 06",
+    "status": "approved pass 07",
     "family": 154,
     "site": {
       "stem": "osm_38001275_Vladimir_Komarov_1A",
@@ -73,8 +73,8 @@
         -860.8745261491296,
         0.8325220532012952
       ],
-      "triangles": 132108,
-      "description": "approved pass 06",
+      "triangles": 125928,
+      "description": "approved pass 07",
       "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
@@ -87,7 +87,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "2e5d4452606fedaee0f7eb70bba3a680610c86c57a2cbf9739c6ac17347f99e4",
+    "sha256": "0017c1fb38cb1212209a759dac99e93b0246e35ee0d9f4cb6a3e22d0515d30d2",
     "units": "metres, Y up",
     "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
@@ -95,8 +95,8 @@
     "nightLighting": {
       "version": 1,
       "attribute": "_WINDOW_ID",
-      "count": 1027,
-      "windows": 1027,
+      "count": 994,
+      "windows": 994,
       "fixtures": 0,
       "defaultOn": false,
       "emissionLinear": [

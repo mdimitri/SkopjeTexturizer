@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_476196405_Venijamin_Macukovski_36.glb",
-    "triangles": 12096,
-    "bytes": 1316240,
+    "triangles": 10248,
+    "bytes": 1116812,
     "osm": "osm_476196405",
     "address": "Venijamin Macukovski 36",
-    "status": "approved pass 05",
+    "status": "approved pass 07",
     "family": 152,
     "site": {
       "stem": "osm_476196405_Venijamin_Macukovski_36",
@@ -41,9 +41,9 @@
         -1557.977689583764,
         0.034033920413889425
       ],
-      "triangles": 12096,
-      "description": "approved pass 05",
-      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+      "triangles": 10248,
+      "description": "approved pass 07",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md. Enlarged from satellite evidence. The mapped ring is retained for reference."
     },
     "projection": {
       "originLat": 42,
@@ -55,16 +55,16 @@
         "yawRadians"
       ]
     },
-    "sha256": "c01a9622ce7fde3ded5d09138172b750aa504aa8edec2d979ea9728f587911ba",
+    "sha256": "0d322d193b03a873ff45de8c9b0dafb85015b53d264225cb1c1e145a84887464",
     "units": "metres, Y up",
-    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md. Enlarged from satellite evidence. The mapped ring is retained for reference.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
     "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
     "nightLighting": {
       "version": 1,
       "attribute": "_WINDOW_ID",
-      "count": 144,
-      "windows": 144,
+      "count": 179,
+      "windows": 179,
       "fixtures": 0,
       "defaultOn": false,
       "emissionLinear": [
@@ -73,6 +73,16 @@
         0.34
       ]
     },
+    "structuralBoundsXZ": [
+      [
+        -10.64,
+        -11.63
+      ],
+      [
+        17.74,
+        6.42
+      ]
+    ],
     "district": "Star Aerodrom"
   }
 ]

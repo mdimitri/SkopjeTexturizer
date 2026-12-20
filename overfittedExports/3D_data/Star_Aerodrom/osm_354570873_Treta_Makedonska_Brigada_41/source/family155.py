@@ -29,7 +29,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
     d=T0 if depth is None else depth
     n=N if levels is None else levels
     if not (all(lo<=value<=hi for (lo,hi),value in zip(LIMITS[number],(w,d,n))) and
-            int(n)==n and 0<=changes<=4 and stage in (1,2,3,4,5)):
+            int(n)==n and 0<=changes<=4 and stage in (1,2,3,4,5,7)):
         raise ValueError("outside family 155 bounds")
     n=int(n)
     rows=[]
@@ -256,6 +256,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                 for i in range(5):f(0,1.942+i*.092,.048,1.904,.061,.125,trim,"louvre")
             return
         if number==C:
+            if stage==7 and j==1:H-=.591
             if stage>=4:
                 f(0,H-.117,.336,L,.197,.765,CREAM,"coping")
                 count=max(1,round(L/.226))
@@ -412,8 +413,160 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
         for i in range(m):
             for k in range(q):pane(f,(i+.5-m/2)*L/m,base+.542+k*p,min(1.663,L/m*.721))
 
+
+    def teaching_roofs(j,x,z,L,T,H):
+        # The long folds run north-south locally. Smaller returns turn through 90 degrees.
+        if j==1:
+            y=H-.591
+            box(x,y-.193,z,L,.22,T,trim,"fascia")
+            for s in (-1,1):plane(x,L,z-.079*T,z+s*(T/2+.189),y,.89,sheet)
+            box(x,y+1.031,z-.079*T,L,.094,.149,trim,"ridge")
+            return
+        split=x+(-.233 if j==0 else -.329)*L
+        edge=x-L/2-.217
+        right=x+L/2+.229
+
+        def fold(a,b,base_y,rise,material):
+            mid=(a+b)*.5
+            z0,z1=z-T*.5-.26,z+T*.5+.26
+            box(mid,base_y-.17,z,b-a,.192,T+.52,trim,"fascia")
+            for u,v,hu,hv in ((a,mid,base_y,base_y+rise),(mid,b,base_y+rise,base_y)):
+                A,B,C,D=(u,hu,z0),(u,hu,z1),(v,hv,z1),(v,hv,z0)
+                quad(A,B,C,D,material)
+                for pos in (z0,z1):
+                    face=[(u,hu,pos),(v,hv,pos),(v,base_y-.111,pos),(u,base_y-.111,pos)]
+                    quad(*(face if pos==z0 else face[::-1]),wall)
+                count=max(1,round(T/1.49))
+                for i in range(count):
+                    c=z0+(i+.5)*(z1-z0)/count
+                    quad((u,hu+.021,c),(u,hu+.021,c+.042),(v,hv+.021,c+.042),(v,hv+.021,c),"#e0b298")
+            box(mid,base_y+rise-.041,z,.128,.092,T+.566,trim,"ridge")
+        fold(edge,split,H+.08,.436,"#916e63")
+        fold(split,right,H+.224,min(1.412,.097*L),sheet)
+        box((split+right)/2,H-.031,z,right-split,.145,T+.07,wall,"upstand")
+
+    def court_wing(j,a,b,c,e,q):
+        # Inside elevations are stepped behind the control line. The setback at the
+        # gallery stays usable even at the smallest allowed wing width.
+        t=1 if j==0 else -1
+        L,T,H=b-a,e-c,base+p*q
+        outer,inner=(a,b) if j==0 else (b,a)
+        start=base+p-.24
+        cuts=(0,.235,.367,.729,.832,1)
+        for i,recess in enumerate((.33,2.38,1.91,.123,1.38)):
+            depth=min(.205*L,recess)
+            l,r=c+cuts[i]*T,c+cuts[i+1]*T
+            size=r-l
+            u=(r+l)/2
+            face=inner-t*depth
+            center=(outer+face)*.5
+            box(center,start,u,L-depth,H-start,size,wall)
+            if i:
+                box(center,0,u,L-depth,start,size,wall,"base")
+            else:
+                box(center,0,u,.339*L,start,size,trim,"core")
+                for side in (-1,1):
+                    box(center+side*.411*(L-depth),0,l+.49,.507,start,.55,STONE,"column")
+            f=facing(face,u,t,True)
+            out=facing(outer,u,-t,True)
+            count=max(1,round(size/3.32))
+            for k in range(1 if i==0 else 0,q):
+                for g in range(count):
+                    pane(out,(g+.5-count/2)*size/count,base+k*p+.729,size/count*.634,1.19)
+            if i in (1,3):
+                f(0,0,.087,size*.763,H+.78,.193,"#424853","stair")
+                for k in range(q):
+                    pane(f,0,k*p+.45,min(2.53,size*.657),2.412,.179)
+                f(0,H+.604,.218,size+.39,.331,.616,STONE,"head")
+            elif i==2:
+                bays=max(2,round(size/3.91))
+                unit=size/bays
+                for k in range(q):
+                    y=base+k*p
+                    if k==0:
+                        entrance(f,0,min(2.8,size*.41))
+                        continue
+                    f(0,y-.139,depth*.5,size,.224,depth+.059,STONE,"gallery")
+                    f(0,y+.082,depth-.069,size,.578,.133,trim,"apron")
+                    for zrail in (.747,.908,1.089):
+                        f(0,y+zrail,depth-.077,size,.048,.057,DARK,"rail")
+                    for g in range(bays+1):
+                        f((g-bays/2)*unit,y+.555,depth-.077,.063,.583,.069,DARK,"post")
+                    for g in range(bays):pane(f,(g+.5-bays/2)*unit,y+.14,unit*.607,2.311)
+                    for side in (-1,1):f(side*(size*.5-.064),y+.031,depth*.5,.123,1.001,depth,wall,"return")
+            else:
+                count=max(1,round(size/3.32))
+                for k in range(1,q):
+                    for g in range(count):
+                        pane(f,(g+.5-count/2)*size/count,base+k*p+.689,size/count*.511,1.279)
+            if i==0:
+                end=facing(center,c,-1)
+                length=L-depth
+                dep=1.932 if j==1 else 1.552
+                for k in range(1,q):
+                    y=base+k*p
+                    deck(end,0,y,.594*length,0,dep)
+                    for s in (-1,1):
+                        end(s*.386*length,y-.119,.391,length*.173,p,.823,wall,"tower")
+                        if k>q-4:end(s*.386*length,y-.119,.898,length*.173,p,.331,wall,"brow")
+                    if k==q-3:end(0,y-.182,dep*.531,length*.95,.263,dep*1.126,STONE,"ledge")
+                if j==1:
+                    end(0,2.732,1.796,length,.182,3.83,"#a6afb3","shelter")
+                    for s in (-1,1):end(s*.463*length,0,3.498,.121,2.747,.153,DARK,"post")
+            roof_width=L*.482-depth
+            box(face-t*roof_width*.5,H-.04,u,roof_width,.401 if i in (1,4) else .627,size,STONE if i==2 else sheet,"cap")
+            box(face-t*roof_width*.5,H+(.34 if i in (1,4) else .56),u,roof_width+.09,.08,size+.08,WHITE,"coping")
+        # One continuous pitched outer roof behind the succession of inner caps.
+        roof_x=outer+t*L*.277
+        for sign in (-1,1):
+            x0=roof_x+sign*L*.294
+            a1,a2=sorted((roof_x,x0))
+            y0,y1=(H+1.418,H+.201) if sign>0 else (H+.201,H+1.418)
+            quad((a1,y0,c),(a1,y0,e),(a2,y1,e),(a2,y1,c),sheet)
+            quad((x0,H,c),(x0,H+.201,c),(x0,H+.201,e),(x0,H,e),CREAM)
+            for z0 in (c,e):
+                pts=[(a1,y0,z0),(a2,y1,z0),(a2,H,z0),(a1,H,z0)]
+                quad(*(pts if z0==c else pts[::-1]),CREAM)
+        box(roof_x,H+1.356,(c+e)*.5,.165,.099,T,STONE,"ridge")
+        for i in range(4):box(roof_x+.5,H-.04,c+T*(i+.54)/4,.427,1.979,.535,STONE,"stack")
+
+    def civic_corner(a,b,c,e,q):
+        # Shaded base and two occupied upper levels projecting across the corner.
+        H=base+p*q
+        out=min(1.47,(b-a)*.201)
+        y=base+p-.113
+        box((a+b)/2,0,(c+e)*.5,b-a,y,e-c,wall,"base")
+        box((a+b-out)/2,y,(c+e-out)*.5,b-a+out,H-y,e-c+out,wall,"upper")
+        box((a+b-out)/2,y-.262,(c+e-out)*.5,b-a+out+.257,.29,e-c+out+.238,trim,"soffit")
+        for t in (a-.589*out,b-.326):
+            box(t,0,c-.524*out,.399,y,.431,wall,"pier")
+            box(t,y-.482,c-.524*out,.573,.371,.623,trim,"capital")
+        def lights(f,L,upper):
+            count=max(1,round(L/3.613))
+            cell=L/count
+            for k in range(1 if upper else 0,q if upper else 1):
+                y0=base+p*k+.479
+                H0=1.469 if upper else 2.384
+                for i in range(count):
+                    u=(i+.5-count/2)*cell
+                    pane(f,u,y0,cell*.693,H0)
+                    for t in (-1,1):f(u+t*cell*.173,y0,.183,.059,H0,.075,CREAM,"muntin")
+                    f(u,y0-.133,.195,cell*.826,.136,.474,trim,"sill")
+                f(0,y0+H0+.097,.075,L,.14,.196,trim,"course")
+        for shift in (0,out):
+            lights(facing(a-shift,(c+e-shift)/2,-1,True),e-c+shift,bool(shift))
+            lights(facing((a+b-shift)/2,c-shift,-1),b-a+shift,bool(shift))
+            lights(facing((a+b-shift)/2,e,1),b-a+shift,bool(shift))
+        hip((a+b-out)/2,(c+e-out)/2,b-a+out,e-c+out,H,1.45,"#bab5a7")
+        L=(b-a)+out
+        x=(a+b-out)/2
+        box(x,H-.081,c+.152*(e-c),L,2.573,.462*(e-c),wall,"tower")
+        box(x,H+2.449,c+.152*(e-c),L+.214,.147,.462*(e-c)+.314,trim,"coping")
+        for i in range(5):box(a-out-.044,H+.37+i*.389,c+.152*(e-c),.154,.112,.44*(e-c),trim,"rib")
     def mass(j,a,b,c,e,q):
         x,z,L,T,H=(a+b)/2,(c+e)/2,b-a,e-c,base+p*q
+        if stage==7 and number==D and j<2:return court_wing(j,a,b,c,e,q)
+        if stage==7 and number==E and j==0:return civic_corner(a,b,c,e,q)
         if stage>=4 and number==D and j<2:
             gap=base+p-.264
             box(x,gap,z,L,H-gap,T,wall)
@@ -421,17 +574,22 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             box(x,0,c+T*.122,L*.284,gap,T*.297,trim,"core")
             for t in (-1,1):box(x+t*.412*L,0,c+.632,.603,gap,.622,STONE,"column")
         else:
-            box(x,0,z,L,H,T,wall)
+            box(x,0,z,L,H-(.591 if stage==7 and number==C and j==1 else 0),T,wall)
             box(x,0,z,L+.029,base,T+.032,STONE,"base")
         if stage>=4 and number==E and j==0:
             box(x,H-.138,c+T*.262,L,2.426,T*.536,wall,"tower")
             box(x,H+2.251,c+T*.262,L+.275,.177,T*.536+.325,trim,"coping")
             for t in range(5):box(a-.046,H+.321+t*.373,c+T*.262,.181,.14,T*.467,trim,"course")
         rise=min(L,T)*{A:.183,B:.205,C:.051,D:.113,E:.148,F:.031}[number]
-        if number in (C,F):plane(x,L+.17,c-.129,e+.129,H,rise,sheet)
+        if stage==7 and number==C:teaching_roofs(j,x,z,L,T,H)
+        elif stage==7 and number==E and j==1:
+            seam=a+L*.425
+            hip((a+seam)/2,z,seam-a-.27,T,H,1.971,"#bbb7ac")
+            hip((seam+b)/2,z,b-seam-.27,T,H,2.255,sheet)
+        elif number in (C,F):plane(x,L+.17,c-.129,e+.129,H,rise,sheet)
         elif stage>=5 and number==E and j==0:hip(x,z,L,T,H,rise,STONE)
         else:hip(x,z,L,T,H,rise,sheet)
-        if stage>=5:crown(x,z,L,T,H,rise,j)
+        if stage>=5 and not (stage==7 and number==C):crown(x,z,L,T,H,rise,j)
         for t in (-1,1):
             side=e if t>0 else c
             for l,r in exposed(a,b,side,False,t):

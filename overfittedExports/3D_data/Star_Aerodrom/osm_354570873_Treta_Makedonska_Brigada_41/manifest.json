@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_354570873_Treta_Makedonska_Brigada_41.glb",
-    "triangles": 38814,
-    "bytes": 4221224,
+    "triangles": 35618,
+    "bytes": 3876396,
     "osm": "osm_354570873",
     "address": "Treta Makedonska Brigada 41",
-    "status": "approved pass 05",
+    "status": "approved pass 07",
     "family": 155,
     "site": {
       "stem": "osm_354570873_Treta_Makedonska_Brigada_41",
@@ -57,8 +57,8 @@
         -2093.5227156328206,
         -0.5434955290710343
       ],
-      "triangles": 38814,
-      "description": "approved pass 05",
+      "triangles": 35618,
+      "description": "approved pass 07",
       "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
@@ -71,7 +71,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "a89d51c4e34375f21bbc809f912bd95f16ce8ba178cf4d4a01e31cefd3580c84",
+    "sha256": "78e10528c488c0f8a776db195878879b378002b29d05b524d71c5f40ecd23572",
     "units": "metres, Y up",
     "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
@@ -79,8 +79,8 @@
     "nightLighting": {
       "version": 1,
       "attribute": "_WINDOW_ID",
-      "count": 628,
-      "windows": 628,
+      "count": 604,
+      "windows": 604,
       "fixtures": 0,
       "defaultOn": false,
       "emissionLinear": [

@@ -31,8 +31,10 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=6):
     w=W if width is None else width
     d=D if depth is None else depth
     n=N if levels is None else levels
-    if not (19<=w<=155 and 11<=d<=36 and 3<=n<=20 and int(n)==n and 0<=changes<=4 and stage in (1,2,3,4,5,6)):
+    if not (19<=w<=155 and 11<=d<=36 and 3<=n<=20 and int(n)==n and 0<=changes<=4 and (stage in (1,2,3,4,5,6) or stage==7 and number==35)):
         raise ValueError("outside family 20 bounds")
+    traced=stage==7
+    if traced:stage=6
     n=int(n)
     rows=[]
     mesh=dict(xyz=[],colors=[])
@@ -139,6 +141,9 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=6):
         inset=min(T*.14,1.58)
         tower=number==35
         start=(1.34 if stage>=4 else .72) if tower else -.77
+        exposed=traced and w>=78 and .33<x/w+.5389<.88
+        if exposed:
+            start=(1.61,1.1,1.49,1.27)[j%4]
         box(x,0,z,core,h,T+2*start,WHITE if tower else MINT)
         if stage>=5:
             for t in (-1,1):
@@ -162,8 +167,15 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=6):
                 s=1 if tower or j%2 else -1
                 rz=z+s*(T/2+start-1.6)
                 H=1.84 if tower else 1.18
-                box(x,h+.19,rz,core,H,3.2,WHITE,"lift")
-                box(x,h+.19+H,rz,core+.27,.14,3.52,PINE,"hood")
+                length=core
+                if exposed:
+                    length=core*(.78,.93,.87,.96)[j%4]
+                    rz-=(1.16,.19,.52,.33)[j%4]
+                    H=(1.64,1.98,1.83,1.68)[j%4]
+                    box(x,h+.19,rz-2.28,.68*length,.84,1.41,STONE,"service")
+                    box(x,h+1.03,rz-2.28,.68*length+.15,.12,1.56,PINE,"cap")
+                box(x,h+.19,rz,length,H,3.2,WHITE,"lift")
+                box(x,h+.19+H,rz,length+.27,.14,3.52,PINE,"hood")
                 for q in range(3):
                     box(x,h+H-.4+.154*q,rz+s*1.63,core*.57,.076,.124,DARK,"vent")
             else:
@@ -171,6 +183,13 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=6):
                 plane(x,core,z,z-(T/2+start),h+.19,.42,"#9d9685")
         for t in (-1,1):
             main=facing(x,z+t*(T/2+start),t)
+            if exposed and t>0:
+                for sign in (-1,1):
+                    main(core*.24*sign,p+.48,.435,core*.068,h-p-.48,.91,WHITE,"blade")
+                    main(core*.485*sign,p+.48,.292,core*.03,h-p-.48,.62,WHITE,"blade")
+                for k in range(1,n):
+                    main(0,.48+k*p,.398,.48*core,.158,.82,WHITE,"sill")
+                main(0,h-.176,.421,.56*core,.189,.913,WHITE,"lintel")
             for k in range(n):
                 y=.48+p*k
                 if stage>=4 and not k:
@@ -221,6 +240,8 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=6):
                 tone=MINT if tower or number==25 else CREAM
                 L1=min(wing*.441,2.89)
                 if stage>=3 and tower:L1=min(wing*.28,1.71)
+                if exposed and t>0:
+                    L1=min(wing*.343,2.24)
                 room=wing-L1
                 hand=side if stage<3 or not tower else -side
                 mid=u-hand*L1/2

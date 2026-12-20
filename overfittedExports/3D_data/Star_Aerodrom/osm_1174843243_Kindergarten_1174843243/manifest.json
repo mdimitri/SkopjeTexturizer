@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_1174843243_Kindergarten_1174843243.glb",
-    "triangles": 24564,
-    "bytes": 2661284,
+    "triangles": 21268,
+    "bytes": 2325076,
     "osm": "osm_1174843243",
     "address": "Kindergarten 1174843243",
-    "status": "approved pass 05",
+    "status": "approved pass 07",
     "family": 155,
     "site": {
       "stem": "osm_1174843243_Kindergarten_1174843243",
@@ -65,8 +65,8 @@
         -1663.592788686576,
         -0.6618288523562498
       ],
-      "triangles": 24564,
-      "description": "approved pass 05",
+      "triangles": 21268,
+      "description": "approved pass 07",
       "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
@@ -79,7 +79,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "17fce14eafd1de854baded59175f64c4e1ea351934b53ab17b0d284166845df2",
+    "sha256": "00e357cd19ca39eb267832c7c437aacac633360c418c28b5dcfa46bb06da476e",
     "units": "metres, Y up",
     "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",

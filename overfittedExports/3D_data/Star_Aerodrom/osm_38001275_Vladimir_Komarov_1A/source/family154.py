@@ -19,7 +19,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
     d=D if depth is None else depth
     n=N if levels is None else levels
     if not (all(lo<=v<=hi for v,(lo,hi) in zip((w,d,n),LIMITS[number]))
-            and n==int(n) and changes in range(5) and stage in range(1,7)):
+            and n==int(n) and changes in range(5) and (stage in range(1,7) or stage==7 and number==38001275)):
         raise ValueError("outside family 154 limits")
     n=int(n)
     rows=[]
@@ -187,13 +187,18 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
         elif number==V1:
             if k>3:return
             g(0,y+.112,0,B,.293,D,"#d4cfc5","roof")
-            if k==2:return
+            if k==2:
+                if stage==7:
+                    g(0,y+.397,-D*.203,B-.15,.231,D*.589,"#c7c1b4","elbow")
+                    for sign in (-1,1):
+                        g(sign*(B/2-.155),y+.548,-D*.237,.176,.261,D*.488,PALE,"flashing")
+                return
             r=g if k else g.offset(0,0,-math.pi/2)
             X,Z=(B,D) if k else (D,B)
             count=max(1,round(X/4.191))
             for sign in (-1,1):
                 for i in range(count):
-                    if i%7==6:continue
+                    if i%7==6 or (stage==7 and not k and sign<0 and i>=count*.54):continue
                     p=r.offset((i+.5-count/2)*X/count,sign*Z*.404,math.pi if sign<0 else 0)
                     vault(p,X/count*.959,Z*.229,y+.527,1.392,"#e8e4d7")
             cap(r,0,0,y+.372,X*.621,Z*.106,.731,STONE)
@@ -332,6 +337,35 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             p(sign*(L/2-.056),y+.716,t,.061,.282,.076,PALE,"post")
 
 
+    def crown(g,C,top,first,last,count,paint):
+        left=C*(first-count/2)
+        right=C*(last+1-count/2)
+        width=right-left
+        p=g.offset((left+right)*.5,0)
+        y0=base+(n-3)*pitch
+        out=2.237 if first==1 else 2.084
+        p(0,y0-.286,out*.49,width,.314,out+.146,paint,"soffit")
+        p(0,top-.134,out*.497,width+.191,.286,out+.219,paint,"coping")
+        for a in range(first,last+1):
+            x=(a-(first+last)/2)*C
+            outer=a in (first,last)
+            if outer:
+                p(x,y0,.5*out-.024,C-.011,top-y0,out+.048,paint,"crown")
+            else:
+                p(x,y0,.545,C-.027,top-y0,1.128,wall,"recess")
+            for floor in range(3):
+                y=y0+floor*pitch
+                if outer:
+                    u=x+(.171 if a==first else -.171)*C
+                    p(u,y+.041,out+.018,C*.272,pitch-.077,.121,wall,"inset")
+                    pane(p,u,y+.733,C*.231,1.971,out+.073,CREAM)
+                else:
+                    pane(p,x,y+.139,C-.247,2.369,1.091,PALE)
+                    p(x,y+.064,out*.723,C-.022,.152,out*.546,CREAM,"ledge")
+                    p(x,y+.132,out-.173,C-.081,.921,.118,wall,"apron")
+                    p(x,y+1.013,out-.175,C-.037,.081,.166,CREAM,"coping")
+        if last-first>1:p(0,y0,out-.091,.41,top-y0,.247,paint,"fin")
+
     def elevations(g,k,j,L,top,bottom):
         retail=number in (J2G,J2V,H)
         paint={J2G:COCOA,J2V:"#76735d",H:"#436379",V1:"#687ba0",A14:"#8e4d39",A6:"#b15646",V11:"#ab8567"}[number]
@@ -348,7 +382,12 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             g(0,2.973,eave,L+.061,.226,.173,paint,"edging")
             for sign in (-1,1):
                 g(sign*(L/2-.304),0,eave-.135,.164,3.119,.174,paint,"column")
+        screened=stage==7 and number==V1 and j==3 and k==0
+        if screened:
+            crown(g,C,top,1,4,count,paint)
+            if count>=10:crown(g,C,top,6,7,count,paint)
         for a in range(count):
+            boxed=screened and (1<=a<=4 or count>=10 and 6<=a<=7)
             x=C*(a+.5-count/2)
             rhythm=(a+k+j)%5
             if number==V1:rhythm=(a if j==3 else a+1)%5
@@ -366,7 +405,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             if bay and top>5:
                 t=.856 if number==V1 else .691
                 y0=max(pitch+base,bottom)
-                g(x,y0,t/2-.022,C-.109,top-y0,t+.044,paint,"bay")
+                g(x,y0,t/2-.022,C-.109,top-y0-(pitch*3 if boxed else 0),t+.044,paint,"bay")
             if stage>=5:
                 if number in (A14,A6) and j%2==0 and rhythm in (2,3) and L>6.2:
                     g(x,0,-.012,C-.012,top,.048,CREAM if number==A14 else "#c1bbb1","panel")
@@ -376,7 +415,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                     g(x,0,0,C-.124,top,.047,paint,"spine")
                 if number==V1 and top>6:
                     g(x,top-.214,.586,C-.003,.258,1.244,paint,"cornice")
-                    if j==3 and k==0 and a in (1,2,3,4,6,7):
+                    if not screened and j==3 and k==0 and a in (1,2,3,4,6,7):
                         y0=(n-3)*pitch+base
                         g(x,y0-.167,.792,C-.005,.391,1.636,paint,"header")
                         if a in (1,4,6,7):
@@ -384,6 +423,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                                 g(x+sign*(C/2-.338),y0,.764,.622,top-y0,1.561,paint,"blade")
             for i in range(n):
                 y=base+i*pitch
+                if boxed and i>=n-3:continue
                 if y+.71<bottom or y+2.38>top:continue
                 if i==0:
                     if door and a==count//2:

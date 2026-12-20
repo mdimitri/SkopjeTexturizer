@@ -9,12 +9,7 @@ from tools.family_review import variants, test_model, check_survey_frames
 from tools.jane_roof_check import tile_local
 
 ROOT=Path("overfittedExports/renders/review_priorities/pass7")
-RANKS=[
-    (155,354570873),(17,89),(152,476196405),(155,1174843243),
-    (20,35),(155,284468249),(146,284663587),(21,81),
-    (21,79),(153,136174336),(154,38001275),(148,958603638),
-    (23,41),(147,37977905),(16,116),(23,37),
-]
+from tools.approved_stages import RANKS
 
 def audit(rank):
     f,num=RANKS[rank-1]

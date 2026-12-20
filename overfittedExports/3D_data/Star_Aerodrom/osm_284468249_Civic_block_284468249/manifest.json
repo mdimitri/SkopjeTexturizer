@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_284468249_Civic_block_284468249.glb",
-    "triangles": 11034,
-    "bytes": 1199072,
+    "triangles": 10608,
+    "bytes": 1153376,
     "osm": "osm_284468249",
     "address": "Civic block 284468249",
-    "status": "approved pass 05",
+    "status": "approved pass 07",
     "family": 155,
     "site": {
       "stem": "osm_284468249_Civic_block_284468249",
@@ -61,8 +61,8 @@
         -1821.554648430268,
         -0.10070549784007281
       ],
-      "triangles": 11034,
-      "description": "approved pass 05",
+      "triangles": 10608,
+      "description": "approved pass 07",
       "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
@@ -75,7 +75,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "b59fb86f432f0f98219cd0913688fc3fd15409b7bc2091388872cd26c6e6f591",
+    "sha256": "68bccad996f4136d5ecc3ac4b2f474d8acdbb02b72f018f5222e5bf269e29bab",
     "units": "metres, Y up",
     "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",

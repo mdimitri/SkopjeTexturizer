@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_127328364_Jane_Sandanski_41.glb",
-    "triangles": 34132,
-    "bytes": 3720700,
+    "triangles": 33940,
+    "bytes": 3699772,
     "osm": "osm_127328364",
     "address": "Jane Sandanski 41",
-    "status": "approved pass 05",
+    "status": "approved pass 07",
     "family": 23,
     "site": {
       "stem": "osm_127328364_Jane_Sandanski_41",
@@ -41,8 +41,8 @@
         -1384.4457328713493,
         0.9494591130849153
       ],
-      "triangles": 34132,
-      "description": "approved pass 05",
+      "triangles": 33940,
+      "description": "approved pass 07",
       "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
@@ -55,7 +55,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "6e6b9efbeb4772ae9e0e4e84182d85e2ba38fd052b2aacb71e2508d70d9a02d0",
+    "sha256": "f178153b2f09e29d4db2990dbbb082100373f03c227313b95b44e6b851fe9ae3",
     "units": "metres, Y up",
     "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
@@ -63,8 +63,8 @@
     "nightLighting": {
       "version": 1,
       "attribute": "_WINDOW_ID",
-      "count": 249,
-      "windows": 241,
+      "count": 245,
+      "windows": 237,
       "fixtures": 8,
       "defaultOn": false,
       "emissionLinear": [

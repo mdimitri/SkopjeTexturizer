@@ -2,10 +2,11 @@
   {
     "name": "osm_127329253_Jane_Sandanski_89.glb",
     "triangles": 31728,
-    "bytes": 3467048,
+    "bytes": 3467040,
     "osm": "osm_127329253",
     "address": "Jane Sandanski 89",
-    "status": "approved pass 05",
+    "status": "approved pass 07",
+    "family": 17,
     "site": {
       "stem": "osm_127329253_Jane_Sandanski_89",
       "x": 3235.405424168651,
@@ -41,8 +42,8 @@
         -0.628493063643158
       ],
       "triangles": 31728,
-      "description": "approved pass 05",
-      "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Facades inferred from family context. Roof based on overhead imagery."
+      "description": "approved pass 07",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
       "originLat": 42,
@@ -54,10 +55,10 @@
         "yawRadians"
       ]
     },
-    "sha256": "88376779a34a52d6ca98b9dd9bf6d6863e27a94a4bfe5e4a798f7aa378d2487f",
+    "sha256": "7995c82e1a4da65df35bccec0ff695e78f98896aafa8fab405336c3cff5fbda1",
     "units": "metres, Y up",
-    "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
-    "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Facades inferred from family context. Roof based on overhead imagery.",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
     "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
     "nightLighting": {
       "version": 1,

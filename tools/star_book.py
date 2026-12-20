@@ -1,6 +1,7 @@
 """Build a local district atlas from the checked Star Aerodrom register."""
 from tools.family_cycle import family, location, site_record, address, star_data, review_stage
 from pathlib import Path
+from tools.approved_stages import approved_stage
 import math
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.colors import HexColor
@@ -30,7 +31,8 @@ def book(preview=False):
         m=family(f)
         for num,(key,w,d,n,a) in m.PLANS.items():
             r=site_record(m,num)
-            rows.append((key,f,address(f,num),w,d,n,a,location(f,num),review_stage(f,num),m.VIEWS[num][0],r))
+            if key=="osm_476196405":w,d=28.38,18.05
+            rows.append((key,f,address(f,num),w,d,n,a,location(f,num),approved_stage(f,num),m.VIEWS[num][0],r))
     assert len(rows)==len(set(t[0] for t in rows))
     if not preview:
         assert len(rows)==382 and set(data)=={t[0] for t in rows}
@@ -40,7 +42,7 @@ def book(preview=False):
     out.parent.mkdir(exist_ok=True,parents=True)
     for k,name in zip('RBM',['arial','arialbd','consola']):
         pdfmetrics.registerFont(TTFont(k,'C:/Windows/Fonts/'+name+'.ttf'))
-    c=Canvas(str(out),pagesize=(1190,842),pageCompression=1)
+    c=Canvas(str(out.with_suffix(".building.pdf")),pagesize=(1190,842),pageCompression=1)
     c.setTitle('Star Aerodrom / 382 architectural studies')
     ink,blue,mut,red='#142D39','#196C77','#465F68','#B44321'
     def rect(x,y,w,h,color):
@@ -146,6 +148,7 @@ def book(preview=False):
         c.showPage()
     assert preview or c.getPageNumber()==101
     c.save()
+    out.with_suffix(".building.pdf").replace(out)
 
 if __name__=='__main__':
     book()

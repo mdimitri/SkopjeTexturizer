@@ -7,6 +7,7 @@ from tools.family_cycle import family, review_base, review_stage, location, site
 from tools.package_capitol import write, drawing, district_fields, tower_asset, verify
 from tools.novo_lighting import unpack
 from tools.star_book import CONTEXT
+from tools.approved_stages import approved_stage, RANKS
 
 def xy(pt):
     lat,lon=pt
@@ -22,7 +23,7 @@ def publish(job):
     f,num=job
     m=family(f)
     key,w,d,n,a=m.PLANS[num]
-    s=6 if 20<=f<=22 else review_stage(f,num)
+    s=approved_stage(f,num)
     label=address(f,num)
     district="Star_Aerodrom" if f>=101 else "Jane_Sandanski"
     root=Path("overfittedExports/3D_data")/district
@@ -30,12 +31,14 @@ def publish(job):
     stem=key+"_"+re.sub(r"[^\w]+","_",label).strip("_")
     target=root/stem
     ref=(location(f,num)/f"pass{s}.glb").read_bytes()
-    if target.exists():
+    if target.exists() and s!=7:
         assert same((target/(stem+".glb")).read_bytes(),ref)
         return stem
-    assert not list(root.glob(key+"_*"))
+    assert all(p==target for p in root.glob(key+"_*"))
     r=site_record(m,num)
     settings=dict(number=num,stage=s)
+    if f in (16,17):
+        settings.update(width=w,depth=d,levels=n,changes=2)
     boxes=m.build(**settings)
     with TemporaryDirectory(dir=review_base(f)) as tmp:
         out=Path(tmp)/stem
@@ -43,6 +46,10 @@ def publish(job):
         src.mkdir(parents=True)
         for mod in (m,tower_asset):shutil.copy(mod.__file__,src)
         shutil.copy(Path(m.__file__).with_name(f"FAMILY{f}.md"),src/"review.md")
+        if s==7:
+            group="A" if f in (146,152,155) else "B" if f in (17,20,21,23) else "C"
+            notes="jane_sandanski" if group=="B" else "star_aerodrom"
+            shutil.copy(Path("photogrammetry/surveys")/notes/f"PRIORITY_{group}.md",src/"pass7.md")
         write(src/"evidence.json",r)
         write(out/"recipe.json",settings)
         (src/"rebuild.py").write_text(f"""from pathlib import Path
@@ -60,7 +67,11 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
         assert same(raw,ref),stem
         subprocess.run([sys.executable,"-B",str(src/"rebuild.py"),tmp],check=True)
         assert (Path(tmp)/path.name).read_bytes()==raw
-        checks=json.loads((review_base(f)/f"family{f}_stage{s}_checks.json").read_bytes())
+        audit_path=review_base(f)/f"family{f}_stage{s}_checks.json"
+        if s==7:
+            from tools.priority_review import ROOT
+            audit_path=ROOT/f"{RANKS.index(job)+1:02}_checks.json"
+        checks=json.loads(audit_path.read_bytes())
         rows=[t for t in checks if t["number"]==num and t["stage"]==s]
         tests=[t for t in rows if t["settings"]]
         assert len(tests)==16 and any(t["sha256"]==hashlib.sha256(unpack(raw)[1]).hexdigest() for t in rows if not t["settings"])
@@ -76,11 +87,20 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
             material="Linear vertex colors. Read all material primitives and index accessor offsets.",
             attribution="© OpenStreetMap contributors, https://www.openstreetmap.org/copyright")
         meta["nightLighting"]=verify(raw,dict(asset=meta,boxes=boxes))
+        if key=="osm_476196405":
+            meta["structuralBoundsXZ"]=[[-10.64,-11.63],[17.74,6.42]]
+            meta["uncertainty"]+=" Enlarged from satellite evidence. The mapped ring is retained for reference."
         district_fields(meta)
         meta["district"]=district.replace("_"," ")
         write(out/"manifest.json",[meta])
         (out/(stem+".json")).write_text(json.dumps(dict(asset=meta,boxes=boxes,center=[x,north],angle=angle,studio=settings),allow_nan=False)+"\n","utf8")
         drawing(boxes,out,stem)
+        if target.exists():
+            assert s==7
+            for item in out.rglob("*"):
+                if item.is_file():
+                    item.replace(target/item.relative_to(out))
+            return stem
         for attempt in range(6):
             try:
                 out.rename(target)
@@ -92,7 +112,10 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
 
 if __name__=="__main__":
     jobs=[(f,num) for f in [*range(20,32),*range(101,158)] for num in family(f).PLANS]
-    assert len(jobs)==431
+    if "--pass7" in sys.argv:
+        jobs=RANKS
+    else:
+        jobs.extend(j for j in RANKS if j[0]<20)
     errors=[]
     with ProcessPoolExecutor(6) as pool:
         tasks=[pool.submit(publish,j) for j in jobs]
