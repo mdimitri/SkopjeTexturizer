@@ -8,7 +8,7 @@ VIEWS={51:[22,3,0],47:[0,8,5]}
 def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
     _,W,D,N,_=PLANS[number]
     w,d,n=W if width is None else width,D if depth is None else depth,N if levels is None else levels
-    if int(n)!=n or not (14<=w<=48 and 14<=d<=40 and 3<=n<=18 and 0<=changes<=4 and stage in range(5)):
+    if int(n)!=n or not (14<=w<=48 and 14<=d<=40 and 3<=n<=18 and 0<=changes<=4 and stage in range(6)):
         raise ValueError("outside family 12 recipe limits")
     n=int(n)
     rows=[]
@@ -30,7 +30,12 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
         return f
     def pane(f,u,y,a,b=1.5,t=0):
         f(u,y-.052,t+.055,a+.11,b+.105,.121,cream,"frame")
-        f(u,y,t+.132,a,b,.056,"#64727c","pane","clear")
+        if stage==5 and a>1.3:
+            f(u,y+b+.064,t+.129,a+.18,.115,.271,cream,"roller box")
+            if a>1.7 and b<2.1:
+                f(u,y+b*.76,t+.181,a,.053,.064,cream,"transom")
+        tint=("#52636c","#7c8790","#52636e","#83919b")[(number+int(y/pitch)+round(u))%4]
+        f(u,y,t+.132,a,b,.056,tint if stage==5 else "#64727c","pane","clear")
         if stage>=2:
             f(u,y,t+.173,.061,b,.043,cream,"mullion")
             f(u,y-.124,t+.133,a+.23,.079,.31,stone,"sill")
@@ -56,7 +61,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
         f(u,y,out/2,size,.19,out,cream,"slab")
         if stage>=2 and not closed:
             f(u,y+.19,out-.068,size,.22,.11,stone,"kick")
-        if stage==4 and not closed:
+        if stage>=4 and not closed:
             for k in (-1,1):
                 for i in range(1,4):
                     f(u+k*(size/2-.05),y+.19,out*i/4,.04,.97,.04,trim,"picket")
@@ -95,14 +100,14 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 f(edge*1.56,.206,.86,.12,2.74,1.67,trim,"jamb")
                 f(edge*1.56,.38,.96,.14,2.31,1.33,"#59716f","pane","clear")
                 f(edge*.125,1.03,.39,.043,.55,.084,trim,"handle")
-                if stage==4:
+                if stage>=4:
                     for rail_y in (1.05,1.51):
                         f(edge*.125,rail_y,.337,.043,.05,.134,trim,"handle pin")
                 f(edge*1.21,2.19,.062,.27,.15,.13,"#ffe7b0","light")
                 for k in range(5):
                     f(edge*2.15,.42+k*.4,.116,.65,.182,.238,"#856450","screen")
             f(0,2.84,.93,3.25,.1,1.78,"#825945","soffit")
-            if stage==4:
+            if stage>=4:
                 for edge in (-1,1):
                     f(edge*1.56,1.22,.93,.16,.07,1.41,trim,"transom")
                     f(edge*1.56,2.17,.93,.16,.07,1.41,trim,"transom")
@@ -170,7 +175,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                                 tone="#d3b479" if b%2 else "#f0e2b9"
                                 quad((x,y+2.58,z0),(x,y+1.35,z1),(x+a/12,y+1.35,z1),(x+a/12,y+2.58,z0),tone)
                                 box(x+a/24,y+1.22,z1,a/12,.13,.06,tone,"valance")
-                    if stage==4:
+                    if stage>=4:
                         if changes and number==51 and j==n-1 and sign>0:
                             f(door,y+1.3,t+.26,wing*.32,1.11,.07,"#e1e0cf","shutter")
                         if sign<0 and top and number==47:
@@ -179,6 +184,16 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                             f(door,y+2.75,t+.29,wing*.44,.11,.66,trim,"hood")
                     terrace(face(cx,front+t,0,1),door,y,min(wing*.44,3.0) if stage>=3 else wing*.44,out,
                             j<n-2 and (j+number+sign*2)%7<changes)
+                if stage==5:
+                    if changes and number==51 and sign>0 and j==n-2:
+                        f(door,y+1.79,t+.225,min(wing*.32,2.15),.62,.077,"#d4d7cb","shutter")
+                    if number==47 and sign>0 and j==n-1 and changes:
+                        for k in (-1,1):
+                            offset=min(2.12,wing*.39)/2+.084
+                            f(u+sign*wing*.175+k*offset,y+1.29,t+.45,.047,.076,.93,trim,"stay")
+                        f(u+sign*wing*.175,y+2.55,t+.11,min(2.12,wing*.39)+.36,.137,.24,trim,"housing")
+                    if changes and (j*7+number+sign)%9<changes:
+                        rear(u,y+1.77,.223,2.03,.568,.072,"#dfddd2","shutter")
                 pane(rear,u,y+.8,1.92)
             pane(rear,0,y+.61,1.65,1.5,.64 if stage>=2 else 0)
         if stage:
@@ -191,7 +206,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             valley=cx+(-.042 if number==47 else -.06)*span
             line=back+min(4.5,.25*d)
             roof="#c6bdab" if number==47 else "#d7d2c5"
-            if stage==4:
+            if stage>=4:
                 # The left wing has a separate pale front panel and a transverse flashing.
                 seam=front-(3.4 if number==47 else 3.02)
                 shed(l,valley,line,seam,h,1.15,.42,roof)
@@ -225,12 +240,21 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 z=front-d*(.54 if sign==1 else .27)
                 box(x,h,z,.56,2.18,.74,stone,"vent")
                 box(x,h+2.18,z,.72,.14,.9,trim,"vent")
+                if stage==5:
+                    box(x,h+2.025,z,.64,.15,.81,cream,"flue collar")
+                    box(x,h+.68,z,.79,.235,.97,trim,"boot")
             for j in range(3):
                 rear(0,h+.91+j*.22,-.23,1.23,.085,.14,trim,"vent")
             rear(0,0,.32,central*.62,h,.64,stone,"core")
             rear(0,h,.32,central*.63,.35,.74,trim,"roof")
     for sign in (-1,1):
         side=face(sign*w/2,back,sign,0)
+        if stage==5:
+            reach=5.1 if number==51 else 6.42
+            side(-sign*(d-.14-reach/2),h-.136,.043,reach,.51,.18,trim,"fascia return")
+            side(-sign*(d-1.6),.07,.059,.084,h-.12,.129,trim,"leader")
+            for z0 in (2.27,5.88):
+                side(-sign*z0,.0,.061,.14,h,.148,stone,"joint")
         for j in range(1,n):
             y=3.28+(j-1)*pitch
             stacks=max(1,round((d-6)/10))
@@ -238,10 +262,12 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 u=-sign*(4.2+index*((d-12)/max(1,stacks-1) if stage>=3 else 9))
                 pane(side,u,y+.23,1.87,2.18)
                 if stage:
-                    terrace(side,u,y,2.65,1.14,False)
+                    terrace(side,u,y,2.65,1.14,stage==5 and changes and (j+sign+index*3+number)%9<changes and j<n-1)
+                    if stage==5 and number==47 and j==n-2:
+                        side(u,y+2.66,.594,2.73,.14,1.23,trim,"hood")
                 if stage>=2 and j==n-1 and (stage>=3 or index==stacks-1):
                     side(u,y+2.76,.69,3.04,.16,1.51,trim,"canopy")
-            if stage==4 and changes and j%5==1:
+            if stage>=4 and changes and j%5==1:
                 side(-sign*2.35,y+.5,.2,.73,.47,.42,cream,"condenser")
                 for k in range(5):
                     side(-sign*2.35,y+.54+k*.083,.419,.53,.031,.034,trim,"grille")

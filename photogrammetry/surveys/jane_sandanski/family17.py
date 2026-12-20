@@ -25,7 +25,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
     w=W if width is None else width
     d=D if depth is None else depth
     n=N if levels is None else levels
-    if not (20<=w<=130 and 14<=d<=36 and 3<=n<=20 and int(n)==n and 0<=changes<=4 and stage in (1,2,3,4)):
+    if not (20<=w<=130 and 14<=d<=36 and 3<=n<=20 and int(n)==n and 0<=changes<=4 and stage in (1,2,3,4,5)):
         raise ValueError("outside family 17 bounds")
     n=int(n)
     rows=[]
@@ -73,6 +73,9 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
     def tint(j,s,face,outside):
         # Finished red metal patches mapped in local axes. Separate small aprons.
         key=2*j+(s>0)
+        if stage==5:
+            if number==91 and key==4 and face>0 and not outside:return "#94736b"
+            if number==93 and key==2 and face<0:return "#a75c57"
         red=(number==93 and (key==3 or key==2 and face>0)
              or number==87 and (key==0 and face>0 or key==1 and outside and face>0
                 or key==2 and face<0 or key==3 and (not outside or face>0))
@@ -110,7 +113,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     f(0,y+2.78,T-.124,L-.075,.156,.246,STONE,"roller")
                     for sign in (-1,1):f(sign*.41*L,y+2.8,T/2,.078,.073,T,METAL,"bracket")
                     f(0,y+2.22,T-.09,L-.136,.601,.087,"#b8a376","shade")
-                if stage==4:
+                if stage>=4:
                     if changes and code>=changes*2 and code%4 in (0,1):
                         finish={85:"#91a799",87:"#c9b9ac",89:"#d5ccad",91:"#9b9891",93:"#b89a84"}[number]
                         f(0,y+.245,T-.013,L-.164,.648,.069,finish,"infill")
@@ -126,14 +129,14 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
         edge=x+s*L/2
         void=min(2.42,L*.28) if not end and number in (85,87,93) else L*.426
         court=not end and number in (85,87,93)
-        if stage==4 and court:
+        if stage>=4 and court:
             void=L*{85:.458,87:.435,93:.469}[number]
         rib=L-void
         inner=x-s*void/2
         bz=min(1.42,L*.15)
         slotZ=min(4.14,T*.261)
         box(inner,0,z,rib,h,T-2*bz,accent)
-        if stage==4:
+        if stage>=4:
             box(inner,h+min(1.04,T*.047)+.268,z,rib,.081,.31,"#696966","ridge")
             if court:
                 # Close part of each return beneath a sloping service cap. Leave the centre open.
@@ -185,7 +188,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             center=z+t*(slotZ+cut)*.5
             tip=x+s*rib/2
             box(tip,0,center,void,h-.26,cut,WARM)
-            if stage==4:
+            if stage>=4:
                 # The narrow apron falls separately from the upper field.
                 col=tint(j,s,t,True)
                 if number==87 and j==1 and s>0:col="#aba292"
@@ -200,6 +203,18 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 lip="#a6625b" if (number,j,s,t) in ((85,0,1,1),(89,1,1,-1),(87,0,1,1)) else col
                 roof(tip,center+t*run/2,void,a,h-.26,
                      *((rise-.066,.16) if t>0 else (.16,rise-.066)),lip)
+                if stage==5:
+                    if (number,j,s,t) in ((85,0,1,1),(87,0,1,1),(89,2,-1,1),(93,0,1,-1)):
+                        # Short local extensions visible just beyond the main eaves.
+                        L=.86*void
+                        apron=1.28 if number==85 else .97
+                        rz=z+t*(T*.5-.38+apron*.5)
+                        roof(tip,rz,L,apron,h-.47,*((.24,.125) if t>0 else (.125,.24)),"#a16c64")
+                        for sign in (-1,1):
+                            box(tip+sign*L*.388,h-.552,rz,.084,.093,apron+.074,METAL,"stay")
+                    if not end and not court and (t<0)!=bool(j%2):
+                        # Blind party faces remain blank. Cap the exposed joint only.
+                        box(edge-.072*s,h-.244,center,.146,.231,cut,STONE,"curb")
                 if not end and not court and (t<0)==bool(j%2):
                     # Only the protruding part of a stagger is clear of its neighbour.
                     outside=facing(edge,center,s,True)
@@ -232,14 +247,14 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     for k in range(n):
                         if stage>=3 and number==85 and s<0 and t<0 and k==0:continue
                         pane(f,u,k*p+1.28,.78,1.39)
-                        if stage==4:
+                        if stage>=4:
                             f(u,k*p+1.159,.115,.998,.102,.292,STONE,"sill")
                             if changes and (k+j+number+s+2*t)%6<changes:
                                 f(u,k*p+2.61,.12,.934,.123,.27,STONE,"roller")
                                 f(u,k*p+2.248,.206,.838,.409,.064,"#cacabd","blind")
         if end:
             balcony(facing(edge-s*void,z,s,True),slotZ-.11,min(void-.12,1.61),number+j)
-            if stage==4:
+            if stage>=4:
                 depth=min(void-.12,1.61)
                 if number==85 and s<0 and changes:
                     g=facing(edge-s*void,z,s,True)
@@ -303,14 +318,26 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 y=.43+k*p
                 pane(f,u,y+.81,min(1.68,step*.315))
 
-    def core(x,z,T):
+    def core(x,z,T,j):
         box(x,0,z,slot,h-.16,T,STONE)
-        box(x,h-.16,z,slot,.17,T+.41,"#918578","roof")
+        if stage==5 and number in (87,93) and j%2:
+            box(x,h-.16,z,slot,.17,T+.41,"#a25854","roof")
+            for sign in (-1,1):
+                box(x+sign*(slot*.5-.057),h,z,.11,.082,T+.41,"#794f46","flashing")
+                box(x,h,z+sign*T*.265,slot,.07,.092,"#794f46","seam")
+        else:box(x,h-.16,z,slot,.17,T+.41,"#918578","roof")
         for s in (-1,1):
             f=facing(x,z+s*T/2,s)
             for k in range(n):
                 if stage>=3 and k==0:
                     entry(f)
+                    if stage==5:
+                        for sign in (-1,1):
+                            f(sign*slot*.227,.399,.198,slot*.203,.18,.093,METAL,"kick")
+                        f(0,2.894,1.719,slot,.089,.148,IVORY,"edge")
+                        if number in (89,91) and j%2:
+                            f(0,2.63,1.689,slot-.03,.21,.071,"#977660" if number==89 else "#7c7870","fascia")
+                            f(0,2.812,1.69,slot-.03,.092,.084,METAL,"trim")
                 else:
                     pane(f,0,k*p+.26,slot*.67,2.38)
                     if stage>=3:
@@ -333,7 +360,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
         if stage==1:
             z=0
             T=d-1.6
-            core(x,z,T-3.48)
+            core(x,z,T-3.48,j)
             for s in (-1,1):mass(x+s*(slot+wing)/2,z,wing,T,j,s)
         else:
             long=number in (89,91)
@@ -346,7 +373,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             else:
                 z=0
                 offset=min(1.59,T*.083)*(1 if j%2==0 else -1)
-            core(x,z,T-4.1)
+            core(x,z,T-4.1,j)
             if stage>=3:
                 for t in (-1,1):box(x,h+.01,z+t*(T/2-2.05),slot,.126,.14,METAL,'gutter')
             for s in (-1,1):

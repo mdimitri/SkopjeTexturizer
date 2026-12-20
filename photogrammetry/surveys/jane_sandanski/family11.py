@@ -15,7 +15,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
     w=W if width is None else width
     d=D if depth is None else depth
     n=N if levels is None else levels
-    if not (48<=w<=140 and 16<=d<=36 and 5<=n<=25 and 0<=changes<=4 and stage in range(5)):
+    if not (48<=w<=140 and 16<=d<=36 and 5<=n<=25 and 0<=changes<=4 and stage in range(6)):
         raise ValueError("outside twin tower recipe")
     rows=[]
     mesh=dict(xyz=[],colors=[])
@@ -41,7 +41,11 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
 
     def glass(f,u,y,l=1.6,r=1.43,v=0):
         f(u,y-.065,v+.04,l+.13,r+.13,.105,TRIM,"frame")
-        f(u,y,v+.11,l,r,.06,GLASS,"pane","clear")
+        col=GLASS
+        if stage==5:
+            col=("#526068","#728491","#596873","#758186")[(int(y/pitch)*7+number+round(l*5))%4]
+            f(u,y-.112,v+.108,l+.22,.066,.23,TRIM,"sill")
+        f(u,y,v+.11,l,r,.06,col,"pane","clear")
         f(u,y,v+.15,.069,r,.065,TRIM,"frame")
 
     def lobby(f,l,tower=False):
@@ -49,7 +53,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
         for s in (-1,1):
             f(s*l*.48,.32,.17,.12,2.50,.38,STEEL,"jamb")
             f(s*.11,1.08,.208,.036,.68,.122,STEEL,"pull")
-        if stage==4:
+        if stage>=4:
             depth=2.2 if tower and number==107 else 1.65
             canopy="#566e60" if number==107 else "#993f31"
             f(0,2.86,depth/2,l+.47,.12,depth,canopy,"canopy")
@@ -79,7 +83,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             for j in range(4):f(.32,y-.54+.082*j,.41,.42,.032,.03,STEEL,"vent")
 
     def terrace(f,y,l,v,key):
-        if stage==4:
+        if stage>=4:
             # Door leaf and window share the wall, never the outer guard plane.
             hand=-1 if key%2 else 1
             glass(f,hand*l*.225,y+.24,l*.368,2.14)
@@ -99,6 +103,11 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 f(0,y+2.52,v-.19,l-.16,.22,.085,"#bdb3a2","sun screen")
                 f(0,y+2.71,v-.19,l-.09,.17,.22,STEEL,"roller")
                 for s in (-1,1):f(s*(l/2-.11),y+2.72,(v-.16)/2,.072,.062,v-.1,STEEL,"bracket")
+            if stage==5 and not enclosed and changes:
+                if key%6 in (0,1):
+                    f(0,y+.42,v-.045,l-.11,.63,.094,"#c4a26b" if number==107 else "#b8a483","infill")
+                if key%9==3:
+                    f(0,y+1.01,v+.019,l*.46,.21,.23,"#8f5a46","trough")
             if not enclosed and key%3:
                 for k in range(-4,5):
                     f(k*l/10,y+.17,v-.093,.031,1.06,.045,STEEL,"picket")
@@ -159,7 +168,17 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
         else:
             block(x,core*2,-b,b-.93,h+.49)
         stair=facing(x,b-.93,0,1)
+        if stage==5:
+            band="#405955" if number==77 else "#596569"
+            stair(-core*.42,1.52,.012,core*.94,(n-1)*pitch-.04,.034,band,"reveal")
+            for k in range(n-1):
+                stair(-core*.42,k*pitch+1.79,.154,core*.9,2.2,.06,band,"pane","clear")
+                stair(-core*.42,k*pitch+3.99,.18,core*.96,.116,.107,TRIM,"landing bar")
         for k in range(n-1):
+            if stage==5:
+                for e in (-1,1):
+                    stair(-core*.42+e*core*.44,k*pitch+1.69,.13,.071,2.44,.14,TRIM,"jamb")
+                continue
             glass(stair,-core*.42,k*pitch+1.72,core*.86,2.37)
         for s in (-1,1):
             u=x+s*(core+rib/2)
@@ -172,9 +191,9 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             else:
                 tile="#ac594c" if (number==77 and s<0 or number==107 and s>0 and side<0) else "#a29b90"
                 box(u,0,.125,rib,h,2*b-.25,IVORY)
-                box(u,0,b-.08,rib,h,.19,BRICK)
+                box(u,0,b-.08,rib,h,.19,"#813e33" if stage==5 and number==77 else BRICK)
                 box(v,0,(rear+front)/2,loggia,h,front-rear)
-                if stage==4:
+                if stage>=4:
                     # Repaired strips switch colour at the roof transverse break.
                     seam=b*(.13 if number==107 else -.22)
                     west="#b56e60" if number==77 and s<0 else "#a29c90"
@@ -205,7 +224,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 for z0,z1 in ((rear,-half),(half,b-.89)):
                     box(j+s*(flank-cut)/2,0,(z0+z1)/2,cut,h-pitch,z1-z0)
                 box(x+s*(a-cut/2+.24),0,half-.1,cut+.48,h-.21,.22)
-                if stage==4:
+                if stage>=4:
                     # Clear the upper end balcony instead of passing the eave through it.
                     cap(j,flank,rear-.43,-half,h-pitch,-s*.41,"#a7a194")
                     cap(j,flank,half,b+.12,h-pitch,-s*.53,"#9d9688")
@@ -219,7 +238,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     box(x+s*(a-cut-.13),h-pitch,0,.29,pitch-.13,half*2)
                     box(x+s*(a-cut/2+.24),0,-half+.08,cut+.48,h-.21,.19)
                     box(x+s*(a-cut/2),h-pitch,.0,cut,.19,half*2)
-                    if stage==4:
+                    if stage>=4:
                         terrace(facing(x+s*(a-cut),0,s,0),h-pitch,2*half-.23,cut+.08,n+s+number)
                     else:
                         glass(facing(x+s*(a-cut),0,s,0),0,h-pitch+.36,1.64,1.96)
@@ -229,6 +248,20 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 box(j+s*(flank/2-.16),0,b-.8,.13,h-pitch,.17,"#818989","drain")
                 box(u,h-.05,-b*.52,.69,1.36,.71,STEEL,"stack")
                 box(u,h+1.31,-b*.52,.86,.12,.87,"#696663","flue cap")
+            if stage==5:
+                # The upper glazed room in camera 02 sits over the right shoulder.
+                if number==107 and s>0:
+                    nose=b-.91
+                    size=flank-.26
+                    box(j,h-pitch+.64,nose-1.42,size,1.67,2.74,"#6e7465","upper room")
+                    glass(facing(j,nose-.05,0,1),0,h-pitch+.84,size-.24,1.21)
+                    box(j,h-pitch+2.31,nose-1.43,size+.21,.16,3.09,STEEL,"pent roof")
+                    for k in (-1,1):
+                        box(j+k*(size*.46),h-pitch+.21,nose-1.45,.113,.52,2.69,STEEL,"sleeper")
+                # Slight projecting side blades beside the inset balcony stack.
+                box(j+s*(flank*.5-.07),.19,b-.81,.21,h-pitch-.18,.31,"#c9c6ba","blade")
+                box(u,h+1.21,-b*.52,.81,.094,.81,"#8a8172","flue collar")
+                box(v,h-.19,b+.975,loggia,.17,.22,"#75554b","soffit")
             balcony=facing(v,front,0,1)
             riser=facing(u,b,0,1)
             edge=facing(j,b-.89,0,1)
@@ -244,7 +277,14 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     glass(edge,0,y+.82,min(1.83,flank*.62))
                     if stage>=3:shutter(edge,y+.82,min(1.83,flank*.62),code+3)
                 if stage:
-                    terrace(balcony,y,loggia,1.73,k*5+side*2+s+number)
+                    if stage==5 and k==n-1:
+                        depth0=1.69
+                        balcony(0,y,depth0/2,loggia,pitch,depth0,"#a39888","enclosure")
+                        glass(balcony,0,y+.89,loggia-.22,1.59,depth0)
+                        for q in (-1,1):
+                            balcony(q*loggia*.225,y+.89,depth0+.15,.057,1.59,.07,TRIM,"sash")
+                    else:
+                        terrace(balcony,y,loggia,1.73,k*5+side*2+s+number)
                 else:
                     glass(balcony,0,y+.82)
                 for pos,z,L in ((u,-b+.25,rib),(v,rear,loggia),(j,rear,flank)):
@@ -289,7 +329,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             H=low+(.73 if entrance else -.53 if i==bays-1 else 0)
             box(x,0,(z1-b+1)/2,span,H,z1+b-1)
             cap(x,span,-b+.61,z1+.62,H,.42 if i<bays//2 else -.42,"#a9a092")
-            if stage==4 and entrance:
+            if stage>=4 and entrance:
                 box(x,H+.08,-b*.39,span*.7,1.06,2.14,"#d4cfc5","lift")
                 box(x,H+1.14,-b*.39,span*.7+.25,.13,2.39,STEEL,"coping")
             if entrance:box(x,0,z1+.09,span,H,.2,"#afa894")

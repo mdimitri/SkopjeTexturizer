@@ -4,7 +4,8 @@ from tools.family_cycle import base,site_record,family,location,paste,address
 
 
 def sheets(ids=(14,15,16),stage=4):
-    if stage not in (3,4):raise ValueError('Expected pass 3 or 4')
+    if stage not in (3,4,5):raise ValueError("Expected pass 3, 4 or 5")
+    if stage==5 and tuple(ids)!=(17,18,19):raise ValueError("Use stage 5 for groups D to F")
     prefix='clusters' if stage==3 else 'clusters_refined'
     batch=tuple(ids)==(17,18,19)
     if batch:prefix="next12_"+str(stage)
@@ -14,11 +15,11 @@ def sheets(ids=(14,15,16),stage=4):
            ('roof','Satellite   /   Roof plan   /   Oblique'),
            ('rounds','Study 01   /   Study 02   /   Study 03'),
            ('details','Residential bays   /   Side or party wall   /   Rear')]
-    if batch and stage==4:
+    if batch and stage>=4:
         modes=[("street","Photograph   /   Survey camera   /   Isolated model"),
                ("roof","Satellite   /   Roof plan   /   Oblique"),
-               ("rounds","Initial model   /   Revision 1   /   Revision 2   /   Revision 3"),
-               ("roof_rounds","Initial roof   /   Revision 1   /   Revision 2   /   Revision 3"),
+               ("rounds","Initial model   /   Revision 1   /   Revision 2   /   Revision 3"+("   /   Revision 4" if stage==5 else "")),
+               ("roof_rounds","Initial roof   /   Revision 1   /   Revision 2   /   Revision 3"+("   /   Revision 4" if stage==5 else "")),
                ("changes","Earlier oblique   /   Revised   /   Earlier roof   /   Revised"),
                ("entries","Earlier entrance   /   Revised   /   Earlier balconies   /   Revised"),
                ("details","Entrance   /   Residential bays   /   Roof junctions"),
@@ -26,7 +27,7 @@ def sheets(ids=(14,15,16),stage=4):
     if batch and stage==3:
         modes.extend([("focus","Entry area   /   Balcony bays   /   Roof junctions"),
                       ("other","Alternate camera   /   Render   /   Rear oblique")])
-    if stage==4 and not batch:
+    if stage>=4 and not batch:
         modes=[('street','Photograph   /   Earlier model   /   Refined model'),
                ('roof','Satellite   /   Previous plan   /   Refined plan   /   Aerial'),
                ('details','Ground floor   /   Residential bays   /   Roof junctions'),
@@ -34,7 +35,7 @@ def sheets(ids=(14,15,16),stage=4):
                ('changes','Earlier oblique   /   Revised   /   Earlier roof   /   Revised'),
                ('rear','Elevation   /   Rear   /   Upper storeys')]
     for mode,title in modes:
-        cols=4 if stage==4 and (mode in ('entries','changes','rounds','roof_rounds') or (mode=='roof' and not batch)) else 3
+        cols=5 if stage==5 and mode in ("rounds","roof_rounds") else 4 if stage>=4 and (mode in ('entries','changes','rounds','roof_rounds') or (mode=='roof' and not batch)) else 3
         out=Image.new("RGB",(576*cols,360*len(rows)),'#152337')
         for j,(fid,num) in enumerate(rows):
             m=family(fid)
@@ -59,14 +60,14 @@ def sheets(ids=(14,15,16),stage=4):
                       18:"Mostly hidden, inferred elevation" if num==50 else "Partial street evidence",
                       19:"Heavy tree cover"}[fid]
             if mode=='street':
-                if fid==14:note='Assembled complex' if stage==4 else 'Combined view, then individual section'
-                items=[views[idx][0],street(stage if batch else 3),street(4) if stage==4 and not batch else extra(oblique)]
+                if fid==14:note='Assembled complex' if stage>=4 else 'Combined view, then individual section'
+                items=[views[idx][0],street(stage if batch else 3),street(4) if stage>=4 and not batch else extra(oblique)]
             elif mode=='roof':
                 tile=Image.open(root/'satellite.jpg').rotate(deg,resample=Image.Resampling.BICUBIC)
                 x,z=[min(251,int(size*2.7+16)) for size in (w,d)]
                 if fid==17:z=max(z,115)
                 items=[tile.crop((255-x,255-z,255+x,255+z)),extra(3,stage if batch else 3)]
-                if stage==4 and not batch:items.append(extra(3))
+                if stage>=4 and not batch:items.append(extra(3))
                 items.append(extra(4))
             elif mode in ('rounds','roof_rounds'):
                 items=[extra(3 if mode=='roof_rounds' else oblique,s) for s in range(1,stage+1)]
@@ -76,13 +77,13 @@ def sheets(ids=(14,15,16),stage=4):
                 other=m.VIEWS[num][1]
                 items=[views[other][0],frame(other),extra(2)]
             elif mode=='entries':
-                items=[extra(i,s) for i in (8,9) for s in (3,4)]
+                items=[extra(i,s) for i in (8,9) for s in (stage-1,stage)]
             elif mode=='changes':
-                items=[extra(i,s) for i in (oblique,10) for s in (3,4)]
+                items=[extra(i,s) for i in (oblique,10) for s in (stage-1,stage)]
             elif mode=='rear':
                 items=[extra(i) for i in (0,2,11)]
             else:
-                items=[extra(i) for i in ((8,9,10) if stage==4 else (6,5,2))]
+                items=[extra(i) for i in ((8,9,10) if stage>=4 else (6,5,2))]
             text=address(fid,num)+'    |    '+title
             if note:text+='    |    '+note
             ImageDraw.Draw(out).text((12,j*360+5),text,font=font,fill="white")

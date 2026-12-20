@@ -10,7 +10,7 @@ stone,trim,iron,brick,blue="#b6a997","#e2ddd0","#45413b","#98543e","#386880"
 def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
     _,W,D,N,_=PLANS[number]
     w,d,n=width or W,depth or D,levels or N
-    if not (32<=w<=95 and 16<=d<=36 and 3<=n<=12 and 0<=changes<=4 and stage in (0,1,2,3)):
+    if not (32<=w<=95 and 16<=d<=36 and 3<=n<=12 and 0<=changes<=4 and stage in (0,1,2,3,4)):
         raise ValueError("outside commercial recipe range")
     rows=[]
     mesh=dict(xyz=[],colors=[])
@@ -85,7 +85,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
             box(0,h,0,w,.19,d,"#b8aea5","deck")
             if stage==1:box(0,h+.19,0,w*.35,.72,4.35,"#65686c","roof light")
             else:
-                skylight(box,0,h+.2,w*.35,4.35,False)
+                skylight(box,0,h+.2,w*.35,4.35,False,stage)
                 for k in (-1,1):
                     box(0,h+.19,k*d/2,w,.47,.21,trim,"parapet")
                     box(k*w/2,h+.19,0,.21,.47,d,trim,"parapet")
@@ -100,7 +100,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                   "#a56054" if number=="113" else "#bdb8ae",color)
             if stage>=2:
                 if number=="113":
-                    skylight(box,w*.067,h+1.07,w*.36,d*.29,True)
+                    skylight(box,w*.067,h+1.07,w*.36,d*.29,True,stage)
                     box(-w*.21,h,0,.61,2.1,.61,brick,"flue")
                     box(-w*.21,h+2.1,0,.78,.14,.78,iron,"cap")
                     for i in range(1,round(w/1.26)):
@@ -112,7 +112,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                     for side in (-1,1):
                         box(side*w*.25,h+.88,0,.57,1.34,.57,stone,"exhaust")
                     box(0,h+.91,0,w,.09,.24,iron,"ridge cover")
-    if stage==3:
+    if stage>=3:
         if number=="111":
             rows[:]=[r for r in rows if r[7] not in ("fan","rooftop plant","roof sign","sign support")]
         refine(box,face,w,d,h,number,rows)
@@ -127,6 +127,29 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                     row[6]="#696961" if row[1]<h*.55 else "#898c8b"
             elif row[7] in ("coping","flashing","duct","rib","curtain mullion","grille","drip","handrail"):
                 row.append(dict(finish="alloy"))
+    if stage==4:
+        if number=="111":
+            for k in (-1,1):
+                # Metal cap along the stepped parapet. Separate equipment
+                # from the glass lantern by a raised service raceway.
+                box(0,h+.65,k*d/2,w+.27,.11,.34,iron,"coping")
+                box(k*w/2,h+.65,0,.33,.11,d,iron,"coping")
+            box(0,h+.19,-d*.29,w*.68,.32,.49,"#949087","service duct")
+            for i in range(4):
+                box(w*(i-1.5)*.177,h+.19,-d*.19,.42,.29,d*.22,stone,"duct spur")
+            for row in rows:
+                if row[7]=="pane" and row[1]>4:
+                    row[6]=("#68655a","#514f47","#878175")[round(row[0]*.74)%3]
+        elif number=="109A":
+            for k in (-1,1):
+                x=k*w*.253
+                box(x,h,d*.39,1.63,1.51,1.58,stone,"lift vent")
+                box(x,h+1.51,d*.39,1.84,.14,1.74,trim,"vent lid")
+                for i in range(5):box(x,h+.79+i*.12,d*.39+.8,1.33,.048,.12,iron,"grille")
+        else:
+            for k in (-1,1):
+                box(0,h+.12,k*d/2,w+.24,.23,.26,iron,"gutter")
+                box(k*(w/2-.62),0,d/2+.065,.133,h+.17,.16,iron,"drain")
     if mesh["xyz"]:rows.append([0,0,0,1,1,1,trim,"roofMesh",0,0,0,mesh])
     return rows
 
@@ -161,7 +184,7 @@ def door(f,u,y,t,w):
     f(u,y+2.49,t+.12,w-.12,.31,.06,"#657779","pane")
 
 
-def skylight(box,x,h,w,d,light):
+def skylight(box,x,h,w,d,light,stage=3):
     cells=round(w/(1.55 if light else 1.24))
     box(x,h,0,w,.46,d,stone,"lantern base")
     for s in (-1,1):
@@ -172,6 +195,13 @@ def skylight(box,x,h,w,d,light):
         for i in range(cells+1):
             box(x+w*(i/cells-.5),h+.70,s*d/4,math.hypot(.58,d/2),.17,.094,
                 "#988f84","rib",-s*a,-math.pi/2)
+    if stage==4:
+        # Dark standing ribs separate the pale barrel-light modules at 113.
+        for s in (-1,1):
+            for i in range(cells+1):
+                box(x+w*(i/cells-.5),h+.81,s*d/4,math.hypot(.58,d/2),.12,
+                    .16 if light else .09,"#665f55","lantern seam",-s*a,-math.pi/2)
+            box(x,h+.42,s*d/2,w+.24,.15,.25,iron,"lantern sill")
     box(x,h+1,0,w,.14,.22,trim,"ridge bar")
 
 
@@ -265,7 +295,7 @@ def office(f,L,h,n,s,end,changes,glass,stage):
     f(0,0,.07,L,3.98,.17,"#9f8977","base")
     for j in range(count):
         u=bay*(j+.5-count/2)
-        reserved=stage==3 and not end and ((front and abs(u)<2.4) or (s<0 and abs(u-(L/2-min(10.64,L*.23)/2-1.42))<2.31))
+        reserved=stage>=3 and not end and ((front and abs(u)<2.4) or (s<0 and abs(u-(L/2-min(10.64,L*.23)/2-1.42))<2.31))
         if reserved:pass
         elif not end and j%5==2:door(f,u,.17,.27,min(2.27,bay-.34))
         else:
@@ -297,10 +327,15 @@ def office(f,L,h,n,s,end,changes,glass,stage):
         g=angled(f,(a+b)/2,(curve(a)+curve(b))/2,angle)
         ribbon(g,0,3.93,0,width+.02,h-3.52,1,3*(n-1),
                ["#326393","#366a97","#3974a0","#2d6188"],"#7795ab")
+        if stage==4:
+            # Vertical sky bands, with deep jambs following the curtain arc.
+            g(-width*.5,3.97,.141,.095,h-3.61,.29,"#6e94ac","curtain mullion")
+            for k in range(1,n-1):
+                g(0,3.94+k*(h-3.52)/(n-1),.115,width,.18,.19,"#355776","floor edge")
         g(0,h+.41,0,width+.03,.17,.24,iron,"curved coping")
         g(0,h,-curve((a+b)/2)/2,width+.04,.29,curve((a+b)/2)+.32,stone,"curtain top")
         if j%5==2 and changes:
-            if stage==3:
+            if stage>=3:
                 y=h-3.99-(1.59 if j%2 else 0)
                 g(0,y,.17,width-.13,1.46,.21,iron,"sash")
                 g(0,y+.07,.31,width-.24,1.31,.11,"#6293aa","pane")

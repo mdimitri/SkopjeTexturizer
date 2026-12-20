@@ -21,24 +21,24 @@ LIMITS = {
 }
 
 
-def check_survey_frames(fid,model,results):
+def check_survey_frames(fid,model,results,final):
     """Verify final survey rows against the actual camera, renderer and mesh."""
     from tools.family_cycle import camera, configure_renderer, rc, site_record
     configure_renderer()
     total=0
     for row in results:
-        if row["stage"]!=4 or row["settings"]:continue
+        if row["stage"]!=final or row["settings"]:continue
         num=row["number"]
         record=site_record(model,num)
         deg=model.PLANS[num][-1]
         folder=location(fid,num)
-        path=folder/"pass4.glb"
+        path=folder/f"pass{final}.glb"
         digest=sha256(path.read_bytes()).hexdigest()
         meta=dict(name=path.name,triangles=row["triangles"],bytes=path.stat().st_size)
         for i,v in enumerate(record["views"]):
             c=model.camera(num,v) if hasattr(model,"camera") else camera(record,deg,v)
             expected=sha256((str(c)+str(meta)+rc.html+digest).encode()).hexdigest()
-            image=folder/f"4_{i}.jpg"
+            image=folder/f"{final}_{i}.jpg"
             if image.with_suffix(".sha").read_text()!=expected:
                 raise ValueError(f"Stale camera preview at {image}")
             with Image.open(image) as preview:preview.verify()
@@ -46,9 +46,8 @@ def check_survey_frames(fid,model,results):
     print(fid,total,"survey camera rows checked",flush=True)
 
 
-def audit(fid):
+def audit(fid,final=4):
     model = family(fid)
-    final = 4
     variants = [dict(width=w, depth=d, levels=n, changes=c)
                 for w,d,n,c in product(*LIMITS[fid], (0,4))]
     jobs = [(num,stage,{}) for num in model.PLANS for stage in range(1,final+1)]
@@ -69,8 +68,8 @@ def audit(fid):
         hashes = [r['sha256'] for r in results if r['number']==num and not r['settings']]
         if len(set(hashes)) != final:
             raise ValueError(f"Unchanged stage for {num}")
-    if fid in (17,18,19):check_survey_frames(fid,model,results)
-    (base/f'family{fid}_checks.json').write_text(json.dumps(results,indent=2))
+    if fid in (17,18,19) or final==5:check_survey_frames(fid,model,results,final)
+    (base/(f'family{fid}_checks.json' if final==4 else f'family{fid}_stage{final}_checks.json')).write_text(json.dumps(results,indent=2))
 
 
 def boards(ids):

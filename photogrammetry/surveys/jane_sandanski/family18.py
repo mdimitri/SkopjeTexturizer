@@ -17,7 +17,7 @@ TONES={62:("#a59a8b","#ac5449","#954848"),58:("#ac594c","#d5cebc","#8b8178"),
 def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
     _,W,D,N,_=PLANS[number]
     w,d,n=W if width is None else width,D if depth is None else depth,N if levels is None else levels
-    if int(n)!=n or not (14<=w<=48 and 14<=d<=40 and 4<=n<=25 and 0<=changes<=4 and stage in range(5)):
+    if int(n)!=n or not (14<=w<=48 and 14<=d<=40 and 4<=n<=25 and 0<=changes<=4 and stage in range(6)):
         raise ValueError("outside family 18 limits")
     # At 62 the balcony facade runs along the perpendicular side.
     turn=number==62
@@ -47,7 +47,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             f(u,y-.076,t*.5,a+.16,b+.144,t+.02,stone,"reveal")
         f(u,y-.052,t+.055,a+.11,b+.105,.121,cream,"frame")
         tone="#64727c"
-        if stage==4:
+        if stage>=4:
             tone=("#5f707e","#7c8a93","#52636b","#8a9395","#667885")[(number+int(y/pitch)*7+round(u*3))%5]
         f(u,y,t+.132,a,b,.056,tone,"pane","clear")
         if stage>=2:
@@ -99,13 +99,30 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             if not j:raise ValueError("balcony requires raised storey")
             if outer:
                 reach+=.09 if number in (58,54) else -.11
-        if stage==4 and j<n-1 and changes:
+        if stage>=4 and j<n-1 and changes:
             if number==62 and sign==1 and outer:
                 closed=(j+index//5)%10 not in (2,6)
             elif number==58 and outer and sign==1:
                 closed=(j+index)%9 in (0,1,6)
             elif number==50 and sign==-1:
                 closed=(j+index)%6<changes
+        if stage==5:
+            if number==54 and sign==1 and index in (2,3) and j<n-1:
+                reach=.61 if index==2 else .72
+            if number==58 and sign==1 and outer:
+                reach+=.11 if index==0 else -.074
+            if number==62 and sign==1 and outer and changes:
+                reach+=.14 if j in (2,3,7,8) else -.08
+            if outer and number in (54,58) and sign==1 and 2<=j<n-1:
+                # Shallow alternate sill rows between groups of projecting loggias.
+                if (index==5 and j in ((3,6) if number==54 else (4,))) or (index==0 and j==4 and number==54):
+                    f(u,y,.19,size,pitch,.39,brick,"interruption")
+                    f(u,y+pitch-.19,.41,size,.225,.129,warm,"beam")
+                    pane(f,u,y+.76,min(1.86,size-.34),1.48,.39)
+                    f(u,y+pitch-.13,.67,size,.13,1.35,stone,"return support")
+                    return
+            if j==n-1 and sign==1 and not outer and number in (54,58):
+                reach=1.46 if number==58 else 1.24
         if not outer and not closed and (j+index+number)%5==1:
             f(u,y,.19,size,pitch,.42,brick,"inset")
             pane(f,u,y+.77,min(size-.31,1.56),1.48,.41)
@@ -124,7 +141,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     f(u+size*(k-4.5)/10,y+.19,reach-.04,.042,.918,.046,cream,"guard")
         for k in (-1,1):
             v=u+k*(size/2-.055)
-            if stage==4 and closed and (number==62 or code%3==1):
+            if stage>=4 and closed and (number==62 or code%3==1):
                 f(v,y+.19,reach/2,.11,.82,reach,stone,"cheek")
                 f(v,y+1.01,reach/2,.085,1.75,reach,"#84949d","pane","clear")
                 f(v,y+2.76,reach/2,.11,.1,reach,cream,"head")
@@ -140,7 +157,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 for k in (-1,1):
                     f(u+k*(size/2-.063),y+.96,reach-.028,.112,1.9,.13,cream,"jamb")
                 f(u,y+2.76,reach-.04,size,.108,.147,warm,"lintel")
-                if stage==4:
+                if stage>=4:
                     if code%3!=2:
                         for k in (-1,1):
                             f(u+k*size*.234,y+1.02,reach+.033,.053,1.73,.062,cream,"mullion")
@@ -162,6 +179,16 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 lift=.68 if not outer else .38
                 f(u,h+.11,reach/2,size,lift,reach+.05,stone,"brow")
                 f(u,h+.11+lift,reach/2,size+.18,.121,reach+.31,roof,"balcony roof")
+        if stage==5 and sign==1:
+            if number in (54,58) and j==n-1 and not outer:
+                f(u,y-.13,reach/2,size,.17,reach+.04,warm,"soffit")
+                f(u,y+.19,reach+.044,size,.136,.092,cream,"sill course")
+            if number==62 and outer and closed:
+                f(u,y+1.009,reach+.134,size,.099,.30,stone,"sill course")
+                for k in (-1,1):
+                    f(u+k*(size*.5-.09),y+.22,reach+.068,.09,.826,.113,trim,"joint")
+            if number==54 and outer and index==5 and j in (2,5,8):
+                f(u,y+.19,reach+.045,size,.911,.174,warm,"solid return")
         if j==n-1:f(u,h-.09,reach/2,size+.13,.22,reach+.25,stone,"hood")
     for sign in (-1,1):
         for section in range(cols):
@@ -203,8 +230,8 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
         inner=depth-2*edge
         if stage:
             for k in (-1,1):
-                g(k*(depth-edge)/2,0,.32,edge,h,.68,"#efeee5" if stage==4 else warm,"shield")
-                if stage==4:
+                g(k*(depth-edge)/2,0,.32,edge,h,.68,"#efeee5" if stage>=4 else warm,"shield")
+                if stage>=4:
                     g(k*(depth-edge)/2,.0,.68,edge,.54,.106,stone,"plinth")
                     g(k*(depth-edge)/2,h-1.11,.69,edge,1.03,.15,"#d4d0c4","header")
                     g(k*(inner/2+.088),.38,.67,.096,h-.38,.123,cream,"trim")
@@ -230,6 +257,21 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     pane(g,u,y+.76,min(cell-.39,2.04),1.5,.48)
                     continue
                 pane(g,u,y+.76,min(cell-.52,1.96),1.5,.04)
+        if stage==5:
+            g(0,0,.256,inner,.384,.531,stone,"plinth")
+            for k in (-1,1):
+                g(k*(inner/2-.078),.17,.493,.16,h-.21,.185,cream,"pier")
+            if number==50:
+                cap=min(3.21,cell)
+                g(0,h-.23,.48,cap,2.01,1.01,cream,"stair head")
+                g(0,h+1.78,.53,cap+.25,.173,1.24,stone,"cope")
+                pane(g,0,h+.197,cap-.33,1.15,1.)
+                for k in (-1,1):
+                    g(k*cap*.24,h+.197,1.176,.068,1.15,.049,cream,"sash")
+            if number==62:
+                for k in (-1,1):
+                    g(k*inner*.34,h-.34,.419,inner*.299,1.047,.91,warm,"header")
+                    g(k*inner*.34,h+.697,.409,inner*.32,.12,1.,trim,"verge")
         if stage:
             t=.23 if stage>=2 else .85
             g(0,.38,t/2 if stage>=2 else .41,cell*.96,h-.38,t+.02,cream,"core")
@@ -296,7 +338,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             if number in (58,54):
                 box(w*.336,h+.59,z,w*.18,.94,d*.19,stone,"tower return")
                 box(w*.336,h+1.53,z,w*.187,.129,d*.204,street,"cap")
-        if stage==4:
+        if stage>=4:
             # Fold a shallow ridge cap over the main change in roof slope.
             rise=1.86 if turn else 1.54
             box(0,h+rise-(.31 if turn else .158),mid,S*2+.1,.38 if turn else .22,.21,trim,"transition")
@@ -317,5 +359,14 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 box(.071*w,h+1.894,-depth*.14,.16,.28,depth*.361,trim,"joint")
             else:
                 box(w*.224,h+1.49,z,.05*w,.31,d*.212,trim,"joint")
+        if stage==5:
+            # Individual covers follow each tower's rear satellite footprint.
+            for k in (-1,1):
+                t=rear if number!=62 or k<0 else centre
+                box(k*.31*w,h+.42,back+.44,w*.225,.595,1.41,stone,"roof upstand")
+                box(k*.31*w,h+1.015,back+.44,w*.232,.108,1.54,t,"upstand cover")
+            if number in (58,54):
+                box(0,h+.65,front+.71,span*.312,.27,1.68,warm,"central head")
+                box(0,h+.92,front+.71,span*.323,.12,1.82,street,"central cap")
         rows.append([0,0,0,1,1,1,cream,'roofMesh',0,0,0,mesh])
     return rows

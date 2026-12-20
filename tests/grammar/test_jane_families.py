@@ -27,6 +27,9 @@ class JaneFamilies(unittest.TestCase):
                     for roof in roofs:
                         self.assertEqual(len(roof['xyz']), len(roof['colors'])*9)
                         self.assertTrue(all(map(math.isfinite,roof['xyz'])))
-                    for invalid in [dict(width=0),dict(depth=0),dict(levels=0),dict(width=1),dict(depth=2),dict(levels=1),dict(changes=5),dict(stage=5)]:
+                    revised=recipe.build(num,stage=5)
+                    self.assertTrue(revised!=model)
+                    self.assertEqual(isolated(revised,details=True),[])
+                    for invalid in [dict(width=0),dict(depth=0),dict(levels=0),dict(width=1),dict(depth=2),dict(levels=1),dict(changes=5),dict(stage=6)]:
                         with self.assertRaises(ValueError):
                             recipe.build(num,**invalid)

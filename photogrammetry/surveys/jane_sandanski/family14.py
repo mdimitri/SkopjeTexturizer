@@ -21,7 +21,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
     w=W if width is None else width
     d=D if depth is None else depth
     n=N if levels is None else levels
-    if not (14<=w<=54 and 10<=d<=38 and int(n)==n and 3<=n<=20 and 0<=changes<=4 and stage in (1,2,3,4)):
+    if not (14<=w<=54 and 10<=d<=38 and int(n)==n and 3<=n<=20 and 0<=changes<=4 and stage in (1,2,3,4,5)):
         raise ValueError("outside family 14 recipe limits")
     n=int(n)
     rows=[]
@@ -103,6 +103,16 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             for sign in (-1,1):
                 stack(u+sign*.94,h+.82,s*(-b+.9+(.8 if i%2 else 0)))
         box(0,h+.84,-s*(b-.075),w,.16,.15,TRIM,"flashing")
+        if stage==5:
+            for i in range(1,units*3):
+                x=-a+i*w/(units*3)
+                z0,z1=-s*b,edge+s*1.85
+                quad((x-.024,h+.934,z0),(x-.024,h+.164,z1),
+                     (x+.024,h+.164,z1),(x+.024,h+.934,z0),"#79786f")
+            if s<0:
+                for i in range(units):
+                    x=(i+.5-units/2)*w/units
+                    box(x,h-p+1.03,b+.013,.163,p-.121,.091,"#8a887f","joint")
 
     def vault(radius):
         # Approximate roof rib levels in the same piecewise parabolic coordinates.
@@ -131,7 +141,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             f(u,y+H+.066-drop,v+.199,L+.088,.044,.067,TRIM,"hem")
         if changes and key%11<changes and H<1.6:
             f(u,y-.62,v+.18,.78,.453,.418,CREAM,"condenser")
-            if stage==4:
+            if stage>=4:
                 for s in (-1,1):
                     f(u+s*.29,y-.67,v+.21,.06,.085,.489,TRIM,"bracket")
                     f(u+s*.29,y-.67,v+.047,.06,.282,.112,TRIM,"bracket")
@@ -161,6 +171,9 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 f(s*(L/2-.063),y+.19,T/2,.116,1.08,T,CREAM if old else BLUE,"return")
             if not old:
                 side=1 if code%2==0 else -1
+                if stage==5:
+                    if number==REAR:side=-side
+                    if number==FRONT and code%2:side=1
                 u=side*L*.377
                 f(u,y+.19,T-.17,L*.246,p-.19,.124,COPPER,"screen")
                 for i in range(-2,3):
@@ -177,7 +190,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
         for u in (-L*.46,0,L*.46):f(u,y+.99,T-.065,.043,.31,.043,TRIM,"post")
         f(0,y+1.26,T-.065,L,.064,.061,TRIM,"rail")
 
-        if stage==4:
+        if stage>=4:
             # Residents can screen a bay. Keep the exposed slab and both returns.
             level=round((y-g)/p)
             selector=(number+code*7+level*3)%17
@@ -205,6 +218,15 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     for sign in (-1,1):
                         f(u+sign*.354*L,y+.986,T-.18,.064,1.93,.107,TRIM,"guide")
                 f(0,y+.97,T-.065,L,.076,.124,TRIM,"rail")
+                if stage==5:
+                    # Pale slab bands and individually framed blue-grey balcony panels.
+                    f(0,y+.061,T+.011,L,.112,.076,CREAM,"slab edge")
+                    for i in range(-1,2):
+                        f(L*i*.318,y+.27,T+.008,L*.306,.611,.041,
+                          "#465461" if number==FRONT else "#586368","panel")
+                    if number==REAR:
+                        for i in range(1,7):
+                            f((i/7-.5)*L,y+1.031,T-.059,.026,.26,.04,TRIM,"picket")
             else:
                 f(0,y+.15,T-.07,L,.084,.162,"#b79e80","trim")
                 if not enclosed:
@@ -235,7 +257,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     if stage<4:f(u,3.04,.74,size,.16,1.58,TRIM,"awning")
                     f(u,2.95,.71,.64,.097,.25,"#f7efca","light")
                     if stage<4:f(u,.016,.42,size,.135,.91,"#afa79b","threshold")
-                if stage==4:
+                if stage>=4:
                     fascia=PEACH if number==EAST else "#a5a49b"
                     f(u,3.35,1.816,size-.047,.393,.11,fascia,"panel")
                     if door:
@@ -303,7 +325,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             low,high=h+.15,h+.92
             pitch(-a,a,z0,z1,h,high if s>0 else low,low if s>0 else high,"#97958e")
             box(0,h,edge+s*1.77,w,.24,.21,TRIM,"fascia")
-            if stage==4:
+            if stage>=4:
                 # Match the adjoining roof ends and flash the riser between the two heights.
                 if s<0:
                     box(0,h-p+.91,b+.01,w,.257,.117,TRIM,"counterflashing")
@@ -355,10 +377,21 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     u=-b+1.65+stay*(j+.5)
                     glass(west,u,y+.94,min(1.09,stay*.25),1.33,.13)
                 west(.825,y,.138,d-1.65,.054,.04,TRIM,"joint")
-            for z in (-.55*b,.48*b):stack(left-.27*main,h+(.72 if stage==4 else .79),z)
+            for z in (-.55*b,.48*b):stack(left-.27*main,h+(.72 if stage>=4 else .79),z)
             box(left,h+.87,0,main*.45,1.71,d*.235,STONE,"service room")
             box(left,h+2.58,0,main*.45+.29,.17,d*.235+.29,TRIM,"coping")
             stack(left,h+2.75,.41)
+            if stage==5:
+                # The dark central patch has a lighter rim toward the hip.
+                for side in (-1,1):
+                    box(left+side*.221*main,h+2.74,0,.138,.18,d*.235,STONE,"curb")
+                    box(left,h+2.74,side*.116*d,main*.45,.17,.126,STONE,"curb")
+                    for q in range(5):
+                        box(left,h+1.68+.134*q,side*d*.1175,main*.32,.067,.148,TRIM,"louver")
+                for k in range(n-1):
+                    f(0,g+k*p+.351,.207,main,.108,.188,TRIM,"belt")
+                    for u in (-.175,.12,.366):
+                        f(u*main,g+k*p+1.21,.318,1.68 if u<0 else 1.01,.058,.075,CREAM,"transom")
             # Short return into the front recess.
             length=b-front-1.58
             panel=facing(-a+main,b-length/2,1,True)
@@ -380,14 +413,14 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 for q in (-.394,-.039,.241):
                     box(left+main*q,y,b+.17,.03,p,.03,TRIM,"panel joint")
                 box(left,y,b+.17,main,.045,.039,TRIM,"panel joint")
-            if stage==4:
+            if stage>=4:
                 west_hip(left,main)
                 hip_link(-a+main,split,front,back)
             else:
                 pitch(-a,-a+main,-b-.26,0,h,h+.15,h+1.39,"#938f87")
                 pitch(-a,-a+main,0,b+.25,h,h+1.39,h+.15,"#a5a096")
             pitch(-a+main,a,back-1.85,split,h,h+.15,h+.92,"#97958e")
-            if front>split or stage==4:
+            if front>split or stage>=4:
                 pitch(-a+main,a,split,front+1.85,h-p,h-p+.92,h-p+.15,"#97958e")
     else:
         z=b-1.86
@@ -445,6 +478,15 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                             f(0,y+2.15,1.75,length-.11,.63,.16,"#c49b4c" if k==1 else "#aaa7a1","shade")
                             f(0,y+2.73,1.75,length-.09,.25,.21,TRIM,"roller")
                     glass(f,0,h-p+.42,length*.71,2.03,-.455,True)
+                    if stage==5:
+                        if not loggia:
+                            for q in (-1,1):
+                                for k in range(n-2):
+                                    f(q*length*.17,g+k*p+.701,1.947,min(.94,length*.247)+.197,.102,.259,CREAM,"sill")
+                        if changes and loggia and frac>.3 and s>0:
+                            f(0,h-p-.142,1.778,length-.12,.136,.181,CREAM,"roller")
+                            f(0,h-p-.592,1.822,length-.174,.484,.086,"#949381","blind")
+                        f(0,h-p+2.54,-.281,length*.81,.162,.384,"#b69875","hood")
         if stage>=3:
             vault(b-.09)
             # Windowed upper returns and side shops tucked under the first slab.
@@ -466,7 +508,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             box(a*.69,h-.075,-b-.56,w*.31,.13,1.41,"#a48468","hood")
             for j in range(10):
                 box(a*.69+w*.031*(j-4.5),h-.128,-b-.56,.038,.057,1.41,TRIM,"rafters")
-            if stage==4:
+            if stage>=4:
                 # The shallow roof edge turns down over the open end terraces.
                 for s in (-1,1):
                     box(0,h-.19,s*(b-.098),w,.22,.174,"#754b38","fold")
