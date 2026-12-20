@@ -35,7 +35,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
     d=T0 if depth is None else depth
     n=N if levels is None else levels
     if not (all(lo<=value<=hi for (lo,hi),value in zip(LIMITS[number],(w,d,n))) and
-            int(n)==n and 0<=changes<=4 and stage in (1,2,3,4,5)):
+            int(n)==n and 0<=changes<=4 and (stage in (1,2,3,4,5) or (stage==6 and number in (G,J)))):
         raise ValueError("outside family 134 bounds")
     n=int(n)
     rows=[]
@@ -245,6 +245,9 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                 cx=(i+.5-count/2)*L/count
                 cz=T*(.184 if number==J else -.184)
                 size=min(5.96,L/count*.287)
+                if stage==6:
+                    size=min(6.43,L/count*.308)
+                    cz=(1 if number==J else -1)*(T*.5+1.45-.43-size*.5)
                 box(cx,H,cz,size,rise+.715,size,trim,"stair head")
                 box(cx,H+rise+.714,cz,size+.141,.175,size+.141,DARK,"cap")
                 for t in (-1,1):
@@ -278,6 +281,57 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                 out=facing(x+L/2,z,1,True)
                 out(-T*.261,2.994,1.06,T*.436,.189,2.198,trim,"awning")
                 for t in (-.459,-.06):out(T*t,0,2.041,.103,3.015,.104,trim,"post")
+
+
+    def pitu_base(L,T):
+        # The retail line and structural perimeter are independent. Maintain a
+        # usable continuous portico even when the number of bays changes.
+        recess=1.48 if number==G else 1.39
+        inside_x=L-2*recess
+        inside_z=T-2*recess
+        box(0,0,0,L+2.03,.102,T+2.03,STONE,"walk")
+        box(0,0,0,inside_x,2*p,inside_z,DARK,"shop core")
+        box(0,2*p-.121,0,L+1.374,.393,T+1.374,WHITE,"soffit")
+        box(0,p-.195,0,inside_x+.702,.237,inside_z+.702,trim,"shop lintel")
+        for t in (-1,1):
+            for side in (False,True):
+                span=(inside_z if side else inside_x)
+                face=facing(t*inside_x*.5,0,t,True) if side else facing(0,t*inside_z*.5,t)
+                qty=max(3,round(span/3.27))
+                unit=span/qty
+                for i in range(qty):
+                    u=(i+.5-qty/2)*unit
+                    for k in range(2):
+                        y=p*k+.177
+                        face(u,y,.041,unit-.083,2.52,.118,"#39464e","pane","clear")
+                        face(u,y+2.061,.124,unit,.082,.084,DARK,"transom")
+                        for a in (-1,0,1):
+                            face(u+a*unit*.48,y,.117,.075,2.588,.089,DARK,"mullion")
+                    if i%3==1:
+                        for a in (-1,1):
+                            face(u+a*.125,.951,.146,.044,.578,.117,WHITE,"pull")
+                            face(u+a*.789,.156,.116,.084,2.181,.097,DARK,"jamb")
+            count=max(1,round(L/23))*6
+            unit=L/count
+            f=facing(0,t*T/2,t)
+            for i in range(count):
+                u=(i+.5-count/2)*unit
+                if i%6 in (0,2,3,5):arcade(t,u,unit)
+                else:f(u,p*2-.373,.403,unit,.548,.423,trim,"lintel")
+                if i>0:
+                    f(u-unit/2,0,.341,max(.405,unit*.106),p*2,.775,WHITE,"arcade pier")
+                    f(u-unit/2,.098,.341,max(.495,unit*.106+.11),.226,.872,STONE,"shoe")
+            for r in (-1,1):
+                f(r*L*.5,0,.307,.682,2*p,.89,WHITE,"corner")
+                f(r*(L*.5+.336),0,-.214,.678,2*p,1.116,WHITE,"return")
+            side=facing(t*L/2,0,t,True)
+            qty=max(3,round(T/3.62))
+            for i in range(1,qty):
+                side((i/qty-.5)*T,0,.303,.453,p*2,.713,WHITE,"side pier")
+            side(0,2*p-.428,.364,T,.489,.649,trim,"head")
+            side(0,p-.194,.326,T,.29,.585,trim,"return belt")
+            for r in (-1,1):
+                side(r*(T/2-.155),p-.185,-recess*.47,.354,.258,recess+1.013,trim,"return tie")
 
     def street(f,L,end,s,N):
         if number==B:
@@ -322,11 +376,13 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                         for t in (-1,1):f(u+t*step*.374,p*k+.41,.127,.137,p,.288,trim,"jamb")
                 continue
             if twin and end and not mid:
-                f(u,0,.033,step,p*N+.771,.091,wall)
+                start=2*p if stage==6 else 0
+                f(u,start,.033,step,p*N+.771-start,.091,wall)
             for k in range(N):
                 y=.71+p*k
                 L1=min(step*.69,2.078)
                 if twin and k<2:
+                    if stage==6:continue
                     if stage>=5:
                         if k==0 and pos%3==1:doors(f,u,step)
                         f(u,p*(k+1)-.186,.322,step,.21,.646,WHITE,"belt")
@@ -379,7 +435,10 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
 
     def shell(x,z,L,T,N,left,right):
         H=N*p+.82
-        box(x,0,z,L,H,T,wall)
+        if stage==6:
+            pitu_base(L,T)
+            box(x,2*p,z,L,H-2*p,T,wall)
+        else:box(x,0,z,L,H,T,wall)
         if stage>=5:roof_details(x,z,L,T,H)
         if stage>=4:advanced_roof(x,z,L,T,H)
         elif number in (A,C,E):
