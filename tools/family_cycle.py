@@ -137,7 +137,7 @@ def render_models(fid,stage,model,page):
         if fid==19:
             extra[1][-1]=43
             extra[2][-1]=44
-        if fid==15 or (fid in (17,20,21,22,23,24,25,26,27,28,29,30,31) and w>1.5*d):
+        if fid==15 or (fid in (17,20,21,22,23,24,25,26,27,28,29,30,31) and w>(2.0 if fid>=29 else 1.5)*d):
             extra[0]=[0,n*1.52,w*.75+d*.5,None,n*1.52,44]
             extra[3]=[0,n*3+w*1.16,.02,None,n*3,32]
             extra[4]=[.36*w,n*3+.69*w,.68*w,None,n*1.8,46]
