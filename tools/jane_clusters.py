@@ -1,10 +1,10 @@
-"""Local comparison sheets for Jane Sandanski reviews 14 to 28."""
+"""Local comparison sheets for Jane Sandanski reviews 14 to 31."""
 from PIL import Image,ImageDraw,ImageFont
 from tools.family_cycle import base,site_record,family,location,paste,address
 
 
 def sheets(ids=(14,15,16),stage=4):
-    newer=tuple(ids) in ((23,24,25),(26,27,28))
+    newer=tuple(ids) in ((23,24,25),(26,27,28),(29,30,31))
     latest=newer or tuple(ids)==(20,21,22)
     if stage==6 and not latest:raise ValueError("Stage 6 needs GHI")
     if stage not in (3,4,5,6):raise ValueError("Expected pass 3, 4 or 5")
@@ -12,7 +12,7 @@ def sheets(ids=(14,15,16),stage=4):
     prefix='clusters' if stage==3 else 'clusters_refined'
     batch=latest or tuple(ids)==(17,18,19)
     if batch:prefix=("groups_GHI_" if latest else "next12_")+str(stage)
-    letters="JKL" if ids[0]==23 else "MNO"
+    letters={23:"JKL",26:"MNO",29:"PQR"}.get(ids[0])
     if newer:prefix=f"groups_{letters}_{stage}"
     font=ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf",21)
     rows=[(fid,number) for fid in ids for number in family(fid).PLANS]
@@ -59,9 +59,9 @@ def sheets(ids=(14,15,16),stage=4):
                 return frame(idx,version)
             note={34:'Partly hidden, inferred elevation',36:'Behind utility building, inferred elevation',
                   110:('Low section on right, height disputed' if mode=='street' else 'Five-level hypothesis')}.get(num,'')
-            oblique=2 if num==763789585 else 1
+            oblique=2 if num==763789585 or (fid==26 and num==69) or (fid==28 and num in (52,56)) else 1
             if newer:
-                note={95:"Mostly obscured",37:"Partial",39:"Partial",41:"Inferred",43:"Inferred, osm_284497930",84:"Mostly hidden",88:"No direct views, borrowed cameras only"}.get(num,"Contextual" if fid==25 else "")
+                note={28:"Inferred from 26 and roof",38:"Inferred",40:"Inferred",109:"Estimated ten floors above ground at centre",95:"Mostly obscured",37:"Partial",39:"Partial",41:"Inferred",43:"Inferred, osm_284497930",84:"Mostly hidden",88:"No direct views, borrowed cameras only"}.get(num,"Contextual" if fid==25 else "")
             elif latest:
                 note=getattr(m,"NOTES",{}).get(num,{
                     25:"Partial views, check foreground",
@@ -124,8 +124,8 @@ def sheets(ids=(14,15,16),stage=4):
 
 if __name__=="__main__":
     import sys
-    if sys.argv[1:2] in (["JKL"],["MNO"]):
-        sheets((23,24,25) if sys.argv[1]=="JKL" else (26,27,28),5)
+    if sys.argv[1:2] in (["JKL"],["MNO"],["PQR"]):
+        sheets({"JKL":(23,24,25),"MNO":(26,27,28),"PQR":(29,30,31)}[sys.argv[1]],5)
     elif sys.argv[1:2]==["GHI"]:
         sheets((20,21,22),int(sys.argv[2]) if len(sys.argv)>2 else 5)
     elif sys.argv[1:2]==["next12"]:

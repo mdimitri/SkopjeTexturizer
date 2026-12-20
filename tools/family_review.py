@@ -9,6 +9,9 @@ from tools.family_cycle import base, data, location, family, paste
 from tools.verify_paired_towers import test_model
 
 LIMITS = {
+    29: ((18,125),(18,110),(1,5)),
+    30: ((7.5,96),(7,42),(1,12)),
+    31: ((22,68),(20,65),(3,15)),
     26: ((14,144),(14,36),(4,20)),
     27: ((32,132),(14,44),(4,24)),
     28: ((32,118),(14,42),(3,15)),
@@ -60,6 +63,7 @@ def limits(fid,num):
         return ((14,48),(12,40),(4,18))
     if fid==27 and num in (26,28):return ((14,54),(14,44),(4,24))
     if fid==28 and num in (38,52,56):return ((14,48),(12,36),(3,15))
+    if fid==31 and num==488874782:return ((7,17),(10,26),(3,7))
     return LIMITS[fid]
 
 
