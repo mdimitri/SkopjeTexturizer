@@ -94,8 +94,10 @@ def pose(v):
         x-=6
         z+=4
     return [x,2.45,z,float(h)-35.87,float(p),float(f)]
-def review(stages, *, generator=build, project=pose, extra=None, finish=None, baseline=None, capture_canvas=False, selected=None):
-    overhead()
+from contextlib import contextmanager, nullcontext
+
+@contextmanager
+def renderer():
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel="chrome",args=["--force_high_performance_gpu"])
         page=browser.new_page(viewport=dict(width=960,height=540))
@@ -111,6 +113,15 @@ def review(stages, *, generator=build, project=pose, extra=None, finish=None, ba
         page.goto('http://review.local/')
         page.wait_for_function("window.show!==undefined")
         print(page.evaluate("window.gpu"),flush=True)
+        try:
+            yield page
+        finally:
+            browser.close()
+
+
+def review(stages, *, generator=build, project=pose, extra=None, finish=None, baseline=None, capture_canvas=False, selected=None, session=None):
+    overhead()
+    with (renderer() if session is None else nullcontext(session)) as page:
         for stage in stages:
             boxes=generator(stage=stage)
             f=root/f'pass{stage}.glb'
@@ -144,7 +155,6 @@ def review(stages, *, generator=build, project=pose, extra=None, finish=None, ba
                 if capture_canvas and (i%5==0 or i+1==len(cams)):
                     print(root.name,stage,i+1,'/',len(cams),flush=True)
             (finish or sheets)(stage)
-        browser.close()
 def sheets(stage):
     def make(name,indices,w,cols):
         h=round(w*9/16)

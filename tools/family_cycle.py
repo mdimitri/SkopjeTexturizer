@@ -52,7 +52,7 @@ def location(fid,num):
 
 def address(fid,num):
     if fid==14:return 'Jane Sandanski 113A' if num==113 else f'Adjoining section  /  osm_{num}'
-    if fid in (15,16):return f'ASNOM {num}'
+    if fid in (15,16,18,19):return f'ASNOM {num}'
     return f'Jane Sandanski {num}'
 
 
@@ -63,7 +63,7 @@ def sheet(fid,num,stage,model):
     root=location(fid,num)
     def frame(i):return root/f'{stage}_{i}.jpg'
     font=ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf",17)
-    details=fid in (14,15,16) and stage>=3
+    details=fid in (14,15,16,17,18,19) and stage>=3
     out=Image.new('RGB',(1280,(8 if details else 6)*304),"#152337")
     def row(j,title,items):
         ImageDraw.Draw(out).text((12,j*304+4),f"{address(fid,num)}   /   pass {stage:02}   /   {title}",fill="white",font=font)
@@ -91,27 +91,50 @@ def closeups(fid,num,w,d,n):
     x={113:6.4,763789584:-3.2,116:-5.9,112:-5.8,36:-11}.get(num,0)
     bay={113:-4,763789584:4,763789585:-4,763789586:-4,
          32:-16,34:-5,36:-16,116:5,112:5,110:6}.get(num,0)
-    roof_x=-.24*w if fid==15 else 0
-    return [[x,2.1,side*(z+11),yaw,2,34],
+    if fid==17:
+        x=0 if num in (89,91) else -12.5
+        bay=x+4
+    roof_x=-.24*w if fid in (15,17) else 0
+    close=[[x,2.1,side*(z+11),yaw,2,34],
             [bay+side*3,2.9*n*.65,side*(z+14),yaw-12,0,38],
             [roof_x+9,2.95*n+22,16,-29,-50,55],
             [roof_x-10,2.95*n+12,-16,149,-32,45]]
+    if fid==18 and num==62:
+        # Balcony bays face local +X. Keep the entrance camera on +Z.
+        close[1]=[w/2+14,2.9*n*.65,-3,-102,0,38]
+    if fid==19:
+        close[1]=[w/2+14,2.9*n*.65,d*.31,-90,0,38]
+    return close
 
 
 def run(fid,stage):
     model=family(fid)
     configure_renderer()
+    with rc.renderer() as page:
+        render_models(fid,stage,model,page)
+    if fid==14:
+        from tools.jane_assembly import assembly
+        assembly(model,stage,rc,data,base,camera,render_slot,paste)
+
+
+def render_models(fid,stage,model,page):
     for num,(key,w,d,n,deg) in model.PLANS.items():
         rc.root=location(fid,num)
         rc.root.mkdir(parents=True,exist_ok=True)
         rc.r=site_record(model,num)
         count=len(rc.r['views'])
         extra=inspection(w,d,n)
-        if fid==15:
+        if fid in (18,19):
+            a=max(w,d)
+            extra[4]=[.82*a,n*2.9+1.65*a,1.35*a,None,n*1.95,53]
+        if fid==19:
+            extra[1][-1]=43
+            extra[2][-1]=44
+        if fid==15 or (fid==17 and w>1.5*d):
             extra[0]=[0,n*1.52,w*.75+d*.5,None,n*1.52,44]
             extra[3]=[0,n*3+w*1.16,.02,None,n*3,32]
             extra[4]=[.36*w,n*3+.69*w,.68*w,None,n*1.8,46]
-        if fid in (14,15,16) and stage>=3:
+        if fid in (14,15,16,17,18,19) and stage>=3:
             extra.extend(closeups(fid,num,w,d,n))
         elif stage>=4:
             # Entrance, residential bays and roof at closer range.
@@ -126,11 +149,8 @@ def run(fid,stage):
         print(f"Family {fid} / {num} / {stage}",flush=True)
         with render_slot():
             rc.review([stage],generator=partial(model.build,num),project=project,extra=extra,
-                      finish=lambda _:None,capture_canvas=True,selected=selected if stage<3 else None)
+                      finish=lambda _:None,capture_canvas=True,selected=selected if stage<3 else None,session=page)
         sheet(fid,num,stage,model)
-    if fid==14:
-        from tools.jane_assembly import assembly
-        assembly(model,stage,rc,data,base,camera,render_slot,paste)
 
 
 if __name__=="__main__":

@@ -1,4 +1,4 @@
-"""Local comparison sheets for Jane Sandanski reviews 14 to 16."""
+"""Local comparison sheets for Jane Sandanski reviews 14 to 19."""
 from PIL import Image,ImageDraw,ImageFont
 from tools.family_cycle import base,site_record,family,location,paste,address
 
@@ -6,12 +6,17 @@ from tools.family_cycle import base,site_record,family,location,paste,address
 def sheets(ids=(14,15,16),stage=4):
     if stage not in (3,4):raise ValueError('Expected pass 3 or 4')
     prefix='clusters' if stage==3 else 'clusters_refined'
+    batch=tuple(ids)==(17,18,19)
+    if batch:prefix="next12_"+str(stage)
     font=ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf",21)
     rows=[(fid,number) for fid in ids for number in family(fid).PLANS]
     modes=[('street','Photograph   /   Matched camera   /   Model in isolation'),
            ('roof','Satellite   /   Roof plan   /   Oblique'),
            ('rounds','Study 01   /   Study 02   /   Study 03'),
            ('details','Residential bays   /   Side or party wall   /   Rear')]
+    if batch and stage==3:
+        modes.extend([("focus","Entry area   /   Balcony bays   /   Roof junctions"),
+                      ("other","Alternate camera   /   Render   /   Rear oblique")])
     if stage==4:
         modes=[('street','Photograph   /   Earlier model   /   Refined model'),
                ('roof','Satellite   /   Previous plan   /   Refined plan   /   Aerial'),
@@ -40,17 +45,27 @@ def sheets(ids=(14,15,16),stage=4):
             note={34:'Partly hidden, inferred elevation',36:'Behind utility building, inferred elevation',
                   110:('Low section on right, height disputed' if mode=='street' else 'Five-level hypothesis')}.get(num,'')
             oblique=2 if num==763789585 else 1
+            if batch:
+                note={17:"Partial visibility" if num==85 else "Occluded, inferred elevation",
+                      18:"Mostly hidden, inferred elevation" if num==50 else "Partial street evidence",
+                      19:"Heavy tree cover"}[fid]
             if mode=='street':
                 if fid==14:note='Assembled complex' if stage==4 else 'Combined view, then individual section'
                 items=[views[idx][0],street(3),street(4) if stage==4 else extra(oblique)]
             elif mode=='roof':
                 tile=Image.open(root/'satellite.jpg').rotate(deg,resample=Image.Resampling.BICUBIC)
                 x,z=[min(251,int(size*2.7+16)) for size in (w,d)]
+                if fid==17:z=max(z,115)
                 items=[tile.crop((255-x,255-z,255+x,255+z)),extra(3,3)]
                 if stage==4:items.append(extra(3))
                 items.append(extra(4))
             elif mode=='rounds':
                 items=[extra(oblique,s) for s in (1,2,3)]
+            elif mode=='focus':
+                items=[extra(i) for i in (8,9,10)]
+            elif mode=='other':
+                other=m.VIEWS[num][1]
+                items=[views[other][0],frame(other),extra(2)]
             elif mode=='entries':
                 items=[extra(i,s) for i in (8,9) for s in (3,4)]
             elif mode=='changes':
@@ -65,7 +80,9 @@ def sheets(ids=(14,15,16),stage=4):
             for k,src in enumerate(items):
                 paste(out,src,576*k,j*360+34,575,324)
         out.save(base/f'{prefix}_{mode}.jpg',quality=95)
-        for group,filename in [([14],'113A'),([15,16],'ASNOM')]:
+        groups=[([14],'113A'),([15,16],'ASNOM')]
+        if batch:groups=[([17],'D'),([18],'E'),([19],'F'),([18,19],'EF')]
+        for group,filename in groups:
             indices=[j for j,(fid,num) in enumerate(rows) if fid in group]
             if indices:
                 out.crop((0,360*min(indices),576*cols,360*(max(indices)+1))).save(
@@ -75,4 +92,7 @@ def sheets(ids=(14,15,16),stage=4):
 
 if __name__=="__main__":
     import sys
-    sheets(stage=int(sys.argv[1]) if len(sys.argv)>1 else 4)
+    if sys.argv[1:2]==["next12"]:
+        sheets((17,18,19),int(sys.argv[2]) if len(sys.argv)>2 else 3)
+    else:
+        sheets(stage=int(sys.argv[1]) if len(sys.argv)>1 else 4)

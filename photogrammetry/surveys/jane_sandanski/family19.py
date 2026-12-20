@@ -1,0 +1,266 @@
+"""ASNOM 102/100/98. Positive Z faces the row of survey cameras."""
+import math
+
+PLANS={
+    102:("osm_38004416",20.9,22.0,8,217.34),
+    100:("osm_38004414",20.6,22.4,8,215.16),
+    98:("osm_38004413",20.3,22.6,8,215.36),
+}
+VIEWS={102:[4,2,3],100:[1,6,0],98:[5,0,2]}
+EXTRA_VIEWS={102:[("osm_38004414",1)],100:[("osm_38004416",2),("osm_38004416",4)],
+             98:[("osm_38004414",0)]}
+FRAME,GLASS,DARK="#f0eee3","#66737e","#514d46"
+WALL,CONCRETE="#e3e1d7","#c1beb4"
+P=2.89
+
+
+def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
+    _,W,D,N,_=PLANS[number]
+    w,d,n=W if width is None else width,D if depth is None else depth,N if levels is None else levels
+    if int(n)!=n or not (16<=w<=52 and 16<=d<=42 and 4<=n<=24 and 0<=changes<=4 and stage in range(4)):
+        raise ValueError("outside family 19 limits")
+    rows=[]
+    mesh=dict(xyz=[],colors=[])
+    n=int(n)
+    h=.56+n*P
+    brick={102:"#aa6351",100:"#b36b52",98:"#ad664d"}[number]
+    roof="#a05c52" if number==98 else "#b2aa9c"
+    def box(x,y,z,a,b,c,color,tag="wall",finish=None,roll=0,yaw=0):
+        assert min(a,b,c)>0,(a,b,c,tag)
+        row=[round(v,5) for v in (x,y+b/2,z,a,b,c)]+[color,tag,0,roll,yaw]
+        if finish:row.append({"finish":finish})
+        rows.append(row)
+    def face(x,z,nx,nz):
+        def f(u,y,t,a,b,c,col,tag="wall",finish=None):
+            box(x+u*nz+t*nx,y,z-u*nx+t*nz,a if nz else c,b,c if nz else a,col,tag,finish)
+        return f
+
+    def window(f,u,y,w,h,t=0):
+        f(u,y-.04,t+.03,w+.1,h+.08,.11,FRAME,"frame")
+        f(u,y,t+.107,w,h,.058,GLASS,"pane","clear")
+        f(u,y,t+.15,.055,h,.06,FRAME,"mullion")
+
+
+    def cap(x,span,z,back,k):
+        # The tile has four short roof runs, one of them cut diagonally at the street.
+        depth=z-back
+        trim="#75615a" if number!=100 else "#756e66"
+        bands=(0,.212,.48,.718,1) if k<0 else (0,.231,.507,.785,1)
+        tops=(.25,.78,.34,.15) if k<0 else (.22,.61,.38,.09)
+        a,b=x-span*.5,x+span*.5
+        def quad(A,B,C,D,color):
+            for point in ((A,B,C) if C==D else (A,B,C,A,C,D)):mesh["xyz"].extend(point)
+            mesh["colors"].extend([color]*(1 if C==D else 2))
+        for i,step in enumerate(tops):
+            lo=back+bands[i]*depth
+            hi=back+bands[i+1]*depth
+            color=("#a26159" if number==102 and i>=2 and k<0 else
+                   "#87837b" if i==3 and k>0 and number!=98 else roof)
+            box(x,h,(lo+hi)/2,span,step,hi-lo,WALL,"roof upstand")
+            y=h+step
+            if i==0:lo-=.25
+            if i==3:hi+=.37
+            rise=(.84 if i%2 else .63)+(.14 if number==98 else 0)
+            e=y+.162
+            high=e+rise
+            l,r=a-(.28 if k<0 else 0),b+(.28 if k>0 else 0)
+            # End ridge and front hip meeting the chimney side of the main shaft.
+            L,R=(l,e,lo),(r,e,lo)
+            U,V=(l,e,hi),(r,e,hi)
+            A,B,C,D=(l,y,lo),(r,y,lo),(l,y,hi),(r,y,hi)
+            if i==3 and k<0:
+                J=(r,high,lo)
+                quad(L,U,J,J,color)
+                quad(J,U,V,V,"#934b41" if number!=100 else "#ae796b")
+                quad(L,J,R,R,WALL)
+                quad(J,V,R,R,WALL)
+            else:
+                M=(l,high,hi)
+                N=(r,high,hi)
+                quad(L,M,N,R,color)
+                quad(U,V,N,M,WALL)
+                quad(L,U,M,M,WALL)
+                quad(R,N,V,V,WALL)
+                box(x,high-.12,hi,span,.177,.146,trim,"ridge")
+                for q in range(1,6):
+                    u=l+(r-l)*q/6
+                    quad((u,e+.015,lo),(u,high+.015,hi),
+                         (u+.024,high+.015,hi),(u+.024,e+.015,lo),trim)
+            quad(A,B,D,C,CONCRETE)
+            for Q in ((A,L,R,B),(C,D,V,U),(A,C,U,L),(B,R,V,D)):
+                quad(*Q,WALL)
+            box(x,y+.028,lo,span,.124,.135,trim,"flashing")
+            if i in (1,2):
+                u=x-k*span*.184
+                mid=(lo+hi)*.5
+                box(u,e+rise*.25,mid,.39,.99,.42,CONCRETE,"flue")
+                box(u,e+rise*.25+.93,mid,.56,.11,.58,DARK,"vent")
+    def entry(f,gap,deep):
+        width=min(1.81,gap*.46)
+        f(0,0,deep/2,gap*.84,.51,deep,CONCRETE,"porch")
+        for q in range(3):
+            f(0,0,deep+.16+q*.32,gap*.84,.384-q*.128,.32,CONCRETE,"step")
+        window(f,0,.51,width,2.52)
+        f(0,2.636,.164,width,.071,.061,FRAME,"fanlight")
+        for k in (-1,1):
+            f(k*.093,1.21,.171,.038,.49,.089,DARK,"handle")
+            f(k*(width*.5+.116),.51,.118,.145,2.62,.24,WALL,"jamb")
+            f(k*gap*.395,.51,deep-.24,.08,2.42,.08,DARK,"support")
+            f(k*gap*.395,1.29,deep*.5,.073,.064,deep,DARK,"rail")
+        f(0,2.92,deep*.5,gap*.89,.167,deep+.19,"#587563" if number==98 else CONCRETE,"porch canopy")
+        f(0,2.857,.66,.42,.074,.21,"#fff8dd","light")
+
+    def accessories(f,u,y,b,i,k):
+        if not changes or not i:return
+        if (number+i*5+k)%11<changes:
+            f(u,y+.32,.317,.65,.42,.46,"#d1cebe","condenser")
+            for j in range(5):f(u,y+.378+.069*j,.55,.49,.028,.03,DARK,"grille")
+            for r in (-1,1):f(u+r*.21,y+.27,.31,.06,.073,.448,DARK,"bracket")
+
+    def apartment(f,run,k):
+        # The 100 flank has pale transverse bands, brick piers and corner
+        # terraces. Hold their depths while adding whole bays in long returns.
+        terrace=min(3.76,run*.195)
+        end=run/2-terrace/2-.05
+        field=run-2*terrace-.1
+        qty=max(2,round(field/3.27))
+        bw=field/qty
+        for j in range(qty):
+            u=bw*(j+.5-qty/2)
+            offset=.58 if j in (0,qty-1) else .23
+            f(u,0,offset/2,bw,h,offset,brick if j in (0,qty-1) else WALL,"projected room")
+            for i in range(n):
+                y=.56+i*P
+                f(u,y+.02,offset+.046,bw,.18,.13,FRAME,"band")
+                f(u,y+.21,offset+.044,bw*.74,.72,.125,CONCRETE,"sill panel")
+                window(f,u,y+.97,bw*.722,1.56,offset)
+                if stage==3:
+                    f(u,y+2.55,offset+.119,bw*.764,.158,.22,WALL,"roller")
+                    if changes and (i+number+3*j+k)%7<changes:
+                        f(u,y+1.67,offset+.169,bw*.73,.92,.106,"#c0c3b9","blind")
+        for q in (-1,1):
+            u=end*q
+            depth=1.36 if number==100 else 1.24
+            for i in range(n):
+                y=.56+i*P
+                closed=not i or (changes and (i+number+3*q+k)%8<changes)
+                f(u,y,depth*.5,terrace,.198,depth,FRAME,"slab")
+                if stage==3 and i==n-1 and q*k<0:closed=False
+                if closed:
+                    f(u,y+.198,depth*.5,terrace,P-.198,depth,brick,"enclosure")
+                    window(f,u,y+.98,terrace*.84,1.52,depth)
+                    if stage==3:
+                        f(u,y+2.45,depth+.167,terrace*.91,.15,.19,WALL,"header")
+                        f(u,y+1.77,depth+.164,terrace*.88,.04,.06,FRAME,"sash")
+                        if changes and i:
+                            f(u,y+1.72,depth+.22,terrace*.862,.69,.096,"#d4d2c8","blind")
+                else:
+                    window(f,u,y+.25,terrace*.785,2.14)
+                    if stage==3 and changes and (i+k+q)%6<changes:
+                        f(u,y+P-.23,depth*.76,terrace-.19,.236,.21,FRAME,"roller")
+                        f(u,y+P-.94,depth*.76,terrace-.28,.79,.07,"#b5b4a1","shade")
+                    f(u,y+.192,depth-.072,terrace,.71,.143,brick,"brick apron")
+                    for side in (-1,1):
+                        edge=u+side*(terrace/2-.064)
+                        f(edge,y+.192,depth/2,.129,.71,depth,brick,"return")
+                        f(edge,y+1.175,depth/2,.069,.061,depth,DARK,"rail")
+                    for j in range(7):
+                        f(u+(j-3)*terrace*.158,y+.87,depth-.078,.045,.36,.058,DARK,"post")
+                    f(u,y+1.175,depth-.078,terrace,.061,.084,DARK,"rail")
+            f(u,h-.165,depth*.53,terrace+.06,.164,depth+.26,FRAME,"eaves")
+
+    def tower(x,span,group):
+        # The central head extends beyond the stair shaft to carry three vents.
+        core=min(3.84,span*.182)
+        gap=core+.14
+        edge=(span-gap)/2
+        front=d*.46
+        rear=-d*.43
+        link=front-(1.4 if stage else 0)
+        box(x,0,(link+rear)/2,gap,h,link-rear,CONCRETE,"link")
+        if stage>=2:
+            box(x,0,front-1.11,core*.53,h,2.67,WALL,"shaft")
+            box(x,.31,link+.041,gap,h-.31,.115,"#595952","stair recess")
+            for k in (-1,1):
+                box(x+k*(core*.5-.076),h-.05,front-1.6,.15,3.54,4.12,WALL,"lift wall")
+                box(x+k*(core*.5-.076),h+3.46,front-1.6,.18,.085,4.21,DARK,"coping")
+        else:box(x,0,front-.9,core*.53,h,2.38,WALL,"shaft")
+        box(x,h,front-1.6,core,3.18,4.0,CONCRETE,"lift head")
+        box(x,h+3.18,front-1.6,core+.12,.15,4.14,DARK,"cap")
+        for k in (-1,0,1):
+            box(x+k*core*.264,h+.42,front+.435,core*.129,.73,.11,DARK,"vent")
+        if stage==3:
+            box(x,h+.014,-.88,gap,.186,d*.53,CONCRETE,"valley deck")
+            box(x,h+.195,.098*d,gap,.57,d*.17,CONCRETE,"link riser")
+            box(x,h+.754,.098*d,gap+.08,.121,d*.175,"#a76757" if number!=100 else "#958777","cross roof")
+            for k in (-1,1):
+                box(x+k*(gap*.5-.085),h+.19,-.88,.125,.23,d*.53,DARK,"flashing")
+            entry(face(x,front+.225,0,1),gap,1.52)
+        for s in (-1,1):
+            ff=face(x,s*0+(link if s>0 else rear),0,s)
+            for i in range(n):
+                y=.56+i*P
+                if stage==3 and not i:
+                    if s<0:entry(ff,gap,1.18)
+                    continue
+                if s<0:window(ff,0,y+.89,gap*.63,1.52)
+                else:
+                    for side in (-1,1):window(ff,side*gap*.39,y+.46,gap*.135,1.95,.096 if stage>=2 else 0)
+        for k in (-1,1):
+            cx=x+k*(gap+edge)*.5
+            z=front-(.59 if k>0 and stage else 0)
+            back=rear+(.42 if k<0 and stage else 0)
+            run=z-back
+            box(cx,0,(z+back)/2,edge,h,run,WALL,"wing")
+            if stage==3:cap(cx,edge,z,back,k)
+            else:box(cx,h,(z+back)/2,edge+.18,.29,run+.56,roof,"wing cap")
+            f=face(cx,z,0,1)
+            u=-k*edge*.315
+            f(u,0,.033,edge*.183,h,.095,brick,"infill")
+            for i in range(n):
+                y=.56+i*P
+                window(f,u,y+1.08,min(1.27,edge*.147),1.53,.1)
+                if stage==3:
+                    accessories(f,u,y,edge*.147,i,k)
+                    f(k*edge*.108,y,.013,edge*.572,.036,.045,"#b0aea5","concrete joint")
+                if stage>=2:
+                    f(u,y+.986,.155,edge*.192,.084,.338,FRAME,"sill")
+                    f(u,y+2.663,.151,edge*.2,.122,.254,WALL,"roller")
+                    if changes and (i+number+k)%6<changes:
+                        f(u,y+1.59,.257,edge*.169,1.084,.129,"#c7c7bb","blind")
+            if stage>=2:
+                for q in (-1,1):f(u+q*edge*.101,0,.079,.12,h,.168,FRAME,"return")
+            b=face(cx,back,0,-1)
+            for q in (-1,1):
+                if stage==3:
+                    b(q*edge*.235,0,.048,edge*.302,h,.117,brick if q==k else CONCRETE,"rear panel")
+                for i in range(n):
+                    t=.113 if stage==3 else 0
+                    window(b,q*edge*.235,.56+i*P+1.02,edge*.215,1.49,t)
+                    if stage==3:
+                        b(q*edge*.235,.56+i*P+.91,.169,edge*.242,.089,.37,FRAME,"ledge")
+                        accessories(b,q*edge*.235,.56+i*P,edge*.215,i,k*q)
+            side=face(x+k*span*.5,(z+back)/2,k,0)
+            if stage>=2:
+                if group==(0 if k<0 else count-1):apartment(side,run,k)
+                continue
+            size=run*.244
+            for sign in (-1,1):
+                slot=sign*run*.244
+                side(slot,0,.054,size*.44,h,.123,brick,"brick bay")
+                for i in range(n):
+                    y=.56+i*P
+                    window(side,slot,y+1.04,size*.39,1.51,.122)
+                    u=sign*run*.405
+                    window(side,u,y+.21,size*.49,2.25)
+                    if stage:
+                        side(u,y,.61,size*.68,.18,1.27,FRAME,"slab")
+                        side(u,y+.18,1.21,size*.68,.89,.118,brick,"guard")
+                        for sign2 in (-1,1):
+                            side(u+sign2*size*.326,y+.18,.61,.087,.89,1.27,brick,"guard")
+    count=max(1,round(w/22)) if stage>=2 else max(1,int(w/18))
+    span=w/count
+    for j in range(count):
+        tower((j+.5-count*.5)*span,span,j)
+    if mesh["xyz"]:rows.append([0,0,0,1,1,1,WALL,"roofMesh",0,0,0,mesh])
+    return rows
