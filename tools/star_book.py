@@ -10,7 +10,8 @@ from PIL import Image
 from tools.jane_roof_check import tile_local
 
 # Explicitly recorded cases where the selected frame cannot verify the facade.
-CONTEXT = {1115010653,136172827,136174339,475231125,958633148,1115010638,38003582}
+CONTEXT = {1115010653,136172827,136174339,475231125,958633148,1115010638,38003582,
+           489593265,489593263,136172826,1176332294,38003585,474533809}
 
 
 def book(preview=False):
@@ -100,7 +101,16 @@ def book(preview=False):
             tx(817,526-k*30,f'{lo}–{hi}' if hi<100 else '10+',12,'M')
             rect(877,526-k*30,190*total/max(1,len(zone)),10,blue)
             tx(1080,526-k*30,total,12,'M')
-        for k,line in enumerate(['Reading the plates','Sectors follow longitude bands.','Each runs from north to south.','Footprints use mapped outlines.','Dimensions describe model envelopes.','Tree cover and nearby blocks can hide','walls even in assigned photographs.','Hidden elevations are hypotheses.']):
+        lines=['Reading the plates','Sectors follow longitude bands.','Each runs from north to south.','Footprints use mapped outlines.','Dimensions describe model envelopes.','Tree cover and nearby blocks can hide','walls even in assigned photographs.','Hidden elevations are hypotheses.']
+        if j>=0 and zone:
+            longest=max(zone,key=lambda t:max(t[3],t[4]))
+            tall=max(zone,key=lambda t:t[5])
+            thin=sum(max(t[3],t[4])>=3*min(t[3],t[4]) for t in zone)
+            sparse=sum(len(data[t[0]]["views"])<5 for t in zone)
+            lines=['Form and coverage',f'{thin} envelopes have a long side at least','three times the short side.',
+                   f'Longest span in plan   /   {max(longest[3:5]):.1f} m',longest[2],
+                   f'Highest level count   /   {tall[5]}',tall[2],f'{sparse} sites have under five assigned views.']
+        for k,line in enumerate(lines):
             tx(817,365-k*24,line,14,'R' if k else 'B',mut,322)
         tx(48,100,'Catalogue   /   '+('pages 7–100' if j<0 else f'pages {7+j*19}–{min(100,25+j*19)}'),16,'B')
         c.showPage()
