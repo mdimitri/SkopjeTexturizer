@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_284497927_Kuzman_Josifovski_Pitu_19_west.glb",
-    "triangles": 31620,
-    "bytes": 3447192,
+    "triangles": 108414,
+    "bytes": 12084016,
     "osm": "osm_284497927",
     "address": "Kuzman Josifovski Pitu 19 west",
-    "status": "approved pass 05",
+    "status": "approved pass 09",
     "family": 102,
     "site": {
       "stem": "osm_284497927_Kuzman_Josifovski_Pitu_19_west",
@@ -65,8 +65,8 @@
         -1163.9633736879953,
         -3.857177646907468
       ],
-      "triangles": 31620,
-      "description": "approved pass 05",
+      "triangles": 108414,
+      "description": "approved pass 09",
       "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
@@ -79,7 +79,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "e5fe4f20b39d1482811262a20660cd4739a56f8bdfbd87c6bcece93f2a547bcd",
+    "sha256": "160d92eb38b9e05c9b8bbe9ec23f4669f8af5d6b71aef27b1e8d07d2defbb404",
     "units": "metres, Y up",
     "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",

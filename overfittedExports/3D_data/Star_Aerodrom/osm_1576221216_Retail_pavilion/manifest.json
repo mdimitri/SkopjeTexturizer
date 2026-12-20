@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_1576221216_Retail_pavilion.glb",
-    "triangles": 2220,
-    "bytes": 242560,
+    "triangles": 3552,
+    "bytes": 386416,
     "osm": "osm_1576221216",
     "address": "Retail pavilion",
-    "status": "approved pass 05",
+    "status": "approved pass 08",
     "family": 153,
     "site": {
       "stem": "osm_1576221216_Retail_pavilion",
@@ -41,8 +41,8 @@
         -1641.6279722796166,
         -5.344198169606637
       ],
-      "triangles": 2220,
-      "description": "approved pass 05",
+      "triangles": 3552,
+      "description": "approved pass 08",
       "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
@@ -55,7 +55,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "9d7c41a6cc85094181b7d5b73c46a004c068bcbb3768607ac80326142ff8fb93",
+    "sha256": "04e9253969e026c794623e902f317b1c5a3f0aa259fac52bed35b3e46b94ecd3",
     "units": "metres, Y up",
     "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",

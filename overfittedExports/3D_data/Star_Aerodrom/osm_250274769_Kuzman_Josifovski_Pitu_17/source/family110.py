@@ -38,7 +38,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
     d=T0 if depth is None else depth
     n=N if levels is None else levels
     if not (all(lo<=value<=hi for (lo,hi),value in zip(LIMITS[number],(w,d,n))) and
-            int(n)==n and 0<=changes<=4 and stage in (1,2,3,4,5)):
+            int(n)==n and 0<=changes<=4 and (stage in (1,2,3,4,5) or stage==9 and number==A)):
         raise ValueError("outside family 110 bounds")
     n=int(n)
     rows=[]
@@ -183,6 +183,20 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                 f(0,3.78,1.76,R,1.159,.199,wall,"parapet")
                 for i in range(groups):
                     u=(i+.5-groups/2)*R/groups
+                    if stage==9:
+                        span=R/groups
+                        run=span*.343
+                        # The mall has recessed open galleries between folded screens.
+                        for side in (-1,1):
+                            f(u+side*(run-.14)/2,4.876,1.151,.285,H-4.86,2.371,STONE,"screen return")
+                        f(u,3.575,1.844,run+.22,1.52,.68,STONE,"skirt")
+                        f(u,H-.66,1.91,run+.22,.655,.87,STONE,"boxed head")
+                        if i+1<groups:
+                            mid=u+span/2
+                            f(mid,5.35,1.756,span-run,.13,.22,DARK,"gallery rail")
+                            for k in range(1,6):
+                                f(mid+(k-3)*(span-run)/6,4.91,1.756,.075,.48,.08,DARK,"gallery post")
+                            f(mid,H-1.42,1.02,span-run,.126,2.11,STONE,"soffit")
                     if stage>=4:
                         W1=R/groups*.343
                         ribs=max(3,round(W1/.26))
@@ -326,7 +340,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             def ring(a,b,y):
                 return [(X+u*a,H+y,z+v*b) for u,v in ((-1,-1),(-1,1),(1,1),(1,-1))]
             outer=ring(L*.25,T*.5,.125)
-            peak=ring(L*.14,T*.31,1.63)
+            peak=ring(L*(.162 if t<0 else .134),T*(.34 if t<0 else .31),1.87 if t<0 else 1.53) if stage==9 else ring(L*.14,T*.31,1.63)
             inner=ring(L*.064,T*.125,.85)
             base=ring(L*.064,T*.125,.121)
             for k in range(4):
@@ -334,6 +348,22 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                 quad(peak[k-1],peak[k],inner[k],inner[k-1],"#979fa5")
                 quad(inner[k-1],inner[k],base[k],base[k-1],DARK)
             box(X,H+.122,z,L*.127,.131,T*.249,"#667783","rooflight")
+            if stage==9:
+                # Raised monitor in the well. Keep the four inner gutters clear.
+                for side in (-1,1):
+                    box(X+side*L*.059,H+.235,z,.126,.52,T*.234,DARK,"curb")
+                    box(X,H+.235,z+side*T*.115,L*.12,.52,.139,DARK,"curb")
+                for s in (-1,1):
+                    a,b=X-L*.059,X+L*.059
+                    Z=z+s*T*.114
+                    pts=[(a,H+.76,Z),(b,H+.76,Z),(b,H+1.3,z),(a,H+1.3,z)]
+                    if s<0:pts.reverse()
+                    quad(*pts,"#788991")
+                    end=X+s*L*.059
+                    for point in [(end,H+.76,z-s*T*.114),(end,H+1.3,z),(end,H+.76,z+s*T*.114)]:
+                        mesh['xyz'].extend(point)
+                    mesh['colors'].append("#697780")
+                box(X,H+1.24,z,L*.12,.133,.146,WHITE,"rooflight ridge")
         box(x,H,z,L*.087,1.66,T*.213,wall,"shaft")
         box(x,H+1.6,z,L*.087+.24,.147,T*.213+.24,WHITE,"cap")
 

@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_189887857_Parking_189887857.glb",
-    "triangles": 11796,
-    "bytes": 1278716,
+    "triangles": 16812,
+    "bytes": 1820448,
     "osm": "osm_189887857",
     "address": "Parking 189887857",
-    "status": "approved pass 06",
+    "status": "approved pass 08",
     "family": 120,
     "site": {
       "stem": "osm_189887857_Parking_189887857",
@@ -49,8 +49,8 @@
         -1614.0375724806838,
         -0.6457718232379019
       ],
-      "triangles": 11796,
-      "description": "approved pass 06",
+      "triangles": 16812,
+      "description": "approved pass 08",
       "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
@@ -63,7 +63,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "f57d80deaa494839a1920fa267cbb1ac841d78bf2a83fda1323842ac7ce0efc0",
+    "sha256": "524c39fc2ec313597d9b9010e82676df13f11e7c984091d590b130d27d43653c",
     "units": "metres, Y up",
     "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",

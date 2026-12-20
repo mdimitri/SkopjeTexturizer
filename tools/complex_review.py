@@ -8,13 +8,16 @@ from tools.family_cycle import family,site_record,address,location,configure_ren
 from tools.family_review import variants,test_model,check_survey_frames
 from tools.jane_roof_check import tile_local
 
+def final(j):
+    return 9 if 7<=j<=9 else 8
+
 ROOT=Path("overfittedExports/renders/biser_detail")
 
 def build(number,width=None,depth=None,levels=None,changes=2,stage=8):
     j=IDS.index(number)
     m=family(FAMILIES[j])
     boxes=m.build(number,width=width,depth=depth,levels=levels,changes=changes,stage=BASE[j] if stage==8 else stage)
-    return refine(number,boxes,changes) if stage==8 else boxes
+    return refine(number,boxes,changes) if stage in (8,9) else boxes
 
 def render(selected):
     configure_renderer()
@@ -25,21 +28,22 @@ def render(selected):
             proxy=SimpleNamespace(**vars(m))
             proxy.PLANS={n:m.PLANS[n]}
             proxy.build=build
-            render_models(f,8,proxy,page)
+            render_models(f,final(j),proxy,page)
 
 def check(j):
     f,n=FAMILIES[j],IDS[j]
     m=family(f)
-    jobs=[(n,s,{}) for s in (BASE[j],8)]
-    jobs.extend((n,8,dict(width=w,depth=d,levels=l,changes=c)) for w,d,l,c in variants(f,n))
+    jobs=[(n,s,{}) for s in (8 if final(j)==9 else BASE[j],final(j))]
+    jobs.extend((n,final(j),dict(width=w,depth=d,levels=l,changes=c)) for w,d,l,c in variants(f,n))
     rows=[test_model(job,build,location(f,n)) for job in jobs]
     assert len(rows)==18 and rows[1]['channels']==rows[0]['channels']
-    check_survey_frames(f,m,rows,8)
+    check_survey_frames(f,m,rows,final(j))
     (ROOT/f'{n}.json').write_text(json.dumps(rows,indent=2))
     print(n,rows[0]['triangles'],rows[1]['triangles'],flush=True)
 
 def sheet(j):
     f,n,s=FAMILIES[j],IDS[j],BASE[j]
+    if final(j)==9:s=8
     m=family(f)
     r=site_record(m,n)
     v=r['views']
@@ -52,7 +56,7 @@ def sheet(j):
     im=Image.new('RGB',(1920,2000),'#132b38')
     draw=ImageDraw.Draw(im)
     for k,(src,i,label) in enumerate(rows):
-        for c,item in enumerate((src,p/f'{s}_{i}.jpg',p/f'8_{i}.jpg')):
+        for c,item in enumerate((src,p/f'{s}_{i}.jpg',p/f'{final(j)}_{i}.jpg')):
             a=item if isinstance(item,Image.Image) else Image.open(item)
             im.paste(ImageOps.pad(a.convert('RGB'),(638,359)),(640*c,k*400+40))
             text=[f'{address(f,n)}   /   {label}',"Previous","Detailed"][c]
@@ -61,7 +65,7 @@ def sheet(j):
     return im
 
 def catalogue():
-    lines=['# Tri Biseri, Skopjanka and Biser | Detail review','','Survey and satellite evidence at left, approved model in the middle and pass 8 at right. The oblique row shows an isolated model.','','|Building|Approved triangles|Detailed triangles|Glazing channels|','|---|---:|---:|---:|']
+    lines=['# Tri Biseri, Skopjanka and Biser | Detail review','','Survey and satellite evidence at left, approved model in the middle and latest pass at right. The oblique row shows an isolated model.','','|Building|Approved triangles|Detailed triangles|Glazing channels|','|---|---:|---:|---:|']
     for j,n in enumerate(IDS):
         sheet(j)
         old,new,*_=json.loads((ROOT/f'{n}.json').read_bytes())
@@ -74,7 +78,7 @@ def catalogue():
         for i,j in enumerate(group):
             f,n=FAMILIES[j],IDS[j]
             count=len(site_record(family(f),n)['views'])
-            for row,stage in enumerate([BASE[j],8]):
+            for row,stage in enumerate([8 if final(j)==9 else BASE[j],final(j)]):
                 for col,index in enumerate([9,10,11]):
                     x,y=640*col,800*i+400*row
                     with Image.open(location(f,n)/f'{stage}_{count+index}.jpg') as frame:

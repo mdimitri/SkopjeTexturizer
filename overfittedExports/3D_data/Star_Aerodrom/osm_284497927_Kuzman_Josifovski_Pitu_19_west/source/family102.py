@@ -21,7 +21,7 @@ WHITE,IRON,GLASS,STONE="#eeeae0","#41494d","#596673","#a39d92"
 def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
     _,W,D,N,_=PLANS[number]
     w,d,n=W if width is None else width,D if depth is None else depth,N if levels is None else levels
-    if int(n)!=n or not (all(lo<=v<=hi for v,(lo,hi) in zip((w,d,n),LIMITS[number])) and 0<=changes<=4 and stage in range(6)):
+    if int(n)!=n or not (all(lo<=v<=hi for v,(lo,hi) in zip((w,d,n),LIMITS[number])) and 0<=changes<=4 and (stage in range(6) or stage==9 and number in (W19,E19))):
         raise ValueError("outside family 102 limits")
     n=int(n)
     rows=[]
@@ -229,11 +229,33 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             else:
                 count=max(1,round(step/3.08))
                 rhythm=[((k+.5)/count-.5,.662/count,k%4==1) for k in range(count)]
+            plane=f
             for k,(ratio,q,bal) in enumerate(rhythm):
                 u=center+ratio*step
                 size=q*step
                 for j in range(low,L):
+                    f=plane
                     y=j*P
+                    if stage==9 and grid and 2<=j<L-(2 if sign<0 else 1):
+                        # Step entire bays, including glazing, shades and fittings.
+                        # The outer stacks carry the projecting attic apartments.
+                        east=number==E19
+                        bay=(i*3+g+k+(2 if east else 0))%5
+                        upper=j>=L-3
+                        offset=(.08,.44,.77,.24,.53)[bay]
+                        if upper:offset+=(.38,-.16,.22,.52,-.21)[bay]
+                        if bal:offset*=.35
+                        offset=max(.045,offset)
+                        length=min(size+.27,size*1.14)
+                        plane(u,y,offset/2-.022,length,P,offset+.056,
+                              ("#c1aa89","#ddceae","#b9a489","#d5c3a9","#e1cfb4")[bay],"oriel")
+                        f=face_local(plane,offset)
+                        if upper or j==2:
+                            plane(u,y-.065,offset/2,length+.11,.188,offset+.31,WHITE,"oriel sill")
+                        if upper and not bal:
+                            f(u,y+P-.25,.185,length+.12,.188,.49,cap,"upper brow")
+                            for side in (-1,1):
+                                f(u+side*(length-.088)/2,y,.098,.09,P,.234,WHITE,"upper jamb")
                     if stage>=5:
                         if grid and j<2:continue
                         if slab:
@@ -259,7 +281,8 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                     terrace_here=bal and j>=(0 if slab else 2) and (j<L-1 or number==P30)
                     enclosed=changes>0 and (i*3+j*5+g*7+k*9+sign+number)%13<2*changes
                     if terrace_here:
-                        terrace(f,u,y,size+min(.24,size*.087),1.26 if art else 1.029,art,enclosed,
+                        run=(1.03+.19*((i+g+k)%3)+(.16 if j>=L-3 else 0)) if stage==9 and grid else 1.26 if art else 1.029
+                        terrace(f,u,y,size+min(.24,size*.087),run,art,enclosed,
                                 "#9dae88" if slab else WHITE)
                         if not enclosed:pane(f,u,y+.263,min(3.2,size*.827),2.235)
                     elif j<2 and not slab:
@@ -273,6 +296,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                         for v in (-1,1):pane(f,u+v*size*.265,y+.819,.378*size,1.43)
                     else:
                         pane(f,u,y+.78,min(3.2,size),1.494)
+            f=plane
     h=n*P
     color={P28:"#c4a982",P30:"#bf9d72",E19:"#cfbfa7",W19:"#d3c4a9",V14:"#b0c499"}[number]
     cap={P28:"#833f32",P30:"#82675a",E19:"#714a43",W19:"#877466",V14:"#636365"}[number]
@@ -335,7 +359,21 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                 box(x,H+1.205,z,a*.157+.121,.118,b*.157+.121,IRON,"flashing")
             else:
                 # Shallow rear slopes break into a standing front roof band.
-                fold(x,z,a,H,b+.446,cap,.263+min(1.432,b*.042))
+                if stage==9 and i%3!=1:
+                    pitch=.51+min(1.26,b*(.047 if number==W19 else .053))
+                    hip(x,z,a,H+.11,b+.446,pitch,"#a09785" if number==W19 else "#835d52")
+                    box(x,H+.018,z,a,.248,b+.446,cap,"attic plate")
+                    # Exhaust clusters at paired service risers, anchored below the pitch.
+                    for side in (-1,1):
+                        X=x+side*a*.267
+                        Z=z+(.142 if i%2 else -.175)*b
+                        box(X,H-.08,Z,1.04,pitch+.23,.68,STONE,"chimney base")
+                        for k in (-1,1):
+                            ht=.54 if k==side else .31
+                            box(X+k*.247,H+pitch+.12,Z,.32,ht,.38,IRON,"flue")
+                            box(X+k*.247,H+pitch+.09+ht,Z,.427,.094,.502,WHITE,"vent cover")
+                else:
+                    fold(x,z,a,H,b+.446,cap,.263+min(1.432,b*.042))
                 qty=max(1,round(a/8))
                 for k in range(qty):
                     X=x+(k+.5-qty*.5)*a/qty

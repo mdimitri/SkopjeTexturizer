@@ -31,7 +31,7 @@ def publish(job):
     stem=key+"_"+re.sub(r"[^\w]+","_",label).strip("_")
     target=root/stem
     ref=(location(f,num)/f"pass{s}.glb").read_bytes()
-    if target.exists() and s!=7:
+    if target.exists() and s<7:
         assert same((target/(stem+".glb")).read_bytes(),ref)
         return stem
     assert all(p==target for p in root.glob(key+"_*"))
@@ -39,12 +39,20 @@ def publish(job):
     settings=dict(number=num,stage=s)
     if f in (16,17):
         settings.update(width=w,depth=d,levels=n,changes=2)
-    boxes=m.build(**settings)
+    if s>=8:
+        from tools.complex_review import build, ROOT
+        from photogrammetry.surveys.star_aerodrom import complex_detail
+        boxes=build(**settings)
+    else:
+        boxes=m.build(**settings)
     with TemporaryDirectory(dir=review_base(f)) as tmp:
         out=Path(tmp)/stem
         src=out/"source"
         src.mkdir(parents=True)
         for mod in (m,tower_asset):shutil.copy(mod.__file__,src)
+        if s>=8:
+            shutil.copy(complex_detail.__file__,src)
+            shutil.copy(Path(m.__file__).with_name("COMPLEX_DETAIL.md"),src/"complex_review.md")
         shutil.copy(Path(m.__file__).with_name(f"FAMILY{f}.md"),src/"review.md")
         if s==7:
             group="A" if f in (146,152,155) else "B" if f in (17,20,21,23) else "C"
@@ -52,9 +60,16 @@ def publish(job):
             shutil.copy(Path("photogrammetry/surveys")/notes/f"PRIORITY_{group}.md",src/"pass7.md")
         write(src/"evidence.json",r)
         write(out/"recipe.json",settings)
+        entry=f"from family{f} import build"
+        if s>=8:
+            entry=f"""from family{f} import build as original
+from complex_detail import BASE, IDS, refine
+def build(number,stage,**settings):
+    base=BASE[IDS.index(number)] if stage==8 else stage
+    return refine(number,original(number,stage=base,**settings),settings.get('changes',2))"""
         (src/"rebuild.py").write_text(f"""from pathlib import Path
 import sys,json
-from family{f} import build
+{entry}
 from tower_asset import export
 p=Path(__file__).resolve().parents[1]
 dst=Path(sys.argv[1]) if len(sys.argv)>1 else p/'rebuilt'
@@ -68,6 +83,8 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
         subprocess.run([sys.executable,"-B",str(src/"rebuild.py"),tmp],check=True)
         assert (Path(tmp)/path.name).read_bytes()==raw
         audit_path=review_base(f)/f"family{f}_stage{s}_checks.json"
+        if s>=8:
+            audit_path=ROOT/f"{num}.json"
         if s==7:
             from tools.priority_review import ROOT
             audit_path=ROOT/f"{RANKS.index(job)+1:02}_checks.json"
@@ -96,7 +113,7 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
         (out/(stem+".json")).write_text(json.dumps(dict(asset=meta,boxes=boxes,center=[x,north],angle=angle,studio=settings),allow_nan=False)+"\n","utf8")
         drawing(boxes,out,stem)
         if target.exists():
-            assert s==7
+            assert s>=7
             for item in out.rglob("*"):
                 if item.is_file():
                     item.replace(target/item.relative_to(out))
@@ -112,7 +129,10 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
 
 if __name__=="__main__":
     jobs=[(f,num) for f in [*range(20,32),*range(101,158)] for num in family(f).PLANS]
-    if "--pass7" in sys.argv:
+    if "--complex" in sys.argv:
+        from tools.approved_stages import FAMILIES, IDS
+        jobs=list(zip(FAMILIES,IDS))
+    elif "--pass7" in sys.argv:
         jobs=RANKS
     else:
         jobs.extend(j for j in RANKS if j[0]<20)

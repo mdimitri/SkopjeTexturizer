@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_38002609_Jane_Sandanski_retail_centre.glb",
-    "triangles": 5994,
-    "bytes": 651772,
+    "triangles": 12134,
+    "bytes": 1365972,
     "osm": "osm_38002609",
     "address": "Jane Sandanski / retail centre",
-    "status": "approved pass 06",
+    "status": "approved pass 08",
     "family": 132,
     "site": {
       "stem": "osm_38002609_Jane_Sandanski_retail_centre",
@@ -65,8 +65,8 @@
         -1147.7310080724592,
         -0.5759586531581288
       ],
-      "triangles": 5994,
-      "description": "approved pass 06",
+      "triangles": 12134,
+      "description": "approved pass 08",
       "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
@@ -79,7 +79,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "3f5b1fac26ed816ea4062a8ef1590369f2b97b2d9d42332219fc6d9f83fe6c5b",
+    "sha256": "9aeaa1350d93c1b4eaadf23b3402a75bf17b319b8f9ca3c021fda38a3828df3c",
     "units": "metres, Y up",
     "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",

@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_1499931512_Bakery_pavilion.glb",
-    "triangles": 1680,
-    "bytes": 184472,
+    "triangles": 3228,
+    "bytes": 351656,
     "osm": "osm_1499931512",
     "address": "Bakery pavilion",
-    "status": "approved pass 05",
+    "status": "approved pass 08",
     "family": 153,
     "site": {
       "stem": "osm_1499931512_Bakery_pavilion",
@@ -41,8 +41,8 @@
         -1654.2020672129074,
         -5.34943415736262
       ],
-      "triangles": 1680,
-      "description": "approved pass 05",
+      "triangles": 3228,
+      "description": "approved pass 08",
       "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
@@ -55,7 +55,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "9a78474845f8aebe390709eb8e691f5e204d392738355956e7441d4989a24ea3",
+    "sha256": "a476bccd1164ea118d064e74d054caf9c8e53ddbb8a7cb4a6309e91205c9ff22",
     "units": "metres, Y up",
     "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",

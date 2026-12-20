@@ -40,3 +40,15 @@ Run the following from the repository root with the local survey frames and sate
 ## Checks and limitations
 
 255 survey camera rows, 272 edited builds and 17 native pairs were checked. Each pair kept its original glazing channel count. The box proximity screen found no detached fixtures at native dimensions or at the minimum and maximum size combinations. It cannot certify every roof intersection. The 17 detailed models total 886,856 triangles versus 420,454 previously. Use the previous versions for distance rendering until a runtime budget is confirmed. This is a local review. Published packages remain unchanged.
+
+## Skopjanka pass 9 and publication
+
+The two Pitu 19 blocks now vary the depth of whole apartment bays and move their glazing, shades, terrace platforms and equipment with their host wall. Upper floors have deeper returns and stepped heads. Alternating hips and folded roofs follow existing wing spans. Paired flues are attached to a shared base. At Pitu 17 the two roof wells have different pitches and raised glazing, and the gallery openings have deeper metal screen returns. Gallery rails sit over the parapets. The two Pitu 19 street cameras still overlap. Bay depths, roof pitches, flue count and the glazing profiles are architectural estimates.
+
+Render and audit again with the commands above. Run the catalogue command for all 17 sites, then use the following publication command for this set only.
+
+```
+.venv/Scripts/python -m tools.publish_surveys --complex
+```
+
+The published set includes three stage 9 models and fourteen stage 8 models. It totals 919,840 triangles and retains 4,283 glazing channels. The 77 Skopjanka camera rows were rechecked after the final changes.

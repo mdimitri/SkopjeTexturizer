@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_189887862_Retail_centre_189887862.glb",
-    "triangles": 42490,
-    "bytes": 4612864,
+    "triangles": 77734,
+    "bytes": 9646104,
     "osm": "osm_189887862",
     "address": "Retail centre 189887862",
-    "status": "approved pass 05",
+    "status": "approved pass 08",
     "family": 114,
     "site": {
       "stem": "osm_189887862_Retail_centre_189887862",
@@ -117,8 +117,8 @@
         -1668.0103230105713,
         -3.7873644768276953
       ],
-      "triangles": 42490,
-      "description": "approved pass 05",
+      "triangles": 77734,
+      "description": "approved pass 08",
       "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
     },
     "projection": {
@@ -131,7 +131,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "8250df7b6e3ea0ac3ed1734d9f8a9c99d98c27f460fb26da327ce4194c3f47b6",
+    "sha256": "6ec9b28634799a691d8f7f307ec11cfc4f266d5513dfed48ced2b9a7548c3afa",
     "units": "metres, Y up",
     "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
     "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
