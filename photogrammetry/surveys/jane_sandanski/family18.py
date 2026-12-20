@@ -14,10 +14,10 @@ TONES={62:("#a59a8b","#ac5449","#954848"),58:("#ac594c","#d5cebc","#8b8178"),
        50:("#c5bfb1","#ddd8c9","#958e84"),54:("#afa79d","#a15d50","#905348")}
 
 
-def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
+def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
     _,W,D,N,_=PLANS[number]
     w,d,n=W if width is None else width,D if depth is None else depth,N if levels is None else levels
-    if int(n)!=n or not (14<=w<=48 and 14<=d<=40 and 4<=n<=25 and 0<=changes<=4 and stage in range(4)):
+    if int(n)!=n or not (14<=w<=48 and 14<=d<=40 and 4<=n<=25 and 0<=changes<=4 and stage in range(5)):
         raise ValueError("outside family 18 limits")
     # At 62 the balcony facade runs along the perpendicular side.
     turn=number==62
@@ -43,10 +43,13 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
             box(x+nz*u+nx*t,y,z-nx*u+nz*t,a if nz else c,b,c if nz else a,color,tag,finish)
         return f
     def pane(f,u,y,a,b=1.5,t=0):
-        if stage==3 and 0<t<=.12:
+        if stage>=3 and 0<t<=.12:
             f(u,y-.076,t*.5,a+.16,b+.144,t+.02,stone,"reveal")
         f(u,y-.052,t+.055,a+.11,b+.105,.121,cream,"frame")
-        f(u,y,t+.132,a,b,.056,"#64727c","pane","clear")
+        tone="#64727c"
+        if stage==4:
+            tone=("#5f707e","#7c8a93","#52636b","#8a9395","#667885")[(number+int(y/pitch)*7+round(u*3))%5]
+        f(u,y,t+.132,a,b,.056,tone,"pane","clear")
         if stage>=2:
             f(u,y,t+.173,.061,b,.043,cream,"mullion")
             f(u,y-.124,t+.133,a+.23,.079,.31,stone,"sill")
@@ -88,7 +91,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
         closed=changes>0 and code<changes*(3 if number==62 else 2)
         if number==54 and sign==1 and index in (2,3) and changes<3:
             closed=(j+index)%3==0
-        if stage==3:
+        if stage>=3:
             if j==n-1:
                 closed=(not outer or number in (50,62))
             elif number==54 and outer and sign==1 and changes:
@@ -96,6 +99,13 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
             if not j:raise ValueError("balcony requires raised storey")
             if outer:
                 reach+=.09 if number in (58,54) else -.11
+        if stage==4 and j<n-1 and changes:
+            if number==62 and sign==1 and outer:
+                closed=(j+index//5)%10 not in (2,6)
+            elif number==58 and outer and sign==1:
+                closed=(j+index)%9 in (0,1,6)
+            elif number==50 and sign==-1:
+                closed=(j+index)%6<changes
         if not outer and not closed and (j+index+number)%5==1:
             f(u,y,.19,size,pitch,.42,brick,"inset")
             pane(f,u,y+.77,min(size-.31,1.56),1.48,.41)
@@ -114,17 +124,34 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                     f(u+size*(k-4.5)/10,y+.19,reach-.04,.042,.918,.046,cream,"guard")
         for k in (-1,1):
             v=u+k*(size/2-.055)
-            if closed or (outer and k==(-1 if index==0 else 1)):
+            if stage==4 and closed and (number==62 or code%3==1):
+                f(v,y+.19,reach/2,.11,.82,reach,stone,"cheek")
+                f(v,y+1.01,reach/2,.085,1.75,reach,"#84949d","pane","clear")
+                f(v,y+2.76,reach/2,.11,.1,reach,cream,"head")
+                f(v,y+1.01,reach*.48,.111,1.75,.058,cream,"mullion")
+            elif closed or (outer and k==(-1 if index==0 else 1)):
                 f(v,y+.19,reach/2,.11,2.67,reach,stone,"cheek")
             else:
                 f(v,y+.19,reach/2,.096,.93,reach,cream,"return")
-        if stage==3:
+        if stage>=3:
             for k in (-1,1):
                 f(u+k*(size/2-.224),y-.113,.39,.105,.127,.80,stone,"bracket")
             if closed:
                 for k in (-1,1):
                     f(u+k*(size/2-.063),y+.96,reach-.028,.112,1.9,.13,cream,"jamb")
                 f(u,y+2.76,reach-.04,size,.108,.147,warm,"lintel")
+                if stage==4:
+                    if code%3!=2:
+                        for k in (-1,1):
+                            f(u+k*size*.234,y+1.02,reach+.033,.053,1.73,.062,cream,"mullion")
+                    if code%2:
+                        f(u,y+2.34,reach+.038,size-.084,.056,.069,cream,"transom")
+                    guard=("#cbc7b9","#e1dfd3","#bfbbb3","#919495")[code%4]
+                    f(u,y+.21,reach+.027,size-.05,.738,.064,guard,"infill")
+                    if number==62 and outer and j>=n-3 and changes:
+                        f(u,y+2.72,reach+.31,size+.086,.097,.72,trim,"sunshade")
+                        for k in (-1,1):
+                            f(u+k*(size*.5-.16),y+2.58,reach+.128,.063,.17,.35,trim,"support")
                 if changes and code%3==0:
                     f(u,y+2.04,reach+.085,size-.091,.71,.12,"#d4cfc5","blind")
                     f(u,y+2.686,reach+.072,size-.043,.106,.206,stone,"cassette")
@@ -160,12 +187,12 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                         if i in (0,5):
                             f(u+(-1 if i==0 else 1)*(size/2-.067),y,reach/2,.132,pitch,reach,stone,"cheek")
                     else:
-                        if stage==3 and not j and i==2 and not turn:
+                        if stage>=3 and not j and i==2 and not turn:
                             entrance(f,u,.12,min(2.42,cell-.1))
                         else:
                             pane(f,u,y+.77,min(1.54,cell-.51),1.51,.05)
-                            if stage==3 and j:fitout(f,u,y+.77,.05,min(1.54,cell-.51),i+section+sign+j*3)
-            if stage==3:
+                            if stage>=3 and j:fitout(f,u,y+.77,.05,min(1.54,cell-.51),i+section+sign+j*3)
+            if stage>=3:
                 f(-cell*.98,0,.159,.094,h,.171,stone,"drain")
                 for k in (-1,1):
                     f(k*2*cell,.0,.093,cell*.91,.72,.159,stone,"base")
@@ -176,7 +203,11 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
         inner=depth-2*edge
         if stage:
             for k in (-1,1):
-                g(k*(depth-edge)/2,0,.32,edge,h,.68,warm,"shield")
+                g(k*(depth-edge)/2,0,.32,edge,h,.68,"#efeee5" if stage==4 else warm,"shield")
+                if stage==4:
+                    g(k*(depth-edge)/2,.0,.68,edge,.54,.106,stone,"plinth")
+                    g(k*(depth-edge)/2,h-1.11,.69,edge,1.03,.15,"#d4d0c4","header")
+                    g(k*(inner/2+.088),.38,.67,.096,h-.38,.123,cream,"trim")
         bays=max(3,round(inner/3.14))
         if stage>=2:bays+=1-bays%2
         cell=inner/bays
@@ -189,7 +220,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                 if stage>=2:
                     g(u,y,.236,cell-.02,pitch,.48,brick,"flank")
                     g(u,y+pitch-.19,.49,cell,.23,.17,warm,"beam")
-                    if stage==3:
+                    if stage>=3:
                         if i==0 or i==bays-1:
                             fitout(g,u,y+.76,.48,min(cell-.43,2.04),(j*7+number+sign+i)%13)
                         if i in (bays//2-1,bays//2+1) and bays>=5:
@@ -203,10 +234,10 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
             t=.23 if stage>=2 else .85
             g(0,.38,t/2 if stage>=2 else .41,cell*.96,h-.38,t+.02,cream,"core")
             for j in range(n):
-                if stage==3 and not j and turn:
+                if stage>=3 and not j and turn:
                     entrance(g,0,t,cell-.04)
                 else:pane(g,0,.88+j*pitch,1.32,1.99,t)
-            if stage==3:
+            if stage>=3:
                 for k in (-1,1):
                     g(k*(depth-edge)/2,.0,.68,edge,3.14,.12,cream,"base")
                     g(k*(depth-edge)/2,h-.37,.68,edge+.14,.51,.22,stone,"cornice")
@@ -242,7 +273,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
         width=w*(.58 if number!=50 else .38)
         box(cx,h,z,width,2.21,d*.182,warm,"lift room")
         box(cx,h+2.21,z,width+.26,.17,d*.182+.29,centre,"lift roof")
-        if stage==3:
+        if stage>=3:
             # Roof returns form separate covers over the upper loggias.
             for k in (-1,1):
                 box(cx+k*(width/2-.04),h+2.38,z,.126,.118,d*.182+.29,trim,"curb")
@@ -265,5 +296,26 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
             if number in (58,54):
                 box(w*.336,h+.59,z,w*.18,.94,d*.19,stone,"tower return")
                 box(w*.336,h+1.53,z,w*.187,.129,d*.204,street,"cap")
+        if stage==4:
+            # Fold a shallow ridge cap over the main change in roof slope.
+            rise=1.86 if turn else 1.54
+            box(0,h+rise-(.31 if turn else .158),mid,S*2+.1,.38 if turn else .22,.21,trim,"transition")
+            box(0,h+rise+.045,mid,S*2+.19,.11,.39,stone,"ridge")
+            for k in (-1,1):
+                box(k*w*.24,h+.92,back+.128*depth,.83,.24,.84,trim,"apron")
+                box(k*w*.24,h+2.1,back+.128*depth,.69,.15,.68,stone,"collar")
+                box(cx,h+1.72,z+k*(d*.091+.031),width+.23,.18,.24,stone,"flashing")
+            for side in (-1,1):
+                f=face(0,side*depth/2,0,side)
+                for k in (-1,1):
+                    f(k*(S-.15),h-.059,.07,.35,.77,.44,stone,"return")
+                if number in (54,58):
+                    f(0,h+.5,.39,span*.308,.225,.83,TONES[number][2 if side==1 else 0],"parapet")
+            if number==50:
+                box(-w*.19,h+1.917,z,.22,.38,d*.192,trim,"joint")
+            elif number==62:
+                box(.071*w,h+1.894,-depth*.14,.16,.28,depth*.361,trim,"joint")
+            else:
+                box(w*.224,h+1.49,z,.05*w,.31,d*.212,trim,"joint")
         rows.append([0,0,0,1,1,1,cream,'roofMesh',0,0,0,mesh])
     return rows

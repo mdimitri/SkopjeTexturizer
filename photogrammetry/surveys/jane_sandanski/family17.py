@@ -20,12 +20,12 @@ GLASS="#637580"
 METAL="#464845"
 
 
-def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
+def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
     _,W,D,N,_=PLANS[number]
     w=W if width is None else width
     d=D if depth is None else depth
     n=N if levels is None else levels
-    if not (20<=w<=130 and 14<=d<=36 and 3<=n<=20 and int(n)==n and 0<=changes<=4 and stage in (1,2,3)):
+    if not (20<=w<=130 and 14<=d<=36 and 3<=n<=20 and int(n)==n and 0<=changes<=4 and stage in (1,2,3,4)):
         raise ValueError("outside family 17 bounds")
     n=int(n)
     rows=[]
@@ -95,7 +95,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                 f(side*L*.417,y+.906,T-.05,.055,.321,.061,METAL,"post")
             f(0,y+1.191,T-.056,L,.068,.071,METAL,"rail")
 
-            if stage==3:
+            if stage>=3:
                 code=(key+7*k)%19
                 if changes and code<changes*2:
                     pane(f,0,y+1.069,L-.172,1.687,T-.186)
@@ -110,6 +110,13 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                     f(0,y+2.78,T-.124,L-.075,.156,.246,STONE,"roller")
                     for sign in (-1,1):f(sign*.41*L,y+2.8,T/2,.078,.073,T,METAL,"bracket")
                     f(0,y+2.22,T-.09,L-.136,.601,.087,"#b8a376","shade")
+                if stage==4:
+                    if changes and code>=changes*2 and code%4 in (0,1):
+                        finish={85:"#91a799",87:"#c9b9ac",89:"#d5ccad",91:"#9b9891",93:"#b89a84"}[number]
+                        f(0,y+.245,T-.013,L-.164,.648,.069,finish,"infill")
+                        for sign in (-1,1):f(sign*.166*L,y+.244,T+.021,.04,.65,.05,IVORY,"trim")
+                    for sign in (-1,1):
+                        f(sign*(L/2-.063),y+1.18,T/2,.075,.077,T,METAL,"rail")
                 f(0,y+.034,T,L,.123,.089,PINE,"slab nose")
                 for q in range(-4,5):f(q*L*.09,y+1.032,T-.073,.032,.17,.047,METAL,"picket")
 
@@ -118,11 +125,29 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
         # Longitudinal service strip, then two shorter end roofs flanking a recess.
         edge=x+s*L/2
         void=min(2.42,L*.28) if not end and number in (85,87,93) else L*.426
+        court=not end and number in (85,87,93)
+        if stage==4 and court:
+            void=L*{85:.458,87:.435,93:.469}[number]
         rib=L-void
         inner=x-s*void/2
         bz=min(1.42,L*.15)
         slotZ=min(4.14,T*.261)
         box(inner,0,z,rib,h,T-2*bz,accent)
+        if stage==4:
+            box(inner,h+min(1.04,T*.047)+.268,z,rib,.081,.31,"#696966","ridge")
+            if court:
+                # Close part of each return beneath a sloping service cap. Leave the centre open.
+                neck=min(void*.57,2.77)
+                rx=edge-s*(void-neck/2)
+                box(rx,0,z,neck,h-.65,slotZ,STONE)
+                cover="#9d5853" if number==93 and s<0 or number==87 and s>0 else "#938c80"
+                roof(rx,z,neck,slotZ,h-.65,.24,.43,cover)
+                gap=void-neck
+                box(edge-s*gap/2,.01,z,gap,.104,slotZ,"#88867e","paving")
+                box(edge-s*(gap-.102),.114,z,.202,.048,slotZ,METAL,"channel")
+                for t in (-1,1):
+                    box(edge-s*(gap-.08),.15,z+t*(slotZ/2-.102),.13,h-.65,.135,METAL,"drain")
+
         for t in (-1,1):
             mid=z+t*(T*.25+.16)
             height=.28+min(1.04,T*.047)
@@ -137,8 +162,8 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
             box(room,0,z+t*(T-bz)/2,q,h,bz,accent)
             for k in range(n):
                 pane(roomwall,0,k*p+1.27,min(1.46,q*.55))
-                if stage==3:resident(roomwall,0,k*p+1.27,min(1.46,q*.55),number+5*k+j+3*s+t)
-            if stage==3:
+                if stage>=3:resident(roomwall,0,k*p+1.27,min(1.46,q*.55),number+5*k+j+3*s+t)
+            if stage>=3:
                 roomwall(-s*(q/2-.117),.1,.045,.089,h-.09,.118,"#817c74","drain")
                 roomwall(0,.01,.025,q,.61,.079,STONE,"base")
                 ridge=height-(height-.19)*.57
@@ -160,22 +185,44 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
             center=z+t*(slotZ+cut)*.5
             tip=x+s*rib/2
             box(tip,0,center,void,h-.26,cut,WARM)
-            roof(tip,center,void,cut+.338,h-.26,r0,r1,tint(j,s,t,True))
+            if stage==4:
+                # The narrow apron falls separately from the upper field.
+                col=tint(j,s,t,True)
+                if number==87 and j==1 and s>0:col="#aba292"
+                if number==93 and j==1:col="#a65c58"
+                if number==91 and j==2 and s<0:col="#989182"
+                if number==85 and j==0 and s<0 and t<0:col="#cac3b7"
+                a=min(cut*.22,1.52)
+                run=cut+.338-a
+                rise=.19+(height-.19)*a/(cut+.338)
+                roof(tip,center-t*a/2,void,run,h-.26,
+                     *((height,rise) if t>0 else (rise,height)),col)
+                lip="#a6625b" if (number,j,s,t) in ((85,0,1,1),(89,1,1,-1),(87,0,1,1)) else col
+                roof(tip,center+t*run/2,void,a,h-.26,
+                     *((rise-.066,.16) if t>0 else (.16,rise-.066)),lip)
+                if not end and not court and (t<0)==bool(j%2):
+                    # Only the protruding part of a stagger is clear of its neighbour.
+                    outside=facing(edge,center,s,True)
+                    for k in range(n):
+                        pane(outside,t*cut*.193,k*p+1.28,1.06,1.36)
+                        outside(t*cut*.193,k*p+1.17,.109,1.24,.088,.272,STONE,"sill")
+            else:
+                roof(tip,center,void,cut+.338,h-.26,r0,r1,tint(j,s,t,True))
             f=facing(tip,z+t*(T/2-.38),t)
             for i in range(max(1,round(void/4))):
                 size=void/max(1,round(void/4))
                 u=(i+.5)*size-void/2
                 for k in range(n):
                     pane(f,u,k*p+1.2,min(1.37,size*.54))
-                    if stage==3:resident(f,u,k*p+1.2,min(1.37,size*.54),number+4*k+j+3*t+i)
-            if stage==3:
+                    if stage>=3:resident(f,u,k*p+1.2,min(1.37,size*.54),number+4*k+j+3*t+i)
+            if stage>=3:
                 f(0,.03,.021,void,.601,.06,STONE,"base")
                 f(s*(void/2-.115),.56,.061,.16,h-.82,.144,IVORY,"pilaster")
                 if j%2==0 and s==1:
                     f(0,p+.42,.148,void,.146,.36,PINE,"sill")
             if end:
                 f=facing(edge,center,s,True)
-                if stage==3:
+                if stage>=3:
                     f(0,.012,.024,cut,.576,.06,STONE,"base")
                     f(0,2*p+.31,.051,cut,.098,.145,STONE,"belt")
                     f(-t*(cut*.5-.093),.12,.049,.112,h-.39,.12,"#909087","drain")
@@ -183,12 +230,26 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                 for i in range(steps):
                     u=(i+.5-steps/2)*cut/steps-t*.092*cut/steps
                     for k in range(n):
-                        if stage==3 and number==85 and s<0 and t<0 and k==0:continue
+                        if stage>=3 and number==85 and s<0 and t<0 and k==0:continue
                         pane(f,u,k*p+1.28,.78,1.39)
+                        if stage==4:
+                            f(u,k*p+1.159,.115,.998,.102,.292,STONE,"sill")
+                            if changes and (k+j+number+s+2*t)%6<changes:
+                                f(u,k*p+2.61,.12,.934,.123,.27,STONE,"roller")
+                                f(u,k*p+2.248,.206,.838,.409,.064,"#cacabd","blind")
         if end:
             balcony(facing(edge-s*void,z,s,True),slotZ-.11,min(void-.12,1.61),number+j)
+            if stage==4:
+                depth=min(void-.12,1.61)
+                if number==85 and s<0 and changes:
+                    g=facing(edge-s*void,z,s,True)
+                    g(0,h-.467,depth-.061,slotZ-.186,.17,.137,"#8daca0","valance")
+                    for sign in (-1,1):
+                        g(sign*(slotZ/2-.137),h-.405,depth/2,.086,.102,depth,METAL,"bracket")
+                for t in (-1,1):
+                    box(edge-s*void/2,h-.155,z+t*(slotZ/2-.033),void,.215,.11,METAL,"flashing")
             box(edge-s*void*.5,h-.25,z,void,.17,slotZ,accent,"hood")
-            if stage==3:
+            if stage>=3:
                 # The narrow eave sits below both flanking pitches.
                 box(edge-s*void*.5,h-.08,z,void,.081,slotZ,"#74584c","hood cap")
                 box(edge,h-.25,z,.13,.234,slotZ,METAL,"gutter")
@@ -248,11 +309,11 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
         for s in (-1,1):
             f=facing(x,z+s*T/2,s)
             for k in range(n):
-                if stage==3 and k==0:
+                if stage>=3 and k==0:
                     entry(f)
                 else:
                     pane(f,0,k*p+.26,slot*.67,2.38)
-                    if stage==3:
+                    if stage>=3:
                         f(0,k*p+.642,.181,slot*.68,.066,.071,IVORY,"rail")
                         f(0,k*p+.118,.116,slot*.74,.099,.321,STONE,"sill")
 
@@ -279,14 +340,14 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
             T=d*.88 if number!=91 else d
             # A park-facing centre, flanked by deep staggered sections.
             if long:
-                shift=min(T*(.55 if stage==3 else .51),10.43)
+                shift=min(T*(.55 if stage>=3 else .51),10.43)
                 z=.127*T-(shift if j%2 else 0)
                 offset=.0
             else:
                 z=0
                 offset=min(1.59,T*.083)*(1 if j%2==0 else -1)
             core(x,z,T-4.1)
-            if stage==3:
+            if stage>=3:
                 for t in (-1,1):box(x,h+.01,z+t*(T/2-2.05),slot,.126,.14,METAL,'gutter')
             for s in (-1,1):
                 stepped(x+s*(slot+wing)/2,z+offset*s,wing,T,j,s)

@@ -14,10 +14,19 @@ def sheets(ids=(14,15,16),stage=4):
            ('roof','Satellite   /   Roof plan   /   Oblique'),
            ('rounds','Study 01   /   Study 02   /   Study 03'),
            ('details','Residential bays   /   Side or party wall   /   Rear')]
+    if batch and stage==4:
+        modes=[("street","Photograph   /   Survey camera   /   Isolated model"),
+               ("roof","Satellite   /   Roof plan   /   Oblique"),
+               ("rounds","Initial model   /   Revision 1   /   Revision 2   /   Revision 3"),
+               ("roof_rounds","Initial roof   /   Revision 1   /   Revision 2   /   Revision 3"),
+               ("changes","Earlier oblique   /   Revised   /   Earlier roof   /   Revised"),
+               ("entries","Earlier entrance   /   Revised   /   Earlier balconies   /   Revised"),
+               ("details","Entrance   /   Residential bays   /   Roof junctions"),
+               ("other","Alternate camera   /   Render   /   Rear oblique")]
     if batch and stage==3:
         modes.extend([("focus","Entry area   /   Balcony bays   /   Roof junctions"),
                       ("other","Alternate camera   /   Render   /   Rear oblique")])
-    if stage==4:
+    if stage==4 and not batch:
         modes=[('street','Photograph   /   Earlier model   /   Refined model'),
                ('roof','Satellite   /   Previous plan   /   Refined plan   /   Aerial'),
                ('details','Ground floor   /   Residential bays   /   Roof junctions'),
@@ -25,7 +34,7 @@ def sheets(ids=(14,15,16),stage=4):
                ('changes','Earlier oblique   /   Revised   /   Earlier roof   /   Revised'),
                ('rear','Elevation   /   Rear   /   Upper storeys')]
     for mode,title in modes:
-        cols=4 if stage==4 and mode in ('roof','entries','changes') else 3
+        cols=4 if stage==4 and (mode in ('entries','changes','rounds','roof_rounds') or (mode=='roof' and not batch)) else 3
         out=Image.new("RGB",(576*cols,360*len(rows)),'#152337')
         for j,(fid,num) in enumerate(rows):
             m=family(fid)
@@ -51,16 +60,16 @@ def sheets(ids=(14,15,16),stage=4):
                       19:"Heavy tree cover"}[fid]
             if mode=='street':
                 if fid==14:note='Assembled complex' if stage==4 else 'Combined view, then individual section'
-                items=[views[idx][0],street(3),street(4) if stage==4 else extra(oblique)]
+                items=[views[idx][0],street(stage if batch else 3),street(4) if stage==4 and not batch else extra(oblique)]
             elif mode=='roof':
                 tile=Image.open(root/'satellite.jpg').rotate(deg,resample=Image.Resampling.BICUBIC)
                 x,z=[min(251,int(size*2.7+16)) for size in (w,d)]
                 if fid==17:z=max(z,115)
-                items=[tile.crop((255-x,255-z,255+x,255+z)),extra(3,3)]
-                if stage==4:items.append(extra(3))
+                items=[tile.crop((255-x,255-z,255+x,255+z)),extra(3,stage if batch else 3)]
+                if stage==4 and not batch:items.append(extra(3))
                 items.append(extra(4))
-            elif mode=='rounds':
-                items=[extra(oblique,s) for s in (1,2,3)]
+            elif mode in ('rounds','roof_rounds'):
+                items=[extra(3 if mode=='roof_rounds' else oblique,s) for s in range(1,stage+1)]
             elif mode=='focus':
                 items=[extra(i) for i in (8,9,10)]
             elif mode=='other':
@@ -93,6 +102,6 @@ def sheets(ids=(14,15,16),stage=4):
 if __name__=="__main__":
     import sys
     if sys.argv[1:2]==["next12"]:
-        sheets((17,18,19),int(sys.argv[2]) if len(sys.argv)>2 else 3)
+        sheets((17,18,19),int(sys.argv[2]) if len(sys.argv)>2 else 4)
     else:
         sheets(stage=int(sys.argv[1]) if len(sys.argv)>1 else 4)

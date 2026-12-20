@@ -29,3 +29,39 @@ I screened assigned images and nearby rows whose camera bearings crossed the foo
 Run `.venv/Scripts/python -m tools.family_cycle 18 1`, then repeat with 2 and 3. Sheets are local in `overfittedExports/renders/jane_sandanski/family18_{number}_{stage}.jpg`. The stage 3 run used the RTX 4070 Laptop GPU and produced all 56 survey views including the extra rows plus twelve inspection views for each address. These are row counts, with several duplicate or heavily occluded perspectives. Triangle counts are 34,878 for 62, 35,034 for 58, 31,158 for 50 and 31,410 for 54.
 
 Call `build(number, width=None, depth=None, levels=None, changes=2, stage=3)`. Width 14 to 48 m, depth 14 to 40 m, levels 4 to 25 and changes 0 to 4. Added width repeats the six-bay group and added depth adjusts the flank bay count. These internal dimensions swap on 62. Tested each address at tuples (14,14,4,0), (14,40,9,4), (29.9,19,6,2), (30,14,12,4), (48,40,25,4) and (48,14,4,2) for positive finite box dimensions. The selected fixture connectivity check covers native builds and variants under 13 levels. Verified native stages 0, 1 and 2 against their recorded generators. Geometry tests do not establish the true layout of hidden elevations.
+
+## Review by address and transition
+
+Stage 4 is the default. Run `.venv/Scripts/python -m tools.family_cycle 18 4`. For clarity, stage 1 was the initial rendered interpretation of each source, followed by three inspected transitions. The comparisons below describe visible differences. No numerical image-fit scores were computed.
+
+### 62
+
+- **1 to 2**. The first street image showed a single red edge and identical solid guards even though row 1 shows a run of enclosed balconies on the right and the overhead view has two colours. I split the roof into red and grey fields and converted some balconies to glazed enclosures. The right elevation acquired a mix of guards and glazing and the plan acquired a grey quadrant. The roof still read as a rectangle with a single service box.
+- **2 to 3**. The row 1 photograph showed equipment beneath windows missing from the flank. I added condensers, shutters and brackets plus a secondary raised roof return. These appeared on the side and above. The stack nearest the exposed corner still had too many alternating open guards.
+- **3 to 4**. Row 1 has a much longer run of closed, glazed returns with small projecting shades. I increased consecutive enclosed floors on the exposed outer stacks, used glass in place of opaque side cheeks on closures and added short upper shades. The colour and dimensions of the frames are inferred.
+
+### 58
+
+- **1 to 2**. Rows 4 and 8 show open railings within a broken stack. The first pass had an uninterrupted line of solid balcony guards and a light flat roof. I separated railings and conversions and added a grey front roof, pale centre and red rear. This exposed more of the individual openings and approximated the main tile regions.
+- **2 to 3**. The top still terminated at the same level over the centre and outer stacks. I raised the central balcony covers and added a secondary rooftop volume. The elevation gained a shallow step and the aerial gained a separate right-hand patch. The small junction between this patch and the raised centre still needed treatment.
+- **3 to 4**. The centre did not read as a continuous overhang as in row 4. I added a short parapet across the centre, closed the junction at the right return and grouped outer enclosures into runs. The precise positions of roof fixtures are not known.
+
+### 50
+
+- **1 to 2**. Row 2 shows a raised middle crest that was absent from the first uninterrupted edge. I added the smaller core cap and divided the main roof into two pale and darker grey faces. The distinction is clearer from above than in the partially occluded camera view.
+- **2 to 3**. The aerial crop suggested an attached lighter patch on the left of the raised core. I added a lower stair extension and small vent details. The second height is visible above. Exact mechanical functions and openings are speculative.
+- **3 to 4**. The two cap heights met without an articulated joint and the glazed stacks had identical panel divisions. I added a joint strip, modified mullions and varied the degree of enclosure on the far face. The latter is a contextual proposal because the visible flank gives little evidence of the rear.
+
+### 54
+
+- **1 to 2**. The first broad elevation used solid guards throughout. Added rows 13 and 14 show open, recessed centre bays and a mix of open and solid outer guards. I used intermittent central returns, open pickets and a separate closure sequence. The second elevation shows changing depths, though the pattern still looked regular.
+- **2 to 3**. The outer bays were visually interchangeable and the roof stopped at a simple slab over the lift. I differentiated the outer stacks, added a secondary cap and raised the centre brows. The closer view showed side-by-side open and glazed bays, but only one colour of glass.
+- **3 to 4**. The pale flank looked muted compared with row 14 and closed balconies still had identical frames. I lightened the corner shields and added separate jamb, glazing and infill combinations. I retained the earlier distribution of open and closed outer bays at 54.
+
+### Stage 4 inspection results
+
+- **62**. The detail camera now shows uninterrupted pairs of corner enclosures with side glass. Upper shades project beyond the sill line. The recessed stair windows still look more regular than the visible photo.
+- **58**. Adjacent open and closed groups and a wider paired centre are visible. The centre remains divided vertically. The photo shows more weathering and a darker penthouse line.
+- **50**. The two-height roof reads as a connected mass with a visible joint in the overhead detail. No clear view confirms the proposed distribution of closures on the shaded face.
+- **54**. The detail camera shows two- and four-pane enclosures alongside open rails. There is still less variation in brick texture and enclosed balcony shape than in the source.
+- **Shared assumptions**. Pane tones use a deterministic daylight palette. Actual tint, curtains and lights cannot be inferred reliably from these views. Near-white flank shields, individual flue collars, ridge caps and flashing were applied across all four using the family resemblance. Exact hardware and roof pitches are inferred. All stage 4 comparison sheets were visually checked. Prior native stage outputs matched the preceding generators. Stage 4 triangles total 40,230 for 62, 36,738 for 58, 33,522 for 50 and 32,766 for 54.

@@ -80,6 +80,8 @@ before any eventual production use. Other parcels use opposing shifts up to
 1.59 m. The colour fields, balcony variants and upper roof seams are hypotheses.
 There is insufficient evidence to validate the openings of every facade.
 
+Stage 3 review geometry before the following revision
+
 |Address|Review triangles|Lighting channels|Most useful remaining check|
 |---|---|---|---|
 |85|19,276|185|Small end porch and lower wall behind vegetation|
@@ -93,12 +95,95 @@ There is insufficient evidence to validate the openings of every facade.
     .venv/Scripts/python -m tools.family_cycle 17 1
     .venv/Scripts/python -m tools.family_cycle 17 2
     .venv/Scripts/python -m tools.family_cycle 17 3
+    .venv/Scripts/python -m tools.family_cycle 17 4
 
 Sheets are local under overfittedExports/renders/jane_sandanski/family17_<address>_<stage>.jpg.
-The default is stage 3. Bounds are width 20-130 m, depth 14-36 m, integer levels
+
+The default is stage 4. Bounds are width 20-130 m, depth 14-36 m, integer levels
 3-20 and alterations 0-4. Widening changes the number of paired sections.
 A 405-case check used each combination of minimum, native and maximum width,
 depth and level count with changes 0, 2 and 4. Positive dimensions and finite
 nondegenerate roof faces passed. Fixture screening found no flagged items on
 native models and 20 extreme variants. This does not certify geometric clearance
 at every size. No production export, advertisements or source imagery included.
+
+
+## Individual comparisons
+
+These entries describe changes visible across the saved passes and their
+implementation. They compare against the available evidence. Passes 2 through 4
+share a family-wide set of operations. The two-pitch ends follow the visible 85
+elevation. The other four use that arrangement as a hypothesis. Glazing,
+alterations, stair details, drainage, handrails and exact roof-break heights
+are inferred unless explicitly noted.
+
+### 85
+
+- 1 to 2. The end was flat across its full width. Splitting the wings and
+  recessing the balcony put the central stack behind the two small-window bays,
+  consistent with the end seen in camera 8.
+- 2 to 3. The lower end terminated at the wall. A separate low porch now
+  projects in front of one bay. Its footprint behind the vegetation is uncertain.
+- 3 to 4. The interior roof strips were wider than the adjacent outside strips
+  in the render. The image shows more nearly equal widths. Moved the division,
+  added service returns, split the lower roof aprons and introduced a muted red
+  strip near the centre. Added an inferred pale green end valance.
+
+### 87
+
+- 1 to 2. The middle of the roof was solid and grey. The twin notches now
+  enclose a small opening and the red fields follow the tile on both sides.
+- 2 to 3. The roof lacked the dark penetrations visible from above. Each main
+  strip now has capped flues. Entrance and balcony treatment comes from nearby
+  housing, since the capture shows another building.
+- 3 to 4. The far right red area extended across a tip that looks neutral.
+  Separated its finish from the red main strip and added a short red return by
+  the centre well. Varied solid balcony faces use warm muted panels.
+
+### 89
+
+- 1 to 2. A straight bar omits the central projection in the tile. The middle
+  section now steps towards the park and the ends remain closer to the street.
+- 2 to 3. The offset was shallow and the roof unbroken by vents. The central
+  shift increased to 10.43 m at native scale and gutters follow the stair cores.
+- 3 to 4. The projecting sections left exposed blank returns and the middle
+  rear edge lacked its warm finish. Introduced asymmetric side openings on the
+  clear portions and a separate warm apron on that middle section.
+
+### 91
+
+- 1 to 2. The narrow, staggered plan read as the same straight bar as 89.
+  The shift now responds to the shallower section depth and the small red
+  patch follows the centre-left field.
+- 2 to 3. The entrance was still a landing window at grade. Glazed doors and
+  handrails now sit under projecting canopies. The roof outlets move with the
+  10.197 m central shift at native depth.
+- 3 to 4. The red field on the right was broad relative to the small area in
+  the tile. The end apron is now neutral. Newly articulated exposed side bays
+  are inferred, including their opening sizes.
+
+### 93
+
+- 1 to 2. The tile has a strong red half absent from the continuous grey slab.
+  Applied red to the main right-hand fields and opened a central well.
+- 2 to 3. The open rails repeated across every level. Enclosed balconies, shades
+  and planter variants break up the stacks. Their occurrence is speculative.
+- 3 to 4. The right half still showed a neutral break on the inner strip.
+  Extended the red finish through the upper and lower inner tip and the adjacent
+  short service return. Dividing the tips leaves the middle court open above.
+
+## Pass 4 visual checks
+
+|Address|Triangles|Lighting channels|Remaining discrepancy after inspection|
+|---|---|---|---|
+|85|21,412|185|The short red roof edge is flush where the tile suggests an extension. Camera 8 hides the porch behind vegetation.|
+|87|21,340|194|The far tip now reads neutral. The right-hand stair roof is still paler than in the tile.|
+|89|31,356|286|The central projection reads correctly as a separate section. The middle-to-right link remains more regular than its satellite outline.|
+|91|30,672|280|The grey outer tip reduces the red coverage. The red field behind it still appears too saturated.|
+|93|21,652|194|The red half reads more clearly but the right-hand stair strip is still muted. A tree hides the outside corner in the tile.|
+
+All five pass 4 sheets were reviewed including obliques, ends, entrances and
+roof details. The repeated long-side bay arrangement remains a shared assumption.
+The change in channel counts on 89 and 91 comes from the added return glazing.
+Verified identical native outputs at stages 1, 2 and 3 against the preceding
+generator. Repeated the 405-case geometry and 25-case fixture screens for stage 4.

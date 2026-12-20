@@ -1,6 +1,7 @@
 """Audit local family review meshes, lighting and variants. Assemble comparison boards."""
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from itertools import product
+from hashlib import sha256
 import json
 import sys
 from PIL import Image, ImageDraw, ImageFont
@@ -20,9 +21,34 @@ LIMITS = {
 }
 
 
+def check_survey_frames(fid,model,results):
+    """Verify final survey rows against the actual camera, renderer and mesh."""
+    from tools.family_cycle import camera, configure_renderer, rc, site_record
+    configure_renderer()
+    total=0
+    for row in results:
+        if row["stage"]!=4 or row["settings"]:continue
+        num=row["number"]
+        record=site_record(model,num)
+        deg=model.PLANS[num][-1]
+        folder=location(fid,num)
+        path=folder/"pass4.glb"
+        digest=sha256(path.read_bytes()).hexdigest()
+        meta=dict(name=path.name,triangles=row["triangles"],bytes=path.stat().st_size)
+        for i,v in enumerate(record["views"]):
+            c=model.camera(num,v) if hasattr(model,"camera") else camera(record,deg,v)
+            expected=sha256((str(c)+str(meta)+rc.html+digest).encode()).hexdigest()
+            image=folder/f"4_{i}.jpg"
+            if image.with_suffix(".sha").read_text()!=expected:
+                raise ValueError(f"Stale camera preview at {image}")
+            with Image.open(image) as preview:preview.verify()
+            total+=1
+    print(fid,total,"survey camera rows checked",flush=True)
+
+
 def audit(fid):
     model = family(fid)
-    final = 3 if fid in (17,18,19) else 4
+    final = 4
     variants = [dict(width=w, depth=d, levels=n, changes=c)
                 for w,d,n,c in product(*LIMITS[fid], (0,4))]
     jobs = [(num,stage,{}) for num in model.PLANS for stage in range(1,final+1)]
@@ -43,6 +69,7 @@ def audit(fid):
         hashes = [r['sha256'] for r in results if r['number']==num and not r['settings']]
         if len(set(hashes)) != final:
             raise ValueError(f"Unchanged stage for {num}")
+    if fid in (17,18,19):check_survey_frames(fid,model,results)
     (base/f'family{fid}_checks.json').write_text(json.dumps(results,indent=2))
 
 

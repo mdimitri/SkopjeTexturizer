@@ -28,7 +28,7 @@ Dimensions are working estimates informed by the tile and OSM dimensions. Widths
 
 ## Reproduction and tests
 
-Run python -m tools.family_cycle 19 1, then repeat for 2 and 3. Stage 3 is the default. Local comparison sheets live in overfittedExports/renders/jane_sandanski/family19_NUMBER_STAGE.jpg. The last review used the RTX renderer for all 29 inventory and adjacent rows, including repeated positions, plus twelve inspection views per building. All angles were rendered. The visual review focused on the sheets and the roof, facade and balcony details. Three selected photos per site include the useful upper views. Occluded pixels supply no assumed evidence.
+Run python -m tools.family_cycle 19 1, then repeat for 2 and 3. These are the first three historical passes. Local comparison sheets live in overfittedExports/renders/jane_sandanski/family19_NUMBER_STAGE.jpg. Stage 3 used the RTX renderer for all 29 inventory and adjacent rows, including repeated positions, plus twelve inspection views per building. All angles were rendered. The visual review focused on the sheets and the roof, facade and balcony details. Three selected photos per site include the useful upper views. Occluded pixels supply no assumed evidence.
 
 | Address | Review triangles | Night channels |
 |---|---:|---:|
@@ -37,3 +37,29 @@ Run python -m tools.family_cycle 19 1, then repeat for 2 and 3. Stage 3 is the d
 | 98 | 15,868 | 169 |
 
 Whole stair units repeat as width increases. Additional window bays support deeper plans while retaining end terrace depths. Four workers validated generation and channel integrity using tools.package_capitol.variant for each combination of widths 16 and 52, depths 16 and 42, levels 4 and 24, and changes 0 and 4. All 48 combinations passed. The native attachment screen in tools.check_jane_attachments.isolated returned zero flagged items for each address. These checks do not prove exact facade matching, watertight solids, or conflict-free geometry for every possible edit. Production export awaits review.
+
+## Pass 4 and review history by address
+
+Use python -m tools.family_cycle 19 4 for the new default. The following comparisons describe differences visible in the selected frames and sheets. The first model was a working baseline. Passes 2 through 4 were the three revisions following inspection. This is a retrospective record of observed differences, not a contemporaneous log of individual optimization decisions.
+
+### 102
+
+- **1 to 2.** In 0260 and 0264 a tall three-slot head sits over a pronounced dark opening. Pass 1 had the slots but the link underneath read as pale glazing. A dark inner lining, deeper shaft faces and narrow stair glazing separate the shadow from the brick strips in pass 2. Width and depth remain estimates.
+- **2 to 3.** The stage 2 plan had two unbroken roof planes where the tile has short fields, a diagonal change of tone and a red strip crossing the center. Splitting the wings and forming an actual hip put two red facets at the front left in the overhead render. The crosspiece is an inferred connection.
+- **3 to 4.** The earlier slopes ran straight to the rear edge and the tile has two lighter subdivided ends. Shorten both rear slopes and insert separate pale stepped decks with a 63 percent width split. Additional fin bars, panel joints and a porch edge refine the front. The fourth top view now separates pale end panels and preserves the red hip, with a more regular center gap than the tile suggests.
+
+### 100
+
+- **1 to 2.** The first oblique comparison with 1278 showed a blank strip between the end balconies. Brick piers, projecting rooms and pale bands filled this space. The second side elevation now has a continuous apartment frontage. Foliage prevents counting all lower bays.
+- **2 to 3.** In pass 2 the pale roof was uniform and closed balconies looked like undifferentiated infill. Offset slopes, the small muted hip, glazed sashes and shutter drops broke up those areas. The roof is predominantly light in the third overhead view. The muted hip color and closure locations are hypotheses.
+- **3 to 4.** The third side elevation looked regular, with the top corner partly filled and equal balcony depths. The visible high corner in 1278 and the opposite flank in 0258 suggest greater relief. Keep upper terraces open, project the forward stack farther, strengthen brick piers and divide the enclosed windows. The rear roof gets the pale two-part termination. The final side view shows the open upper rails and pale lintel bands, but the obscured brick piers and most shutter drops remain inferred.
+
+### 98
+
+- **1 to 2.** The first render of the head lacked the thin raised edges visible in 1274. Full-depth cheek walls and capped edges produced a taller edge around the dark openings in pass 2. The additional side bays follow 100 because comparable areas of 98 are screened.
+- **2 to 3.** Two solid red roof fields did not show the central depression or the staggered roof runs. The third overhead render separates four short fields per wing and retains the red finish. A visible green detail behind the fence suggested the entrance canopy color, but its exact position and use are uncertain.
+- **3 to 4.** The third roof was red to the very back despite lighter tile features. The entrance was still a flat canopy over a door. End decks, an edge fascia, intercom, framed soffit and supported handrails add depth. The rail layout follows the other two addresses. The rear windows and resident fixtures are contextual throughout. In the fourth sheet the ends contrast with the remaining red fields, and the entrance view shows the green fascia and paired supports. Exact entrance shape is unverified.
+
+The final attachment screen found unanchored intercom boxes in the first version of pass 4. They were moved onto the door jambs. All three native addresses then passed the box-based fixture test, as did generation and channel validation for 48 extreme variants. The earlier native primitive lists from stages 0, 1, 2 and 3 matched exactly. These checks cover the sampled geometry and cannot establish the exact stepped rear profile from a single satellite view.
+
+The fourth pass review models have 21,388 triangles for 102, 21,976 for 100 and 21,244 for 98. Each has 169 night channels. No production export.
