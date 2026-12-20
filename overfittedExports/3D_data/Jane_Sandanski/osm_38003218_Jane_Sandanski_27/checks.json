@@ -4,7 +4,7 @@
     "depth": 15,
     "levels": 5,
     "changes": 0,
-    "triangles": 15492,
+    "triangles": 15576,
     "windows": 96
   },
   {
@@ -12,7 +12,7 @@
     "depth": 15,
     "levels": 5,
     "changes": 4,
-    "triangles": 14580,
+    "triangles": 14712,
     "windows": 141
   },
   {
@@ -20,7 +20,7 @@
     "depth": 15,
     "levels": 24,
     "changes": 0,
-    "triangles": 81444,
+    "triangles": 81576,
     "windows": 476
   },
   {
@@ -28,7 +28,7 @@
     "depth": 15,
     "levels": 24,
     "changes": 4,
-    "triangles": 76128,
+    "triangles": 76572,
     "windows": 719
   },
   {
@@ -36,7 +36,7 @@
     "depth": 40,
     "levels": 5,
     "changes": 0,
-    "triangles": 18252,
+    "triangles": 18336,
     "windows": 152
   },
   {
@@ -44,7 +44,7 @@
     "depth": 40,
     "levels": 5,
     "changes": 4,
-    "triangles": 17868,
+    "triangles": 18000,
     "windows": 197
   },
   {
@@ -52,7 +52,7 @@
     "depth": 40,
     "levels": 24,
     "changes": 0,
-    "triangles": 97428,
+    "triangles": 97560,
     "windows": 798
   },
   {
@@ -60,7 +60,7 @@
     "depth": 40,
     "levels": 24,
     "changes": 4,
-    "triangles": 95208,
+    "triangles": 95652,
     "windows": 1041
   },
   {
@@ -68,7 +68,7 @@
     "depth": 15,
     "levels": 5,
     "changes": 0,
-    "triangles": 26880,
+    "triangles": 27048,
     "windows": 166
   },
   {
@@ -76,7 +76,7 @@
     "depth": 15,
     "levels": 5,
     "changes": 4,
-    "triangles": 25704,
+    "triangles": 25968,
     "windows": 221
   },
   {
@@ -84,7 +84,7 @@
     "depth": 15,
     "levels": 24,
     "changes": 0,
-    "triangles": 139176,
+    "triangles": 139440,
     "windows": 850
   },
   {
@@ -92,7 +92,7 @@
     "depth": 15,
     "levels": 24,
     "changes": 4,
-    "triangles": 131592,
+    "triangles": 132480,
     "windows": 1149
   },
   {
@@ -100,7 +100,7 @@
     "depth": 40,
     "levels": 5,
     "changes": 0,
-    "triangles": 29640,
+    "triangles": 29808,
     "windows": 222
   },
   {
@@ -108,7 +108,7 @@
     "depth": 40,
     "levels": 5,
     "changes": 4,
-    "triangles": 28992,
+    "triangles": 29256,
     "windows": 277
   },
   {
@@ -116,7 +116,7 @@
     "depth": 40,
     "levels": 24,
     "changes": 0,
-    "triangles": 155160,
+    "triangles": 155424,
     "windows": 1172
   },
   {
@@ -124,7 +124,7 @@
     "depth": 40,
     "levels": 24,
     "changes": 4,
-    "triangles": 150672,
+    "triangles": 151560,
     "windows": 1471
   }
 ]

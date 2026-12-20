@@ -1,0 +1,77 @@
+[
+  {
+    "name": "osm_127328375_Jane_Sandanski_93.glb",
+    "triangles": 21904,
+    "bytes": 2394628,
+    "osm": "osm_127328375",
+    "address": "Jane Sandanski 93",
+    "status": "approved pass 05",
+    "site": {
+      "stem": "osm_127328375_Jane_Sandanski_93",
+      "x": 3377.599050509325,
+      "north": -1691.3883431131144,
+      "angle": 0.9379399400217527,
+      "ring": [
+        [
+          3383.439541660867,
+          -1664.6048736284836
+        ],
+        [
+          3401.3911929328465,
+          -1677.7851013381933
+        ],
+        [
+          3371.7585593583717,
+          -1718.1718125977452
+        ],
+        [
+          3353.806908086391,
+          -1704.991584888036
+        ],
+        [
+          3383.439541660867,
+          -1664.6048736284836
+        ]
+      ],
+      "id": "127328375",
+      "name": "Jane Sandanski 93",
+      "mapped": [
+        3377.599050509325,
+        -1691.3883431131144,
+        0.9379399400217527
+      ],
+      "triangles": 21904,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Facades inferred from family context. Roof based on overhead imagery."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "45a548a9145f364838009c3675ae53891f5f6ee9ca90674b341d7dd773b715ec",
+    "units": "metres, Y up",
+    "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
+    "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Facades inferred from family context. Roof based on overhead imagery.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 194,
+      "windows": 190,
+      "fixtures": 4,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

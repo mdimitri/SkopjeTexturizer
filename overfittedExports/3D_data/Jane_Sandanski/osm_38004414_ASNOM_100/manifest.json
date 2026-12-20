@@ -1,0 +1,77 @@
+[
+  {
+    "name": "osm_38004414_ASNOM_100.glb",
+    "triangles": 28312,
+    "bytes": 3076068,
+    "osm": "osm_38004414",
+    "address": "ASNOM 100",
+    "status": "approved pass 05",
+    "site": {
+      "stem": "osm_38004414_ASNOM_100",
+      "x": 3477.4747582550167,
+      "north": -1397.7943180952052,
+      "angle": -3.7552504185909994,
+      "ring": [
+        [
+          3473.652793790656,
+          -1380.5509289707263
+        ],
+        [
+          3459.953284801568,
+          -1400.009575961777
+        ],
+        [
+          3481.2967227193776,
+          -1415.0377072188933
+        ],
+        [
+          3494.996231708465,
+          -1395.5790602278425
+        ],
+        [
+          3473.652793790656,
+          -1380.5509289707263
+        ]
+      ],
+      "id": "38004414",
+      "name": "ASNOM 100",
+      "mapped": [
+        3477.4747582550167,
+        -1397.7943180952052,
+        -3.7552504185909994
+      ],
+      "triangles": 28312,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Tree cover limits lower floor and entrance evidence."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "c71c7dfb8997352cca78f0bab7a9d446f9d24a5c5cffba9a4091dafb454be2fb",
+    "units": "metres, Y up",
+    "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
+    "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Tree cover limits lower floor and entrance evidence.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 169,
+      "windows": 167,
+      "fixtures": 2,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

@@ -12,7 +12,7 @@ ROOFS={32:"aaaaaa",34:"rbccca",36:"rccarbaa"}
 def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
     _,W,D,N,_=PLANS[number]
     w,d,n=W if width is None else width,D if depth is None else depth,N if levels is None else levels
-    if int(n)!=n or not (19<=w<=130 and 13<=d<=36 and 3<=n<=20 and 0<=changes<=4 and stage in range(5)):
+    if int(n)!=n or not (19<=w<=130 and 13<=d<=36 and 3<=n<=20 and 0<=changes<=4 and stage in range(6)):
         raise ValueError("outside family 15 recipe limits")
     n=int(n)
     rows=[]
@@ -88,7 +88,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     if side==1:quad(D,C,B,A,stone)
                     else:quad(A,B,C,D,stone)
                 box(x,h-.16,z+side*(dz/2+.38),span,.144,.146,trim,"gutter")
-        if stage==4:
+        if stage>=4:
             # Fold narrow counter-flashing over the exposed shoulder where adjacent ridges step.
             if index:
                 previous=offset(index-1)
@@ -106,6 +106,17 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                             strip=[channel(za,ya+.075,v),channel(zb,yb+.075,v),
                                    channel(zb,yb-.136,v),channel(za,ya-.136,v)]
                             quad(*(strip if edge>0 else strip[::-1]),stone)
+            if stage==5:
+                # A shallow setback dormer-free tiled plane. Tie the gutter into the return.
+                for side in (-1,1):
+                    box(x,h-.16,z+side*(dz/2+.24),span,.081,.315,stone,"soffit")
+                    for k in range(1,6):
+                        Z=z+side*dz*k/12
+                        Y=h+rise*(1-k/6)
+                        box(x,Y-.028,Z,span,.06,.073,"#bcbbb1" if number==32 else tone,"course")
+                    if number==34 and index in (2,3,4):
+                        # Separate ridge closures on the darker central sections.
+                        box(x,h+rise+.025,z+side*.124,span,.062,.16,"#917767","saddle")
             # Tight caps around penetrations at the local pitch.
             for k in range(1+int(number==36 and index==blocks-1)):
                 sx=x+(-1 if index%2 else 1)*span*(.26-k*.25)
@@ -115,7 +126,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
         code=(index*13+number+sign*7+j*5)%11
         deep=1.25 if sign==1 else 1.03
         closed=changes and code<changes*2
-        if stage==4:
+        if stage>=4:
             deep+=(.13,-.09,.04,-.04)[(index+number+sign)%4]
             if number==32 and sign==-1 and index==0 and changes:
                 closed=j in (1,n-2)
@@ -149,7 +160,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 f(u,y+1.85,deep+.124,size-.07,.82,.138,"#d7cabe","blind")
             for k in (-1,1):
                 f(u+k*(size/2-.21),y-.112,.31,.095,.113,.64,stone,"bracket")
-        if stage==4:
+        if stage>=4:
             if closed:
                 f(u,y+2.75,deep-.042,size,.11,.14,cream,"lintel")
                 for k in (-1,1):
@@ -168,6 +179,20 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             if not j:
                 f(u,.055,deep/2,size,.39,deep-.02,stone,"plinth")
                 f(u,y+.18,deep-.086,size,.175,.11,stone,"kick")
+        if stage==5:
+            if not closed:
+                for k in (-1,1):
+                    f(u+k*(size/2-.06),y+1.009,deep/2,.081,.091,deep,trim,"side rail")
+                if number==36 and index in (blocks//2-1,blocks//2):
+                    for k in (-1,1):
+                        f(u+k*size*.234,y+.336,deep-.11,size*.435,.604,.097,"#9c8c7c","guard panel")
+            elif number==34:
+                for k in range(4):
+                    f(u+(k-1.5)*size*.24,y+.219,deep+.003,size*.223,.682,.047,"#ccb49e","infill")
+            if number==32 and index==0 and sign<0:
+                for k in (-1,1):
+                    f(u+k*(size/2-.062),y+.052,deep/2,.14,.085,deep+.068,cream,"trim")
+                f(u,y+.026,deep+.036,size,.131,.086,cream,"trim")
         if j==n-1:f(u,y+2.69,deep/2,size+.17,.17,deep+.16,cream,"canopy")
     for i in range(blocks):
         x=(i+.5-blocks/2)*span
@@ -189,7 +214,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                         loggia(f,u,y,min(span*.305,3.55),i,j,sign)
                     elif k==sign*(1 if i%2==0 else -1):
                         f(u,y,.32,span*.31,pitch,.65,warm,"stair")
-                        if stage==4 and not j:
+                        if stage>=4 and not j:
                             f(u,0,.32,span*.31,.44,.65,stone,"stair plinth")
                         if j==0 and sign==-1:
                             f(u,0,.68,2.08,2.76,.18,trim,"entry")
@@ -203,7 +228,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                         f(u-span*.16,y,.068,.28,pitch,.15,cream,"pier")
             if stage>=3:
                 f(.475*span,0,.2,.102,h,.132,trim,"pipe")
-                if stage==4:
+                if stage>=4:
                     f(.475*span,h-.32,.28,.112,.12,.33,trim,"outlet")
                     for j in range(n):
                         f(.475*span,.8+j*pitch,.147,.165,.062,.28,stone,"clamp")
@@ -217,7 +242,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                         f(u,y+2.21-drop,.264,min(1.9,span*.227),drop,.083,"#c4bcb0","blind")
                     if changes and code in (2,7):
                         f(u+.37,y+.285,.228,.77,.41,.38,stone,"condenser")
-                        if stage==4:
+                        if stage>=4:
                             for k in (-1,1):
                                 f(u+.37+k*.26,y+.214,.207,.061,.084,.438,trim,"mount")
                                 f(u+.37+k*.26,y+.18,.042,.063,.382,.106,trim,"anchor")
@@ -228,7 +253,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     for k in (-1,1):
                         f(u+k*.94,.14,.921,.146,2.65,.53,stone,"jamb")
                         f(u+k*.12,1.04,.962,.047,.55,.125,trim,"handle")
-                        if stage==4:
+                        if stage>=4:
                             f(u+k*1.084,1.03,1.807,.123,.47,.103,trim,"intercom")
                             for q in range(3):
                                 f(u+k*1.084,1.09+q*.087,1.861,.074,.035,.02,stone,"button")
@@ -236,7 +261,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     f(u,2.13,.97,1.77,.075,.088,trim,"transom")
                     f(u,2.72,1.29,.62,.08,.2,"#ffe6b8","light")
                     f(u,.0,1.966,2.47,.07,.33,stone,"step")
-                    if stage==4:
+                    if stage>=4:
                         # Recessed residential portal. Side screens, mail slots and lit soffit.
                         for k in (-1,1):
                             f(u+k*1.084,.143,1.251,.13,2.65,1.04,cream,"return")
@@ -252,7 +277,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     if number==36 and i in (blocks//2,blocks//2-1):
                         f(u,h-.54,.81,.315*span,.62,1.66,cream,"brow")
                         f(u,h+.025,.85,.327*span,.12,1.74,trim,"brow cap")
-                        if stage==4:
+                        if stage>=4:
                             f(u,h-.54,.81,.315*span,.155,1.73,"#c4c1b2","fascia")
                             for floor in range(1,n):
                                 f(u,.44+floor*pitch,.724,min(2.16,span*.24),.4,.15,stone,"spandrel")
@@ -268,7 +293,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 for k in (-.48,-.17,.145,.48):
                     g(-sign*k*dz,.24,.068,.32,h-.22,.15,cream,"pier")
                 g(-sign*.32*dz,pitch+.44,.47,.35*dz,h-pitch+.36,1.05,warm,"shield")
-                if stage==4:
+                if stage>=4:
                     g(0,0,.036,dz,.437,.125,stone,"base")
                     g(-sign*.32*dz,pitch+.3,.47,.35*dz+.05,.14,1.06,"#cfbd9d","soffit")
                     for j in range(n):
@@ -276,6 +301,16 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 if stage>=2:
                     g(sign*.17*dz,h,.069,.32,min(2.33,d*.105)*.66,.15,cream,"pier")
                 if stage>=3:
+                    if stage==5:
+                        # Carry the end screen to its previously suspended coping.
+                        u=-sign*.32*dz
+                        g(u,h+.353,.47,.35*dz,.453,1.05,warm,"upstand")
+                        for k in (-1,1):
+                            v=u+.159*k*dz
+                            g(v,pitch-.23,.444,.168,.546,.951,stone,"corbel")
+                            g(v,pitch+.44,.999,.062,h-pitch+.36,.041,cream,"trim")
+                        for k in range(1,n-1):
+                            g(u,.44+(k+1)*pitch,.997,.35*dz,.042,.034,"#c9c4b8","joint")
                     g(-sign*.32*dz,h+.80,.47,.35*dz+.14,.12,1.17,trim,"coping")
                     for j in range(n):
                         g(-sign*.067*dz,.44+j*pitch+1.4,.155,.86,.072,.28,stone,"sill")

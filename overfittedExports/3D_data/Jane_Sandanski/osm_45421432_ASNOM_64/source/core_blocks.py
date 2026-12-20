@@ -9,7 +9,7 @@ PLANS={74:("osm_45421428",77.6,20.8,6,-54.7),
 def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
     _,W,D,N,_=PLANS[number]
     w,d,n=width or W,depth or D,levels or N
-    if not (42<=w<=124 and 18<=d<=30 and 4<=n<=14 and 0<=changes<=4 and stage in (0,1,2,3)):
+    if not (42<=w<=124 and 18<=d<=30 and 4<=n<=14 and 0<=changes<=4 and stage in (0,1,2,3,4)):
         raise ValueError("outside core block range")
     s=1 if number==74 else -1
     pitch=2.86
@@ -38,7 +38,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                 for j in range(n):window(f,w*((i+.5)/count-.5),j*pitch+1,1.66)
         return rows
     if stage>=2:
-        detailed(box,face,window,mesh,number,w,d,n,changes,h,pitch,s,ivory,brick,dark,stage==3)
+        detailed(box,face,window,mesh,number,w,d,n,changes,h,pitch,s,ivory,brick,dark,stage>=3,stage>=4)
         rows.append([0,0,0,1,1,1,ivory,"roofMesh",0,0,0,mesh])
         return rows
     run=w/2
@@ -71,7 +71,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
     rows.append([0,0,0,1,1,1,ivory,"roofMesh",0,0,0,mesh])
     return rows
 
-def detailed(box,face,window,mesh,num,w,d,n,changes,h,pitch,s,ivory,brick,dark,refined):
+def detailed(box,face,window,mesh,num,w,d,n,changes,h,pitch,s,ivory,brick,dark,refined,detail=False):
     # Two displaced bars share a wall at x=0. Each stair serves one section.
     run=w/2
     cores=max(1,round(run/19.4))
@@ -109,6 +109,19 @@ def detailed(box,face,window,mesh,num,w,d,n,changes,h,pitch,s,ivory,brick,dark,r
             if refined:
                 reach+=.23 if idx%2 else -.09
                 towers.append((x,tower(box,shaft,x,front,s,n,pitch,H,reach,red,top,idx,num)))
+                if detail:
+                    roof=H+(1.42 if num==74 else 1.68)+2.64
+                    shaft(0,roof-.02,-1.7,1.52,.244,2.1,metal,"access curb")
+                    shaft(0,roof+.21,-1.7,1.69,.13,2.22,top,"access cover")
+                    for sign in (-1,1):
+                        shaft(sign*1.08,.41,reach+.047,.095,roof-3.2,.084,"#80413b","corner bead")
+                    if num==74:
+                        shaft(0,H+1.93,reach+.252,1.63,.65,.085,"#453532","head grille")
+                        for k in range(5):shaft(0,H+1.94+.127*k,reach+.32,1.65,.045,.089,red,"blade")
+                    else:
+                        shaft(0,H+1.633,reach+.261,3.54,.195,.116,"#593734","drip")
+                        for k in (-1,1):
+                            shaft(k*.99,H+.17,reach+.076,.157,1.33,.175,"#a56357","bracket")
             else:
                 shaft(0,0,(reach-.35)/2,2.38,capH,reach+.35,red,"shaft")
                 shaft(0,capH,reach-3.74,3.54,2.28,7.92,red,"head")
@@ -183,7 +196,7 @@ def detailed(box,face,window,mesh,num,w,d,n,changes,h,pitch,s,ivory,brick,dark,r
                             for q in range(4):g(win,y+.27+q*.087,.415,.44,.03,.033,metal,"grille")
                     # Shop glazing / residential plinth, clear of the stair shaft.
                     if refined and street:
-                        shop(f,k,span,idx,num,ivory)
+                        shop(f,k,span,idx,num,ivory,detail)
                     elif street:
                         start=1.25
                         length=span/2-start
@@ -331,7 +344,7 @@ def tower(box,f,x,front,s,n,pitch,h,reach,red,top,idx,num):
     return back
 
 
-def shop(f,k,span,idx,num,ivory):
+def shop(f,k,span,idx,num,ivory,detail=False):
     start=1.27
     length=span/2-start
     center=k*(start+length/2)
@@ -355,6 +368,14 @@ def shop(f,k,span,idx,num,ivory):
             f(u,0,.62,cell,.16,1.28,"#a4a19b","step")
             f(u,2.72,.88,cell+.16,.119,1.8,"#82796a","canopy")
             f(u,2.66,.86,.54,.07,.19,"#ffe5bc","light")
+            if detail:
+                for side in (-1,1):
+                    for y in (.995,1.496):f(u+side*.087,y,.208,.052,.054,.097,ivory,"pull fixing")
+                f(u,2.70,1.758,cell+.18,.176,.105,"#7c483f" if num==74 else "#62584c","visor")
+                if num==64:
+                    f(u+k*(cell/2-.056),1.04,.862,.111,.31,.095,"#494a44","intercom")
+                else:
+                    f(u,.183,.199,cell-.19,.158,.092,finish,"kick plate")
         else:
             sill=.46 if num==74 else .71
             f(u,0,.34,cell,sill,.69,"#aa9787","stall riser")

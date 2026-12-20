@@ -79,6 +79,18 @@ def export(path,boxes):
         uv[upright,0]=points[upright,0]+points[upright,2]
         indices=np.concatenate([indices,np.arange(len(points),dtype="<u4")+len(data)])
         data=np.vstack([data,np.column_stack([points,np.repeat(normal,3,0),np.repeat(rgb,3,0),uv])]).astype("<f4")
+    # Opt in per solid. Keep vertex offsets and night-light IDs stable across
+    # materials. The contiguous index buffer is also readable as one draw.
+    finish=[r[11].get("finish") if len(r)>11 and isinstance(r[11],dict) else None for r in boxes]
+    groups=[]
+    if any(finish):
+        refs=np.zeros(len(data),dtype=np.int32)
+        kinds=list(dict.fromkeys([None]+finish))
+        refs[:len(boxes)*24]=np.repeat([kinds.index(c) for c in finish],24)
+        tris=indices.reshape(-1,3)
+        labels=refs[tris[:,0]]
+        indices=tris[np.argsort(labels,kind="stable")].reshape(-1)
+        groups=[(key,int(np.count_nonzero(labels==i))*3) for i,key in enumerate(kinds) if i in labels]
     buf=bytearray()
     access=[]
     views=[]
@@ -102,6 +114,23 @@ def export(path,boxes):
         views.append(dict(buffer=0,byteOffset=len(buf),byteLength=channels.nbytes,target=34962))
         buf.extend(channels.tobytes())
         doc["buffers"][0]["byteLength"]=len(buf)
+    if groups:
+        params={None:("Masonry",0,.85),"bronze":("Bronze solar glass",.38,.19),
+                "cobalt":("Blue solar glass",.34,.16),"clear":("Office glazing",.18,.27),
+                "alloy":("Painted aluminium",.52,.38)}
+        primitives=doc["meshes"][0]["primitives"]
+        template=primitives.pop()
+        doc["materials"]=[]
+        offset=0
+        for i,(key,count) in enumerate(groups):
+            name,metal,rough=params[key]
+            doc["materials"].append(dict(name=name,pbrMetallicRoughness=dict(
+                metallicFactor=metal,roughnessFactor=rough)))
+            index=4 if i==0 else len(access)
+            if i:access.append(access[4].copy())
+            access[index].update(byteOffset=offset*4,count=count)
+            primitives.append(dict(template,indices=index,material=i))
+            offset+=count
     meta=json.dumps(doc,allow_nan=False).encode()
     meta+=b" "*(-len(meta)%4)
     tmp=path.with_suffix(".tmp")

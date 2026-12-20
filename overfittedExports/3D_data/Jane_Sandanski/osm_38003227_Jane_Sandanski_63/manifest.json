@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_38003227_Jane_Sandanski_63.glb",
-    "triangles": 31740,
-    "bytes": 3458112,
+    "triangles": 34680,
+    "bytes": 3775656,
     "osm": "osm_38003227",
     "address": "Jane Sandanski 63",
-    "status": "approved pass 03",
+    "status": "approved pass 04",
     "site": {
       "stem": "osm_38003227_Jane_Sandanski_63",
       "x": 3201.706422278276,
@@ -40,8 +40,8 @@
         -1381.545383340029,
         -0.6632251157578453
       ],
-      "triangles": 31740,
-      "description": "approved pass 03",
+      "triangles": 34680,
+      "description": "approved pass 04",
       "uncertainty": "Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment."
     },
     "projection": {
@@ -54,7 +54,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "cf4c6e1ee4f61685fcb8e3b0de90fd86bd5e4e71a98dd7371ff7675d21863bb4",
+    "sha256": "aa3ae4a3946510a7c5f3da9e5b95be3e0c37a2afcd34118601f402dd3f06ac55",
     "units": "metres, Y up",
     "material": "opaque linear vertex colours, roughness 0.85",
     "uncertainty": "Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment.",

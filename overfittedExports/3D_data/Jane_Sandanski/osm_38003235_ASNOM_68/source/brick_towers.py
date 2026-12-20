@@ -29,8 +29,8 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
     stacks=max(1,round((X-1.25)/10.7))
     span=(X-1.25)/stacks
     bw=min(5.45,span*.53)
-    if stage==3:
-        refined(number,n,changes,rows,box,face,window,X,Z,top,pitch,stacks,span,bw,brick,white,grey,glass,iron)
+    if stage in (3,4,5):
+        refined(number,n,changes,rows,box,face,window,X,Z,top,pitch,stacks,span,bw,brick,white,grey,glass,iron,stage)
         return rows
     box(0,0,0,w,top,2*Z-3.1,brick)
     for s in (-1,1):
@@ -158,7 +158,7 @@ def details(box,face,number,X,Z,top,lift,brick,white,grey):
         box(j*1.29,top+lift+2.05,.48,.78,.74,.85,"#9b948b","vent")
         box(j*1.29,top+lift+2.79,.48,.92,.11,1,"#484442","cover")
 
-def refined(number,n,changes,rows,box,face,window,X,Z,top,pitch,stacks,span,bw,brick,white,grey,glass,iron):
+def refined(number,n,changes,rows,box,face,window,X,Z,top,pitch,stacks,span,bw,brick,white,grey,glass,iron,stage):
     # The outer quarters recede independently of the continuous stair core.
     count={68:2,70:2,72:1}[number]
     start=n-count
@@ -216,6 +216,19 @@ def refined(number,n,changes,rows,box,face,window,X,Z,top,pitch,stacks,span,bw,b
                         u-=k*.27
                     a=bw-(.54 if floor>=start and number!=72 and not j else 0)
                     balcony(f,u,y,a,-setback,lip,kind,seed,white,grey,iron,window)
+                    if stage>=4:
+                        if kind=="closed":
+                            f(u,y+2.55,lip+.071,a-.11,.168,.218,white,"shutter box")
+                            f(u,y+1.86,lip+.063,a-.14,.052,.082,white,"transom")
+                            if changes and ((floor+s+k)%4 or number==68):
+                                drop=.41+.28*((seed+floor)%4)
+                                f(u,y+2.58-drop,lip+.09,a-.21,drop,.099,"#cbc9c0","blind")
+                        elif number==72 and s>0:
+                            f(u,y+.29,lip+.045,a,.125,.11,white,"coping")
+                            f(u,y+.76,lip+.037,a,.05,.077,iron,"rail")
+                        elif number==70:
+                            for q in (-1,1):
+                                f(u+q*.272*a,y+.4,lip+.036,.074,.635,.076,grey,"screen divider")
                     if floor==start and not j and a<bw:
                         f(k*(X-.27),y-.14,-cut/2,.54,.24,cut+.1,white,"return")
                         f(k*(X-.27),y+.1,-cut/2,.53,.94,cut,brick,"terrace cheek")
@@ -228,6 +241,26 @@ def refined(number,n,changes,rows,box,face,window,X,Z,top,pitch,stacks,span,bw,b
                                 f(center+end*(mid/2-.06),y+.08,.55,.11,.98,1.10,iron,"upper return")
                             f(center,top-.12,.53,mid,.17,1.16,grey,"terrace roof")
         entrance(f,number,s,X,window,white,grey,iron,brick,box,rows)
+        if stage>=4:
+            raised=.85 if number==72 and s>0 else .51 if number==68 else .34
+            for sign in (-1,1):
+                f(sign*1.12,raised,-.018,.132,3.12-raised,.134,iron,"jamb")
+                f(sign*.13,raised+.93,-.957,.056,.069,.174,iron,"pull mount")
+                f(sign*1.12,raised+1.,.049,.101,.307,.077,grey,"intercom")
+            f(0,raised+2.02,-.962,2.25,.075,.09,grey,"transom")
+            f(0,3.029,.56,.513,.1,.315,"#f5e6bf","light")
+            f(0,3.014,1.695,3.43,.21,.122,brick,"canopy edge")
+            if number==72 and s>0:
+                for sign in ((-1,) if stage>=5 else (-1,1)):
+                    cell=(X-1.25)/max(3,round((X-1.25)/2.31))
+                    u=sign*(X-cell/2)
+                    f(u,.27,.39,cell-.2,2.146,.089,white,"shop door frame")
+                    window(f,u,.32,cell-.38,2.02,.405,"#49595c")
+                    for side in (-1,1):f(u+side*.096,1.1,.635,.053,.51,.128,iron,"handle")
+                    f(u,0,.51,cell-.12,.269,.71,grey,"threshold")
+                    f(u,0,.993,cell-.12,.131,.28,grey,"step")
+            elif number==68:
+                f(0,2.93,1.546,2.53,.125,.165,grey,"visor")
         end=face(s*X,0,s,0)
         band=min(11,Z*1.04)
         end(0,0,.055,band,top,.13,white)
@@ -246,7 +279,7 @@ def refined(number,n,changes,rows,box,face,window,X,Z,top,pitch,stacks,span,bw,b
                 for k in (-1,1):end(k*.92,y+.34,.44,.09,.53,.79,grey,"return")
         if number==72 and s==-1:
             for i in [-1,1]:end(i*2.88,0,.31,.32,top,.67,brick,"rib")
-    crown(number,rows,box,face,window,X,Z,edge,cut,top,brick,grey)
+    crown(number,rows,box,face,window,X,Z,edge,cut,top,brick,grey,stage)
 
 def balcony(f,u,y,a,back,lip,kind,seed,white,grey,iron,window):
     mid=(lip+back)/2
@@ -318,7 +351,7 @@ def entrance(f,number,s,X,window,white,grey,iron,brick,box,rows):
         for y,z,h,d,tag in [(height/2-.063,1.08,.14,1.60,"ramp"),(height/2+.89,1.83,.06,.065,"handrail")]:
             f(3.32+length/2,y-h/2,z,hypot(length,height),h,d,grey if tag=="ramp" else iron,tag,-atan(height/length))
 
-def crown(number,rows,box,face,window,X,Z,edge,cut,top,brick,grey):
+def crown(number,rows,box,face,window,X,Z,edge,cut,top,brick,grey,stage):
     # Closed wedges along Z with an abrupt change of level above the stair bays.
     rise={68:2.6,70:3.05,72:2.32}[number]
     seam=Z*{68:.46,70:.52,72:.54}[number]
@@ -351,6 +384,16 @@ def crown(number,rows,box,face,window,X,Z,edge,cut,top,brick,grey):
                         math.hypot(stop-start,y1-y0),.15,.115,"#776e68","flashing",math.atan2(y1-y0,stop-start))
                     rows[-1].append(-k*math.pi/2)
                 box((l+r)/2,top+y1-.055,k*(stop-.05),r-l,.17,.13,"#817971","drip")
+                if stage>=5:
+                    if part==0:
+                        if k>0:box((l+r)/2,top+y0-.12,0,r-l,.205,.28,"#969084","ridge")
+                        box((l+r)/2,top+y1-.34,k*(stop+.028),r-l,.331,.089,"#726f65","step flashing")
+                    if red or (number==70 and i in (0,3)) or (number==72 and i in (1,2) and part):
+                        count=max(3,round((r-l)/.91))
+                        for m in range(1,count):
+                            box(l+(r-l)*m/count,top+(y0+y1)/2-.027,k*(start+stop)/2,
+                                math.hypot(stop-start,y1-y0),.074,.052,"#814b47" if red else "#999388","fold",math.atan2(y1-y0,stop-start))
+                            rows[-1].append(-k*math.pi/2)
                 banks={68:{(-1,3,1),(1,3,1),(-1,1,0)},70:{(-1,3,1),(1,3,1),(-1,1,0),(1,1,0)},72:{(-1,1,1),(1,2,0),(-1,3,0)}}
                 if (k,i,part) in banks[number]:
                     for t in [.32,.71]:
@@ -374,3 +417,10 @@ def crown(number,rows,box,face,window,X,Z,edge,cut,top,brick,grey):
         box(x+i*length*.31,top+rise+.12,1.36,1.13,.46,.13,"#494a48","louvre")
         for j in range(3):
             box(x+i*length*.31,top+rise+.18+j*.14,1.45,1.13,.036,.13,grey,"slat")
+    if stage>=5:
+        for sign in (-1,1):
+            box(x,top+rise+.97,sign*1.377,length+.28,.166,.14,grey,"cap return")
+            box(x+sign*(length/2+.065),top+rise+.97,0,.151,.166,2.64,grey,"cap end")
+        shaft=x+{68:-.24,70:.24,72:0}[number]*length
+        box(shaft,top+rise+.965,0,1.97,.252,1.71,"#6b6861","roof hatch")
+        box(shaft,top+rise+1.213,0,2.09,.121,1.82,"#c0b9a7","hatch lid")

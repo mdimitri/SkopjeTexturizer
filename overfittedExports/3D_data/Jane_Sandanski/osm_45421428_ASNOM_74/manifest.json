@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_45421428_ASNOM_74.glb",
-    "triangles": 33292,
-    "bytes": 3635700,
+    "triangles": 34348,
+    "bytes": 3749752,
     "osm": "osm_45421428",
     "address": "ASNOM 74",
-    "status": "approved pass 03",
+    "status": "approved pass 04",
     "site": {
       "stem": "osm_45421428_ASNOM_74",
       "x": 3291.387794389002,
@@ -40,8 +40,8 @@
         -1093.3049286948435,
         0.9546951008408983
       ],
-      "triangles": 33292,
-      "description": "approved pass 03",
+      "triangles": 34348,
+      "description": "approved pass 04",
       "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising."
     },
     "projection": {
@@ -54,7 +54,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "e87d32c74bdabc6cc1750a58c8f92ec7cbfd2ed8817671b389a51c8c15482874",
+    "sha256": "4506f4e42cd4910c702efcfe3fc98b93d52e67b1052ca1606c9bb10b483623e0",
     "units": "metres, Y up",
     "material": "Opaque vertex colors and separate PBR primitives for glass, metal and masonry. Use each index accessor offset.",
     "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.",

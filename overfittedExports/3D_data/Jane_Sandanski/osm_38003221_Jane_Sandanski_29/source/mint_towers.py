@@ -7,7 +7,7 @@ PLANS={27:("osm_38003218",20.9,17.6,8,34.7),
 def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
     _,W,D,N,_=PLANS[number]
     w,d,n=width or W,depth or D,levels or N
-    if not (15<=w<=48 and 15<=d<=40 and 5<=n<=24 and 0<=changes<=4 and stage in (0,1,2,3)):
+    if not (15<=w<=48 and 15<=d<=40 and 5<=n<=24 and 0<=changes<=4 and stage in (0,1,2,3,4)):
         raise ValueError("outside tower recipe range")
     rows=[]
     white,green,dark,steel,stone="#ecece2","#b5cc9d","#688162","#69716e","#c9cabe"
@@ -26,7 +26,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
     def window(f,u,y,a,b=1.48,t=0):
         f(u,y-.065,t+.055,a+.13,b+.13,.14,white,"frame")
         shade="#6e808a"
-        if stage==3:
+        if stage>=3:
             shade="#424f58" if b>2.1 else "#819199" if b>1.5 else "#708089"
         f(u,y,t+.14,a,b,.065,shade,"pane","clear")
         if stage>=2:
@@ -52,7 +52,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
         x=span*(m+.5-modules/2)
         core=min(6.6,span*.36)
         bw=min(3.43,span*.188)
-        if stage==3:
+        if stage>=3:
             core=min(6.78,span*(.336 if number==27 else .354))
             bw=min(3.62,span*(.169 if number==27 else .183))
         for s in (-1,1):
@@ -74,8 +74,8 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
             f(0,h,.08,core,pitch,.92,dark,"attic front")
             for k in (-1,1):window(f,k*core*.32,h+.81,core*.21,1.33,.55)
         if stage>=2:
-            if stage==3:stepped_roof(box,face,window,x,h,d,span,core,pitch,number)
-            else:roof(box,x,h,d,span,core,pitch,number)
+            if stage>=3:stepped_roof(box,face,window,x,h,d,span,core,pitch,number,stage)
+            else:roof(box,x,h,d,span,core,pitch,number,stage)
             continue
         box(x,h,0,core,pitch,d,dark,"attic")
         box(x,h+pitch,0,core+.43,.23,d+1.5,stone,"attic cap")
@@ -147,7 +147,7 @@ def elevation(f,window,num,span,core,bw,n,h,pitch,s,c,white,dark,steel,stage):
         for j in (2,4):
             for k in (-1,1):
                 f(k*(span-wing)/2,.42+j*pitch,.07,wing,.1,.19,"#a4b79a","wall break")
-    if stage==3:
+    if stage>=3:
         f(0,.48,.21,.23,h-.49,.14,"#d1d6c6","spine")
     if street and num==29:
         bx=(core+bw)/2
@@ -169,21 +169,35 @@ def elevation(f,window,num,span,core,bw,n,h,pitch,s,c,white,dark,steel,stage):
             closed=(j in CLOSED[num,k] if street and j<7 else seed<3) if c==2 else seed<2*c
             orange=street and num==29 and k==1 and j==3 and c>=2
             reach=(1.58 if k>0 else 1.42) if street else 1.26
-            if stage==3:
+            if stage>=3:
                 # A continuous stack has a consistent cantilever. The glazed
                 # fronts stop short of the drip edge. Side and rear stacks
                 # have their own load lines.
                 reach=({27:(1.39,1.63),29:(1.51,1.44)}[num][int(k>0)]
                        if street else (1.19 if k<0 else 1.33))
                 if not j and street:
-                    garden(f,window,bx,bw,num,k,white,dark)
+                    garden(f,window,bx,bw,num,k,white,dark,stage)
                 else:
                     stack(f,window,bx,y,bw,.21,reach,pitch,closed and not orange,orange,
                           seed%3!=0 and not orange,white,dark)
             else:
                 balcony(f,window,bx,y,bw,.22,reach,pitch,closed and not orange,orange,
                         seed%3!=0,white,dark)
-            if stage==3 and j and street and not closed and not orange and c and seed in (2,4,7):
+            if stage==4 and j and street:
+                edge=.21+reach
+                if closed and not orange:
+                    f(bx,y+2.12,edge-.05,bw-.18,.064,.21,white,"glazing divider")
+                elif not orange:
+                    # The street photo at 27 shows deep dark guard panels.
+                    if num==27 and k>0 and j in (2,4,5):
+                        for t in (-1,1):
+                            f(bx+t*bw*.24,y+.31,edge,bw*.455,.66,.095,"#495852","guard insert")
+                    if c and ((num==29 and k<0 and j in (1,4)) or (num==27 and k>0 and j==3)):
+                        f(bx,y+2.52,.21+reach*.56,bw,.102,reach*1.14,"#aaa484","awning")
+                        f(bx,y+2.29,edge+.09,bw,.25,.075,"#9d967d","valance")
+                if orange:
+                    f(bx,y+pitch-.19,edge-.08,bw,.155,.195,"#754936","roller housing")
+            if stage>=3 and j and street and not closed and not orange and c and seed in (2,4,7):
                 f(bx,y+1.18,.21+reach-.14,bw*.49,.16,.22,"#83614e","planter")
                 f(bx,y+1.34,.21+reach-.14,bw*.47,.11,.21,"#556945","planting")
             if j==n-2:
@@ -191,7 +205,7 @@ def elevation(f,window,num,span,core,bw,n,h,pitch,s,c,white,dark,steel,stage):
                   "#685747" if street and ((num==29)==(k<0)) else dark,"shade hood")
             if not j and not street and k==1:
                 f(bx,2.82,1,bw,.13,1.73,dark,"porch hood")
-    if stage==3:
+    if stage>=3:
         crown(f,window,num,core,h,pitch,street,c,white,dark,steel)
         return
     # The green upper volume projects forward of the lower wall.
@@ -213,8 +227,8 @@ def elevation(f,window,num,span,core,bw,n,h,pitch,s,c,white,dark,steel,stage):
 
 
 def side(f,window,d,n,h,pitch,s,num,c,white,dark,steel,stage):
-    if stage==3:
-        return side_return(f,window,d,n,h,pitch,s,num,c,white,dark,steel)
+    if stage>=3:
+        return side_return(f,window,d,n,h,pitch,s,num,c,white,dark,steel,stage)
     core=min(5.58,d*.32)
     f(0,0,.51,core,h+.26,1.08,white,"stair bay")
     f(0,h+.26,.56,core+.35,.22,1.54,dark,"stair cap")
@@ -248,7 +262,7 @@ def side(f,window,d,n,h,pitch,s,num,c,white,dark,steel,stage):
     for i in range(3):f(0,0,1.53+.31*i,2.91,.36-.12*i,.32,steel,"step")
 
 
-def roof(box,x,h,d,span,core,pitch,num):
+def roof(box,x,h,d,span,core,pitch,num,stage=3):
     colors=("#aca594","#9a9892","#c6bdab","#b8b2a1") if num==27 else (
         "#9a8980","#88776f","#bdab99","#cfc5b2")
     for k in (-1,1):
@@ -301,12 +315,12 @@ def stack(f,window,u,y,w,t,reach,pitch,enclosed,orange,panel,white,dark):
                 f(u+k*(w/2-.09),y+1.14,t+reach-.22,.048,1.62,.052,white,"shade guide")
 
 
-def garden(f,window,u,w,num,k,white,dark):
+def garden(f,window,u,w,num,k,white,dark,stage):
     f(u,0,.37,w,.47,.47,"#aaa993","threshold")
     f(u,.44,.28,w,2.77,.16,white,"garden frame")
     window(f,u,.55,w-.29,2.39,.38)
     f(u,2.61,.59,w-.15,.063,.071,white,"transom")
-    f(u-.19,1.32,.62,.041,.44,.09,dark,"pull")
+    f(u-.19,1.32,.605 if stage==4 else .62,.041,.44,.125 if stage==4 else .09,dark,"pull")
     if num==27 or k<0:
         f(u,3.13,.91,w+.16,.11,1.54,dark,"ground hood")
 
@@ -335,7 +349,7 @@ def crown(f,window,num,w,h,pitch,street,c,white,dark,steel):
     f(0,h+pitch+.19,projection+.16,w+.39,.079,.13,"#454b47","coping","alloy")
 
 
-def stepped_roof(box,face,window,x,h,d,span,core,pitch,num):
+def stepped_roof(box,face,window,x,h,d,span,core,pitch,num,stage=3):
     # Break points measured in local roof coordinates. Heights remain inferred.
     breaks={27:[(-.5,-.21,.145,.5),(-.5,-.175,.17,.5),(-.5,-.146,.193,.5)],
             29:[(-.5,-.185,.127,.5),(-.5,-.13,.124,.5),(-.5,-.196,.109,.5)]}[num]
@@ -383,6 +397,13 @@ def stepped_roof(box,face,window,x,h,d,span,core,pitch,num):
                 for sign in (-1,1):
                     box(center,top,z+sign*(length/2-.075),width,.22,.15,cap,"curb")
                 box(center+k*(width/2-.08),top,z,.16,.33,length,cap,"curb")
+                if stage==4 and k>0:
+                    # Pale rim and shallow drain along each terrace. The darker
+                    # middle patch on 29 has an independent raised service cap.
+                    box(center,top,z,width-.28,.077,.14,"#7f7970","valley cover")
+                    if j==(1 if num==29 else 0):
+                        box(center,top,z,width*.52,.24,length*.28,"#88837e","service plinth")
+                        box(center,top+.24,z,width*.54,.086,length*.29,cap,"service hood")
                 if k<0 and j!=1:
                     # Dark strips in both tiles run alongside a pale raised cover.
                     box(center-width*.255,top,z,width*.39,.41,length-.45,
@@ -394,7 +415,7 @@ def stepped_roof(box,face,window,x,h,d,span,core,pitch,num):
                     box(center+k*width*.24,top+.52,z,.47,.073,.58,"#565550","flue cap")
 
 
-def side_return(f,window,d,n,h,pitch,s,num,c,white,dark,steel):
+def side_return(f,window,d,n,h,pitch,s,num,c,white,dark,steel,stage):
     core=min(5.5,d*.32)
     center=s*(.38 if num==27 else -.26)
     depth=1.13 if num==27 else .87
@@ -428,10 +449,10 @@ def side_return(f,window,d,n,h,pitch,s,num,c,white,dark,steel):
         f(center-core*.263,y+.23,depth+.054,core*.4,.12,.17,"#d1d2cb","landing")
         stack(f,window,center+core*.184,y,core*.407,depth,1.15 if num==29 else 1.03,
               pitch,(j+num+s)%7<c,False,False,white,dark)
-    entry(f,center,depth,num,white,steel,dark)
+    entry(f,center,depth,num,white,steel,dark,stage)
 
 
-def entry(f,u,t,num,white,steel,dark):
+def entry(f,u,t,num,white,steel,dark,stage):
     # The hedge masks the ground. Keep the vestibule inside the stair width.
     w=3.56 if num==27 else 3.28
     if num==27:
@@ -442,7 +463,7 @@ def entry(f,u,t,num,white,steel,dark):
     f(u,0,t+.061,w,2.88,.16,"#465052","door")
     for k in (-1,1):
         f(u+k*.47,.45,t+.16,.89,2.14,.11,"#53666a","pane","clear")
-        f(u+k*.13,1.06,t+.285,.048,.64,.14,white,"pull")
+        f(u+k*.13,1.06,t+(.268 if stage==4 else .285),.048,.64,.14,white,"pull")
         f(u+k*(w/4+.48),.67,t+.15,w/2-1.14,1.86,.11,"#738281","pane","clear")
         f(u+k*(w/2+.065),0,t+.47,.21,2.86,1.04,"#b3bbaa","portal")
         f(u+k*(w/2-.11),2.69,t+.96,.093,.17,1.94,steel,"canopy arm","alloy")

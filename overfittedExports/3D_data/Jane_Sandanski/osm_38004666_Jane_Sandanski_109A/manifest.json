@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_38004666_Jane_Sandanski_109A.glb",
-    "triangles": 19872,
-    "bytes": 2187024,
+    "triangles": 20760,
+    "bytes": 2282928,
     "osm": "osm_38004666",
     "address": "Jane Sandanski 109A",
-    "status": "approved pass 03",
+    "status": "approved pass 04",
     "site": {
       "stem": "osm_38004666_Jane_Sandanski_109A",
       "x": 3145.12334992347,
@@ -40,8 +40,8 @@
         -1671.235159636747,
         -0.6422811647339133
       ],
-      "triangles": 19872,
-      "description": "approved pass 03",
+      "triangles": 20760,
+      "description": "approved pass 04",
       "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising."
     },
     "projection": {
@@ -54,7 +54,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "506ff44f9565506c7ac53c3b431b3b6220b787432986e027c1939b2d13a1dde4",
+    "sha256": "678e852c98e32e55b47e73d2be51128beeba24598e90be63615c756c03534bb6",
     "units": "metres, Y up",
     "material": "Opaque vertex colors and separate PBR primitives for glass, metal and masonry. Use each index accessor offset.",
     "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.",

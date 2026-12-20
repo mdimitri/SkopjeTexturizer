@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_38003256_ASNOM_36.glb",
-    "triangles": 40344,
-    "bytes": 4391568,
+    "triangles": 42984,
+    "bytes": 4676696,
     "osm": "osm_38003256",
     "address": "ASNOM 36",
-    "status": "approved pass 04",
+    "status": "approved pass 05",
     "site": {
       "stem": "osm_38003256_ASNOM_36",
       "x": 3106.3875891387975,
@@ -40,8 +40,8 @@
         -1034.7154912705082,
         -0.5979498017332573
       ],
-      "triangles": 40344,
-      "description": "approved pass 04",
+      "triangles": 42984,
+      "description": "approved pass 05",
       "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Most elevations inferred from ASNOM 32 and satellite roof pattern."
     },
     "projection": {
@@ -54,7 +54,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "358283c4fd66197ecbd35f33aa630f2881b8db6cc9dd312a714d8e6cf97cb8a8",
+    "sha256": "c4b3013925707c6e03658b6166d44c0dc9108ba21053f5a191f121c6194fbb1e",
     "units": "metres, Y up",
     "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
     "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Most elevations inferred from ASNOM 32 and satellite roof pattern.",

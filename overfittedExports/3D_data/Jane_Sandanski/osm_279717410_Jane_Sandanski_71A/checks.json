@@ -4,127 +4,127 @@
     "depth": 44,
     "levels": 6,
     "changes": 0,
-    "triangles": 16272,
-    "windows": 172
+    "triangles": 17208,
+    "windows": 202
   },
   {
     "width": 54,
     "depth": 44,
     "levels": 6,
     "changes": 4,
-    "triangles": 16560,
-    "windows": 172
+    "triangles": 17496,
+    "windows": 202
   },
   {
     "width": 54,
     "depth": 44,
     "levels": 15,
     "changes": 0,
-    "triangles": 48240,
-    "windows": 640
+    "triangles": 49176,
+    "windows": 670
   },
   {
     "width": 54,
     "depth": 44,
     "levels": 15,
     "changes": 4,
-    "triangles": 48528,
-    "windows": 640
+    "triangles": 49464,
+    "windows": 670
   },
   {
     "width": 54,
     "depth": 88,
     "levels": 6,
     "changes": 0,
-    "triangles": 25920,
-    "windows": 308
+    "triangles": 26856,
+    "windows": 338
   },
   {
     "width": 54,
     "depth": 88,
     "levels": 6,
     "changes": 4,
-    "triangles": 26208,
-    "windows": 308
+    "triangles": 27144,
+    "windows": 338
   },
   {
     "width": 54,
     "depth": 88,
     "levels": 15,
     "changes": 0,
-    "triangles": 83808,
-    "windows": 1316
+    "triangles": 84744,
+    "windows": 1346
   },
   {
     "width": 54,
     "depth": 88,
     "levels": 15,
     "changes": 4,
-    "triangles": 84096,
-    "windows": 1316
+    "triangles": 85032,
+    "windows": 1346
   },
   {
     "width": 128,
     "depth": 44,
     "levels": 6,
     "changes": 0,
-    "triangles": 24156,
-    "windows": 288
+    "triangles": 26676,
+    "windows": 384
   },
   {
     "width": 128,
     "depth": 44,
     "levels": 6,
     "changes": 4,
-    "triangles": 24444,
-    "windows": 288
+    "triangles": 26964,
+    "windows": 384
   },
   {
     "width": 128,
     "depth": 44,
     "levels": 15,
     "changes": 0,
-    "triangles": 66492,
-    "windows": 972
+    "triangles": 69012,
+    "windows": 1068
   },
   {
     "width": 128,
     "depth": 44,
     "levels": 15,
     "changes": 4,
-    "triangles": 66780,
-    "windows": 972
+    "triangles": 69300,
+    "windows": 1068
   },
   {
     "width": 128,
     "depth": 88,
     "levels": 6,
     "changes": 0,
-    "triangles": 33804,
-    "windows": 424
+    "triangles": 36324,
+    "windows": 520
   },
   {
     "width": 128,
     "depth": 88,
     "levels": 6,
     "changes": 4,
-    "triangles": 34092,
-    "windows": 424
+    "triangles": 36612,
+    "windows": 520
   },
   {
     "width": 128,
     "depth": 88,
     "levels": 15,
     "changes": 0,
-    "triangles": 102060,
-    "windows": 1648
+    "triangles": 104580,
+    "windows": 1744
   },
   {
     "width": 128,
     "depth": 88,
     "levels": 15,
     "changes": 4,
-    "triangles": 102348,
-    "windows": 1648
+    "triangles": 104868,
+    "windows": 1744
   }
 ]

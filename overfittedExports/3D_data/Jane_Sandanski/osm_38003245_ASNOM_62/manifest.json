@@ -1,0 +1,77 @@
+[
+  {
+    "name": "osm_38003245_ASNOM_62.glb",
+    "triangles": 41022,
+    "bytes": 4448620,
+    "osm": "osm_38003245",
+    "address": "ASNOM 62",
+    "status": "approved pass 05",
+    "site": {
+      "stem": "osm_38003245_ASNOM_62",
+      "x": 2997.157654476274,
+      "north": -948.45621869919,
+      "angle": -3.80132711084365,
+      "ring": [
+        [
+          2995.80796394012,
+          -933.8035485196372
+        ],
+        [
+          2982.6544498744283,
+          -950.2899651057857
+        ],
+        [
+          2999.0922061312435,
+          -963.2252899360517
+        ],
+        [
+          3011.335728657745,
+          -946.2713314878536
+        ],
+        [
+          2995.80796394012,
+          -933.8035485196372
+        ]
+      ],
+      "id": "38003245",
+      "name": "ASNOM 62",
+      "mapped": [
+        2997.157654476274,
+        -948.45621869919,
+        -3.80132711084365
+      ],
+      "triangles": 41022,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "65392574407160e6204813488a48534f7b690d462d38d510841f12a3d715ed5c",
+    "units": "metres, Y up",
+    "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
+    "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 367,
+      "windows": 365,
+      "fixtures": 2,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

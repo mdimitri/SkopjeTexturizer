@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_127328370_Jane_Sandanski_47.glb",
-    "triangles": 10728,
-    "bytes": 1167900,
+    "triangles": 12000,
+    "bytes": 1305284,
     "osm": "osm_127328370",
     "address": "Jane Sandanski 47",
-    "status": "approved pass 04",
+    "status": "approved pass 05",
     "site": {
       "stem": "osm_127328370_Jane_Sandanski_47",
       "x": 2916.8744705705844,
@@ -40,8 +40,8 @@
         -1453.0978411213612,
         -0.6073745796940266
       ],
-      "triangles": 10728,
-      "description": "approved pass 04",
+      "triangles": 12000,
+      "description": "approved pass 05",
       "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising."
     },
     "projection": {
@@ -54,7 +54,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "ed1b15b58cf157b97baa9aa1c8cf8e7e375b3df2c4a0b08ce4859a372736234c",
+    "sha256": "0e09ee8fad980efb154470831febc22c3dd4ce1d42285eb83b322786f2aecb42",
     "units": "metres, Y up",
     "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
     "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.",

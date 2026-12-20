@@ -18,7 +18,7 @@ ROOF=["#9c5847","#ac6f61","#867d74","#c6b7a0"]
 def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
     _,W,D,N,_=PLANS[number]
     w,d,n=width or W,depth or D,levels or N
-    if not (45<=w<=135 and 19<=d<=42 and 5<=n<=19 and 0<=changes<=4 and stage in (0,1,2,3)):
+    if not (45<=w<=135 and 19<=d<=42 and 5<=n<=19 and 0<=changes<=4 and stage in (0,1,2,3,4)):
         raise ValueError("outside frame block limits")
     rows=[]
     ivory,concrete,grey,metal,glass="#ece9df","#cbc7b9","#99968c","#524b49","#596473"
@@ -46,7 +46,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                 for i in range(n):
                     for j in range(count):window(f,length*((j+.5)/count-.5),i*pitch+.83,1.56)
         return rows
-    runs=[(l*w/W,r*w/W,a*d/D,b*d/D,n+dn-int(stage==3 and number==24 and r==42.4),c) for l,r,a,b,dn,c in RUNS[number]]
+    runs=[(l*w/W,r*w/W,a*d/D,b*d/D,n+dn-int(stage>=3 and number==24 and r==42.4),c) for l,r,a,b,dn,c in RUNS[number]]
     mesh=dict(xyz=[],colors=[])
     for i,(l,r,a,b,floors,c) in enumerate(runs):
         span=r-l
@@ -60,8 +60,8 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
             f=face(x,z,0,s)
             if stage>=2:
                 # The two western runs at 60 have a continuous street elevation.
-                if stage==3 and number==60 and i==1:continue
-                right=runs[1][1] if stage==3 and number==60 and i==0 else r
+                if stage>=3 and number==60 and i==1:continue
+                right=runs[1][1] if stage>=3 and number==60 and i==0 else r
                 elevation(face((l+right)/2,z,0,s),window,number,right-l,floors,h,pitch,i,s,
                           changes,ivory,concrete,grey,metal,stage)
                 continue
@@ -137,7 +137,7 @@ def ridge(mesh,box,l,r,a,b,h,rise,paint,wall,offset=0):
 def roof(mesh,box,l,r,a,b,h,c,i,num,stage):
     w=r-l
     rise=min(2.1,(b-a)*(.115 if num==24 else .085))
-    if stage==3:
+    if stage>=3:
         # Unequal pitches across the offset wings, with a folded party-wall cap.
         factor,shift={
             24:[(1.05,.02),(1,-.04),(.89,-.04),(.96,.01),(.83,.01),(1.08,0)],
@@ -179,7 +179,7 @@ def elevation(f,window,num,span,n,h,pitch,idx,s,changes,white,stone,grey,iron,st
         core=(1 if idx==0 else 0) if idx in [0,2,4] else -1
     else:
         core=count//2 if idx in [1,3,5] else -1
-    if stage==3:
+    if stage>=3:
         layout=list(partition(num,idx,s,span))
     else:
         layout=[((j+.5-count/2)*bay,bay,"S" if j==core else
@@ -191,8 +191,17 @@ def elevation(f,window,num,span,n,h,pitch,idx,s,changes,white,stone,grey,iron,st
         f(0,3.78+(floor-1)*pitch-.085,.081,span,.25,.19,white,"beam")
     f(0,h-.23,.22,span,.34,.72,white,"eave")
     for j,(u,bay,kind) in enumerate(layout):
-        if stage==3 and kind in "SN":
+        if stage>=3 and kind in "SN":
             stair(f,window,u,bay,n,h,pitch,num,idx,s,kind,white,stone,iron)
+            if stage>=4 and kind=="S":
+                f(u,3.126,1.08,.88,.092,.251,"#ffe5bf","porch light")
+                if num==60:
+                    for m in (-1,1):
+                        f(u+m*(bay/2-.224),.449,.53,.106,2.77,1.064,"#91887d","lining")
+                        f(u+m*(bay/2-.17),3.399,1.51,.115,.151,3.1,"#965842","verge")
+                    f(u,3.343,3.038,bay+.49,.189,.139,"#865142","fascia")
+                else:
+                    f(u,3.76,1.51,.148,.154,3.24,"#a96350","ridge cap")
             continue
         shaft=kind=="S"
         balcony=kind=="B"
@@ -207,7 +216,7 @@ def elevation(f,window,num,span,n,h,pitch,idx,s,changes,white,stone,grey,iron,st
                 f(u+k*.14,1.19,.33,.06,.47,.12,white,"handle")
                 f(u+k*(bay/2-.16),0,.55,.21,3.75,1.17,stone,"jamb")
             f(u,3.14,.91,bay+.13,.19,1.96,"#985443","entrance canopy")
-        elif stage==3 and s==(1 if num==60 else -1):
+        elif stage>=3 and s==(1 if num==60 else -1):
             f(u,0,.07,bay,1.36,.18,grey,"basement")
             window(f,u,1.55,bay*.65,1.16)
             f(u,.49,.21,bay*.54,.45,.13,iron,"basement vent")
@@ -246,6 +255,10 @@ def elevation(f,window,num,span,n,h,pitch,idx,s,changes,white,stone,grey,iron,st
                 edge=1 if j<len(layout)/2 else -1
                 px=u+edge*bay*.105
                 f(px,y+.18,.073,bay*.65,pitch-.27,.16,stone if (j+idx)%3 else "#d2c7af","spandrel")
+                if stage>=4:
+                    f(px,y+.883,.184,bay*.61+.154,1.545,.112,white,"window liner")
+                    if seed%5<changes:
+                        f(px,y+2.32,.337,bay*.63+.097,.137,.214,white,"blind cassette")
                 window(f,px,y+.96,bay*.61,1.39,.2)
                 if seed%5<changes:f(px,y+1.53,.405,bay*.63,.83,.055,"#ccc9bb","blind")
                 if seed%6<changes:
@@ -259,7 +272,7 @@ def gable(f,window,mesh,box,num,s,l,r,a,b,h,n,pitch,white,stone,brick,iron,stage
     length=b-a
     w=min(length*.47,7.86)
     deep=1.43 if num==24 else .85
-    raised=stage==3 and num==24
+    raised=stage>=3 and num==24
     height=h+(pitch if raised else 1.75 if num==24 else 1.14)
     f(u,3.57,deep/2,w,height-3.57,deep,brick,"projecting end")
     for k in (-1,1):
@@ -288,6 +301,14 @@ def gable(f,window,mesh,box,num,s,l,r,a,b,h,n,pitch,white,stone,brick,iron,stage
             blind=(j*7+k*3+num)%5<3
             if num==24 and s==1:
                 blind=j in (((2,3,6) if k<0 else (1,2,3,4,5)) if raised else ((3,4,5,7) if k<0 else (2,3,4,6)))
+            if stage>=4 and num==24 and s==1:
+                if k<0 and j==min(3,n-1):
+                    f(u-.44,y+1.79,deep+.33,.09,.16,.67,iron,"receiver arm")
+                    for row in range(-5,6):
+                        f(u-.44,y+1.81+row*.079,deep+.665,.081*math.sqrt(121-4*row*row),.083,.095,"#d4d4cb","dish")
+                if k>0 and j in (2,4):
+                    f(px,y+.22,deep+.185,.814,.48,.393,white,"compressor")
+                    for q in range(5):f(px,y+.245+.09*q,deep+.386,.586,.047,.046,iron,"grille")
             if blind:
                 drop=1.28 if raised and s==1 else .42+.17*((j+num+int(k))%6)
                 f(px,y+2.35-drop,deep+.222,span+.11,drop,.059,"#c0bdb3","blind")

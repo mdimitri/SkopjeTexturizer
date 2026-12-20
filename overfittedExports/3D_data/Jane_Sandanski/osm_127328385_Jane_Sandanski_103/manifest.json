@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_127328385_Jane_Sandanski_103.glb",
-    "triangles": 20836,
-    "bytes": 2267044,
+    "triangles": 24460,
+    "bytes": 2658444,
     "osm": "osm_127328385",
     "address": "Jane Sandanski 103",
-    "status": "approved pass 04",
+    "status": "approved pass 05",
     "site": {
       "stem": "osm_127328385_Jane_Sandanski_103",
       "x": 3434.043343886906,
@@ -40,8 +40,8 @@
         -1664.8442105337178,
         -3.7524578917878086
       ],
-      "triangles": 20836,
-      "description": "approved pass 04",
+      "triangles": 24460,
+      "description": "approved pass 05",
       "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Most elevations inferred from 101 due to tree cover."
     },
     "projection": {
@@ -54,7 +54,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "8ccbe60fba4ea0f61300a2fa7557c66e359d40c0a4e42d6a766406b3cd338107",
+    "sha256": "d455aeae53d47073d20b3feaf006c0cf7c60ce2d577ecc8ac8ca6f442f0b83ba",
     "units": "metres, Y up",
     "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
     "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Most elevations inferred from 101 due to tree cover.",

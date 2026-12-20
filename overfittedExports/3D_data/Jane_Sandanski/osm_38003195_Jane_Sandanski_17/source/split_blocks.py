@@ -11,7 +11,7 @@ COLORS=dict(t="#a79e92",g="#588272",r="#975859",s="#576676")
 def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
     _,W,D,N,_=PLANS[number]
     w,d,n=width or W,depth or D,levels or N
-    if not (34<=w<=80 and 19<=d<=34 and 5<=n<=18 and 0<=changes<=4 and stage in (0,1,2,3)):
+    if not (34<=w<=80 and 19<=d<=34 and 5<=n<=18 and 0<=changes<=4 and stage in (0,1,2,3,4)):
         raise ValueError("outside split block limits")
     rows=[]
     mesh=dict(xyz=[],colors=[])
@@ -71,14 +71,14 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                 for j in range(start,len(xyz),3):
                     xyz[j],xyz[j+2]=-xyz[j+2],xyz[j]
             else:
-                if stage==3:roofs.append((l,r,a,b,H,rise))
+                if stage>=3:roofs.append((l,r,a,b,H,rise))
                 ridge(mesh,box,l,r,a,b,H,rise,paint,col)
         def bay(f,u,width,seed,bal=False,entry=False):
             bw=min(3.28,width-.24)
             for i in range(n):
                 y=.38+i*pitch
                 code=(seed*13+i*7+number)%17
-                if stage==3 and bal and i:
+                if stage>=3 and bal and i:
                     loggia(f,window,u,width,i,n,y,seed,changes,number,white,trim,1.12)
                     continue
                 if i==0 and entry:
@@ -104,11 +104,11 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                     a=min(width-.61,1.31 if seed%3 else 1.68)
                     window(f,u,y+.96,a)
                     if code<changes*3 or (changes and seed==1 and number==17 and i in (3,5,6)):
-                        f(u,y+2.38-.29*(1+code%4),.21,a+.08,.29*(1+code%4),.08,"#d4d4cb","blind")
+                        f(u,y+2.38-.29*(1+code%4),.179 if stage==4 else .21,a+.08,.29*(1+code%4),.08,"#d4d4cb","blind")
                     if changes and code in (8,13):
-                        f(u+.19,y+.39,.26,.81,.41,.49,white,"condenser")
+                        f(u+.19,y+.39,.26,.81,.41,.53 if stage==4 else .49,white,"condenser")
                         for k in range(4):f(u+.26,y+.45+.08*k,.51,.5,.035,.04,"#747b75","grille")
-        gap=2.18
+        gap=2.18 if stage<4 else min(3.55,d*{15:.133,17:.155,19:.12}[number])
         for sign in (-1,1):
             X=sign*(half-wing/2)
             l,r=X-wing/2,X+wing/2
@@ -123,10 +123,21 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
             gx=X-sign*wing*.035
             col=(leaf if sign<0 else light) if number==19 else (white if sign<0 else light) if number==17 else leaf
             volume(gx-gw/2,gx+gw/2,front,d/2,h+.48,col,"gable",paint,.86,True)
-            if stage==3:
+            if stage>=3:
                 box(gx,h+.29,front,gw+.12,.29,.26,trim,"gable apron",finish="alloy")
                 box(X,h+.12,seam,wing,.14,.38,"#83847c","valley",finish="alloy")
             f=face(gx,d/2,0,1)
+            if stage==4:
+                # The white projecting end at 17 and narrow green one at 19
+                # show individual staggered shutters and raised sills.
+                f(0,h+.34,.055,gw,.16,.17,trim,"end drip")
+                f(-sign*(gw/2-.14),0,.058,.098,h+.43,.147,trim,"end drain")
+                if sign<0:
+                    for floor in range(n):
+                        y=.38+pitch*floor
+                        f(0,y+.87,.134,1.52,.095,.33,white,"end sill")
+                        if changes and number in (17,19) and floor in ({17:(2,4,6),19:(1,4,5)}[number]):
+                            f(0,y+1.79,.181,1.38,.57,.101,"#cccbbf","blind")
             if sign<0:bay(f,0,gw,1)
             for i in range(2,n,3):f(0,.38+pitch*i,.034,gw,.092,.084,"#b5beaa","joint")
             side=face(gx+sign*gw/2,(front+d/2)/2,sign,0)
@@ -137,7 +148,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                 for k in range(count):
                     length=(b-a)/count
                     mid=a+(k+.5)*length
-                    if stage==3 and sign<0 and j==0 and number==19:
+                    if stage>=3 and sign<0 and j==0 and number==19:
                         for floor in range(n):
                             for delta in (-.43,.43):
                                 window(end,mid+delta,1.38+floor*pitch,.57,.97)
@@ -147,6 +158,8 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
         # Short service links bound the dark central slot in the roof tile.
         for sign in (-1,1):
             fraction={15:(.28,.07),17:(.30,.16),19:(.30,.21)}[number][int(sign>0)]
+            if stage==4:
+                fraction={15:(.35,.055),17:(.23,.14),19:(.31,.16)}[number][int(sign>0)]
             length=min(7.5,2*middle*fraction)
             x=sign*(middle-length/2)
             box(x,0,0,length,h-.48,gap,"#bab5a7","link")
@@ -161,7 +174,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                 street={15:(.30,.244,.285,.28),17:(.305,.24,.221,.28),19:(.29,.225,.225,.31)}
                 edge=d*(street[number] if sign>0 else (.50,.451,.455,.484))[col]
                 l=-middle+cell*j
-                if stage==3:
+                if stage>=3:
                     weights,offsets=SECTIONS[number]
                     if cells==4:
                         l=-middle+2*middle*sum(weights[:j])
@@ -169,17 +182,24 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                     if sign>0:edge=d*offsets[col]
                 a,b=sorted((sign*gap/2,sign*edge))
                 H=h-(.46 if col in (1,2) else 0)
-                if stage==3:
+                if stage>=3:
                     H=h+(.39 if color==COLORS["g"] else .18 if color==COLORS["s"] else -.09 if col in (1,2) else 0)
                 volume(l,l+cell,a,b,H,white if col%2==0 else "#dce3d3","bar",color,.56+.16*(col%2))
                 f=face(l+cell/2,sign*edge,0,sign)
-                if stage==3:
+                if stage==4:
+                    # Reveal the slot between the pitched central sections.
+                    box(l+cell/2,H+.084,sign*gap/2,cell,.21,.23,trim,"inner gutter")
+                    if col=={15:1,17:0,19:2}[number] and sign==(-1 if number==17 else 1):
+                        z=(a+b)/2
+                        box(l+.32*cell,H,z,.68,1.47,.72,"#989186","shaft")
+                        box(l+.32*cell,H+1.47,z,.83,.14,.86,trim,"vent lid")
+                if stage>=3:
                     order=(ELEVATIONS if sign>0 else REAR)[number]
                     roles=order[col]
                     if cells>4:
                         if "s" in roles:roles=roles.replace("s","k")
                         if j==cells//2:roles="sw"
-                    frontage(f,window,number,roles,cell,j+(4 if sign<0 else 0),n,pitch,H,changes,white,trim)
+                    frontage(f,window,number,roles,cell,j+(4 if sign<0 else 0),n,pitch,H,changes,white,trim,stage)
                     count=0
                 else:count=max(1,round(cell/3.2))
                 for k in range(count):
@@ -188,7 +208,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=3):
                 if j%2==0:
                     box(l+cell*.4,H+.37,(a+b)/2,.56,1.06,.54,"#938b7c","vent")
                     box(l+cell*.4,H+1.43,(a+b)/2,.78,.12,.73,trim,"vent cap")
-        if stage==3:junctions(box,roofs)
+        if stage>=3:junctions(box,roofs)
         rows.append([0,0,0,1,1,1,white,"roofMesh",0,0,0,mesh])
         return rows
     wing=min(9.1,w*.217)
@@ -286,13 +306,14 @@ def loggia(f,window,u,width,i,n,y,seed,changes,num,white,trim,reach):
         f(u,y+2.74,edge/2,bw+.04,.13,edge+.16,trim,"hood")
 
 
-def frontage(f,window,num,roles,span,seed,n,pitch,H,changes,white,trim):
+def frontage(f,window,num,roles,span,seed,n,pitch,H,changes,white,trim,stage):
     frac=.56 if roles[0] in "bs" else .44 if roles[1] in "bs" else .5
     split=span*(frac-.5)
     for k,role in enumerate(roles):
         lo,hi=(-span/2,split) if k==0 else (split,span/2)
         u,width=(lo+hi)/2,hi-lo
         depth=.28 if role=="w" else .16 if role=="p" else .045
+        if stage==4 and role=="b":depth=0
         if role=="s":
             f(u,2.95,.11,width,H-2.95,.23,"#ccd2c3","stair core")
             f(u,2.95,.239,width*.64,H-3.01,.075,"#869688","stair panel")
@@ -317,8 +338,10 @@ def frontage(f,window,num,roles,span,seed,n,pitch,H,changes,white,trim):
                 window(f,u,y+.93,a,1.45,depth)
                 if changes and (i+num+seed*3)%7<changes:
                     drop=.29+.18*((i+seed)%5)
-                    f(u,y+2.38-drop,depth+.205,a+.07,drop,.074,"#d1d1cb","blind")
+                    f(u,y+2.38-drop,depth+(.18 if stage==4 else .205),a+.07,drop,.074,"#d1d1cb","blind")
                 if changes and (i+seed+num)%5==0:
+                    if stage==4:
+                        for k in (-1,1):f(u+k*.26,y+.27,depth+.19,.065,.09,.46,trim,"bracket")
                     f(u,y+.33,depth+.21,.76,.44,.44,white,"condenser")
                     for j in range(4):f(u,y+.39+.08*j,depth+.445,.46,.029,.03,"#737976","grille")
         if role=="b":

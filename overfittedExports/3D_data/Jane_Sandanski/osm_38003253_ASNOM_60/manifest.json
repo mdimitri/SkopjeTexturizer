@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_38003253_ASNOM_60.glb",
-    "triangles": 57756,
-    "bytes": 6267780,
+    "triangles": 60888,
+    "bytes": 6606052,
     "osm": "osm_38003253",
     "address": "ASNOM 60",
-    "status": "approved pass 03",
+    "status": "approved pass 04",
     "site": {
       "stem": "osm_38003253_ASNOM_60",
       "x": 3050.1891514006325,
@@ -56,8 +56,8 @@
         -960.7185784872166,
         -0.6710790973918198
       ],
-      "triangles": 57756,
-      "description": "approved pass 03",
+      "triangles": 60888,
+      "description": "approved pass 04",
       "uncertainty": "Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment."
     },
     "projection": {
@@ -70,7 +70,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "708a4b6bc68454b4c8bbf6e5b539a8a265484a93b487d2718ccb25c6f56d58a7",
+    "sha256": "f1331706fc91ae3f7d7d7153cad03955227ba10c9560051bb95eee4acfa8025a",
     "units": "metres, Y up",
     "material": "opaque linear vertex colours, roughness 0.85",
     "uncertainty": "Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment.",

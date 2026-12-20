@@ -16,7 +16,7 @@ P=2.86
 def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
     _,W,D,N,_=PLANS[number]
     w,d,n=W if width is None else width,D if depth is None else depth,N if levels is None else levels
-    if int(n)!=n or not (14<=w<=48 and 14<=d<=40 and 4<=n<=25 and 0<=changes<=4 and stage in range(5)):
+    if int(n)!=n or not (14<=w<=48 and 14<=d<=40 and 4<=n<=25 and 0<=changes<=4 and stage in range(6)):
         raise ValueError("outside family 16 limits")
     rows=[]
     mesh=dict(xyz=[],colors=[])
@@ -97,6 +97,14 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 box(q,h+step+.17,ridge,.66,rise+.58,.83,GRAY,"flue")
                 box(q,h+step+rise+.72,ridge,.73,.11,.88,DARK,"vent slot")
                 box(q,h+step+rise+.83,ridge,.82,.086,.95,WHITE,"vent cap")
+            if stage==5:
+                # Capped outside edges, following each field's rake.
+                for side in (-1,1):
+                    X=center+side*(edge-.055)
+                    for tip in (a,eave):
+                        for q in range(6):
+                            t=(q+.5)/6
+                            box(X,h+step+.174+rise*(1-t),ridge+t*(tip-ridge),.124,.113,abs(tip-ridge)/6,steel,"verge")
             if end==z:
                 box(center,h+step-.112,eave,half,.118,.165,steel,"eavestrough")
         if deep and s>0:
@@ -146,7 +154,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
         f(u,2.33,t+.156,width,.057,.091,FRAME,"fanlight")
         f(u,2.75,t+.71,width+.41,.129,1.53,GRAY,"porch")
         f(u,2.67,t+.49,.36,.086,.2,"#f8e9be","light")
-        if stage==4:
+        if stage>=4:
             f(u,2.638,t+1.42,width+.43,.138,.152,steel,"canopy edge")
             for k in (-1,1):
                 f(u+k*(width*.5+.105),.32,t+.68,.071,2.47,.077,steel,"entry post")
@@ -162,7 +170,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             drop=.48+.31*((i+side)%3)
             f(u,y+2.55-drop,t+.2,size+.04,drop,.121,"#d4d2c9","blind")
         attach=(side<0 and pink and i<=6) or (i*5+number+side)%11<changes
-        if stage==4:
+        if stage>=4:
             if changes==2 and number==116:
                 attach=(i in (2,4,7,8,9) if side<0 else i==6)
             if low:attach=side<0 and (i+1)%5<changes
@@ -186,7 +194,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
         if stage>=3 and i:
             if low:closed=False
             elif changes==2 and seed==1:closed=i in ((3,8) if pink else (2,4,10))
-        if stage==4:
+        if stage>=4:
             if changes==2 and not low:
                 if pink and seed==1:closed=i in (3,7)
                 if number==116 and seed==2:closed=i in (5,6)
@@ -226,7 +234,22 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 f(u,y+1.21,out/2,.072,.054,out,bar,"return rail")
                 for q in range(6):
                     f(u,y+.46,(q+.5)*out/6,.036,.77,.038,bar,"picket")
-        if stage==4 and changes:
+        if stage==5:
+            if low:
+                # The long balcony is divided behind its dark rail by the door screen.
+                f(-size*.025,y+.185,.188,.107,P-.185,.36,FRAME,"rib")
+                for k in (-1,1):
+                    f(k*size*.234,y+.29,edge+.038,.44*size,.081,.082,"#8b6857","trim")
+            elif pink:
+                for k in (-1,1):
+                    f(k*(size/2-.056),y+.173,edge,.084,1.08,.089,"#793e41","rail end")
+                if changes and i in (2,4,6):
+                    f(0,y+.48,edge-.024,size-.16,.441,.055,"#a36b65","screen")
+            else:
+                f(0,y+.026,out-.013,size,.106,.086,"#a3abb0","drip")
+                for k in (-1,1):
+                    f(k*(size*.5-.057),y+.254,out*.5,.135,.146,out,GRAY,"side band")
+        if stage>=4 and changes:
             if i==n-1 and low:
                 for k,reach in [(-1,.43),(1,1.11)]:
                     u=k*size*.234
@@ -281,7 +304,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 for i in range(n):
                     y=.48+i*P
                     window(f,u,y+1.09,size*.206,1.48,.1)
-                    if stage==4:
+                    if stage>=4:
                         f(u,y+.08,.111,size*.228,.81,.068,"#849aa7" if pink else "#9ea9ad","panel")
                         f(u,y+.015,.131,size*.24,.048,.077,steel,"joint")
                     if stage>=3:
@@ -289,7 +312,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                         f(u,y+2.609,.19,size*.234,.153,.183,GRAY,"hood")
                         resident(f,u,y,size*.206,i,s,.1)
             for i in range(n):
-                if stage==4:
+                if stage>=4:
                     reach=1.46 if pink else 1.31
                     if abs(seed)==2:reach-=.19
                     terrace(f,.48+i*P,width,reach,i,seed)
@@ -309,7 +332,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     shed(x-span/2,x+span/2,ridge,s*(d/2+.24),h,1.17,
                          "#aca99d" if s>0 else "#c6c2b9","#7b7a70")
                     xvent=x+s*span*.254
-                    if stage==4:
+                    if stage>=4:
                         box(xvent,h+1.04,ridge+.74,.72,.344,.75,"#797a73","flashing")
                         box(x,h-.16,s*(d/2+.24),span,.153,.21,"#646562","gutter")
                         for k in (-1,1):
@@ -325,7 +348,15 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                         qty=max(1,round(d/10))
                         for q in range(qty):
                             u=(q+.5-qty/2)*d*.69/qty
-                            for i in range(n):window(end,u,1.68+i*P,.73,1.19)
+                            for i in range(n):
+                                window(end,u,1.68+i*P,.73,1.19)
+                                if stage==5:
+                                    end(u,1.535+i*P,.101,.941,.098,.26,GRAY,"sill")
+                                    if q==0:end(0,.48+i*P,.03,z*2,.05,.077,"#cbc8bc","joint")
+                if stage==5:
+                    box(x,h+1.318,ridge,span,.103,.38,"#918b82","saddle")
+                    for sign in (-1,1):
+                        box(x,h-.16,sign*(d/2+.24),span,.216,.12,GRAY,"apron")
                 box(x,h+1.332,ridge,span,.13,.19,"#716e64","ridge")
             else:box(x,h,0,span+.18,.23,d,GRAY,"eave")
             for s in (-1,1):
@@ -369,7 +400,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 center=x+s*k*half*.5
                 box(center,0,s*z/2,half,h,z,WHITE,"tower")
                 if stage<3:box(center,h,s*z/2,half,.28,z,roof,"cap")
-                elif stage==4:tiered_cap(center,half,s,z,deep)
+                elif stage>=4:tiered_cap(center,half,s,z,deep)
                 else:
                     # High diagonal pair and a contrasting transverse return.
                     light=("#c3b9ab" if pink else "#9d5a50")
@@ -387,6 +418,21 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     if deep:
                         box(center,bottom+.43,line-s*.74,.82,.59,.75,GRAY,"vent stack")
                         box(center,bottom+1.02,line-s*.74,.92,.097,.87,DARK,"hood")
+                if stage==5 and deep:
+                    # Exposed strip between stair and set-back balcony wing.
+                    reach=d*(.47-.321)
+                    end=face(x,s*(z-reach/2),s,0)
+                    for i in range(n):
+                        y=.48+i*P
+                        end(0,y,.024,reach,.076,.061,"#b7bcbc","joint")
+                        end(-reach*.288,y+1.62,.038,.46,.254,.082,steel,"vent")
+                        for slat in range(3):
+                            end(-reach*.288,y+1.65+.079*slat,.091,.475,.031,.055,GRAY,"louvre")
+                    if not pink:
+                        box(x-s*half*.91,0,s*(z+.05),.109,h+1.062,.129,GRAY,"drain")
+                        box(x-s*half*.91,h+.964,s*(z+.169),.109,.121,.336,GRAY,"elbow")
+                        for i in range(n):
+                            box(x-s*half*.91,.72+i*P,s*(z+.042),.148,.067,.169,steel,"clamp")
                 street(face(center,s*z,0,s),half,deep,s)
                 if (group==0 and s*k<0) or (group==count-1 and s*k>0):
                     street(face(x+s*k*half,s*z/2,s*k,0),z,not deep,s*2)
@@ -398,7 +444,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             core=min(span*.198,4.1)
             box(x,h,0,core,1.95,d*.216,"#cfccc1","service room")
             box(x,h+1.95,0,core+.14,.147,d*.216+.15,"#a39281","core roof")
-            if stage==4:
+            if stage>=4:
                 for s in (-1,1):
                     box(x+s*core*.49,h+2.078,0,.129,.112,d*.216+.15,GRAY,"flashing")
                     box(x,h+2.078,s*d*.106,core,.112,.12,GRAY,"flashing")

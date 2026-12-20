@@ -1,8 +1,8 @@
 [
   {
     "name": "osm_279717410_Jane_Sandanski_71A.glb",
-    "triangles": 30636,
-    "bytes": 3325840,
+    "triangles": 31860,
+    "bytes": 3459772,
     "osm": "osm_279717410",
     "address": "Jane Sandanski 71A",
     "status": "visual review approved",
@@ -56,7 +56,7 @@
         -1564.9748017954275,
         -0.6234417416351098
       ],
-      "triangles": 30636,
+      "triangles": 31860,
       "description": "visual review approved",
       "uncertainty": "Approximate dimensions, registration, shop bays, rear loading doors, vents, roof heights and signage."
     },
@@ -70,7 +70,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "6f77e6f40b7b828d42075b92e70c2fccefdee06f73e4c806ab4cd3548f39ef82",
+    "sha256": "1a8df4a5ce17a29fe3caef050ab5c9c1c06eff1f90549fc0405181eb8d994026",
     "units": "metres, Y up",
     "material": "opaque linear vertex colours, roughness 0.85",
     "uncertainty": "Approximate dimensions, registration, shop bays, rear loading doors, vents, roof heights and signage.",
@@ -78,8 +78,8 @@
     "nightLighting": {
       "version": 1,
       "attribute": "_WINDOW_ID",
-      "count": 392,
-      "windows": 392,
+      "count": 434,
+      "windows": 434,
       "fixtures": 0,
       "defaultOn": false,
       "emissionLinear": [

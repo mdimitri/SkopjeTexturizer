@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_38003235_ASNOM_68.glb",
-    "triangles": 46668,
-    "bytes": 5066308,
+    "triangles": 47616,
+    "bytes": 5168780,
     "osm": "osm_38003235",
     "address": "ASNOM 68",
-    "status": "approved pass 03",
+    "status": "approved pass 05",
     "site": {
       "stem": "osm_38003235_ASNOM_68",
       "x": 3189.7478425559575,
@@ -40,8 +40,8 @@
         -1165.0586586933002,
         -0.6260496026903659
       ],
-      "triangles": 46668,
-      "description": "approved pass 03",
+      "triangles": 47616,
+      "description": "approved pass 05",
       "uncertainty": "Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment."
     },
     "projection": {
@@ -54,7 +54,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "fcdff45f782e5cfab9fa9eb92edbf8e48e985816f7e96be060e0a0d452e96d5b",
+    "sha256": "bee429086d12538f0e4b611182e6e96d42cff22d344cb66a8d7bb5f1e6ece164",
     "units": "metres, Y up",
     "material": "opaque linear vertex colours, roughness 0.85",
     "uncertainty": "Approximate camera poses, occluded faces, balcony infill, roof tiers and service equipment.",
@@ -62,9 +62,9 @@
     "nightLighting": {
       "version": 1,
       "attribute": "_WINDOW_ID",
-      "count": 376,
+      "count": 378,
       "windows": 376,
-      "fixtures": 0,
+      "fixtures": 2,
       "defaultOn": false,
       "emissionLinear": [
         1.0,

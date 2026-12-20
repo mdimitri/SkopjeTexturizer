@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_763789586_Jane_Sandanski_113A_adjoining_front.glb",
-    "triangles": 6520,
-    "bytes": 709184,
+    "triangles": 7112,
+    "bytes": 773892,
     "osm": "osm_763789586",
     "address": "Jane Sandanski 113A adjoining front",
-    "status": "approved pass 04",
+    "status": "approved pass 05",
     "site": {
       "stem": "osm_763789586_Jane_Sandanski_113A_adjoining_front",
       "x": 3324.0864135770817,
@@ -40,8 +40,8 @@
         -1809.0834513112777,
         -0.6335545184739416
       ],
-      "triangles": 6520,
-      "description": "approved pass 04",
+      "triangles": 7112,
+      "description": "approved pass 05",
       "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Section label relative to 113A, no mapped street number. Shared party walls."
     },
     "projection": {
@@ -54,7 +54,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "208eb191cc69e98ef2ce9ed1b68d767bef38935df35d3f04f088b6e635d6299f",
+    "sha256": "d3833cb1b33c53e8cf6d11726d7304892dee03aa79db74cf120bb7cc25264524",
     "units": "metres, Y up",
     "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
     "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Section label relative to 113A, no mapped street number. Shared party walls.",

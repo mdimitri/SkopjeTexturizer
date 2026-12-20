@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_127328366_Jane_Sandanski_51.glb",
-    "triangles": 10548,
-    "bytes": 1147324,
+    "triangles": 11388,
+    "bytes": 1238172,
     "osm": "osm_127328366",
     "address": "Jane Sandanski 51",
-    "status": "approved pass 04",
+    "status": "approved pass 05",
     "site": {
       "stem": "osm_127328366_Jane_Sandanski_51",
       "x": 2962.015240750104,
@@ -40,8 +40,8 @@
         -1481.1914805538966,
         -0.5934119456780721
       ],
-      "triangles": 10548,
-      "description": "approved pass 04",
+      "triangles": 11388,
+      "description": "approved pass 05",
       "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising."
     },
     "projection": {
@@ -54,7 +54,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "7f2f23c1c21b2176625b778ca00da30141c2578120934f101dfefbc2e7cf0253",
+    "sha256": "a84192ab1ccbd7b1640b7420beee2e7b3e915d0ff9cbea0abf8ba27dc546b850",
     "units": "metres, Y up",
     "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
     "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.",
@@ -62,8 +62,8 @@
     "nightLighting": {
       "version": 1,
       "attribute": "_WINDOW_ID",
-      "count": 72,
-      "windows": 70,
+      "count": 75,
+      "windows": 73,
       "fixtures": 2,
       "defaultOn": false,
       "emissionLinear": [

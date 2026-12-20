@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_136175227_ASNOM_110.glb",
-    "triangles": 16260,
-    "bytes": 1766452,
+    "triangles": 17232,
+    "bytes": 1871428,
     "osm": "osm_136175227",
     "address": "ASNOM 110",
-    "status": "approved pass 04",
+    "status": "approved pass 05",
     "site": {
       "stem": "osm_136175227_ASNOM_110",
       "x": 3427.0901812633224,
@@ -40,8 +40,8 @@
         -1152.5853097500838,
         -3.717551306747922
       ],
-      "triangles": 16260,
-      "description": "approved pass 04",
+      "triangles": 17232,
+      "description": "approved pass 05",
       "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Five levels inferred from adjoining views despite eleven mapped levels."
     },
     "projection": {
@@ -54,7 +54,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "97a688958b63a53fe76ead36d9dd5b6b0373d70692d13cae4335fd91099c9164",
+    "sha256": "d9b805eee3991a72d36740d11ea473f5cb47ae5bfdf6119962dc2b45ce949d80",
     "units": "metres, Y up",
     "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
     "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising. Five levels inferred from adjoining views despite eleven mapped levels.",

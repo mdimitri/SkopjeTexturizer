@@ -8,7 +8,7 @@ PLANS={65:("osm_38003228",29.1,22.7,15,38),
 def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
     _,w,d,n,_=PLANS[number]
     w,d,n=width or w,depth or d,levels or n
-    if not (20<=w<=48 and 19<=d<=40 and 7<=n<=27 and stage in (0,1,2,3) and 0<=changes<=4):
+    if not (20<=w<=48 and 19<=d<=40 and 7<=n<=27 and stage in (0,1,2,3,4) and 0<=changes<=4):
         raise ValueError("outside family limits")
     rows=[]
     def box(x,y,z,a,h,b,c,tag="wall",roll=0,yaw=0):
@@ -34,8 +34,8 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=2):
     X,Z=w/2,d/2
     pitch=2.86
     top=4+(n-1)*pitch
-    if stage==3:
-        sculpt(number,n,changes,rows,box,face,window,X,Z,top,pitch,(white,pale,ochre,orange,brick,grey,glass,iron))
+    if stage>=3:
+        sculpt(number,n,changes,rows,box,face,window,X,Z,top,pitch,(white,pale,ochre,orange,brick,grey,glass,iron),stage)
         return rows
     if not stage:
         box(0,0,0,w,top,d,pale)
@@ -266,7 +266,7 @@ SECTIONS={
 # Address-specific ordering of the painted stair, balcony and return walls.
 FRONTS={65:[4,2,3,1,0,0],63:[4,2,3,1,0],61:[4,2,3,1,1,0]}
 
-def sculpt(num,n,changes,rows,box,face,window,X,Z,top,pitch,colors):
+def sculpt(num,n,changes,rows,box,face,window,X,Z,top,pitch,colors,stage=3):
     white,pale,ochre,orange,brick,grey,glass,iron=colors
     mesh=dict(xyz=[],colors=[])
     roofpaint=["#9b554b","#b97460","#90483f","#b49687","#d1c5ae","#837b76","#846960"]
@@ -283,6 +283,14 @@ def sculpt(num,n,changes,rows,box,face,window,X,Z,top,pitch,colors):
         a,b,c,e=(x0,h,z0),(x1,h,z0),(x1,h,z1),(x0,h,z1)
         A,B,C,E=(x0,y0,z0),(x1,y0,z0),(x1,y1,z1),(x0,y1,z1)
         quad(A,E,C,B,roofpaint[finish])
+        if stage==4:
+            for z,y in ((z0,y0),(z1,y1)):
+                box((x0+x1)/2,y-.054,z,w,.135,.112,iron,"end flashing")
+            if w>2.65 and finish!=4:
+                seams=max(2,round(w/(1.04 if num==65 else 1.36)))
+                for i in range(1,seams):
+                    box(x0+i*w/seams,(y0+y1)/2-.01,(z0+z1)/2,math.hypot(d,rise),
+                        .055,.058,"#817467","standing seam",math.atan2(y1-y0,d),-math.pi/2)
         quad(a,b,c,e,grey)
         quad(a,A,B,b,iron)
         quad(e,c,C,E,iron)
@@ -366,13 +374,29 @@ def sculpt(num,n,changes,rows,box,face,window,X,Z,top,pitch,colors):
                     f(bx,y+.9,1.12,b,.07,.17,iron,"rail")
                     if seed%5<changes:
                         f(bx,y+.96,1.05,b*.72,.21,.28,"#687446","planter")
+                if stage==4:
+                    if closed:
+                        f(bx,y+2.17,1.228,b-.14,.065,.09,white,"transom")
+                        if changes and seed%4==0:
+                            f(bx,y+2.21,1.24,b-.15,.32,.11,"#cabba9","blind")
+                    else:
+                        for k in (-1,1):
+                            f(bx+k*(b/2-.06),y+.9,.59,.12,.085,1.16,iron,"side rail")
+                        if changes and (seed+num)%4==1:
+                            f(bx,y+2.52,.75,b,.13,1.56,"#c0ab88" if num==65 else "#abab98","shade")
+                            f(bx,y+2.29,1.48,b,.25,.085,"#987f60","valance")
                 if seed%6<changes:
                     f(px,y+.22,.27,.68,.44,.44,grey,"condenser")
                     for k in [-1,1]:f(px+k*.24,y+.12,.29,.07,.10,.46,iron,"bracket")
             else:
                 count=max(1,round(a/3.52))
                 for j in range(count):
-                    window(f,u+a*((j+.5)/count-.5),y+.86,min(a/count*.54,1.65),1.42,.08)
+                    loc=u+a*((j+.5)/count-.5)
+                    size=min(a/count*.54,1.65)
+                    window(f,loc,y+.86,size,1.42,.08)
+                    if stage==4 and changes and (floor*7+idx+j*3+num)%13<changes:
+                        drop=.39+((floor+num)%4)*.21
+                        f(loc,y+2.29-drop,.255,size+.055,drop,.094,"#cecabe","roller blind")
 
     # Model the revealed walls of the deep cuts only. Suppress openings where
     # another wing blocks the view, and trim projections at shared corners.
@@ -384,7 +408,7 @@ def sculpt(num,n,changes,rows,box,face,window,X,Z,top,pitch,colors):
         role={4:"shaft",2:"balcony",1:"balcony",3:"spine",0:"plain"}[FRONTS[num][i]]
         bays(f,u,a,h,colors[FRONTS[num][i]],role,i)
         if i==2:
-            portal(num,face(0,v-min(.87,(v-z)*.29),0,1),u,a,window,white,grey,iron)
+            portal(num,face(0,v-min(.87,(v-z)*.29),0,1),u,a,window,white,grey,iron,stage)
         else:
             g=face(0,v-min(.87,(v-z)*.29),0,1)
             count=max(1,round(a/2.87))
@@ -393,7 +417,7 @@ def sculpt(num,n,changes,rows,box,face,window,X,Z,top,pitch,colors):
                 sill=.98 if num==65 else (1.29 if num==63 else .56)
                 window(g,p,sill,a/count-.34,2.95-sill,c="#4a545c" if (j+i)%2 else glass)
                 if num==65 or (i+j)%3==0:
-                    for k in range(5):g(p,sill+.16+k*.32,.24,a/count-.36,.034,.09,iron,"grille")
+                    for k in range(5):g(p,sill+.16+k*.32,.18 if stage==4 else .24,a/count-.36,.034,.09,iron,"grille")
                 g(p,0,.064,a/count,sill-.08,.15,grey if num==65 else "#998579","skirt")
             g(u,3.54,.35,a,.46,.88,grey,"beam")
             for k in (-1,1):g(u+k*(a/2-.16),0,.29,.32,4,.65,grey,"support")
@@ -450,7 +474,7 @@ def sculpt(num,n,changes,rows,box,face,window,X,Z,top,pitch,colors):
     for j in (-1,0,1):
         box(x+j*a*.29,h+.09,z+.94,a*.19,.39,.09,iron,"louvre")
 
-def portal(num,f,u,a,window,white,grey,iron):
+def portal(num,f,u,a,window,white,grey,iron,stage):
     # Recess ground doors behind the upper bay. Keep the head of the stair
     # clear and vary the reveal, steps and canopy with the observed frontage.
     n={65:6,63:4,61:3}[num]
@@ -462,7 +486,7 @@ def portal(num,f,u,a,window,white,grey,iron):
         x=u+k*w*.21
         window(f,x,h+.13,w*.38,1.96,.03,"#35434a")
         f(x,h+.47,.24,w*.4,.11,.08,iron,"kick rail")
-        f(u+k*.145,h+.82,.27,.04,.48,.13,white,"handle")
+        f(u+k*.145,h+.82,.23 if stage==4 else .27,.04,.48,.20 if stage==4 else .13,white,"handle")
         f(u+k*(w/2-.1),0,.41,.21,4,.91,stone,"jamb")
         for j in range(6):
             f(u+k*(w/2-.1),.6+j*.56,.88,.22,.025,.06,grey,"joint")
@@ -475,7 +499,7 @@ def portal(num,f,u,a,window,white,grey,iron):
         f(u+j*w*.193,h+.08,.239,.094,2.1,.09,steel,"door surround")
         f(u+j*w*.342,h+.96,.212,w*.105,.61,.077,"#a09c83","notice panel")
         f(u+j*w*.089,h+.22,.236,w*.163,.21,.08,steel,"kick plate")
-        f(u+j*(w/2-.1),h+1.12,.956,.15,.28,.11,iron,"intercom")
+        f(u+j*(w/2-.1),h+1.12,.91 if stage==4 else .956,.15,.28,.11,iron,"intercom")
     f(u,h+.11,.2,.08,2.13,.14,steel,"door surround")
     if num==61:
         # Project a shallow entrance hood into the exceptionally deep return.

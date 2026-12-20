@@ -2,7 +2,7 @@
 import math
 
 def build(width=74,depth=56,levels=8,stage=3,changes=1):
-    if not (54<=width<=128 and 44<=depth<=88 and 6<=levels<=15 and stage in (0,1,2,3)):
+    if not (54<=width<=128 and 44<=depth<=88 and 6<=levels<=15 and stage in (0,1,2,3,4)):
         raise ValueError("Outside reviewed retail envelope")
     rows=[]
     def box(x,y,z,w,h,d,c,tag="panel"):
@@ -92,7 +92,7 @@ def build(width=74,depth=56,levels=8,stage=3,changes=1):
     f(0,3.93,1.6,inner*2,.27,3.4,metal,"canopy")
     for s in (-1,1):
         f(s*5,0,.55,.72,18.65,1.2,white,"pier")
-        if stage:
+        if 0<stage<4:
             x=s*(inner+5.4)/2
             f(x,4.4,.34,inner-6,11.44,.28,"#282834","sign")
             for j,col in enumerate(["#515452","#a52f36","#55535d","#852538","#375095"]):
@@ -100,6 +100,30 @@ def build(width=74,depth=56,levels=8,stage=3,changes=1):
     grid(face(0,rear,0,-1),2*inner,8.2,10,round(inner))
     if stage>=2:
         refine(box,face,grid,changes,inset,W,D,wing,inner,front,rear,high,white,grey,dark,glass,metal)
+    if stage==4:
+        # Unlettered, segmented glazing in the two deep display wells.
+        for sign in (-1,1):
+            center=sign*(inner+5.4)/2
+            span=inner-6
+            count=max(3,round(span/1.65))
+            for j in range(3):
+                for i in range(count):
+                    u=center+span*((i+.5)/count-.5)
+                    f(u,4.52+j*3.86,.49,span/count-.054,3.69,.67,
+                      ("#464d59","#534c53","#595d62")[(i+j)%3],"display backing")
+                    f(u,4.58+j*3.86,.855,span/count-.12,3.54,.08,
+                      ("#526981","#435569","#53687a")[(j*2+i)%3],"pane")
+                f(center,4.46+j*3.86,.79,span,.17,.42,metal,"display sill")
+            f(sign*4.68,4.12,.65,.24,14.4,1.08,"#b65235","portal reveal")
+            # Visible edge rails and the structural support for the roof screen.
+            box(sign*(W-wing/2),high+.25,front+.23,wing,.13,1.08,metal,"rail foot")
+            for j in range(4):
+                z=front-2.2-j*1.35
+                box(sign*(W-wing*.46),high+.25,z,wing*.61,.12,.17,metal,"roof seam")
+        for i in range(8):
+            f((i-3.5)*1.06,1.05,.51,.06,.74,.28,white,"door pull")
+        for j in range(1,5):
+            box(0,18.8,front*j/5,inner*2,.085,.12,"#93979b","deck joint")
     return rows
 
 def refine(box,face,grid,changes,inset,W,D,wing,inner,front,rear,high,white,grey,dark,glass,metal):

@@ -57,20 +57,20 @@ def district_fields(meta):
                 description=meta['status'],uncertainty=meta['uncertainty'])
 
 
-def main(number=None, *, jane=False):
+def main(number=None, *, jane=False, revision=False, destination=None):
     from functools import partial
     from photogrammetry.surveys.jane_sandanski import brick_towers
     from photogrammetry.surveys.jane_sandanski import ochre, frame_blocks, gallery_blocks, boulevard, mint_towers, split_blocks, core_blocks
     stage=3
     if jane:
-        from photogrammetry.surveys.jane_sandanski import paired_towers, family11, family12, family13, family14, family15, family16
-        generator,=[g for g in (paired_towers,family11,family12,family13,family14,family15,family16) if number in g.PLANS]
+        from photogrammetry.surveys.jane_sandanski import paired_towers, family11, family12, family13, family14, family15, family16, family17, family18, family19
+        generator,=[g for g in (paired_towers,family11,family12,family13,family14,family15,family16,family17,family18,family19) if number in g.PLANS]
         key,w,d,n,bearing=generator.PLANS[number]
-        stage=5 if generator is paired_towers else 4
+        stage=5 if revision or generator in (paired_towers,family17,family18,family19) else 4
         label=f"Jane Sandanski {number}"
         if generator is family14:
             label="Jane Sandanski 113A"+{113:"",763789586:" adjoining front",763789585:" adjoining rear",763789584:" adjoining west"}[number]
-        elif generator in (family15,family16):
+        elif generator in (family15,family16,family18,family19):
             label=f"ASNOM {number}"
         stem=key+"_"+label.replace(" ","_")
         out=Path("overfittedExports/3D_data/Jane_Sandanski")/stem
@@ -114,6 +114,10 @@ def main(number=None, *, jane=False):
         out=Path("overfittedExports/3D_data/Jane_Sandanski")/stem
         generator=capitol
         build=generator.build
+    if revision or (jane and generator in (family17,family18,family19)):
+        stage=5 if jane or generator is brick_towers else 4
+        build=partial(generator.build,*([number] if number else []),stage=stage)
+    if destination is not None:out=Path(destination)/stem
     source=out/'source'
     source.mkdir(parents=True,exist_ok=True)
     for module in (generator,tower_asset):shutil.copyfile(module.__file__,source/Path(module.__file__).name)
@@ -130,11 +134,17 @@ def main(number=None, *, jane=False):
         shutil.copyfile(frame_blocks.__file__,source/'frame_blocks.py')
         snapshot=source/Path(generator.__file__).name
         snapshot.write_text(snapshot.read_text().replace("from .frame_blocks import","from frame_blocks import"))
-    settings=dict(width=74,depth=56,levels=8,stage=3,changes=1)
+    settings=dict(width=74,depth=56,levels=8,stage=stage,changes=1)
     if number:
         if generator is brick_towers:w,d,n,_=generator.plans[number]
         settings=dict(number=number,width=w,depth=d,levels=n,stage=stage,changes=2)
     write(out/'recipe.json',settings)
+    if revision:
+        record="FOURTH_REVISION.md"
+        if jane and generator in (family14,family15,family16,family17):record="REVISION_D_14_17.md"
+        elif jane and generator in (family11,family12,family13,family18):record="REVISION_E_11_13_18.md"
+        elif jane or generator in (core_blocks,frame_blocks,brick_towers,gallery_blocks):record="REVISION_F_legacy.md"
+        shutil.copyfile(folder/record,source/"revision.md")
     r=json.loads((folder/'inventory.json').read_bytes())['buildings'][key]
     if jane:
         extra=getattr(generator,"EXTRA_VIEWS",{}).get(number,[])
@@ -183,6 +193,8 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
             if number!=113:meta["uncertainty"]+=" Section label relative to 113A, no mapped street number. Shared party walls."
         if number in (34,36):meta["uncertainty"]+=" Most elevations inferred from ASNOM 32 and satellite roof pattern."
         if number==110:meta["uncertainty"]+=" Five levels inferred from adjoining views despite eleven mapped levels."
+        if generator is family17 and number!=85:meta["uncertainty"]+=" Facades inferred from family context. Roof based on overhead imagery."
+        if generator is family19 or (generator is family18 and number==50):meta["uncertainty"]+=" Tree cover limits lower floor and entrance evidence."
         if number==103:meta["uncertainty"]+=" Most elevations inferred from 101 due to tree cover."
     meta['nightLighting']=verify(f.read_bytes(),dict(asset=meta,boxes=boxes))
     district_fields(meta)
@@ -204,10 +216,12 @@ export(dst/(p.name+'.glb'),build(**json.loads((p/'recipe.json').read_bytes())))
         bounds={paired_towers:((16,48),(18,40),(5,25)),family11:((48,140),(16,36),(5,25)),
                 family12:((14,48),(14,40),(3,18)),family13:((16,70),(14,45),(4,30)),
                 family14:((14,54),(10,38),(3,20)),family15:((19,130),(13,36),(3,20)),
-                family16:((14,48),(14,40),(4,25))}[generator]
+                family16:((14,48),(14,40),(4,25)),family17:((20,130),(14,36),(3,20)),
+                family18:((14,48),(14,40),(4,25)),family19:((16,52),(16,42),(4,24))}[generator]
     with ThreadPoolExecutor(3) as pool:
         write(out/'checks.json',list(pool.map(partial(variant,build=build),[(w,d,n,c) for w in bounds[0] for d in bounds[1] for n in bounds[2] for c in [0,4]])))
-    print(meta['sha256'])
+    print(meta['sha256'],flush=True)
+    return out
 if __name__=='__main__':
     jane=sys.argv[1:2]==['--jane']
     args=sys.argv[2:] if jane else sys.argv[1:]

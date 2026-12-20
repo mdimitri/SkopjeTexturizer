@@ -1,11 +1,11 @@
 [
   {
     "name": "osm_136175226_ASNOM_112.glb",
-    "triangles": 36380,
-    "bytes": 3957076,
+    "triangles": 40592,
+    "bytes": 4411992,
     "osm": "osm_136175226",
     "address": "ASNOM 112",
-    "status": "approved pass 04",
+    "status": "approved pass 05",
     "site": {
       "stem": "osm_136175226_ASNOM_112",
       "x": 3407.46041459228,
@@ -40,8 +40,8 @@
         -1135.0156430987192,
         -3.797836452339661
       ],
-      "triangles": 36380,
-      "description": "approved pass 04",
+      "triangles": 40592,
+      "description": "approved pass 05",
       "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising."
     },
     "projection": {
@@ -54,7 +54,7 @@
         "yawRadians"
       ]
     },
-    "sha256": "16784eab47f3f17deedca2b5de69baa520f21cc85325e59247575c2a218d50c7",
+    "sha256": "54f2c0bbe97dbb0cfed5e93f4f7495a2aea5b1ec4093e3ecd7408fb7b5ef9ffa",
     "units": "metres, Y up",
     "material": "Opaque linear vertex colors. Read all GLB material primitives and index accessor offsets.",
     "uncertainty": "Approximate camera alignment, entrances, unseen sides, roof edges and service equipment. No advertising.",
