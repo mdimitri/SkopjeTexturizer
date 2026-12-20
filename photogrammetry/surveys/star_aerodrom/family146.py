@@ -32,7 +32,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
     d=T0 if depth is None else depth
     n=N if levels is None else levels
     if not (all(lo<=value<=hi for (lo,hi),value in zip(LIMITS[number],(w,d,n))) and
-            int(n)==n and 0<=changes<=4 and stage in (1,2,3,4,5)):
+            int(n)==n and 0<=changes<=4 and stage in (1,2,3,4,5,7)):
         raise ValueError("outside family 146 bounds")
     n=int(n)
     rows=[]
@@ -219,7 +219,87 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             for t in (-1,1):f(u+t*.254,y+.028,.177,.065,.09,.423,DARK,"bracket")
             for i in range(4):f(u,y+.155+i*.102,.371,.523,.036,.055,STONE,"grille")
 
+
+    def framed_stair(f,L):
+        start=base+p
+        span=max(3.42,min(5.31,L*.246))
+        f(0,0,.053,L,start,.161,trim,"podium")
+        count=max(5,round(L/3.19))
+        for i in range(count):
+            u=L*((i+.5)/count-.5)
+            pane(f,u,1.343,L/count*(.758 if i%3==0 else .498),1.224,.139)
+        f(0,start-.24,.745,L,.265,1.548,WHITE,"cantilever")
+        f(0,start-.417,.861,span,.363,1.811,trim,"stairBase")
+        for t in (-1,1):
+            f(t*(span*.5-.213),start-.34,.89,.453,h-start+.61,1.822,trim,"cheek")
+        f(0,h-.201,.864,span,.38,1.778,trim,"head")
+        for k in range(1,n):
+            y=base+k*p
+            f(0,y,-.021,span-.537,p,.153,"#c4b5a7","landingBack")
+            pane(f,-span*.103,y+.29,span*.297,1.691,.058)
+            f(0,y+.021,.532,span-.676,.157,1.084,"#bfa690","landing")
+            for t in range(6):
+                f(0,y+.231+t*.48,1.68,span-.445,.051,.056,STONE,"lattice")
+            if changes:
+                f(span*.195,y+.498,.224,.721,.454,.373,WHITE,"condenser")
+                for t in (-1,1):f(span*.195+t*.201,y+.425,.224,.074,.094,.44,DARK,"bracket")
+        bay=(L-span)/2
+        cells=max(2,round(bay/3.546))
+        step=bay/cells
+        for sign in (-1,1):
+            for i in range(cells):
+                u=sign*(span/2+step*(i+.5))
+                for k in range(1,n):
+                    y=base+k*p
+                    if i==cells-1:
+                        depth=1.626 if sign>0 else 1.458
+                        deck(f,u,y,step,0,depth)
+                        closure(f,u,y,step,depth,k,sign)
+                    else:
+                        f(u,y,.568,step,p,1.168,wall,"wing")
+                        pane(f,u,y+.581,step*.663,1.58,1.154)
+                        def mounted(a,b,c,*args):f(a,b,c+1.154,*args)
+                        alterations(mounted,u,y+.139,step*.663,k*7+i*13+sign)
+        f(0,h-.061,.796,L+.47,.223,1.813,CREAM,"eave")
+
+    def closure(f,u,y,step,depth,k,side):
+        if changes and ((k*3+side)%7<changes+1 or (k==1 and side<0)):
+            pane(f,u,y+1.109,step-.243,1.676,depth-.136)
+            f(u,y+2.791,depth*.5,step,.155,depth+.103,WHITE,"hood")
+            for t in (-1,1):
+                f(u+t*(step/2-.066),y+1.031,depth*.5,.135,1.801,depth,wall,"return")
+                f(u+t*step*.256,y+1.115,depth+.056,.065,1.68,.093,WHITE,"mullion")
+            if (k+side)%3==0:
+                for i in range(8):f(u,y+2.133+i*.082,depth+.112,step-.222,.065,.074,STONE,"slat")
+        elif changes and (k+side)%2==0:
+            f(u,y+2.558,depth*.609,step,.102,depth*1.287,"#91aaab","shade")
+            for t in (-1,1):f(u+t*step*.421,y+2.501,depth*.503,.067,.088,depth*1.076,trim,"arm")
+
+    def headhouse():
+        end=d*.5+1.17
+        radius=min(2.287,w*.085)
+        back=-d*.047
+        box(0,h-.063,(end+back)/2,2*radius,1.86,end-back,CREAM,"head")
+        box(0,h+1.781,(end+back)/2,2*radius+.227,.207,end-back+.16,"#dfdcd0","cap")
+        for t in (-1,1):
+            box(0,h-.038,t*d*.5,w+.52,.567,.181,WHITE,"parapet")
+            box(t*w*.5,h-.038,0,.171,.567,d,WHITE,"parapet")
+            box(t*radius,h+1.949,(end+back)/2,.121,.143,end-back+.11,STONE,"rim")
+        for k in range(16):
+            l=math.pi*k/16
+            r=math.pi*(k+1)/16
+            def point(a,y):return (math.cos(a)*radius,y,end+math.sin(a)*radius)
+            quad(point(l,h-.099),point(l,h+1.983),point(r,h+1.983),point(r,h-.099),CREAM)
+            for y,alpha,beta in ((h+1.983,r,l),(h-.099,l,r)):
+                for vertex in (point(alpha,y),point(beta,y),(0,y,end)):
+                    mesh["xyz"].extend(vertex)
+                mesh["colors"].append("#e3dfd1")
+        for t in (-1,1):
+            box(t*radius*.813,h-.36,d*.5+.802,.22,.355,1.646,trim,"outrigger")
+        box(-.263*w,h-.066,-.171*d,1.632,1.098,1.663,STONE,"service")
+        box(-.263*w,h+1.016,-.171*d,1.792,.153,1.793,WHITE,"cap")
     def street(f,L,end,s):
+        if stage==7 and number==B and end and s>0:return framed_stair(f,L)
         if stage>=4:
             if number==A and end:
                 for t in (-1,1):
@@ -331,6 +411,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                     continue
                 if number==B and k and ((end and (last or i==0)) or (front and abs(i-bays//2)==1)):
                     deck(f,u,y,cell,0,1.36)
+                    if stage==7:closure(f,u,y,cell,1.36,k,1 if u>0 else -1)
                     continue
                 if stage>=4:
                     if number==D and front and i==0:
@@ -361,7 +442,8 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
         box(0,0,0,w,h,d,wall)
         box(0,0,0,w+.06,base,d+.06,STONE,"base")
         roof()
-        if stage>=5:crowns()
+        if stage==7 and number==B:headhouse()
+        elif stage>=5:crowns()
         for t in (-1,1):
             elevation(facing(0,t*d/2,t),w,False,t)
             elevation(facing(t*w/2,0,t,True),d,True,t)

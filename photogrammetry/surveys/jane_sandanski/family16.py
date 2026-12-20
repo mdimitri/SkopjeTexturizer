@@ -16,7 +16,7 @@ P=2.86
 def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
     _,W,D,N,_=PLANS[number]
     w,d,n=W if width is None else width,D if depth is None else depth,N if levels is None else levels
-    if int(n)!=n or not (14<=w<=48 and 14<=d<=40 and 4<=n<=25 and 0<=changes<=4 and stage in range(6)):
+    if int(n)!=n or not (14<=w<=48 and 14<=d<=40 and 4<=n<=25 and 0<=changes<=4 and (stage in range(6) or stage==7 and number==116)):
         raise ValueError("outside family 16 limits")
     rows=[]
     mesh=dict(xyz=[],colors=[])
@@ -63,7 +63,53 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
             x=x1+(x2-x1)*q/count
             quad((x,left+.01,z0),(x,right+.01,z3),(x+.032,right+.01,z3),(x+.032,left+.01,z0),trim)
 
+    def returns116(center,half,s,z,deep):
+        # Separate the narrow paired returns from the service-room connector.
+        left=center-half/2
+        pale="#d0c6b5"
+        red="#a85851"
+        def run(a,b,u,v,level,rise,tone,fraction=.5):
+            lo,hi=left+a*half,left+b*half
+            back,front=u*z*s,v*z*s
+            ridge=back+(front-back)*fraction
+            x0=(lo+hi)*.5
+            box(x0,h,(front+back)*.5,hi-lo,level,abs(front-back),WHITE,"roof shoulder")
+            for end in (back,front):
+                eave=end+(.172*s if end==front and v==1 else 0)
+                shed(lo,hi,ridge,eave,h+level,rise,tone,"#79665e")
+            box(x0,h+level+rise+.157,ridge,hi-lo,.102,.136,tone,"ridge")
+            if v==1:box(x0,h+level-.103,front+.18*s,hi-lo,.141,.174,steel,"eavestrough")
+        if s>0 and deep:
+            run(0,1,.277,1,1.077,.645,red,.41)
+            run(0,.438,0,.277,.407,.124,"#dad2c0")
+            run(.438,1,0,.277,.624,.211,"#aa9986")
+            q=center+half*.281
+            box(q,h+1.273,z*.377,.579,.888,.512,GRAY,"flue")
+            box(q,h+2.106,z*.377,.724,.129,.711,DARK,"vent slot")
+            f=face(center,z,0,1)
+            for k in (-1,1):
+                f(k*half*.153,h+.31,.024,half*.181,.39,.116,GRAY,"attic louvre")
+        elif s<0 and deep:
+            run(0,1,.711,1,.492,.229,pale)
+            run(0,.842,.318,.711,.904,.347,"#bd7468")
+            run(0,.842,0,.318,.722,.345,"#984942")
+            run(.842,1,0,.711,.288,.089,"#86776e")
+            box(left+half*.83,h+.27,-.344*z,.159,1.12,z*.708,GRAY,"verge")
+        elif s<0:
+            run(0,.371,0,.334,.296,.113,pale)
+            run(0,.371,.334,1,.537,.123,"#b2a695")
+            run(.371,1,0,1,1.102,.473,"#a45a52",.429)
+            box(left+half*.683,h+1.169,-.536*z,.81,.843,1.071,"#95615a","curb")
+            box(left+half*.683,h+1.949,-.536*z,1.017,.108,1.222,"#8e4a46","cap")
+        else:
+            run(0,.499,0,.692,.649,.197,pale)
+            run(0,.499,.692,1,.279,.107,"#998574")
+            run(.499,1,0,.309,.37,.189,"#8e554b")
+            run(.499,1,.309,1,.203,.095,"#8c877f")
+            box(center,h+.432,z*.416,.131,.32,z*.55,GRAY,"flashing")
+
     def tiered_cap(center,half,s,z,deep):
+        if stage==7:return returns116(center,half,s,z,deep)
         """Independent stepped fields with a continuous curb under every sheet."""
         edge=half*.5
         trim="#75625a"
@@ -97,7 +143,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 box(q,h+step+.17,ridge,.66,rise+.58,.83,GRAY,"flue")
                 box(q,h+step+rise+.72,ridge,.73,.11,.88,DARK,"vent slot")
                 box(q,h+step+rise+.83,ridge,.82,.086,.95,WHITE,"vent cap")
-            if stage==5:
+            if stage>=5:
                 # Capped outside edges, following each field's rake.
                 for side in (-1,1):
                     X=center+side*(edge-.055)
@@ -234,7 +280,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                 f(u,y+1.21,out/2,.072,.054,out,bar,"return rail")
                 for q in range(6):
                     f(u,y+.46,(q+.5)*out/6,.036,.77,.038,bar,"picket")
-        if stage==5:
+        if stage>=5:
             if low:
                 # The long balcony is divided behind its dark rail by the door screen.
                 f(-size*.025,y+.185,.188,.107,P-.185,.36,FRAME,"rib")
@@ -350,10 +396,10 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                             u=(q+.5-qty/2)*d*.69/qty
                             for i in range(n):
                                 window(end,u,1.68+i*P,.73,1.19)
-                                if stage==5:
+                                if stage>=5:
                                     end(u,1.535+i*P,.101,.941,.098,.26,GRAY,"sill")
                                     if q==0:end(0,.48+i*P,.03,z*2,.05,.077,"#cbc8bc","joint")
-                if stage==5:
+                if stage>=5:
                     box(x,h+1.318,ridge,span,.103,.38,"#918b82","saddle")
                     for sign in (-1,1):
                         box(x,h-.16,sign*(d/2+.24),span,.216,.12,GRAY,"apron")
@@ -418,7 +464,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=4):
                     if deep:
                         box(center,bottom+.43,line-s*.74,.82,.59,.75,GRAY,"vent stack")
                         box(center,bottom+1.02,line-s*.74,.92,.097,.87,DARK,"hood")
-                if stage==5 and deep:
+                if stage>=5 and deep:
                     # Exposed strip between stair and set-back balcony wing.
                     reach=d*(.47-.321)
                     end=face(x,s*(z-reach/2),s,0)

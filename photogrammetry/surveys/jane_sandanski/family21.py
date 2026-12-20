@@ -24,8 +24,10 @@ def closeups(num,w,d,n):
 def build(number,width=None,depth=None,levels=None,changes=2,stage=6):
     _,W,D,N,_=PLANS[number]
     w,d,n=W if width is None else width,D if depth is None else depth,N if levels is None else levels
-    if int(n)!=n or not (32<=w<=132 and 15<=d<=44 and 4<=n<=24 and 0<=changes<=4 and stage in range(7)):
+    if int(n)!=n or not (32<=w<=132 and 15<=d<=44 and 4<=n<=24 and 0<=changes<=4 and (stage in range(7) or stage==7 and number in (79,81))):
         raise ValueError("outside family 21 limits")
+    traced=stage==7
+    if traced:stage=6
     n=int(n)
     rows=[]
     mesh=dict(xyz=[],colors=[])
@@ -385,18 +387,36 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=6):
                 a=x+k*(core+spine)/2
                 b=x+k*(span-tip)/2
                 off=0 if tall else (1 if end else -1)*(-.82 if number==79 else -.96)
-                mass(a,z+off,spine,h,thick+.64,color)
+                run=thick+.64
+                shift=0.
+                if traced:
+                    # In plan, the near and far shoulders stop at different stations.
+                    near,far=({81:((.01,.018),(.076,-.023),(.046,.036),(-.009,.061)),
+                               79:((.025,.012),(.073,.021),(.046,-.016),(-.018,.067))}
+                              [number][int(k>0)+2*int(end)])
+                    shift=(near-far)*thick/2
+                    run+=(near+far)*thick
+                    gap=min(thick*.16,2.1)
+                    link=min(2.42,tip*.52)
+                mass(a,z+off+shift,spine,h,run,color)
                 if stage==6 and slot:
                     # Paired half-courts meet on the party line. No cover
                     # across the opening, including in the narrow variants.
                     gap=min(.198*thick,2.52 if number==79 else 2.26)
                     link=min(tip*.61,2.83 if number==79 else 2.43)
+                    if traced:
+                        link=min(tip*(.63 if k>0 else .498),3.01 if number==79 else 2.83)
+                        gap*=.89 if number==79 else .96
+                        off+=thick*(.028 if number==79 else .037)
                 base=tip-link if end or slot else tip
                 mass(b-k*(tip-base)/2,z+off,base,lo,thick-.62,color)
                 if end or slot:
                     for side in (-1,1):
                         l=thick/2-.31-gap
-                        mass(b+k*base/2,z+off+side*(l/2+gap),link,lo,l,color)
+                        height=lo
+                        if traced and slot:
+                            height+=(.48 if k<0 else .17) if side>0 else (.21 if k<0 else .57)
+                        mass(b+k*base/2,z+off+side*(l/2+gap),link,height,l,color)
                 if stage==6 and slot:
                     X=b+k*base/2
                     Z=z+off
@@ -454,11 +474,18 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=6):
                             if not(stage>=5 and number==81 and j==0 and q==-k):
                                 pane(g,q*thick*.3,y+.94,.85,1.35,link)
                 for s in (-1,1):
-                    f=face(a,z+off+s*(thick/2+.32),0,s)
+                    offset=z+off+shift+s*run/2
+                    if traced and slot:offset-=thick*(.028 if number==79 else .037)
+                    f=face(a,offset,0,s)
                     g=face(b,z+off+s*(thick/2-.31),0,s)
                     if stage>=4 and s<0 and not tall:
                         deep=2.24 if number==79 else 1.77
-                        roof(a,z+off-(thick/2+.32)-deep*.5,spine,2.78,deep,GREEN if number==79 else "#ac805d",.17,.08)
+                        if traced and number==79:
+                            deep=3.12 if end else 2.74
+                            f(0,2.58,deep-.17,spine,.23,.22,"#436151","beam")
+                            for q in (-1,1):
+                                f(q*(spine*.5-.16),2.6,.5*deep,.19,.207,deep,IRON,"joist")
+                        roof(a,offset-deep*.5,spine,2.78,deep,GREEN if number==79 else "#ac805d",.17,.08)
                         for q in (-1,1):
                             v=q*(spine*.5-.16)
                             f(v,0,deep-.15,.2,2.81,.21,"#dec19f","entry post")
@@ -466,8 +493,11 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=6):
                     if stage==6 and s<0 and number==79:
                         for q in (-1,1):
                             f(q*spine*.46,0,.072,.155,h,.164,IVORY,"pilaster")
-                        f(0,2.89,1.14,spine,.16,2.39,"#466354","canopy")
-                        f(0,2.81,2.292,spine,.16,.13,"#394a40","canopy lip")
+                        if traced:
+                            f(0,2.785,deep+.063,spine+.173,.19,.135,"#394a40","canopy lip")
+                        else:
+                            f(0,2.89,1.14,spine,.16,2.39,"#466354","canopy")
+                            f(0,2.81,2.292,spine,.16,.13,"#394a40","canopy lip")
                     if stage>=4 and s<0 and number==79 and not end:
                         g(0,0,.033,(tip*.61 if stage>=5 else tip-.03),lo,.089,
                           "#8b666b" if stage>=5 else accent,"panel")

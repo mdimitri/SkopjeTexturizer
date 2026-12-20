@@ -24,7 +24,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
     d=D if depth is None else depth
     n=N if levels is None else levels
     if not (all(lo<=v<=hi for v,(lo,hi) in zip((w,d,n),LIMITS[number]))
-            and n==int(n) and changes in range(5) and stage in range(1,7)):
+            and n==int(n) and changes in range(5) and (stage in range(1,7) or stage==7 and number==958603638)):
         raise ValueError("outside family 148 limits")
     n=int(n)
     rows=[]
@@ -143,6 +143,27 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
         p=g.offset(x,0)
         pane(p,0,y+.142,L*.694,2.126)
         p(0,y-.123,t*.494,L,.179,t+.076,STONE,"slab")
+        if stage==7 and number==S:
+            i=round((y-base)/pitch)
+            corner=abs(x)>.4*w or abs(x)<.46*d
+            enclosed=changes and (i*7+round(x*2)+number)%17<changes*(2 if corner else 1)
+            p(0,y,t,L,.502 if enclosed else .354,.148,paint,"parapet")
+            for sign in (-1,1):
+                p(sign*(L/2-.066),y,t*.5,.135,.559,t+.044,paint,"return")
+                p(sign*(L/2-.066),y+.453,t,.054,.609,.078,CREAM,"post")
+                p(sign*(L/2-.066),y+1.016,t/2,.078,.073,t+.059,PALE,"rail")
+            if enclosed:
+                pane(p,0,y+.524,L-.151,pitch-.71,t-.098,PALE)
+                for sign in (-1,1):
+                    edge=p.offset(sign*(L/2-.065),t*.5,sign*math.pi/2)
+                    pane(edge,0,y+.523,t-.134,pitch-.699,-.063,PALE)
+            else:
+                for m in range(12):
+                    p(L*(m-5.5)/12,y+.322,t,.04,.729,.043,CREAM,"picket")
+                p(0,y+.971,t,L,.089,.092,PALE,"rail")
+                p(0,y+.422,t,L,.061,.084,PALE,"rail")
+            if i==n-1:p(0,h-.108,t*.5,L+.094,.238,t+.115,wall,"cap")
+            return
         p(0,y,t,L,.76,.147,paint,"parapet")
         if stage>=5:
             key=(round(19*x)+round(y*47)+number)%19
@@ -176,6 +197,36 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
             p(sign*(L/2-.056),y+.948,t*.5,.053,.081,t+.057,PALE,"rail")
             p(sign*(L/2-.056),y+.716,t,.061,.282,.076,PALE,"post")
 
+    def sarlo_roof(f):
+        # The short central ridge rises and steps towards the street.
+        p=f.point
+        Y=h+.166
+        r=w*.5+.207
+        b=d*.5+.249
+        sections=((-r,-w*.132,-.037,1.874),(-w*.132,w*.071,.099,2.242),
+                  (w*.071,r,-.024,2.036))
+        for j,(a,c,q,v) in enumerate(sections):
+            X=a+(.395*d if j==0 else 0)
+            Z=c-(.37*d if j==2 else 0)
+            L=p(X,Y+v,q*d)
+            R=p(Z,Y+v,q*d)
+            quad(p(a,Y,-b),L,R,p(c,Y,-b),"#938f89")
+            quad(p(a,Y,b),p(c,Y,b),R,L,"#c9bdae")
+            if j==0:tri(p(a,Y,-b),p(a,Y,b),L,PALE)
+            if j==2:tri(p(c,Y,-b),R,p(c,Y,b),"#a7a29c")
+            f((X+Z)/2,Y+v-.053,q*d,Z-X,.138,.212,STONE,"ridge")
+            if j:
+                left=sections[j-1]
+                prior=p(a,Y+left[3],left[2]*d)
+                tri(p(a,Y,-b),L,prior,STONE)
+                tri(p(a,Y,b),prior,L,STONE)
+        cap(f,-.039*w,.209*d,h+.145,.068*w,.178*d,2.543,STONE)
+        for i,(u,t) in enumerate(((-.397,-.193),(-.324,-.12),(-.289,-.015),(-.249,-.196),
+                                  (-.171,-.032),(-.149,-.206),(-.076,-.155),(.021,-.131),
+                                  (.119,-.119),(.161,-.218),(.187,-.021),(.258,-.189),(.285,-.011),
+                                  (.332,-.119),(.377,-.221),(.295,.239),(.423,.333),(-.364,.277))):
+            vent(f,u*w,t*d,h,2.426+.124*(i%3) if abs(t)<.226 else 1.784)
+
     def crown(f):
         if number==F:
             roof_field(f.offset(0,0,math.pi/2),d+.317,w+.32,h+.172,2.284,PALE,0)
@@ -199,8 +250,10 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                     v=(pt(r-.119,a,t),pt(r,a,t),pt(r,A,t),pt(r-.119,A,t))
                     quad(*(v if t>0 else reversed(v)),wall)
         elif number==S:
-            roof_field(f,w+.414,d+.498,h+.166,2.202,"#aba59a",.413*d)
-            cap(f,0,.138*d,h+.145,.087*w,.312*d,2.661,STONE)
+            if stage==7:sarlo_roof(f)
+            else:
+                roof_field(f,w+.414,d+.498,h+.166,2.202,"#aba59a",.413*d)
+                cap(f,0,.138*d,h+.145,.087*w,.312*d,2.661,STONE)
             for s in (-1,1):
                 f(0,h-.362,s*d/2,w+.471,.448,.856,"#974541","cornice")
         else:
@@ -251,7 +304,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
         if stage>=4:crown(f)
         if stage>=5:
             if number==S:
-                for k in range(round(w/2.853)):
+                for k in range(0 if stage==7 else round(w/2.853)):
                     u=((k+.5)/round(w/2.853)-.5)
                     vent(f,u*w,(.112 if k%2 else -.167)*d,h,2.652-1.583*abs(u))
             elif number in (V,R):
@@ -385,7 +438,7 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                     if u in (.204,.267,.463) and not i:
                         g(sign*u*L,base,.026,L*.059,h-base,.06,"#a65047","panel")
                     if stage>=3 and u in (.069,.204,.267,.463):
-                        balcony(g,sign*u*L,y,min(.057*L,3.399),PALE if u==.069 else "#a65047")
+                        balcony(g,sign*u*L,y,min(.057*L,3.399),PALE if u==.069 else "#a65047",1.469 if stage==7 and u==.463 else 1.213)
                         continue
                     opening(g,sign*u*L,y+.844,1.371)
 
