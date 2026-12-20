@@ -68,12 +68,23 @@ def limits(fid,num):
     return LIMITS[fid]
 
 
+def variants(fid,num):
+    widths,depths,levels=limits(fid,num)
+    if levels[0]==levels[1]:
+        # A one-storey garage cannot exercise two different height extremes.
+        # Cover two additional widths to probe changes in bay count instead.
+        lo,hi=widths
+        widths=(lo,(2*lo+hi)/3,(lo+2*hi)/3,hi)
+        levels=(levels[0],)
+    return product(widths,depths,levels,(0,4))
+
+
 def audit(fid,final=None):
     if final is None:final=6 if fid in (20,21,22) else 5 if fid>=23 else 4
     model = family(fid)
     jobs = [(num,stage,{}) for num in model.PLANS for stage in range(1,final+1)]
     jobs.extend((num,final,dict(width=w,depth=d,levels=n,changes=c))
-                for num in model.PLANS for w,d,n,c in product(*limits(fid,num),(0,4)))
+                for num in model.PLANS for w,d,n,c in variants(fid,num))
     results = [None]*len(jobs)
     with ThreadPoolExecutor(4) as pool:
         pending = {pool.submit(test_model,job,model.build,location(fid,job[0])):i
@@ -108,7 +119,7 @@ def audit_extra(fid):
             raise ValueError(f"Unchanged revision for {num}")
         results.extend(native)
         results.extend(check(6,dict(width=w,depth=d,levels=n,changes=c))
-                       for w,d,n,c in product(*limits(fid,num),(0,4)))
+                       for w,d,n,c in variants(fid,num))
     check_survey_frames(fid,model,results,6)
     (review_base(fid)/f'family{fid}_stage6_checks.json').write_text(json.dumps(results,indent=2))
 
