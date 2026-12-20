@@ -17,7 +17,14 @@ CONTEXT = {1115010653,136172827,136174339,475231125,958633148,1115010638,3800358
 def book(preview=False):
     data=star_data()
     register=Path('photogrammetry/surveys/star_aerodrom/register.md').read_text('utf8')
-    ids={int(line.split('|')[-2].split()[1]) for line in register.splitlines() if '|Review ' in line}
+    ids=set()
+    for line in register.splitlines():
+        if line.startswith('|osm_'):
+            status=line.split('|')[-2].split()
+            if status[0]=='Review':
+                ids.add(int(status[1]))
+            elif status[0]=='Exported':
+                ids.add(int(status[3]))
     rows=[]
     for f in sorted(ids):
         m=family(f)
