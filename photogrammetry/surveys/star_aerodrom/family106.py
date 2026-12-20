@@ -18,6 +18,8 @@ P=2.915
 
 
 def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
+    advanced=stage==6 and number in (VT,S26)
+    if stage==6:stage=5
     _,W,D,N,_=PLANS[number]
     w=W if width is None else width
     d=D if depth is None else depth
@@ -180,7 +182,94 @@ def build(number,width=None,depth=None,levels=None,changes=2,stage=5):
                         f(u+i*.328,1.418,.387,.639,.126,.118,ROSE,"relief")
         else:pane(f,u,base+.89,min(1.686,step*.627))
 
+    def notched(f,y,rise,metal,breaks):
+        # A hip with selected bays recut into a setback roof terrace.
+        # Each cut is expressed in roof fractions for one face only.
+        end=min(.134*w,.42*d)
+        L=w/2-end
+        for sign in (-1,1):
+            face=f.offset(0,0,0 if sign==1 else math.pi)
+            def p(u,v):return face.point(u,y+rise*(1-2*v/d),v)
+            cuts=breaks.get(sign,())
+            pts=[(-w/2,-L,0)]+[(s*w,s*w,q) for s,q in cuts]+[(w/2,L,0)]
+            for (a,l,c),(b,r,nxt) in zip(pts,pts[1:]):
+                z=(.5-c)*d
+                quad(p(a,z),p(b,z),p(r,0),p(l,0),metal)
+                if c:
+                    face((a+b)/2,y-.001,z,(b-a),2*rise*c,.064,PALE,"curb")
+                    face((a+b)/2,y-.014,d*.492,b-a,.411,.157,CREAM,"guard")
+                if c!=nxt:
+                    A,B=p(b,z),p(b,(.5-nxt)*d)
+                    tri(A,B,face.point(b,y,min(z,(.5-nxt)*d)),STONE)
+            tri(face.point(w/2,y,-d/2),p(L,0),p(w/2,d/2),metal)
+        f(0,y+rise-.037,0,L*2,.124,.168,metal,"ridge")
+
+
+    def surveyed_cap(f,top):
+        # Positions follow relative eave, skylight and flue alignment in the
+        # rotated orthophoto. Heights and system behind dark panels are inferred.
+        y=top+.156
+        is_vangel=number==VT
+        metal="#aaa8a1" if is_vangel else "#b8b6b0"
+        rise=min(2.435,d*(.126 if is_vangel else .115))
+        a,b=(.254,.349) if is_vangel else (.114,.188)
+        cuts=[(-b,.101),(-a,0),(a,.101),(b,0)]
+        notched(f,y,rise,metal,{-1:cuts})
+        for lo,hi in ((-.5,-b),(-a,a),(b,.5)):
+            f(w*(lo+hi)/2,top-.179,-.5*d-.511,(hi-lo)*w,.376,1.638,wall,"coping")
+        f(0,top-.181,.5*d+.511,w,.354,1.643,wall,"coping")
+
+        def room(x,z,L,D,H,paint):
+            f(x*w,y-.033,z*d,w*L,H+.033,D*d,PALE,"headhouse")
+            f(x*w,y+H-.027,z*d,w*L+.124,.137,D*d+.153,paint,"cap")
+
+        def light(x,z,L,D,H):
+            m=max(3,round(w*L/.798))
+            for i in range(m):
+                f(x*w+(i+.5-m/2)*w*L/m,y+H+.099,z*d,w*L/m-.051,.093,d*D,"#575660","skylight")
+            f(x*w,y+H+.181,z*d,w*L,.042,.085,STONE,"strap")
+
+        def vent(x,z,extra=.54):
+            H=rise*min(1-2*abs(z),(.5-abs(x))/min(.134,.42*d/w))+extra
+            f(x*w,y-.06,z*d,.366,H+.078,.488,STONE,"vent")
+            f(x*w,y+H,z*d,.462,.153,.571,CREAM,"cap")
+            f(x*w,y+H+.142,z*d,.295,.042,.388,DARK,"outlet")
+
+        if is_vangel:
+            # Raised central spine steps forward in the two matching stair bays.
+            room(0,-.078,.246,.136,rise+.261,"#928e88")
+            for sign in (-1,1):
+                room(.152*sign,-.132,.119,.191,rise+.445,metal)
+                room(.207*sign,-.038,.117,.208,rise+.721,CREAM)
+                light(.207*sign,-.041,.066,.132,rise+.721)
+                room(.151*sign,-.21,.04,.063,rise+.772,STONE)
+                for x,z in ((.043,-.092),(.084,-.093),(.114,.026),(.161,.098),
+                            (.045,.142),(.143,.212),(.275,.094),(.363,-.141),
+                            (.396,-.248),(.414,.005),(.403,.282),(.321,.039)):
+                    extra=.912 if x<.11 and z<0 else .646
+                    vent(sign*x,z,extra)
+        else:
+            # Two stair heads interrupt a long raised band across the +Z pitch.
+            for sign in (-1,1):
+                room(.081*sign,.122,.158,.113,rise+.187,"#a4a19e")
+                room(.191*sign,.079,.062,.105,rise+.249,metal)
+                room(.274*sign,.131,.103,.273,rise+.412,"#9c9b97")
+                room(.274*sign,.273,.072,.237,rise+.669,PALE)
+                light(.274*sign,.273,.055,.194,rise+.669)
+                room(.336*sign,.085,.025,.123,rise+.168,STONE)
+                for x,z in ((.073,.113),(.147,-.157),(.178,-.036),(.234,-.198),
+                            (.287,-.109),(.342,-.007),(.397,.164),(.431,.012),
+                            (.452,-.209),(.237,.032)):
+                    vent(x*sign,z,.934 if z>0 and x<.34 else .514)
+        # Flush expansion joint follows the two grades through the middle.
+        for sign in (-1,1):
+            p=lambda x,z:f.point(x,y+rise*(1-2*z/d)+.029,sign*z)
+            quad(p(-.062*sign,0),p(-.062*sign,d/2),p(.062*sign,d/2),p(.062*sign,0),DARK)
+
     def crown(f,top):
+        if advanced:
+            surveyed_cap(f,top)
+            return
         metal="#aaa8a1"
         y=top+.156
         if stage==5 and number in (S30,VT,S26):
