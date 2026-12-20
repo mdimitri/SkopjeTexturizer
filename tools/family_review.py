@@ -18,6 +18,9 @@ LIMITS = {
     17: ((20,130),(14,36),(3,20)),
     18: ((14,48),(14,40),(4,25)),
     19: ((16,52),(16,42),(4,24)),
+    20: ((19,155),(11,36),(3,20)),
+    21: ((32,132),(15,44),(4,24)),
+    22: ((60,180),(20,48),(4,18)),
 }
 
 
@@ -46,12 +49,18 @@ def check_survey_frames(fid,model,results,final):
     print(fid,total,"survey camera rows checked",flush=True)
 
 
-def audit(fid,final=4):
+def limits(fid,num):
+    if fid==22 and num in (108,114):
+        return ((14,48),(12,40),(4,18))
+    return LIMITS[fid]
+
+
+def audit(fid,final=None):
+    if final is None:final=5 if fid>=20 else 4
     model = family(fid)
-    variants = [dict(width=w, depth=d, levels=n, changes=c)
-                for w,d,n,c in product(*LIMITS[fid], (0,4))]
     jobs = [(num,stage,{}) for num in model.PLANS for stage in range(1,final+1)]
-    jobs.extend((num,final,v) for num in model.PLANS for v in variants)
+    jobs.extend((num,final,dict(width=w,depth=d,levels=n,changes=c))
+                for num in model.PLANS for w,d,n,c in product(*limits(fid,num),(0,4)))
     results = [None]*len(jobs)
     with ThreadPoolExecutor(4) as pool:
         pending = {pool.submit(test_model,job,model.build,location(fid,job[0])):i

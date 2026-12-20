@@ -52,7 +52,8 @@ def location(fid,num):
 
 def address(fid,num):
     if fid==14:return 'Jane Sandanski 113A' if num==113 else f'Adjoining section  /  osm_{num}'
-    if fid in (15,16,18,19):return f'ASNOM {num}'
+    if fid==21 and num==790:return "Jane Sandanski 79A"
+    if fid in (15,16,18,19,22):return f'ASNOM {num}'
     return f'Jane Sandanski {num}'
 
 
@@ -63,7 +64,7 @@ def sheet(fid,num,stage,model):
     root=location(fid,num)
     def frame(i):return root/f'{stage}_{i}.jpg'
     font=ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf",17)
-    details=fid in (14,15,16,17,18,19) and stage>=3
+    details=fid in (14,15,16,17,18,19,20,21,22) and stage>=3
     out=Image.new('RGB',(1280,(8 if details else 6)*304),"#152337")
     def row(j,title,items):
         ImageDraw.Draw(out).text((12,j*304+4),f"{address(fid,num)}   /   pass {stage:02}   /   {title}",fill="white",font=font)
@@ -124,18 +125,21 @@ def render_models(fid,stage,model,page):
         rc.r=site_record(model,num)
         count=len(rc.r['views'])
         extra=inspection(w,d,n)
-        if fid in (18,19):
+        if fid in (18,19,20,21,22):
             a=max(w,d)
             extra[4]=[.82*a,n*2.9+1.65*a,1.35*a,None,n*1.95,53]
+            if fid>=20:
+                extra[3]=[0,n*3+2.42*a,.02,None,n*3,32]
+                extra[4]=[.72*a,n*2.9+1.32*a,1.12*a,None,n*2.22,48]
         if fid==19:
             extra[1][-1]=43
             extra[2][-1]=44
-        if fid==15 or (fid==17 and w>1.5*d):
+        if fid==15 or (fid in (17,20,21,22) and w>1.5*d):
             extra[0]=[0,n*1.52,w*.75+d*.5,None,n*1.52,44]
             extra[3]=[0,n*3+w*1.16,.02,None,n*3,32]
             extra[4]=[.36*w,n*3+.69*w,.68*w,None,n*1.8,46]
-        if fid in (14,15,16,17,18,19) and stage>=3:
-            extra.extend(closeups(fid,num,w,d,n))
+        if fid in (14,15,16,17,18,19,20,21,22) and stage>=3:
+            extra.extend(model.closeups(num,w,d,n) if hasattr(model,"closeups") else closeups(fid,num,w,d,n))
         elif stage>=4:
             # Entrance, residential bays and roof at closer range.
             x = (-.33*w if num==107 else .33*w) if fid==11 else 0

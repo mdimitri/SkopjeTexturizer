@@ -1,5 +1,7 @@
 # Fourth inspection-driven revision | Jane Sandanski
 
+> Publication update. The 49 approved packages were published in 65458e9. Review status below records the earlier checkpoint. See [the next batch](CLUSTERS_G_H_I.md).
+
 Scope is the 52 sites already modelled in this district. Of 40 approved exports, 37 have new local candidates. The [paired sites](PAIRED_TOWERS.md) at 45, 49 and 53 had already reached stage 5 from stage 0. No new replacement was made for those three. Twelve more sites remain in review. The register keeps the approval status separate from the revision number.
 
 A baseline does not count as an improvement. The fourth revision is stage 4 for sequences beginning at zero and stage 5 for those beginning at one. Some families have additional preliminary studies. The pre-existing stage numbers and build defaults were preserved. Inspect the new stage explicitly. Geometry based on neighbouring buildings is an inference. Comparing rendered frames cannot establish the true layout behind trees, confirm exact slopes or certify unseen sides. Each inspection used selected views including a top view. Rendering every assigned camera does not mean that every view has useful evidence.

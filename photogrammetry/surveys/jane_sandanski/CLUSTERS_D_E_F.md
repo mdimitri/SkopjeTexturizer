@@ -1,5 +1,7 @@
 # Jane Sandanski | Review groups D, E and F
 
+> Publication update. The 49 approved packages were published in 65458e9. Review status below records the earlier checkpoint. See [the next batch](CLUSTERS_G_H_I.md).
+
 These twelve buildings are review models. Keep them out of 3D_data until approved. The [register](register.md) counts OSM sites once, including separate records for the two sites shared with an earlier survey.
 
 | Group | Addresses | Evidence and model notes |

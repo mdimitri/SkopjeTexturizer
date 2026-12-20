@@ -35,6 +35,28 @@ def plan(path):
     return unary_union(polygons)
 
 
+def tile_local(lat,lon,deg,x,y):
+    # Rotate a padded window so long blocks and their returns remain in frame.
+    root=Path('satellite/tiles')
+    meta=json.loads(next(root.glob('mosaic*.json')).read_bytes())
+    gx,gy=meta['origin_global_px']
+    scale=(2**meta['zoom'])*meta['tile_size']
+    # L0 stores multiple source tiles in each JPEG.
+    with Image.open(next((root/'L0').glob('*.jpg'))) as sample:size=sample.width
+    cx=round((180+lon)/360*scale-gx)
+    cy=round((1-math.asinh(math.tan(math.radians(lat)))/math.pi)*scale/2-gy)
+    pad=math.ceil(math.hypot(x,y))+4
+    src=Image.new("RGB",(2*pad,2*pad),"#152337")
+    for j in range((cy-pad)//size,(cy+pad)//size+1):
+        for i in range((cx-pad)//size,(cx+pad)//size+1):
+            path=root/f'L0/{j}_{i}.jpg'
+            if not path.exists():raise FileNotFoundError(path)
+            else:
+                with Image.open(path) as piece:
+                    src.paste(piece,(i*size-cx+pad,j*size-cy+pad))
+    return src.rotate(deg,resample=Image.Resampling.BICUBIC).crop((pad-x,pad-y,pad+x,pad+y))
+
+
 def sheet(fid,stage):
     model=family(fid)
     meta=json.loads(next(Path('satellite/tiles').glob('mosaic*.json')).read_bytes())
@@ -51,10 +73,9 @@ def sheet(fid,stage):
             e,north=(b-lon)*82727,(a-lat)*111319
             return math.cos(t)*e-math.sin(t)*north,-math.sin(t)*e-math.cos(t)*north
         osm=Polygon([local(a,b) for a,b in data[key]['polygon']])
-        x=min(254,round(max(w,d*1.41)*ppm*.73+16))
+        x=round(max(w,d*1.41)*ppm*.65+16)
         y=round(.71*x)
-        tile=Image.open(root/'satellite.jpg').rotate(deg,resample=Image.Resampling.BICUBIC)
-        tile=tile.crop((255-x,255-y,255+x,255+y)).resize((418,296),Image.Resampling.LANCZOS)
+        tile=tile_local(lat,lon,deg,x,y).resize((418,296),Image.Resampling.LANCZOS)
         def line(target,shape,color):
             draw=ImageDraw.Draw(target)
             for polygon in getattr(shape,'geoms',[shape]):

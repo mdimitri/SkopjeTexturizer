@@ -1,14 +1,15 @@
-"""Local comparison sheets for Jane Sandanski reviews 14 to 19."""
+"""Local comparison sheets for Jane Sandanski reviews 14 to 22."""
 from PIL import Image,ImageDraw,ImageFont
 from tools.family_cycle import base,site_record,family,location,paste,address
 
 
 def sheets(ids=(14,15,16),stage=4):
     if stage not in (3,4,5):raise ValueError("Expected pass 3, 4 or 5")
-    if stage==5 and tuple(ids)!=(17,18,19):raise ValueError("Use stage 5 for groups D to F")
+    latest=tuple(ids)==(20,21,22)
+    if stage==5 and not latest and tuple(ids)!=(17,18,19):raise ValueError("Use stage 5 for groups D to I")
     prefix='clusters' if stage==3 else 'clusters_refined'
-    batch=tuple(ids)==(17,18,19)
-    if batch:prefix="next12_"+str(stage)
+    batch=latest or tuple(ids)==(17,18,19)
+    if batch:prefix=("groups_GHI_" if latest else "next12_")+str(stage)
     font=ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf",21)
     rows=[(fid,number) for fid in ids for number in family(fid).PLANS]
     modes=[('street','Photograph   /   Matched camera   /   Model in isolation'),
@@ -55,7 +56,14 @@ def sheets(ids=(14,15,16),stage=4):
             note={34:'Partly hidden, inferred elevation',36:'Behind utility building, inferred elevation',
                   110:('Low section on right, height disputed' if mode=='street' else 'Five-level hypothesis')}.get(num,'')
             oblique=2 if num==763789585 else 1
-            if batch:
+            if latest:
+                note=getattr(m,"NOTES",{}).get(num,{
+                    25:"Partial views, check foreground",
+                    23:"Occluded by taller neighbours",21:"Mostly hidden",35:"Partial facade evidence",
+                    83:"Heavy tree cover",81:"Partial views",79:"Partial views",790:"Street facade visible",
+                    104:"Heavy tree cover",106:"Partial end views",108:"11 levels inferred, map says 5",
+                    114:"Mostly hidden"}[num])
+            elif batch:
                 note={17:"Partial visibility" if num==85 else "Occluded, inferred elevation",
                       18:"Mostly hidden, inferred elevation" if num==50 else "Partial street evidence",
                       19:"Heavy tree cover"}[fid]
@@ -66,7 +74,13 @@ def sheets(ids=(14,15,16),stage=4):
                 tile=Image.open(root/'satellite.jpg').rotate(deg,resample=Image.Resampling.BICUBIC)
                 x,z=[min(251,int(size*2.7+16)) for size in (w,d)]
                 if fid==17:z=max(z,115)
-                items=[tile.crop((255-x,255-z,255+x,255+z)),extra(3,stage if batch else 3)]
+                if latest:z=max(z,round(x*.55))
+                if latest:
+                    from tools.jane_roof_check import tile_local,data
+                    x=round(max(w,d*1.7)*2.65+18)
+                    photo=tile_local(*data[key]['center'],deg,x,round(.5625*x))
+                else:photo=tile.crop((255-x,255-z,255+x,255+z))
+                items=[photo,extra(3,stage if batch else 3)]
                 if stage>=4 and not batch:items.append(extra(3))
                 items.append(extra(4))
             elif mode in ('rounds','roof_rounds'):
@@ -92,6 +106,7 @@ def sheets(ids=(14,15,16),stage=4):
         out.save(base/f'{prefix}_{mode}.jpg',quality=95)
         groups=[([14],'113A'),([15,16],'ASNOM')]
         if batch:groups=[([17],'D'),([18],'E'),([19],'F'),([18,19],'EF')]
+        if latest:groups=[([20],"G"),([21],"H"),([22],"I")]
         for group,filename in groups:
             indices=[j for j,(fid,num) in enumerate(rows) if fid in group]
             if indices:
@@ -102,7 +117,9 @@ def sheets(ids=(14,15,16),stage=4):
 
 if __name__=="__main__":
     import sys
-    if sys.argv[1:2]==["next12"]:
+    if sys.argv[1:2]==["GHI"]:
+        sheets((20,21,22),5)
+    elif sys.argv[1:2]==["next12"]:
         sheets((17,18,19),int(sys.argv[2]) if len(sys.argv)>2 else 4)
     else:
         sheets(stage=int(sys.argv[1]) if len(sys.argv)>1 else 4)
