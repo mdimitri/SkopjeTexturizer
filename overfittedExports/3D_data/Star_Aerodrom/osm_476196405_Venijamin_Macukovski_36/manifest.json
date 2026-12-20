@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_476196405_Venijamin_Macukovski_36.glb",
+    "triangles": 12096,
+    "bytes": 1316240,
+    "osm": "osm_476196405",
+    "address": "Venijamin Macukovski 36",
+    "status": "approved pass 05",
+    "family": 152,
+    "site": {
+      "stem": "osm_476196405_Venijamin_Macukovski_36",
+      "x": 1570.0224493869473,
+      "north": -1557.977689583764,
+      "angle": 0.034033920413889425,
+      "ring": [
+        [
+          1560.4286733590707,
+          -1553.5191537657033
+        ],
+        [
+          1560.7595793733476,
+          -1563.081498025065
+        ],
+        [
+          1579.612949534065,
+          -1562.446976927247
+        ],
+        [
+          1579.2737708696288,
+          -1552.8623687694667
+        ],
+        [
+          1560.4286733590707,
+          -1553.5191537657033
+        ]
+      ],
+      "id": "476196405",
+      "name": "Venijamin Macukovski 36",
+      "mapped": [
+        1570.0224493869473,
+        -1557.977689583764,
+        0.034033920413889425
+      ],
+      "triangles": 12096,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "c01a9622ce7fde3ded5d09138172b750aa504aa8edec2d979ea9728f587911ba",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 144,
+      "windows": 144,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

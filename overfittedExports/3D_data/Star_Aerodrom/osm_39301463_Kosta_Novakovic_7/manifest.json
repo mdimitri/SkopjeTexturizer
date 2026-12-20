@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_39301463_Kosta_Novakovic_7.glb",
+    "triangles": 39448,
+    "bytes": 4322208,
+    "osm": "osm_39301463",
+    "address": "Kosta Novakovic 7",
+    "status": "approved pass 06",
+    "family": 142,
+    "site": {
+      "stem": "osm_39301463_Kosta_Novakovic_7",
+      "x": 2164.432826688053,
+      "north": -1642.2525016531306,
+      "angle": -0.5586798935633849,
+      "ring": [
+        [
+          2178.0647489216744,
+          -1636.3853827116577
+        ],
+        [
+          2165.1180511146486,
+          -1657.0796760507162
+        ],
+        [
+          2150.798093348974,
+          -1648.1184570415444
+        ],
+        [
+          2163.753063806158,
+          -1627.424163703277
+        ],
+        [
+          2178.0647489216744,
+          -1636.3853827116577
+        ]
+      ],
+      "id": "39301463",
+      "name": "Kosta Novakovic 7",
+      "mapped": [
+        2164.432826688053,
+        -1642.2525016531306,
+        -0.5586798935633849
+      ],
+      "triangles": 39448,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "ea1ba2a153c6e70f9f6371e9c7773f4aa09144ffe99a034dee270a33832bfb8a",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 326,
+      "windows": 325,
+      "fixtures": 1,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

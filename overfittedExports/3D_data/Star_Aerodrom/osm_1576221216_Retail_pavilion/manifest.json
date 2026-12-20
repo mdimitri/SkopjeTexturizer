@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_1576221216_Retail_pavilion.glb",
+    "triangles": 2220,
+    "bytes": 242560,
+    "osm": "osm_1576221216",
+    "address": "Retail pavilion",
+    "status": "approved pass 05",
+    "family": 153,
+    "site": {
+      "stem": "osm_1576221216_Retail_pavilion",
+      "x": 2960.0252285286692,
+      "north": -1641.6279722796166,
+      "angle": -5.344198169606637,
+      "ring": [
+        [
+          2951.2928323756687,
+          -1646.9050745919556
+        ],
+        [
+          2957.621409897734,
+          -1651.5470973577048
+        ],
+        [
+          2968.756397276539,
+          -1636.340854915611
+        ],
+        [
+          2962.4360924049265,
+          -1631.709964099071
+        ],
+        [
+          2951.2928323756687,
+          -1646.9050745919556
+        ]
+      ],
+      "id": "1576221216",
+      "name": "Retail pavilion",
+      "mapped": [
+        2960.0252285286692,
+        -1641.6279722796166,
+        -5.344198169606637
+      ],
+      "triangles": 2220,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "9d7c41a6cc85094181b7d5b73c46a004c068bcbb3768607ac80326142ff8fb93",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 17,
+      "windows": 17,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

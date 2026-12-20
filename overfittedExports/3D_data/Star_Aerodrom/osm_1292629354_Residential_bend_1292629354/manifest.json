@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_1292629354_Residential_bend_1292629354.glb",
+    "triangles": 56108,
+    "bytes": 6092196,
+    "osm": "osm_1292629354",
+    "address": "Residential bend 1292629354",
+    "status": "approved pass 05",
+    "family": 101,
+    "site": {
+      "stem": "osm_1292629354_Residential_bend_1292629354",
+      "x": 1778.04026325158,
+      "north": -1508.5849059009035,
+      "angle": -1.4268066635053644,
+      "ring": [
+        [
+          1777.4533827926798,
+          -1466.8569301828418
+        ],
+        [
+          1794.8176758892957,
+          -1477.9666153641197
+        ],
+        [
+          1784.410681741783,
+          -1494.2526568668716
+        ],
+        [
+          1791.8974303136715,
+          -1545.9049005950515
+        ],
+        [
+          1771.588073690369,
+          -1548.8437351523257
+        ],
+        [
+          1762.9927899707832,
+          -1489.4881826614005
+        ],
+        [
+          1777.4533827926798,
+          -1466.8569301828418
+        ]
+      ],
+      "id": "1292629354",
+      "name": "Residential bend 1292629354",
+      "mapped": [
+        1778.04026325158,
+        -1508.5849059009035,
+        -1.4268066635053644
+      ],
+      "triangles": 56108,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "6ce7f193af06eea2783fcea1bb289ee0ddea0843d0278b080906a28ae6ebd2f7",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 671,
+      "windows": 671,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

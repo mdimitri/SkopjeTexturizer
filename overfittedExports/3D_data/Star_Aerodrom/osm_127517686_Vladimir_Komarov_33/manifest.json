@@ -1,0 +1,106 @@
+[
+  {
+    "name": "osm_127517686_Vladimir_Komarov_33.glb",
+    "triangles": 25860,
+    "bytes": 2819488,
+    "osm": "osm_127517686",
+    "address": "Vladimir Komarov 33",
+    "status": "approved pass 05",
+    "family": 111,
+    "site": {
+      "stem": "osm_127517686_Vladimir_Komarov_33",
+      "x": 2530.148584773911,
+      "north": -1497.1731711495743,
+      "angle": -5.288347633542818,
+      "ring": [
+        [
+          2544.576250283888,
+          -1489.1430922398633
+        ],
+        [
+          2555.2893324949086,
+          -1496.1005604142783
+        ],
+        [
+          2561.808180975028,
+          -1486.0706742936582
+        ],
+        [
+          2550.6897388968337,
+          -1478.846039341381
+        ],
+        [
+          2554.1146161441793,
+          -1473.5583635286039
+        ],
+        [
+          2543.3849886328417,
+          -1466.5786314557702
+        ],
+        [
+          2529.8012967486193,
+          -1487.4844318266435
+        ],
+        [
+          2519.452211153392,
+          -1503.4253829086495
+        ],
+        [
+          2507.878773305897,
+          -1495.9001853308816
+        ],
+        [
+          2498.3321347951537,
+          -1510.5943581156703
+        ],
+        [
+          2521.0488326721998,
+          -1525.3664545441338
+        ],
+        [
+          2544.576250283888,
+          -1489.1430922398633
+        ]
+      ],
+      "id": "127517686",
+      "name": "Vladimir Komarov 33",
+      "mapped": [
+        2530.148584773911,
+        -1497.1731711495743,
+        -5.288347633542818
+      ],
+      "triangles": 25860,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "d5cba518c90deca75f4b6e08aa3ed62d93a3b323ca5940d741560db76f4af47c",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 257,
+      "windows": 257,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

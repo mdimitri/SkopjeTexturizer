@@ -1,0 +1,118 @@
+[
+  {
+    "name": "osm_236542249_Kuzman_Josifoski_Pitu_26.glb",
+    "triangles": 40290,
+    "bytes": 4374008,
+    "osm": "osm_236542249",
+    "address": "Kuzman Josifoski Pitu 26",
+    "status": "approved pass 05",
+    "family": 110,
+    "site": {
+      "stem": "osm_236542249_Kuzman_Josifoski_Pitu_26",
+      "x": 1552.0159317248474,
+      "north": -1209.7366053472922,
+      "angle": -0.6677629718130305,
+      "ring": [
+        [
+          1535.0895453191615,
+          -1188.4468837086076
+        ],
+        [
+          1545.4138129633252,
+          -1196.5954704349836
+        ],
+        [
+          1550.7496724428509,
+          -1189.8383773439652
+        ],
+        [
+          1568.9412305750134,
+          -1204.198591656426
+        ],
+        [
+          1563.4730086900115,
+          -1211.1337959324223
+        ],
+        [
+          1580.7214846817621,
+          -1224.748169656553
+        ],
+        [
+          1571.1252102691856,
+          -1236.9042580516518
+        ],
+        [
+          1553.487919710578,
+          -1222.9893217020306
+        ],
+        [
+          1558.8816877423892,
+          -1216.1654369165467
+        ],
+        [
+          1545.7364463271501,
+          -1205.77932842518
+        ],
+        [
+          1545.1490881517857,
+          -1206.5363009627195
+        ],
+        [
+          1542.6176571430187,
+          -1204.5436820779632
+        ],
+        [
+          1533.435015248068,
+          -1216.176568865756
+        ],
+        [
+          1520.968131161995,
+          -1206.335925879323
+        ],
+        [
+          1535.0895453191615,
+          -1188.4468837086076
+        ]
+      ],
+      "id": "236542249",
+      "name": "Kuzman Josifoski Pitu 26",
+      "mapped": [
+        1552.0159317248474,
+        -1209.7366053472922,
+        -0.6677629718130305
+      ],
+      "triangles": 40290,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "08e00aced69ff8ffd8cee23f298bd307798a400523fc7a7b024a3469a74ca026",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 469,
+      "windows": 469,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

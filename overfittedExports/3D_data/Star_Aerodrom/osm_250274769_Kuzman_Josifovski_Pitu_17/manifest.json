@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_250274769_Kuzman_Josifovski_Pitu_17.glb",
+    "triangles": 8976,
+    "bytes": 979080,
+    "osm": "osm_250274769",
+    "address": "Kuzman Josifovski Pitu 17",
+    "status": "approved pass 05",
+    "family": 110,
+    "site": {
+      "stem": "osm_250274769_Kuzman_Josifovski_Pitu_17",
+      "x": 1705.996934914383,
+      "north": -1210.3285749098122,
+      "angle": -0.7222172444752536,
+      "ring": [
+        [
+          1668.4033058027844,
+          -1199.5120410938391
+        ],
+        [
+          1721.4971757859164,
+          -1246.344150870501
+        ],
+        [
+          1738.8449235822147,
+          -1226.351170323726
+        ],
+        [
+          1743.6926966906296,
+          -1221.197077900671
+        ],
+        [
+          1690.5491908050774,
+          -1174.3761000724276
+        ],
+        [
+          1683.658073058712,
+          -1182.2018602756855
+        ],
+        [
+          1668.4033058027844,
+          -1199.5120410938391
+        ]
+      ],
+      "id": "250274769",
+      "name": "Kuzman Josifovski Pitu 17",
+      "mapped": [
+        1705.996934914383,
+        -1210.3285749098122,
+        -0.7222172444752536
+      ],
+      "triangles": 8976,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "f4739472c2728a3b43d25b8d9bb7640cccc15a7eb041630f9caa5112bb2807ef",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 128,
+      "windows": 128,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

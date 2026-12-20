@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_236534580_Venijamin_Macukovski_24.glb",
+    "triangles": 5454,
+    "bytes": 593804,
+    "osm": "osm_236534580",
+    "address": "Venijamin Macukovski 24",
+    "status": "approved pass 05",
+    "family": 107,
+    "site": {
+      "stem": "osm_236534580_Venijamin_Macukovski_24",
+      "x": 1429.778706290278,
+      "north": -1559.6806875815323,
+      "angle": 1.0201449477906857,
+      "ring": [
+        [
+          1437.7783591843408,
+          -1535.3852087155449
+        ],
+        [
+          1447.8213567160597,
+          -1541.552308505583
+        ],
+        [
+          1421.7790533962157,
+          -1583.976166446729
+        ],
+        [
+          1411.7360558642029,
+          -1577.809066656691
+        ],
+        [
+          1437.7783591843408,
+          -1535.3852087155449
+        ]
+      ],
+      "id": "236534580",
+      "name": "Venijamin Macukovski 24",
+      "mapped": [
+        1429.778706290278,
+        -1559.6806875815323,
+        1.0201449477906857
+      ],
+      "triangles": 5454,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "b718d287093f79a38835f4cd6e6a270dfe2ca971e3d24aaeb7075a1340aab8a3",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 60,
+      "windows": 60,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

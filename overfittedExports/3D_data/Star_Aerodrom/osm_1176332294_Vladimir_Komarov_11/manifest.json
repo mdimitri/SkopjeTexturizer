@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_1176332294_Vladimir_Komarov_11.glb",
+    "triangles": 17006,
+    "bytes": 1850004,
+    "osm": "osm_1176332294",
+    "address": "Vladimir Komarov 11",
+    "status": "approved pass 06",
+    "family": 154,
+    "site": {
+      "stem": "osm_1176332294_Vladimir_Komarov_11",
+      "x": 2014.6783702511113,
+      "north": -1087.259080205824,
+      "angle": 0.8819148710327347,
+      "ring": [
+        [
+          2003.222283652256,
+          -1078.518886550951
+        ],
+        [
+          1993.5019194840684,
+          -1090.3410164729312
+        ],
+        [
+          2013.7699128556965,
+          -1107.027808142476
+        ],
+        [
+          2035.071987521832,
+          -1081.1571584827348
+        ],
+        [
+          2018.7996842720083,
+          -1067.75429179121
+        ],
+        [
+          2007.2262464242194,
+          -1081.8139434781808
+        ],
+        [
+          2003.222283652256,
+          -1078.518886550951
+        ]
+      ],
+      "id": "1176332294",
+      "name": "Vladimir Komarov 11",
+      "mapped": [
+        2014.6783702511113,
+        -1087.259080205824,
+        0.8819148710327347
+      ],
+      "triangles": 17006,
+      "description": "approved pass 06",
+      "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "fff350399ed7a186c08c25f1fa899000483c1e9482f7e2eeffe913e5f4c3d259",
+    "units": "metres, Y up",
+    "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 237,
+      "windows": 237,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

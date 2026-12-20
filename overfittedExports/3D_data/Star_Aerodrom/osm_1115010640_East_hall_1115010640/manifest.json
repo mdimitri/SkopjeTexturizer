@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_1115010640_East_hall_1115010640.glb",
+    "triangles": 2724,
+    "bytes": 298036,
+    "osm": "osm_1115010640",
+    "address": "East hall 1115010640",
+    "status": "approved pass 06",
+    "family": 119,
+    "site": {
+      "stem": "osm_1115010640_East_hall_1115010640",
+      "x": 1313.509971463739,
+      "north": -1326.5168976815482,
+      "angle": -0.5672320068981571,
+      "ring": [
+        [
+          1321.820619147175,
+          -1326.0823021257847
+        ],
+        [
+          1323.7067834282918,
+          -1323.0766758740451
+        ],
+        [
+          1312.1912541330826,
+          -1315.8520409217679
+        ],
+        [
+          1306.0529475690735,
+          -1325.637024162945
+        ],
+        [
+          1303.3229729517989,
+          -1329.922824557948
+        ],
+        [
+          1314.747503093207,
+          -1337.2031192562722
+        ],
+        [
+          1321.820619147175,
+          -1326.0823021257847
+        ]
+      ],
+      "id": "1115010640",
+      "name": "East hall 1115010640",
+      "mapped": [
+        1313.509971463739,
+        -1326.5168976815482,
+        -0.5672320068981571
+      ],
+      "triangles": 2724,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "7020a3a0921a758fea89e82573948c361a960b71b119e76d0d3d7758ff85380b",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 14,
+      "windows": 14,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

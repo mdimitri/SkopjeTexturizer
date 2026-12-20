@@ -1,0 +1,71 @@
+[
+  {
+    "name": "osm_647029284_Park_service_building.glb",
+    "triangles": 788,
+    "bytes": 82620,
+    "osm": "osm_647029284",
+    "address": "Park service building",
+    "status": "approved pass 05",
+    "family": 145,
+    "site": {
+      "stem": "osm_647029284_Park_service_building",
+      "x": 2156.9488088883677,
+      "north": -1974.5684297678197,
+      "angle": -0.07382742735936015,
+      "ring": [
+        [
+          2164.1253330721097,
+          -1978.8820600354509
+        ],
+        [
+          2149.218017131071,
+          -1977.7799970771653
+        ],
+        [
+          2149.7722847049195,
+          -1970.2547994993977
+        ],
+        [
+          2164.6796006459585,
+          -1971.3568624584743
+        ],
+        [
+          2164.1253330721097,
+          -1978.8820600354509
+        ]
+      ],
+      "id": "647029284",
+      "name": "Park service building",
+      "mapped": [
+        2156.9488088883677,
+        -1974.5684297678197,
+        -0.07382742735936015
+      ],
+      "triangles": 788,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "069679d4763a9c4e10083dbe17e8b2dcef072e28c06bb1f7b8469c0bac52ac09",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "count": 0,
+      "windows": 0,
+      "fixtures": 0,
+      "defaultOn": false
+    },
+    "district": "Star Aerodrom"
+  }
+]

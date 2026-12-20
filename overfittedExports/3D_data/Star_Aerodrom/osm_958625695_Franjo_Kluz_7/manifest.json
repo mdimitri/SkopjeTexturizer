@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_958625695_Franjo_Kluz_7.glb",
+    "triangles": 68538,
+    "bytes": 7431704,
+    "osm": "osm_958625695",
+    "address": "Franjo Kluz 7",
+    "status": "approved pass 05",
+    "family": 101,
+    "site": {
+      "stem": "osm_958625695_Franjo_Kluz_7",
+      "x": 1787.752913942039,
+      "north": -1590.8050493759254,
+      "angle": -1.4234905379265752,
+      "ring": [
+        [
+          1770.7938992560444,
+          -1557.8828778043812
+        ],
+        [
+          1779.08309491271,
+          -1613.731866335471
+        ],
+        [
+          1800.2031712709484,
+          -1628.537358610772
+        ],
+        [
+          1810.2709867540245,
+          -1614.1660123498928
+        ],
+        [
+          1799.566177193457,
+          -1606.6630786705437
+        ],
+        [
+          1791.8477944115448,
+          -1554.754800113711
+        ],
+        [
+          1770.7938992560444,
+          -1557.8828778043812
+        ]
+      ],
+      "id": "958625695",
+      "name": "Franjo Kluz 7",
+      "mapped": [
+        1787.752913942039,
+        -1590.8050493759254,
+        -1.4234905379265752
+      ],
+      "triangles": 68538,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "28de852cab0c6d5a05aca4d7001c779728be7a28e3958798d118203c0344d101",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 600,
+      "windows": 600,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

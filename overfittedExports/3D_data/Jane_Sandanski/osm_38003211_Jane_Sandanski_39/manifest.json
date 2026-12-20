@@ -1,0 +1,106 @@
+[
+  {
+    "name": "osm_38003211_Jane_Sandanski_39.glb",
+    "triangles": 41880,
+    "bytes": 4549696,
+    "osm": "osm_38003211",
+    "address": "Jane Sandanski 39",
+    "status": "approved pass 05",
+    "family": 23,
+    "site": {
+      "stem": "osm_38003211_Jane_Sandanski_39",
+      "x": 3016.43055472703,
+      "north": -1452.642796093361,
+      "angle": 0.9018116245054701,
+      "ring": [
+        [
+          3021.1884552317033,
+          -1473.0128980236705
+        ],
+        [
+          3013.3625279950847,
+          -1482.9092007553595
+        ],
+        [
+          2990.9353728803476,
+          -1465.1648739227846
+        ],
+        [
+          2999.257659138529,
+          -1454.6451820432778
+        ],
+        [
+          3002.748717588612,
+          -1457.4059054147833
+        ],
+        [
+          3020.0964653846167,
+          -1435.4537018300891
+        ],
+        [
+          3016.257955619645,
+          -1432.4258116807218
+        ],
+        [
+          3026.9296745784027,
+          -1418.922757447103
+        ],
+        [
+          3040.703637420975,
+          -1429.8098036473568
+        ],
+        [
+          3017.2424010117315,
+          -1459.487579892424
+        ],
+        [
+          3026.2513172492368,
+          -1466.6120273033982
+        ],
+        [
+          3021.1884552317033,
+          -1473.0128980236705
+        ]
+      ],
+      "id": "38003211",
+      "name": "Jane Sandanski 39",
+      "mapped": [
+        3016.43055472703,
+        -1452.642796093361,
+        0.9018116245054701
+      ],
+      "triangles": 41880,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "c71ab27f390ec526ecf7a4be96e73535c85490a08f778911fd52287d3ead1d7a",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 348,
+      "windows": 342,
+      "fixtures": 6,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

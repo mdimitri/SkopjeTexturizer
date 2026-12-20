@@ -1,0 +1,87 @@
+[
+  {
+    "name": "osm_670943012_3_Makedonska_Brigada_29A.glb",
+    "triangles": 2748,
+    "bytes": 276164,
+    "osm": "osm_670943012",
+    "address": "3 Makedonska Brigada 29A",
+    "status": "approved pass 05",
+    "family": 152,
+    "site": {
+      "stem": "osm_670943012_3_Makedonska_Brigada_29A",
+      "x": 1536.4644074129455,
+      "north": -1658.462132111172,
+      "angle": -0.5471607205002224,
+      "ring": [
+        [
+          1535.7844479492326,
+          -1653.9515983592548
+        ],
+        [
+          1533.8321024650838,
+          -1652.7604798080847
+        ],
+        [
+          1534.3367341368055,
+          -1651.9367155760797
+        ],
+        [
+          1528.9346934545417,
+          -1648.6527905972684
+        ],
+        [
+          1523.185201457389,
+          -1658.0926834169084
+        ],
+        [
+          1541.6993929536704,
+          -1669.3804797831642
+        ],
+        [
+          1549.1778688751067,
+          -1657.1130718975535
+        ],
+        [
+          1538.0097908947855,
+          -1650.300319061279
+        ],
+        [
+          1535.7844479492326,
+          -1653.9515983592548
+        ]
+      ],
+      "id": "670943012",
+      "name": "3 Makedonska Brigada 29A",
+      "mapped": [
+        1536.4644074129455,
+        -1658.462132111172,
+        -0.5471607205002224
+      ],
+      "triangles": 2748,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "c76a00354c2418fee5334345e144f5707211ee8ddcd8973eb7626360c5a9c7f2",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "count": 0,
+      "windows": 0,
+      "fixtures": 0,
+      "defaultOn": false
+    },
+    "district": "Star Aerodrom"
+  }
+]

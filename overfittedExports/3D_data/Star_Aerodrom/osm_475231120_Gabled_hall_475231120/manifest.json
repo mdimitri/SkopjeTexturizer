@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_475231120_Gabled_hall_475231120.glb",
+    "triangles": 978,
+    "bytes": 108464,
+    "osm": "osm_475231120",
+    "address": "Gabled hall 475231120",
+    "status": "approved pass 05",
+    "family": 133,
+    "site": {
+      "stem": "osm_475231120_Gabled_hall_475231120",
+      "x": 1619.5445641994197,
+      "north": -1369.4654653979367,
+      "angle": -0.5475097863506212,
+      "ring": [
+        [
+          1608.3107736182872,
+          -1371.923668434673
+        ],
+        [
+          1616.5751513235955,
+          -1358.353822506589
+        ],
+        [
+          1630.779291984699,
+          -1367.0144788902705
+        ],
+        [
+          1622.514914279097,
+          -1380.573192869145
+        ],
+        [
+          1608.3107736182872,
+          -1371.923668434673
+        ]
+      ],
+      "id": "475231120",
+      "name": "Gabled hall 475231120",
+      "mapped": [
+        1619.5445641994197,
+        -1369.4654653979367,
+        -0.5475097863506212
+      ],
+      "triangles": 978,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "57c6b0ea5c50d3fdc4cdc4d909528911de2d8a2f9a4f39d7cd4e53883e7c8782",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 10,
+      "windows": 9,
+      "fixtures": 1,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

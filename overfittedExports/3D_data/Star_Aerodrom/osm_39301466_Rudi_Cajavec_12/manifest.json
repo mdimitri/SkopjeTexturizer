@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_39301466_Rudi_Cajavec_12.glb",
+    "triangles": 29826,
+    "bytes": 3229416,
+    "osm": "osm_39301466",
+    "address": "Rudi Cajavec 12",
+    "status": "approved pass 05",
+    "family": 114,
+    "site": {
+      "stem": "osm_39301466_Rudi_Cajavec_12",
+      "x": 2093.0269784734514,
+      "north": -1597.7926499844166,
+      "angle": -0.5585053606381855,
+      "ring": [
+        [
+          2118.733300569985,
+          -1625.7209754940106
+        ],
+        [
+          2129.636653738767,
+          -1607.8319333232948
+        ],
+        [
+          2067.318778608717,
+          -1569.8608550137114
+        ],
+        [
+          2056.4236980900937,
+          -1587.7610291336362
+        ],
+        [
+          2118.733300569985,
+          -1625.7209754940106
+        ]
+      ],
+      "id": "39301466",
+      "name": "Rudi Cajavec 12",
+      "mapped": [
+        2093.0269784734514,
+        -1597.7926499844166,
+        -0.5585053606381855
+      ],
+      "triangles": 29826,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "bb22b4ff3048c399a2c0b3a3d7c979fe0e977ef4cfb527fc0c8e68b3462ca877",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 136,
+      "windows": 136,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

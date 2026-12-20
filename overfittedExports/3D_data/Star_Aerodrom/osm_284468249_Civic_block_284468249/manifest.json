@@ -1,0 +1,98 @@
+[
+  {
+    "name": "osm_284468249_Civic_block_284468249.glb",
+    "triangles": 11034,
+    "bytes": 1199072,
+    "osm": "osm_284468249",
+    "address": "Civic block 284468249",
+    "status": "approved pass 05",
+    "family": 155,
+    "site": {
+      "stem": "osm_284468249_Civic_block_284468249",
+      "x": 2398.5040091586566,
+      "north": -1821.554648430268,
+      "angle": -0.10070549784007281,
+      "ring": [
+        [
+          2372.7036664922207,
+          -1827.1424621352562
+        ],
+        [
+          2374.1348350040366,
+          -1813.0382826522393
+        ],
+        [
+          2380.2814142182046,
+          -1813.6616718000566
+        ],
+        [
+          2380.761227938863,
+          -1808.9639892890511
+        ],
+        [
+          2388.4382474691,
+          -1809.7432257242185
+        ],
+        [
+          2410.642041023973,
+          -1811.9918794384184
+        ],
+        [
+          2409.732049484783,
+          -1821.0087581928465
+        ],
+        [
+          2429.602955639396,
+          -1823.0236409760219
+        ],
+        [
+          2428.610237596564,
+          -1832.8086242164077
+        ],
+        [
+          2372.7036664922207,
+          -1827.1424621352562
+        ]
+      ],
+      "id": "284468249",
+      "name": "Civic block 284468249",
+      "mapped": [
+        2398.5040091586566,
+        -1821.554648430268,
+        -0.10070549784007281
+      ],
+      "triangles": 11034,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "b59fb86f432f0f98219cd0913688fc3fd15409b7bc2091388872cd26c6e6f591",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 107,
+      "windows": 107,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

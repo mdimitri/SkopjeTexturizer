@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_922282960_St_Paraskeva_chapel.glb",
+    "triangles": 2792,
+    "bytes": 324148,
+    "osm": "osm_922282960",
+    "address": "St. Paraskeva chapel",
+    "status": "approved pass 05",
+    "family": 144,
+    "site": {
+      "stem": "osm_922282960_St_Paraskeva_chapel",
+      "x": 3229.2001121022868,
+      "north": -2109.8884027755403,
+      "angle": -0.04537856055185257,
+      "ring": [
+        [
+          3224.5136556759307,
+          -2106.9773980916852
+        ],
+        [
+          3224.2654761652966,
+          -2112.3541294965557
+        ],
+        [
+          3233.8865685289366,
+          -2112.7994074601866
+        ],
+        [
+          3234.1347480395707,
+          -2107.4226760545253
+        ],
+        [
+          3224.5136556759307,
+          -2106.9773980916852
+        ]
+      ],
+      "id": "922282960",
+      "name": "St. Paraskeva chapel",
+      "mapped": [
+        3229.2001121022868,
+        -2109.8884027755403,
+        -0.04537856055185257
+      ],
+      "triangles": 2792,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "230b97157526698aa6faf93304a823159303196af67c46d3b3deeaba9aa2cf04",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 13,
+      "windows": 13,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

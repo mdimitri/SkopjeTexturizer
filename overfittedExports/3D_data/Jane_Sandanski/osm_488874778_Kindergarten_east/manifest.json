@@ -1,0 +1,122 @@
+[
+  {
+    "name": "osm_488874778_Kindergarten_east.glb",
+    "triangles": 13164,
+    "bytes": 1436944,
+    "osm": "osm_488874778",
+    "address": "Kindergarten east",
+    "status": "approved pass 05",
+    "family": 29,
+    "site": {
+      "stem": "osm_488874778_Kindergarten_east",
+      "x": 3283.7509587000563,
+      "north": -1540.1414562274488,
+      "angle": -3.776368902540131,
+      "ring": [
+        [
+          3253.0956626552884,
+          -1528.8062268095039
+        ],
+        [
+          3263.692927760856,
+          -1514.3903527517868
+        ],
+        [
+          3264.9669159158384,
+          -1512.6649006441016
+        ],
+        [
+          3272.5033003898543,
+          -1518.2197432347407
+        ],
+        [
+          3283.4066535586353,
+          -1526.2347465721857
+        ],
+        [
+          3287.3030718761866,
+          -1520.947070759409
+        ],
+        [
+          3300.3738594385295,
+          -1530.5650747640263
+        ],
+        [
+          3295.37717862344,
+          -1537.3555637026732
+        ],
+        [
+          3303.4264674196293,
+          -1543.2777606124773
+        ],
+        [
+          3306.876162618038,
+          -1545.8269769513765
+        ],
+        [
+          3301.7223014464093,
+          -1552.8289729226292
+        ],
+        [
+          3309.1428688155593,
+          -1558.2947599203842
+        ],
+        [
+          3299.2156883887055,
+          -1571.7866822047931
+        ],
+        [
+          3282.4304808167085,
+          -1559.4302187262979
+        ],
+        [
+          3286.7405316521795,
+          -1553.5748135109595
+        ],
+        [
+          3253.0956626552884,
+          -1528.8062268095039
+        ]
+      ],
+      "id": "488874778",
+      "name": "Kindergarten east",
+      "mapped": [
+        3283.7509587000563,
+        -1540.1414562274488,
+        -3.776368902540131
+      ],
+      "triangles": 13164,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "5cb6961e9d99e9ef7f40699ff610b0f3d405b42bee6d3dff8a2d69f791bfaae2",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 129,
+      "windows": 129,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

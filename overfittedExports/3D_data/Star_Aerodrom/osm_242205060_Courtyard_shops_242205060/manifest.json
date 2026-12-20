@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_242205060_Courtyard_shops_242205060.glb",
+    "triangles": 2088,
+    "bytes": 229392,
+    "osm": "osm_242205060",
+    "address": "Courtyard shops 242205060",
+    "status": "approved pass 05",
+    "family": 154,
+    "site": {
+      "stem": "osm_242205060_Courtyard_shops_242205060",
+      "x": 1941.7124138271527,
+      "north": -1270.5179787340996,
+      "angle": -0.5906194188748812,
+      "ring": [
+        [
+          1939.663510968739,
+          -1256.6189398705644
+        ],
+        [
+          1926.4686336510788,
+          -1276.3002258434306
+        ],
+        [
+          1937.4464406733441,
+          -1283.6584441846387
+        ],
+        [
+          1943.69229169206,
+          -1274.3521347539297
+        ],
+        [
+          1950.9391334034724,
+          -1279.2167965014949
+        ],
+        [
+          1957.888159702417,
+          -1268.852951909338
+        ],
+        [
+          1939.663510968739,
+          -1256.6189398705644
+        ]
+      ],
+      "id": "242205060",
+      "name": "Courtyard shops 242205060",
+      "mapped": [
+        1941.7124138271527,
+        -1270.5179787340996,
+        -0.5906194188748812
+      ],
+      "triangles": 2088,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "2bcc1ed02c7d2cef7908f79292d81dff69634a68e9e74fa48201d4e8e97a7db4",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 28,
+      "windows": 28,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

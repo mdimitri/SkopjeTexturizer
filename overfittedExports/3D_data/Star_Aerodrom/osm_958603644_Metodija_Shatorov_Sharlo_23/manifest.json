@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_958603644_Metodija_Shatorov_Sharlo_23.glb",
+    "triangles": 48110,
+    "bytes": 5216872,
+    "osm": "osm_958603644",
+    "address": "Metodija Shatorov Sharlo 23",
+    "status": "approved pass 05",
+    "family": 125,
+    "site": {
+      "stem": "osm_958603644_Metodija_Shatorov_Sharlo_23",
+      "x": 2225.5690416658117,
+      "north": -1497.4157322574779,
+      "angle": 1.0253809355466685,
+      "ring": [
+        [
+          2230.074901708466,
+          -1474.003641492235
+        ],
+        [
+          2206.5805746979995,
+          -1511.6184974310722
+        ],
+        [
+          2221.9677043596967,
+          -1520.4906608473595
+        ],
+        [
+          2244.2128611662433,
+          -1482.764485417219
+        ],
+        [
+          2230.074901708466,
+          -1474.003641492235
+        ]
+      ],
+      "id": "958603644",
+      "name": "Metodija Shatorov Sharlo 23",
+      "mapped": [
+        2225.5690416658117,
+        -1497.4157322574779,
+        1.0253809355466685
+      ],
+      "triangles": 48110,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "9eda73ca4fced4354425f9e10e49d8f666df89f79dc0609878fda7d24dcf957e",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 455,
+      "windows": 455,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

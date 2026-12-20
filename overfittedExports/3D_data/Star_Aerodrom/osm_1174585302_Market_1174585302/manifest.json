@@ -1,0 +1,94 @@
+[
+  {
+    "name": "osm_1174585302_Market_1174585302.glb",
+    "triangles": 2429,
+    "bytes": 266760,
+    "osm": "osm_1174585302",
+    "address": "Market 1174585302",
+    "status": "approved pass 05",
+    "family": 157,
+    "site": {
+      "stem": "osm_1174585302_Market_1174585302",
+      "x": 2058.4987645233023,
+      "north": -1137.0414943204662,
+      "angle": -0.578053048260522,
+      "ring": [
+        [
+          2061.0232916878745,
+          -1126.230420304874
+        ],
+        [
+          2057.4329614335375,
+          -1132.2973325528185
+        ],
+        [
+          2041.433655645412,
+          -1121.8666962654052
+        ],
+        [
+          2036.312885075299,
+          -1129.959623246525
+        ],
+        [
+          2073.010362053584,
+          -1153.893313766766
+        ],
+        [
+          2078.3131309315936,
+          -1145.1436017902001
+        ],
+        [
+          2067.3105059582645,
+          -1138.2863211578788
+        ],
+        [
+          2070.7022926040936,
+          -1132.5422354322618
+        ],
+        [
+          2061.0232916878745,
+          -1126.230420304874
+        ]
+      ],
+      "id": "1174585302",
+      "name": "Market 1174585302",
+      "mapped": [
+        2058.4987645233023,
+        -1137.0414943204662,
+        -0.578053048260522
+      ],
+      "triangles": 2429,
+      "description": "approved pass 05",
+      "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "1658dc84c6a1cc204fa4c14be7718adac197abf706a55ddb661988dea7a42a21",
+    "units": "metres, Y up",
+    "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 34,
+      "windows": 34,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

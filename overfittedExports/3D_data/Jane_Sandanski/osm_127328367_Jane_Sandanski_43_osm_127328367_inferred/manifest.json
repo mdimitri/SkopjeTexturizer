@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_127328367_Jane_Sandanski_43_osm_127328367_inferred.glb",
+    "triangles": 13446,
+    "bytes": 1463796,
+    "osm": "osm_127328367",
+    "address": "Jane Sandanski 43 / osm_127328367 / inferred",
+    "status": "approved pass 05",
+    "family": 31,
+    "site": {
+      "stem": "osm_127328367_Jane_Sandanski_43_osm_127328367_inferred",
+      "x": 2969.3954709546356,
+      "north": -1433.7193578011436,
+      "angle": -3.799407248666456,
+      "ring": [
+        [
+          2956.5625106521634,
+          -1420.1361398966922
+        ],
+        [
+          2970.104839284712,
+          -1430.6001720317336
+        ],
+        [
+          2979.361935032852,
+          -1418.6221948224038
+        ],
+        [
+          2990.8030104748714,
+          -1427.4720943402724
+        ],
+        [
+          2972.197819824789,
+          -1451.550500198654
+        ],
+        [
+          2947.214415750221,
+          -1432.2365685465347
+        ],
+        [
+          2956.5625106521634,
+          -1420.1361398966922
+        ]
+      ],
+      "id": "127328367",
+      "name": "Jane Sandanski 43 / osm_127328367 / inferred",
+      "mapped": [
+        2969.3954709546356,
+        -1433.7193578011436,
+        -3.799407248666456
+      ],
+      "triangles": 13446,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "bad743b1ce62d87413ce1d486887750d644a5c78633e5d92a0849a495bd17c2b",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 164,
+      "windows": 164,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

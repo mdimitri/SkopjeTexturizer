@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_1451078842_Garages_1451078842.glb",
+    "triangles": 2184,
+    "bytes": 238900,
+    "osm": "osm_1451078842",
+    "address": "Garages 1451078842",
+    "status": "approved pass 05",
+    "family": 116,
+    "site": {
+      "stem": "osm_1451078842_Garages_1451078842",
+      "x": 1693.5190722825344,
+      "north": -1019.4193688886785,
+      "angle": 0.8283332629965088,
+      "ring": [
+        [
+          1673.681256729731,
+          -1034.7146669236568
+        ],
+        [
+          1679.9932889511845,
+          -1040.5032804445298
+        ],
+        [
+          1713.356887835925,
+          -1004.1240708537001
+        ],
+        [
+          1707.0448556144715,
+          -998.3354573320362
+        ],
+        [
+          1673.681256729731,
+          -1034.7146669236568
+        ]
+      ],
+      "id": "1451078842",
+      "name": "Garages 1451078842",
+      "mapped": [
+        1693.5190722825344,
+        -1019.4193688886785,
+        0.8283332629965088
+      ],
+      "triangles": 2184,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "6c8608f8c36172a773cbb11b6628435d7f8c40011c5edd2aad4f7616cd7249dd",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 8,
+      "windows": 8,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

@@ -1,0 +1,71 @@
+[
+  {
+    "name": "osm_284742327_Venijamin_Macukovski_10.glb",
+    "triangles": 2760,
+    "bytes": 277908,
+    "osm": "osm_284742327",
+    "address": "Venijamin Macukovski 10",
+    "status": "approved pass 05",
+    "family": 143,
+    "site": {
+      "stem": "osm_284742327_Venijamin_Macukovski_10",
+      "x": 1285.3079041600195,
+      "north": -1444.220124343713,
+      "angle": -0.5640904142445673,
+      "ring": [
+        [
+          1280.225733158348,
+          -1433.7727775192416
+        ],
+        [
+          1273.698612027776,
+          -1444.1143582137706
+        ],
+        [
+          1290.3845477952257,
+          -1454.6674459409057
+        ],
+        [
+          1296.91994157625,
+          -1444.3258652463767
+        ],
+        [
+          1280.225733158348,
+          -1433.7727775192416
+        ]
+      ],
+      "id": "284742327",
+      "name": "Venijamin Macukovski 10",
+      "mapped": [
+        1285.3079041600195,
+        -1444.220124343713,
+        -0.5640904142445673
+      ],
+      "triangles": 2760,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "1842b90e4f2396986991fef5118956bcb14ac3b0cfdd7024702b1cdd5f201783",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "count": 0,
+      "windows": 0,
+      "fixtures": 0,
+      "defaultOn": false
+    },
+    "district": "Star Aerodrom"
+  }
+]

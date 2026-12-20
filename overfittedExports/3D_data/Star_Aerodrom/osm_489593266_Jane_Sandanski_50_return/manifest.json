@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_489593266_Jane_Sandanski_50_return.glb",
+    "triangles": 3930,
+    "bytes": 432844,
+    "osm": "osm_489593266",
+    "address": "Jane Sandanski 50 (return)",
+    "status": "approved pass 05",
+    "family": 156,
+    "site": {
+      "stem": "osm_489593266_Jane_Sandanski_50_return",
+      "x": 2736.6299646183147,
+      "north": -1617.5222949965873,
+      "angle": -0.6370451769779303,
+      "ring": [
+        [
+          2734.1853964384163,
+          -1606.7743981610558
+        ],
+        [
+          2747.6119079658065,
+          -1616.692964790373
+        ],
+        [
+          2739.0745327988,
+          -1628.2701918329096
+        ],
+        [
+          2725.6480212714105,
+          -1618.351625203593
+        ],
+        [
+          2734.1853964384163,
+          -1606.7743981610558
+        ]
+      ],
+      "id": "489593266",
+      "name": "Jane Sandanski 50 (return)",
+      "mapped": [
+        2736.6299646183147,
+        -1617.5222949965873,
+        -0.6370451769779303
+      ],
+      "triangles": 3930,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "077acdda9f395c7cb4ea53e9c1e08d7d7271533747128a9ed7c4ba9444380ff8",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 33,
+      "windows": 33,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

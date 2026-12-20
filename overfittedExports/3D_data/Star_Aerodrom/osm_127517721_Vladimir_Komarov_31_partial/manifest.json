@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_127517721_Vladimir_Komarov_31_partial.glb",
+    "triangles": 18696,
+    "bytes": 2031224,
+    "osm": "osm_127517721",
+    "address": "Vladimir Komarov 31 (partial)",
+    "status": "approved pass 05",
+    "family": 129,
+    "site": {
+      "stem": "osm_127517721_Vladimir_Komarov_31_partial",
+      "x": 2468.7832770232935,
+      "north": -1478.9146005189682,
+      "angle": -0.5410520681182421,
+      "ring": [
+        [
+          2454.79317597263,
+          -1463.0164077506784
+        ],
+        [
+          2448.2991454435737,
+          -1473.5806274270228
+        ],
+        [
+          2482.771279476012,
+          -1494.8092543210146
+        ],
+        [
+          2489.273582655521,
+          -1484.2561665938795
+        ],
+        [
+          2454.79317597263,
+          -1463.0164077506784
+        ]
+      ],
+      "id": "127517721",
+      "name": "Vladimir Komarov 31 (partial)",
+      "mapped": [
+        2468.7832770232935,
+        -1478.9146005189682,
+        -0.5410520681182421
+      ],
+      "triangles": 18696,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "9c2c98c9fed51c807f70784ea368d0e4c58e3593d608c4b8f25f5d185a7def7e",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 108,
+      "windows": 108,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

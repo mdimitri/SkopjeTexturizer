@@ -1,0 +1,94 @@
+[
+  {
+    "name": "osm_475231126_Anastas_Mitrev_21.glb",
+    "triangles": 3804,
+    "bytes": 414472,
+    "osm": "osm_475231126",
+    "address": "Anastas Mitrev 21",
+    "status": "approved pass 05",
+    "family": 150,
+    "site": {
+      "stem": "osm_475231126_Anastas_Mitrev_21",
+      "x": 1431.3045758257952,
+      "north": -1386.6479778085168,
+      "angle": -0.5654866776461628,
+      "ring": [
+        [
+          1436.6201881345166,
+          -1396.5252758995694
+        ],
+        [
+          1419.5537104503685,
+          -1385.7050213945722
+        ],
+        [
+          1425.2535665456878,
+          -1376.7104065385631
+        ],
+        [
+          1430.4653362696026,
+          -1380.016595415002
+        ],
+        [
+          1429.9772498987859,
+          -1380.784699901751
+        ],
+        [
+          1435.24692817528,
+          -1384.1242846250275
+        ],
+        [
+          1436.4795530782944,
+          -1382.1761935363177
+        ],
+        [
+          1443.064582761446,
+          -1386.3506744415995
+        ],
+        [
+          1436.6201881345166,
+          -1396.5252758995694
+        ]
+      ],
+      "id": "475231126",
+      "name": "Anastas Mitrev 21",
+      "mapped": [
+        1431.3045758257952,
+        -1386.6479778085168,
+        -0.5654866776461628
+      ],
+      "triangles": 3804,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "1023d28317babd9f9a90562910cfbabc9aa6088624cb62c32162b0a4d5f924eb",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 23,
+      "windows": 23,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

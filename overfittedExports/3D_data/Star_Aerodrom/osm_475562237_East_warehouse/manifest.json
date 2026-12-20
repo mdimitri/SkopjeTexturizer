@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_475562237_East_warehouse.glb",
+    "triangles": 2490,
+    "bytes": 298132,
+    "osm": "osm_475562237",
+    "address": "East warehouse",
+    "status": "approved pass 05",
+    "family": 157,
+    "site": {
+      "stem": "osm_475562237_East_warehouse",
+      "x": 2086.083698339844,
+      "north": -1093.815819072974,
+      "angle": -0.5276130328778859,
+      "ring": [
+        [
+          2101.1704638645683,
+          -1095.918122961989
+        ],
+        [
+          2095.3382453637732,
+          -1105.914613234981
+        ],
+        [
+          2071.000108017149,
+          -1091.7213781590792
+        ],
+        [
+          2076.8323265179442,
+          -1081.713755936087
+        ],
+        [
+          2101.1704638645683,
+          -1095.918122961989
+        ]
+      ],
+      "id": "475562237",
+      "name": "East warehouse",
+      "mapped": [
+        2086.083698339844,
+        -1093.815819072974,
+        -0.5276130328778859
+      ],
+      "triangles": 2490,
+      "description": "approved pass 05",
+      "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "c4c03a361f5a0187cbcb58f2ec9281cc5d8ac2c1f2dbcede16ebc393ab46888a",
+    "units": "metres, Y up",
+    "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 22,
+      "windows": 22,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

@@ -1,0 +1,71 @@
+[
+  {
+    "name": "osm_660789862_Parking_annex_660789862.glb",
+    "triangles": 252,
+    "bytes": 27076,
+    "osm": "osm_660789862",
+    "address": "Parking annex 660789862",
+    "status": "approved pass 05",
+    "family": 155,
+    "site": {
+      "stem": "osm_660789862_Parking_annex_660789862",
+      "x": 2175.4980392533103,
+      "north": -2002.1207261747738,
+      "angle": -0.08761552845011533,
+      "ring": [
+        [
+          2180.0501850070445,
+          -2007.891919336654
+        ],
+        [
+          2180.9767218468455,
+          -1997.2275121182156
+        ],
+        [
+          2170.9502696154436,
+          -1996.3480881409541
+        ],
+        [
+          2170.0154601254844,
+          -2007.0124953593925
+        ],
+        [
+          2180.0501850070445,
+          -2007.891919336654
+        ]
+      ],
+      "id": "660789862",
+      "name": "Parking annex 660789862",
+      "mapped": [
+        2175.4980392533103,
+        -2002.1207261747738,
+        -0.08761552845011533
+      ],
+      "triangles": 252,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "c66559f5412c85f06038e67ba7b4a79dba79c39eacd1220cc9cf639b010be755",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "count": 0,
+      "windows": 0,
+      "fixtures": 0,
+      "defaultOn": false
+    },
+    "district": "Star Aerodrom"
+  }
+]

@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_284742279_3_Makedonska_Brigada_31B.glb",
+    "triangles": 21048,
+    "bytes": 2294036,
+    "osm": "osm_284742279",
+    "address": "3 Makedonska Brigada 31B",
+    "status": "approved pass 06",
+    "family": 148,
+    "site": {
+      "stem": "osm_284742279_3_Makedonska_Brigada_31B",
+      "x": 1926.0786950282281,
+      "north": -1881.2364264693174,
+      "angle": -0.5834635689417044,
+      "ring": [
+        [
+          1922.1668554663534,
+          -1868.70915999756
+        ],
+        [
+          1913.0255768230775,
+          -1882.5573046519246
+        ],
+        [
+          1929.9927827026781,
+          -1893.7560454260872
+        ],
+        [
+          1939.1340613459536,
+          -1879.9301646693502
+        ],
+        [
+          1922.1668554663534,
+          -1868.70915999756
+        ]
+      ],
+      "id": "284742279",
+      "name": "3 Makedonska Brigada 31B",
+      "mapped": [
+        1926.0786950282281,
+        -1881.2364264693174,
+        -0.5834635689417044
+      ],
+      "triangles": 21048,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "2f6d98048765453c18597b2535d1da21861b6dbbde64540c7b2e04a05c473e5d",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 201,
+      "windows": 201,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

@@ -1,0 +1,71 @@
+[
+  {
+    "name": "osm_1451081684_Garage_row_1451081684.glb",
+    "triangles": 3714,
+    "bytes": 376724,
+    "osm": "osm_1451081684",
+    "address": "Garage row 1451081684",
+    "status": "approved pass 05",
+    "family": 140,
+    "site": {
+      "stem": "osm_1451081684_Garage_row_1451081684",
+      "x": 1781.3827567894302,
+      "north": -1201.5696642862756,
+      "angle": -0.7108726043372904,
+      "ring": [
+        [
+          1761.6029847109355,
+          -1189.3485715842876
+        ],
+        [
+          1766.3597586655494,
+          -1183.8271248412768
+        ],
+        [
+          1801.1627987122647,
+          -1213.794331762625
+        ],
+        [
+          1796.4142974081033,
+          -1219.3157785056358
+        ],
+        [
+          1761.6029847109355,
+          -1189.3485715842876
+        ]
+      ],
+      "id": "1451081684",
+      "name": "Garage row 1451081684",
+      "mapped": [
+        1781.3827567894302,
+        -1201.5696642862756,
+        -0.7108726043372904
+      ],
+      "triangles": 3714,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "4bdcb635c4c4abcbcd929c80a6b5b9ade2db9689116dd887599a595e3edfc9b3",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "count": 0,
+      "windows": 0,
+      "fixtures": 0,
+      "defaultOn": false
+    },
+    "district": "Star Aerodrom"
+  }
+]

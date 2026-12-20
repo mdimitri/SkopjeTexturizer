@@ -1,0 +1,126 @@
+[
+  {
+    "name": "osm_127517699_Angel_Dimovski_4.glb",
+    "triangles": 30372,
+    "bytes": 3301604,
+    "osm": "osm_127517699",
+    "address": "Angel Dimovski 4",
+    "status": "approved pass 06",
+    "family": 123,
+    "site": {
+      "stem": "osm_127517699_Angel_Dimovski_4",
+      "x": 2400.614992664411,
+      "north": -1700.3371364559925,
+      "angle": -5.270894341022875,
+      "ring": [
+        [
+          2418.0046998405437,
+          -1649.1092005101088
+        ],
+        [
+          2425.574174916075,
+          -1653.818014970324
+        ],
+        [
+          2422.0831164659917,
+          -1659.4396492554283
+        ],
+        [
+          2434.053641530796,
+          -1666.8757912403114
+        ],
+        [
+          2428.8005085549125,
+          -1675.347204489806
+        ],
+        [
+          2427.3279767914228,
+          -1674.4343846649165
+        ],
+        [
+          2390.9200425757404,
+          -1733.0329646190928
+        ],
+        [
+          2394.014013808808,
+          -1734.9476598601746
+        ],
+        [
+          2387.834343993125,
+          -1744.8884903879102
+        ],
+        [
+          2373.911473444172,
+          -1736.227834004229
+        ],
+        [
+          2371.3055885822146,
+          -1740.4245788071385
+        ],
+        [
+          2363.3969348419537,
+          -1735.5042573143176
+        ],
+        [
+          2371.859856156063,
+          -1721.8898835901866
+        ],
+        [
+          2376.6662660128036,
+          -1724.884377892717
+        ],
+        [
+          2414.728730299579,
+          -1663.6141301599193
+        ],
+        [
+          2410.592405121846,
+          -1661.042649922601
+        ],
+        [
+          2418.0046998405437,
+          -1649.1092005101088
+        ]
+      ],
+      "id": "127517699",
+      "name": "Angel Dimovski 4",
+      "mapped": [
+        2400.614992664411,
+        -1700.3371364559925,
+        -5.270894341022875
+      ],
+      "triangles": 30372,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "939b5269164632096be13f9ccfe154a37557ae82083668fdf3812c3f4e91c649",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 230,
+      "windows": 230,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

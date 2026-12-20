@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_1338004183_Sports_court_outbuilding_use_uncertain.glb",
+    "triangles": 1686,
+    "bytes": 186152,
+    "osm": "osm_1338004183",
+    "address": "Sports court outbuilding (use uncertain)",
+    "status": "approved pass 05",
+    "family": 141,
+    "site": {
+      "stem": "osm_1338004183_Sports_court_outbuilding_use_uncertain",
+      "x": 2690.5885290633137,
+      "north": -1442.2887185655736,
+      "angle": -5.36165146212658,
+      "ring": [
+        [
+          2693.409502834978,
+          -1430.5890400825242
+        ],
+        [
+          2680.0905357620004,
+          -1448.1663876785399
+        ],
+        [
+          2687.767555292238,
+          -1453.988397047041
+        ],
+        [
+          2701.0865223649216,
+          -1436.4110494510253
+        ],
+        [
+          2693.409502834978,
+          -1430.5890400825242
+        ]
+      ],
+      "id": "1338004183",
+      "name": "Sports court outbuilding (use uncertain)",
+      "mapped": [
+        2690.5885290633137,
+        -1442.2887185655736,
+        -5.36165146212658
+      ],
+      "triangles": 1686,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "e6aa19d87bd6dcf5b0873034bce1135084dbf1f51e2a342ec5a332778b1f7936",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 11,
+      "windows": 11,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

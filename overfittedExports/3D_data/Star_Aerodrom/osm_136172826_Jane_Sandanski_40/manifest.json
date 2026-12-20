@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_136172826_Jane_Sandanski_40.glb",
+    "triangles": 14646,
+    "bytes": 1593940,
+    "osm": "osm_136172826",
+    "address": "Jane Sandanski 40",
+    "status": "approved pass 05",
+    "family": 153,
+    "site": {
+      "stem": "osm_136172826_Jane_Sandanski_40",
+      "x": 2576.5461391960353,
+      "north": -1680.042994050038,
+      "angle": -0.6422811647339133,
+      "ring": [
+        [
+          2574.6721522784105,
+          -1665.3395822676046
+        ],
+        [
+          2561.9157254297343,
+          -1682.4159921547332
+        ],
+        [
+          2578.419662889581,
+          -1694.7501917348095
+        ],
+        [
+          2591.176089738258,
+          -1677.6626498984713
+        ],
+        [
+          2574.6721522784105,
+          -1665.3395822676046
+        ]
+      ],
+      "id": "136172826",
+      "name": "Jane Sandanski 40",
+      "mapped": [
+        2576.5461391960353,
+        -1680.042994050038,
+        -0.6422811647339133
+      ],
+      "triangles": 14646,
+      "description": "approved pass 05",
+      "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "aabfceef413a1b0af75f35bdb0e04e88d301bf96cd41cb3524d82a7b71d8923a",
+    "units": "metres, Y up",
+    "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 160,
+      "windows": 160,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

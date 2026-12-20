@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_284742232_Kindergarten.glb",
+    "triangles": 2334,
+    "bytes": 257128,
+    "osm": "osm_284742232",
+    "address": "Kindergarten",
+    "status": "approved pass 05",
+    "family": 130,
+    "site": {
+      "stem": "osm_284742232_Kindergarten",
+      "x": 1944.0976515595275,
+      "north": -1394.6773723521626,
+      "angle": -0.48502699912922415,
+      "ring": [
+        [
+          1970.148227529824,
+          -1391.860989235401
+        ],
+        [
+          1956.5066270930217,
+          -1417.7650347427705
+        ],
+        [
+          1918.047075588937,
+          -1397.4937554697149
+        ],
+        [
+          1931.6886760257398,
+          -1371.5897099623453
+        ],
+        [
+          1970.148227529824,
+          -1391.860989235401
+        ]
+      ],
+      "id": "284742232",
+      "name": "Kindergarten",
+      "mapped": [
+        1944.0976515595275,
+        -1394.6773723521626,
+        -0.48502699912922415
+      ],
+      "triangles": 2334,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "4b173d4f176bf29627362238c699725cca707deeb5cf3ea733e37eb561539fb0",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 35,
+      "windows": 32,
+      "fixtures": 3,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

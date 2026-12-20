@@ -1,0 +1,126 @@
+[
+  {
+    "name": "osm_250274955_Kuzman_Josifovski_Pitu_19_east.glb",
+    "triangles": 47628,
+    "bytes": 5190508,
+    "osm": "osm_250274955",
+    "address": "Kuzman Josifovski Pitu 19 east",
+    "status": "approved pass 05",
+    "family": 102,
+    "site": {
+      "stem": "osm_250274955_Kuzman_Josifovski_Pitu_19_east",
+      "x": 1774.9362720695374,
+      "north": -1269.2672743995188,
+      "angle": -3.857177646907468,
+      "ring": [
+        [
+          1721.4971757859164,
+          -1246.344150870501
+        ],
+        [
+          1782.706515768563,
+          -1299.454679927713
+        ],
+        [
+          1787.07447515632,
+          -1294.4119069951703
+        ],
+        [
+          1806.5731120449814,
+          -1311.3324695957401
+        ],
+        [
+          1817.9231883329048,
+          -1298.2524294273335
+        ],
+        [
+          1826.9900131229901,
+          -1306.1115854774287
+        ],
+        [
+          1837.5376423267246,
+          -1293.9443651339116
+        ],
+        [
+          1822.8785058960264,
+          -1281.2316792854608
+        ],
+        [
+          1816.500292471835,
+          -1288.5898976266692
+        ],
+        [
+          1807.8222822486066,
+          -1281.075831998111
+        ],
+        [
+          1804.1657707912373,
+          -1285.2948406994396
+        ],
+        [
+          1790.5986242079193,
+          -1273.5283705219247
+        ],
+        [
+          1797.258107744261,
+          -1265.8473256575983
+        ],
+        [
+          1758.6496485337957,
+          -1232.3624228272051
+        ],
+        [
+          1753.115245445762,
+          -1238.7410296490584
+        ],
+        [
+          1738.8449235822147,
+          -1226.351170323726
+        ],
+        [
+          1721.4971757859164,
+          -1246.344150870501
+        ]
+      ],
+      "id": "250274955",
+      "name": "Kuzman Josifovski Pitu 19 east",
+      "mapped": [
+        1774.9362720695374,
+        -1269.2672743995188,
+        -3.857177646907468
+      ],
+      "triangles": 47628,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "45f11dc31b4745cda177547037415e358955efa516d46a70c44c12520d9ddd66",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 823,
+      "windows": 823,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

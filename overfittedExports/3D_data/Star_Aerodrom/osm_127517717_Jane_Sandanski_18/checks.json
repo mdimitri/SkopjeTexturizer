@@ -1,0 +1,210 @@
+[
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 18,
+      "depth": 14,
+      "levels": 4,
+      "changes": 0
+    },
+    "sha256": "591fb2917fae1c17279f547491aa2e5031597196dda95e0406591bced3f88a5e",
+    "triangles": 4488,
+    "channels": 72
+  },
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 18,
+      "depth": 14,
+      "levels": 4,
+      "changes": 4
+    },
+    "sha256": "8c57067267a95d8002337ea32ffee2e3ba7f5f5eb2328770244d362adada4cc1",
+    "triangles": 5856,
+    "channels": 72
+  },
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 18,
+      "depth": 14,
+      "levels": 9,
+      "changes": 0
+    },
+    "sha256": "76dbf0c33ce91b060ea4c4b6517e756558fbf0f00c49d074606af63b209019fb",
+    "triangles": 8688,
+    "channels": 162
+  },
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 18,
+      "depth": 14,
+      "levels": 9,
+      "changes": 4
+    },
+    "sha256": "a2206ff8d061155df4005353f3ee400e5be72926cd28df46c58334c2a0c8d295",
+    "triangles": 11796,
+    "channels": 162
+  },
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 18,
+      "depth": 28,
+      "levels": 4,
+      "changes": 0
+    },
+    "sha256": "b0412673b6c9ce4941533323385d6a151f20ea4dfe021a898da12457f8ed8ee6",
+    "triangles": 4680,
+    "channels": 72
+  },
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 18,
+      "depth": 28,
+      "levels": 4,
+      "changes": 4
+    },
+    "sha256": "77fd1cd5c0b0dfcfbbb9f87c4c882d482da86ca48d57f13827d3ef1871e51348",
+    "triangles": 5952,
+    "channels": 72
+  },
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 18,
+      "depth": 28,
+      "levels": 9,
+      "changes": 0
+    },
+    "sha256": "155a18eed15812f453741fb002ade0136c409604b54adf5b7d24bfa5177feb5b",
+    "triangles": 9120,
+    "channels": 162
+  },
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 18,
+      "depth": 28,
+      "levels": 9,
+      "changes": 4
+    },
+    "sha256": "5cb9fea37be29e3a7095d52de68b78ac631ddd9fb959d16d51ee5c6346ce8267",
+    "triangles": 12036,
+    "channels": 162
+  },
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 38,
+      "depth": 14,
+      "levels": 4,
+      "changes": 0
+    },
+    "sha256": "a2f1a99de4e64026a7524cbeff153c0714757194e0059dd8d201dedbee6c7701",
+    "triangles": 4560,
+    "channels": 72
+  },
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 38,
+      "depth": 14,
+      "levels": 4,
+      "changes": 4
+    },
+    "sha256": "d148ab47dc4866e1070c9cab12629761c1e7095c450b9b7502faf371bde1c2f0",
+    "triangles": 5832,
+    "channels": 72
+  },
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 38,
+      "depth": 14,
+      "levels": 9,
+      "changes": 0
+    },
+    "sha256": "742e0184454066a43dff089f8ddebeef0eb9b99bb80578699b1eaa64df14d744",
+    "triangles": 8880,
+    "channels": 162
+  },
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 38,
+      "depth": 14,
+      "levels": 9,
+      "changes": 4
+    },
+    "sha256": "fd352d77ef7bfa7fd6ebbb771a4b5ffc6b5f2f7f01ef04ddd1b0fb1efc76909d",
+    "triangles": 11796,
+    "channels": 162
+  },
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 38,
+      "depth": 28,
+      "levels": 4,
+      "changes": 0
+    },
+    "sha256": "92ef5c71c0e0bbd2fb9c443d4845596fabe317c22379e05bd4e4f9f04c7e50e2",
+    "triangles": 4752,
+    "channels": 72
+  },
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 38,
+      "depth": 28,
+      "levels": 4,
+      "changes": 4
+    },
+    "sha256": "88fdc68e0380185d6970734378c666c21157f3730ed6bc0eb2842a853624e942",
+    "triangles": 5928,
+    "channels": 72
+  },
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 38,
+      "depth": 28,
+      "levels": 9,
+      "changes": 0
+    },
+    "sha256": "c1c30e2ec05db70b693732e67159e800893c5b28506d64fbf9936cf3cb467a92",
+    "triangles": 9312,
+    "channels": 162
+  },
+  {
+    "number": 127517717,
+    "stage": 5,
+    "settings": {
+      "width": 38,
+      "depth": 28,
+      "levels": 9,
+      "changes": 4
+    },
+    "sha256": "589dbd41f6c1ca58be84f5ad8814a6ef889e205e78903c13f295ec6074979d61",
+    "triangles": 12036,
+    "channels": 162
+  }
+]

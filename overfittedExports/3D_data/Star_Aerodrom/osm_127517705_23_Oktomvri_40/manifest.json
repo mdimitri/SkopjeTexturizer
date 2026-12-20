@@ -1,0 +1,82 @@
+[
+  {
+    "name": "osm_127517705_23_Oktomvri_40.glb",
+    "triangles": 19716,
+    "bytes": 2149488,
+    "osm": "osm_127517705",
+    "address": "23 Oktomvri 40",
+    "status": "approved pass 06",
+    "family": 126,
+    "site": {
+      "stem": "osm_127517705_23_Oktomvri_40",
+      "x": 2292.4505164520842,
+      "north": -1442.884175738071,
+      "angle": -0.5235987755982988,
+      "ring": [
+        [
+          2287.619457583291,
+          -1425.958149265193
+        ],
+        [
+          2309.508890424497,
+          -1438.5817795215505
+        ],
+        [
+          2303.006587244988,
+          -1449.8695758878061
+        ],
+        [
+          2297.2819131986057,
+          -1459.810406415542
+        ],
+        [
+          2275.3924803574,
+          -1447.1867761599758
+        ],
+        [
+          2287.619457583291,
+          -1425.958149265193
+        ]
+      ],
+      "id": "127517705",
+      "name": "23 Oktomvri 40",
+      "mapped": [
+        2292.4505164520842,
+        -1442.884175738071,
+        -0.5235987755982988
+      ],
+      "triangles": 19716,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "07c2ab537120996b66924d2371da02d537cb2e2c0b1fdcf34563ddb7dbca21d5",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 258,
+      "windows": 258,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

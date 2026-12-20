@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_127517685_Angel_Dimovski_8.glb",
+    "triangles": 37620,
+    "bytes": 4102236,
+    "osm": "osm_127517685",
+    "address": "Angel Dimovski 8",
+    "status": "approved pass 05",
+    "family": 120,
+    "site": {
+      "stem": "osm_127517685_Angel_Dimovski_8",
+      "x": 2395.9709551417227,
+      "north": -1562.3585483485897,
+      "angle": -5.253441048502932,
+      "ring": [
+        [
+          2419.9735906253036,
+          -1505.9189395022927
+        ],
+        [
+          2434.1446406845976,
+          -1514.6909153764861
+        ],
+        [
+          2372.5382134852293,
+          -1618.1512501201962
+        ],
+        [
+          2357.597806942674,
+          -1610.1473787319605
+        ],
+        [
+          2419.9735906253036,
+          -1505.9189395022927
+        ]
+      ],
+      "id": "127517685",
+      "name": "Angel Dimovski 8",
+      "mapped": [
+        2395.9709551417227,
+        -1562.3585483485897,
+        -5.253441048502932
+      ],
+      "triangles": 37620,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "8a140add945b5521a7aa7e3c09b85e9609e32f82cbdd335f1818abb258d40e62",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 382,
+      "windows": 382,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

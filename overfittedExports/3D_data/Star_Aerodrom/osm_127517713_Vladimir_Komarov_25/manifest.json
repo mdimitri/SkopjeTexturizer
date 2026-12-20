@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_127517713_Vladimir_Komarov_25.glb",
+    "triangles": 27096,
+    "bytes": 2958876,
+    "osm": "osm_127517713",
+    "address": "Vladimir Komarov 25",
+    "status": "approved pass 05",
+    "family": 105,
+    "site": {
+      "stem": "osm_127517713_Vladimir_Komarov_25",
+      "x": 2219.4950665162555,
+      "north": -1324.6969322814205,
+      "angle": -3.717551306747922,
+      "ring": [
+        [
+          2191.375443343905,
+          -1297.4286651953284
+        ],
+        [
+          2183.119338289049,
+          -1310.1858788406166
+        ],
+        [
+          2247.6211931129783,
+          -1351.9640837355264
+        ],
+        [
+          2255.8772981681277,
+          -1339.2180020394476
+        ],
+        [
+          2191.375443343905,
+          -1297.4286651953284
+        ]
+      ],
+      "id": "127517713",
+      "name": "Vladimir Komarov 25",
+      "mapped": [
+        2219.4950665162555,
+        -1324.6969322814205,
+        -3.717551306747922
+      ],
+      "triangles": 27096,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "f1813725aecdc214da22b3c710391f1e1974a3cfddcae100dec420e8d36655db",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 334,
+      "windows": 334,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

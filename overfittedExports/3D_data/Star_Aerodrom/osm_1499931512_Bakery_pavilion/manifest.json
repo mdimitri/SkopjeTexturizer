@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_1499931512_Bakery_pavilion.glb",
+    "triangles": 1680,
+    "bytes": 184472,
+    "osm": "osm_1499931512",
+    "address": "Bakery pavilion",
+    "status": "approved pass 05",
+    "family": 153,
+    "site": {
+      "stem": "osm_1499931512_Bakery_pavilion",
+      "x": 2974.9236581171313,
+      "north": -1654.2020672129074,
+      "angle": -5.34943415736262,
+      "ring": [
+        [
+          2966.7626885410095,
+          -1658.6492808710516
+        ],
+        [
+          2973.0416301609466,
+          -1663.3024355860105
+        ],
+        [
+          2983.0846276929597,
+          -1649.7548535563453
+        ],
+        [
+          2976.8056860727283,
+          -1645.101698841386
+        ],
+        [
+          2966.7626885410095,
+          -1658.6492808710516
+        ]
+      ],
+      "id": "1499931512",
+      "name": "Bakery pavilion",
+      "mapped": [
+        2974.9236581171313,
+        -1654.2020672129074,
+        -5.34943415736262
+      ],
+      "triangles": 1680,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "9a78474845f8aebe390709eb8e691f5e204d392738355956e7441d4989a24ea3",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 22,
+      "windows": 22,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

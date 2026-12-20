@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_38001273_Bojmija_8.glb",
+    "triangles": 33612,
+    "bytes": 3654552,
+    "osm": "osm_38001273",
+    "address": "Bojmija 8",
+    "status": "approved pass 05",
+    "family": 116,
+    "site": {
+      "stem": "osm_38001273_Bojmija_8",
+      "x": 1627.8011378559083,
+      "north": -967.911840498639,
+      "angle": -0.6798057436517914,
+      "ring": [
+        [
+          1630.092662005081,
+          -985.6339034327949
+        ],
+        [
+          1645.6038814220951,
+          -966.431291271188
+        ],
+        [
+          1625.509613707911,
+          -950.1897775644828
+        ],
+        [
+          1609.9983942908964,
+          -969.39238972609
+        ],
+        [
+          1630.092662005081,
+          -985.6339034327949
+        ]
+      ],
+      "id": "38001273",
+      "name": "Bojmija 8",
+      "mapped": [
+        1627.8011378559083,
+        -967.911840498639,
+        -0.6798057436517914
+      ],
+      "triangles": 33612,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "101933e86c781698eac4f4c8cbbffc987875dc27a3fc875f6c8d75fa6e9a52c5",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 532,
+      "windows": 532,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

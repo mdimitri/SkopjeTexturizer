@@ -1,0 +1,102 @@
+[
+  {
+    "name": "osm_174467383_Bojmija_1.glb",
+    "triangles": 46080,
+    "bytes": 5009764,
+    "osm": "osm_174467383",
+    "address": "Bojmija 1",
+    "status": "approved pass 05",
+    "family": 107,
+    "site": {
+      "stem": "osm_174467383_Bojmija_1",
+      "x": 1538.539993100893,
+      "north": -1079.3083089448073,
+      "angle": -0.6428047635095115,
+      "ring": [
+        [
+          1519.900959265972,
+          -1050.822597241431
+        ],
+        [
+          1503.5955654149266,
+          -1072.5855576911467
+        ],
+        [
+          1544.6361838299053,
+          -1103.3320010484533
+        ],
+        [
+          1552.139477702405,
+          -1093.3132468770425
+        ],
+        [
+          1563.282737731662,
+          -1101.6622086868151
+        ],
+        [
+          1575.112627740538,
+          -1085.8659729429498
+        ],
+        [
+          1546.4313489569267,
+          -1064.3813112195146
+        ],
+        [
+          1539.019054238229,
+          -1074.2776139512036
+        ],
+        [
+          1529.5965054830967,
+          -1067.2088262862765
+        ],
+        [
+          1533.9727375213058,
+          -1061.3645530193564
+        ],
+        [
+          1519.900959265972,
+          -1050.822597241431
+        ]
+      ],
+      "id": "174467383",
+      "name": "Bojmija 1",
+      "mapped": [
+        1538.539993100893,
+        -1079.3083089448073,
+        -0.6428047635095115
+      ],
+      "triangles": 46080,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "be2946e73fc6eda6d01c21e67c28b65c4e29fcf7851a70dd27709d0b11597bbf",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 643,
+      "windows": 643,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

@@ -1,0 +1,94 @@
+[
+  {
+    "name": "osm_136174335_Jane_Sandanski_92_context.glb",
+    "triangles": 10614,
+    "bytes": 1169276,
+    "osm": "osm_136174335",
+    "address": "Jane Sandanski 92 (context)",
+    "status": "approved pass 05",
+    "family": 156,
+    "site": {
+      "stem": "osm_136174335_Jane_Sandanski_92_context",
+      "x": 3054.9056659325333,
+      "north": -1825.5462402001724,
+      "angle": -0.6457718232379019,
+      "ring": [
+        [
+          3040.165915147738,
+          -1799.6576798583421
+        ],
+        [
+          3028.89029271271,
+          -1814.6190194209928
+        ],
+        [
+          3059.6728246865578,
+          -1837.8291332513227
+        ],
+        [
+          3055.379319151991,
+          -1843.5286911801022
+        ],
+        [
+          3070.1790906386173,
+          -1854.6940361066363
+        ],
+        [
+          3079.221097477345,
+          -1842.6937949988876
+        ],
+        [
+          3065.248591026559,
+          -1832.1629711701712
+        ],
+        [
+          3071.7839848075837,
+          -1823.4911828372803
+        ],
+        [
+          3040.165915147738,
+          -1799.6576798583421
+        ]
+      ],
+      "id": "136174335",
+      "name": "Jane Sandanski 92 (context)",
+      "mapped": [
+        3054.9056659325333,
+        -1825.5462402001724,
+        -0.6457718232379019
+      ],
+      "triangles": 10614,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "7c9d0634200a1eed45655efebb426fae1a939549e13d663b74e32d4c180b9339",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 117,
+      "windows": 117,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

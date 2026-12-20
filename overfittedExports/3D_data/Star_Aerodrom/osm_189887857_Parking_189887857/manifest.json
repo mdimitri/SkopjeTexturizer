@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_189887857_Parking_189887857.glb",
+    "triangles": 11796,
+    "bytes": 1278716,
+    "osm": "osm_189887857",
+    "address": "Parking 189887857",
+    "status": "approved pass 06",
+    "family": 120,
+    "site": {
+      "stem": "osm_189887857_Parking_189887857",
+      "x": 2902.5632376039785,
+      "north": -1614.0375724806838,
+      "angle": -0.6457718232379019,
+      "ring": [
+        [
+          2894.128818417248,
+          -1589.79817581523
+        ],
+        [
+          2876.9630689288465,
+          -1612.2847129556485
+        ],
+        [
+          2886.2367099775984,
+          -1619.3646325697853
+        ],
+        [
+          2899.324042840552,
+          -1629.3611228427771
+        ],
+        [
+          2910.9967524925946,
+          -1638.2778140559021
+        ],
+        [
+          2928.1625019807025,
+          -1615.791276915484
+        ],
+        [
+          2894.128818417248,
+          -1589.79817581523
+        ]
+      ],
+      "id": "189887857",
+      "name": "Parking 189887857",
+      "mapped": [
+        2902.5632376039785,
+        -1614.0375724806838,
+        -0.6457718232379019
+      ],
+      "triangles": 11796,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "f57d80deaa494839a1920fa267cbb1ac841d78bf2a83fda1323842ac7ce0efc0",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 63,
+      "windows": 23,
+      "fixtures": 40,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

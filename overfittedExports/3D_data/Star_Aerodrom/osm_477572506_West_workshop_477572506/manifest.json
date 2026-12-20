@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_477572506_West_workshop_477572506.glb",
+    "triangles": 4092,
+    "bytes": 446228,
+    "osm": "osm_477572506",
+    "address": "West workshop 477572506",
+    "status": "approved pass 06",
+    "family": 119,
+    "site": {
+      "stem": "osm_477572506_West_workshop_477572506",
+      "x": 1259.4834246285068,
+      "north": -1298.6916099891882,
+      "angle": -0.5672320068981571,
+      "ring": [
+        [
+          1257.3270369736988,
+          -1314.449415337992
+        ],
+        [
+          1245.703963223783,
+          -1307.5587388580423
+        ],
+        [
+          1262.3154451380422,
+          -1282.634304869237
+        ],
+        [
+          1272.9623461460305,
+          -1289.7364883817925
+        ],
+        [
+          1257.3270369736988,
+          -1314.449415337992
+        ]
+      ],
+      "id": "477572506",
+      "name": "West workshop 477572506",
+      "mapped": [
+        1259.4834246285068,
+        -1298.6916099891882,
+        -0.5672320068981571
+      ],
+      "triangles": 4092,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "51ebf303180e3f78eee3ab26172b6bad8fd11fb7174f50a01a4c5a23ef766a35",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 26,
+      "windows": 26,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

@@ -1,0 +1,94 @@
+[
+  {
+    "name": "osm_1115010638_Interior_plot_1115010638.glb",
+    "triangles": 1374,
+    "bytes": 151060,
+    "osm": "osm_1115010638",
+    "address": "Interior plot 1115010638",
+    "status": "approved pass 05",
+    "family": 150,
+    "site": {
+      "stem": "osm_1115010638_Interior_plot_1115010638",
+      "x": 1405.7154670125055,
+      "north": -1330.2998619591804,
+      "angle": -0.5532693728822025,
+      "ring": [
+        [
+          1402.8346840814029,
+          -1322.063668507853
+        ],
+        [
+          1411.0742438356478,
+          -1327.1509692372333
+        ],
+        [
+          1407.5666400849534,
+          -1332.828263267594
+        ],
+        [
+          1411.6946926125283,
+          -1335.3774796072842
+        ],
+        [
+          1409.3948958134908,
+          -1339.0955505997258
+        ],
+        [
+          1401.320789066238,
+          -1334.1084374116483
+        ],
+        [
+          1403.628858515434,
+          -1330.368102521579
+        ],
+        [
+          1399.3353529808671,
+          -1327.7186986405857
+        ],
+        [
+          1402.8346840814029,
+          -1322.063668507853
+        ]
+      ],
+      "id": "1115010638",
+      "name": "Interior plot 1115010638",
+      "mapped": [
+        1405.7154670125055,
+        -1330.2998619591804,
+        -0.5532693728822025
+      ],
+      "triangles": 1374,
+      "description": "approved pass 05",
+      "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "e5079bee84ad99e76f4197eab12a78846305260cbc10b304343f074161dfbad6",
+    "units": "metres, Y up",
+    "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 6,
+      "windows": 6,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

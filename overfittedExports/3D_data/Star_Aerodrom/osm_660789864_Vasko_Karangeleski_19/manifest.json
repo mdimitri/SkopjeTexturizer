@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_660789864_Vasko_Karangeleski_19.glb",
+    "triangles": 24726,
+    "bytes": 2688384,
+    "osm": "osm_660789864",
+    "address": "Vasko Karangeleski 19",
+    "status": "approved pass 05",
+    "family": 103,
+    "site": {
+      "stem": "osm_660789864_Vasko_Karangeleski_19",
+      "x": 2269.671942635949,
+      "north": -1942.3970969283182,
+      "angle": 1.0210176124166828,
+      "ring": [
+        [
+          2288.703174779631,
+          -1927.541510881971
+        ],
+        [
+          2274.308763160766,
+          -1918.7027433125206
+        ],
+        [
+          2250.6407104928558,
+          -1957.252682974666
+        ],
+        [
+          2265.0351221117207,
+          -1966.0914505433254
+        ],
+        [
+          2288.703174779631,
+          -1927.541510881971
+        ]
+      ],
+      "id": "660789864",
+      "name": "Vasko Karangeleski 19",
+      "mapped": [
+        2269.671942635949,
+        -1942.3970969283182,
+        1.0210176124166828
+      ],
+      "triangles": 24726,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "84945d6249f2c1a9fc4847cfb7b1cf48cbfe7657a7b4e00553b929f39e530ae1",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 268,
+      "windows": 268,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

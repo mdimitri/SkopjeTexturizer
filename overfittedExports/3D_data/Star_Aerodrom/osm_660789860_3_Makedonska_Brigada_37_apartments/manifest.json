@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_660789860_3_Makedonska_Brigada_37_apartments.glb",
+    "triangles": 22200,
+    "bytes": 2411500,
+    "osm": "osm_660789860",
+    "address": "3 Makedonska Brigada 37 / apartments",
+    "status": "approved pass 06",
+    "family": 129,
+    "site": {
+      "stem": "osm_660789860_3_Makedonska_Brigada_37_apartments",
+      "x": 2120.344387650958,
+      "north": -2020.3648245339843,
+      "angle": -0.5410520681182421,
+      "ring": [
+        [
+          2102.187999858464,
+          -2005.064404269892
+        ],
+        [
+          2094.9328854963055,
+          -2017.198228766572
+        ],
+        [
+          2129.6614716898307,
+          -2037.9815776977237
+        ],
+        [
+          2143.642250791069,
+          -2014.582220733207
+        ],
+        [
+          2131.853724034161,
+          -2007.5356969659074
+        ],
+        [
+          2125.128059294788,
+          -2018.790097485326
+        ],
+        [
+          2102.187999858464,
+          -2005.064404269892
+        ]
+      ],
+      "id": "660789860",
+      "name": "3 Makedonska Brigada 37 / apartments",
+      "mapped": [
+        2120.344387650958,
+        -2020.3648245339843,
+        -0.5410520681182421
+      ],
+      "triangles": 22200,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "ebcac36f2d4ccbcc42e75d2f773eb64c5dbdd7fcac7b19865626d16dbf60ffe3",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 272,
+      "windows": 272,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

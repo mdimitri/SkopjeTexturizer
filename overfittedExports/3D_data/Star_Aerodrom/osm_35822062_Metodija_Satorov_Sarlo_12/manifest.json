@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_35822062_Metodija_Satorov_Sarlo_12.glb",
+    "triangles": 56112,
+    "bytes": 6151888,
+    "osm": "osm_35822062",
+    "address": "Metodija Satorov Sarlo 12",
+    "status": "approved pass 06",
+    "family": 130,
+    "site": {
+      "stem": "osm_35822062_Metodija_Satorov_Sarlo_12",
+      "x": 1944.275168077055,
+      "north": -1594.1860990043128,
+      "angle": -0.5752605214573311,
+      "ring": [
+        [
+          1928.1810722747514,
+          -1597.913366693978
+        ],
+        [
+          1947.431529652778,
+          -1610.4034135606134
+        ],
+        [
+          1960.3699548090572,
+          -1590.4660927598852
+        ],
+        [
+          1941.1194974313246,
+          -1577.964913944041
+        ],
+        [
+          1928.1810722747514,
+          -1597.913366693978
+        ]
+      ],
+      "id": "35822062",
+      "name": "Metodija Satorov Sarlo 12",
+      "mapped": [
+        1944.275168077055,
+        -1594.1860990043128,
+        -0.5752605214573311
+      ],
+      "triangles": 56112,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "1533fc3d4d17f2c8ab9a5894158b8a497c2afa659e3d1911acd564b50042c3ea",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 464,
+      "windows": 462,
+      "fixtures": 2,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

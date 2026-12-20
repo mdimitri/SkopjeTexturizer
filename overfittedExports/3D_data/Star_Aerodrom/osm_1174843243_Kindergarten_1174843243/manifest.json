@@ -1,0 +1,102 @@
+[
+  {
+    "name": "osm_1174843243_Kindergarten_1174843243.glb",
+    "triangles": 24564,
+    "bytes": 2661284,
+    "osm": "osm_1174843243",
+    "address": "Kindergarten 1174843243",
+    "status": "approved pass 05",
+    "family": 155,
+    "site": {
+      "stem": "osm_1174843243_Kindergarten_1174843243",
+      "x": 2661.5324216590475,
+      "north": -1663.592788686576,
+      "angle": -0.6618288523562498,
+      "ring": [
+        [
+          2635.0128639735426,
+          -1662.545463048471
+        ],
+        [
+          2660.649807425919,
+          -1683.0616452017605
+        ],
+        [
+          2659.417182522904,
+          -1685.2546391699134
+        ],
+        [
+          2670.9492571190185,
+          -1694.5943444474597
+        ],
+        [
+          2689.339358859688,
+          -1670.2932996080538
+        ],
+        [
+          2677.53428680217,
+          -1661.49905983465
+        ],
+        [
+          2669.3029996980836,
+          -1673.7219399242144
+        ],
+        [
+          2656.9436600667163,
+          -1664.794116762671
+        ],
+        [
+          2674.101136904372,
+          -1642.2853157238337
+        ],
+        [
+          2659.5578175791265,
+          -1631.0197832559966
+        ],
+        [
+          2635.0128639735426,
+          -1662.545463048471
+        ]
+      ],
+      "id": "1174843243",
+      "name": "Kindergarten 1174843243",
+      "mapped": [
+        2661.5324216590475,
+        -1663.592788686576,
+        -0.6618288523562498
+      ],
+      "triangles": 24564,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "17fce14eafd1de854baded59175f64c4e1ea351934b53ab17b0d284166845df2",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 105,
+      "windows": 105,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

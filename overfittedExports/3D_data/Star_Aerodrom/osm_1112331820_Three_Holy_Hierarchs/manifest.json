@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_1112331820_Three_Holy_Hierarchs.glb",
+    "triangles": 16258,
+    "bytes": 2362476,
+    "osm": "osm_1112331820",
+    "address": "Three Holy Hierarchs",
+    "status": "approved pass 05",
+    "family": 143,
+    "site": {
+      "stem": "osm_1112331820_Three_Holy_Hierarchs",
+      "x": 1408.5014495755004,
+      "north": -1102.0184310567706,
+      "angle": -0.7274532322312366,
+      "ring": [
+        [
+          1398.7314495048918,
+          -1102.77540359431
+        ],
+        [
+          1408.865446190706,
+          -1111.814546247157
+        ],
+        [
+          1418.271449645227,
+          -1101.261458520022
+        ],
+        [
+          1408.137452959413,
+          -1092.2223158671752
+        ],
+        [
+          1398.7314495048918,
+          -1102.77540359431
+        ]
+      ],
+      "id": "1112331820",
+      "name": "Three Holy Hierarchs",
+      "mapped": [
+        1408.5014495755004,
+        -1102.0184310567706,
+        -0.7274532322312366
+      ],
+      "triangles": 16258,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "7c404b30dfd8b11d0609666a0a8ab9a132b0c4d4478ba7e64c2c9e77ddaf309e",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 47,
+      "windows": 47,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

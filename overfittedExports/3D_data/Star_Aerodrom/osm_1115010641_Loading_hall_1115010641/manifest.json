@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_1115010641_Loading_hall_1115010641.glb",
+    "triangles": 3144,
+    "bytes": 473068,
+    "osm": "osm_1115010641",
+    "address": "Loading hall 1115010641",
+    "status": "approved pass 06",
+    "family": 119,
+    "site": {
+      "stem": "osm_1115010641_Loading_hall_1115010641",
+      "x": 1290.9677696456577,
+      "north": -1322.6647937580426,
+      "angle": -0.5672320068981571,
+      "ring": [
+        [
+          1298.1691117801697,
+          -1333.9525901250893
+        ],
+        [
+          1304.2329644909883,
+          -1324.4570375601934
+        ],
+        [
+          1283.7664275105583,
+          -1311.3769973917867
+        ],
+        [
+          1277.7025747997395,
+          -1320.8725499566829
+        ],
+        [
+          1298.1691117801697,
+          -1333.9525901250893
+        ]
+      ],
+      "id": "1115010641",
+      "name": "Loading hall 1115010641",
+      "mapped": [
+        1290.9677696456577,
+        -1322.6647937580426,
+        -0.5672320068981571
+      ],
+      "triangles": 3144,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "89544d04abfc41be4f1d77088c1b497142ecee672e851765f713642a50868f06",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 1,
+      "windows": 1,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

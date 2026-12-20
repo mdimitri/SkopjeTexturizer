@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_284742300_Apartment_block_284742300.glb",
+    "triangles": 11028,
+    "bytes": 1199304,
+    "osm": "osm_284742300",
+    "address": "Apartment block 284742300",
+    "status": "approved pass 05",
+    "family": 137,
+    "site": {
+      "stem": "osm_284742300_Apartment_block_284742300",
+      "x": 1528.6906502688391,
+      "north": -1249.6837355945681,
+      "angle": -0.6085963101704227,
+      "ring": [
+        [
+          1524.302009255245,
+          -1234.6667362866613
+        ],
+        [
+          1513.084295372797,
+          -1250.7635346552258
+        ],
+        [
+          1533.0792912827274,
+          -1264.700734902475
+        ],
+        [
+          1544.2970051651753,
+          -1248.6039365339102
+        ],
+        [
+          1524.302009255245,
+          -1234.6667362866613
+        ]
+      ],
+      "id": "284742300",
+      "name": "Apartment block 284742300",
+      "mapped": [
+        1528.6906502688391,
+        -1249.6837355945681,
+        -0.6085963101704227
+      ],
+      "triangles": 11028,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "bce0a76626ed4015c24012e61bd350d5d7d52b1546de07b968a21a1be97e08b5",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 134,
+      "windows": 134,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

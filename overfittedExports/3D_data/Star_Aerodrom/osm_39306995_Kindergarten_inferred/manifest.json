@@ -1,0 +1,94 @@
+[
+  {
+    "name": "osm_39306995_Kindergarten_inferred.glb",
+    "triangles": 6540,
+    "bytes": 723568,
+    "osm": "osm_39306995",
+    "address": "Kindergarten (inferred)",
+    "status": "approved pass 05",
+    "family": 111,
+    "site": {
+      "stem": "osm_39306995_Kindergarten_inferred",
+      "x": 2356.8831012550913,
+      "north": -1512.3402299297131,
+      "angle": -0.5585053606381855,
+      "ring": [
+        [
+          2328.2381708298967,
+          -1515.4701518124448
+        ],
+        [
+          2365.159009367753,
+          -1538.9029046245898
+        ],
+        [
+          2383.623564961907,
+          -1507.6555235583962
+        ],
+        [
+          2345.9912784936632,
+          -1484.2227707470422
+        ],
+        [
+          2339.5965197685673,
+          -1494.8760460154801
+        ],
+        [
+          2369.4194243010975,
+          -1513.3439495379664
+        ],
+        [
+          2364.4475614373646,
+          -1522.5723353250003
+        ],
+        [
+          2334.6246569048344,
+          -1504.104431802514
+        ],
+        [
+          2328.2381708298967,
+          -1515.4701518124448
+        ]
+      ],
+      "id": "39306995",
+      "name": "Kindergarten (inferred)",
+      "mapped": [
+        2356.8831012550913,
+        -1512.3402299297131,
+        -0.5585053606381855
+      ],
+      "triangles": 6540,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "7b64514d6136959aa670952e38c28f1b5f4e1466216a8f0d9fdee6001a4351af",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 59,
+      "windows": 59,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

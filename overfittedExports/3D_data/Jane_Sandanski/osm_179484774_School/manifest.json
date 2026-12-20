@@ -1,0 +1,134 @@
+[
+  {
+    "name": "osm_179484774_School.glb",
+    "triangles": 24324,
+    "bytes": 2721216,
+    "osm": "osm_179484774",
+    "address": "School",
+    "status": "approved pass 05",
+    "family": 29,
+    "site": {
+      "stem": "osm_179484774_School",
+      "x": 2903.7124332249286,
+      "north": -1200.268065737778,
+      "angle": -0.6462954220135002,
+      "ring": [
+        [
+          2915.770071747819,
+          -1154.4165153732808
+        ],
+        [
+          2913.7680903618375,
+          -1156.2755508698972
+        ],
+        [
+          2907.993780413328,
+          -1164.4352695446917
+        ],
+        [
+          2913.040097130545,
+          -1169.4112507835598
+        ],
+        [
+          2879.320774280169,
+          -1214.106026336534
+        ],
+        [
+          2863.404194995687,
+          -1202.0946532803666
+        ],
+        [
+          2854.626912968204,
+          -1195.4600116290699
+        ],
+        [
+          2858.002154313423,
+          -1190.9849680990885
+        ],
+        [
+          2850.6891313989786,
+          -1185.4635213560778
+        ],
+        [
+          2840.968767230791,
+          -1198.354318389506
+        ],
+        [
+          2864.1652788284955,
+          -1216.1097771712905
+        ],
+        [
+          2901.5907490380737,
+          -1244.1177610547197
+        ],
+        [
+          2907.604965846765,
+          -1236.1584174633215
+        ],
+        [
+          2901.805837947192,
+          -1231.7835614746432
+        ],
+        [
+          2904.9908083343553,
+          -1227.5534208248962
+        ],
+        [
+          2909.9626711980877,
+          -1231.304887664175
+        ],
+        [
+          2924.4563546215004,
+          -1212.0911435533585
+        ],
+        [
+          2949.0343988286004,
+          -1179.5301924962735
+        ],
+        [
+          2915.770071747819,
+          -1154.4165153732808
+        ]
+      ],
+      "id": "179484774",
+      "name": "School",
+      "mapped": [
+        2903.7124332249286,
+        -1200.268065737778,
+        -0.6462954220135002
+      ],
+      "triangles": 24324,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "fffea3a44451e8aa6611d087b8762ed872f1edee1539824dd6be218037b8c923",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 233,
+      "windows": 233,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

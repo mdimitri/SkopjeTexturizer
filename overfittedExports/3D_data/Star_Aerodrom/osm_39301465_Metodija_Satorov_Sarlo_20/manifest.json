@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_39301465_Metodija_Satorov_Sarlo_20.glb",
+    "triangles": 49270,
+    "bytes": 5394540,
+    "osm": "osm_39301465",
+    "address": "Metodija Satorov Sarlo 20",
+    "status": "approved pass 06",
+    "family": 142,
+    "site": {
+      "stem": "osm_39301465_Metodija_Satorov_Sarlo_20",
+      "x": 2046.59992579272,
+      "north": -1623.884203895022,
+      "angle": -0.5475097863506212,
+      "ring": [
+        [
+          2032.507465911549,
+          -1623.706092710835
+        ],
+        [
+          2053.2221824026137,
+          -1636.3297229664017
+        ],
+        [
+          2060.692385673891,
+          -1624.0623150815818
+        ],
+        [
+          2039.977669182826,
+          -1611.4386848252245
+        ],
+        [
+          2032.507465911549,
+          -1623.706092710835
+        ]
+      ],
+      "id": "39301465",
+      "name": "Metodija Satorov Sarlo 20",
+      "mapped": [
+        2046.59992579272,
+        -1623.884203895022,
+        -0.5475097863506212
+      ],
+      "triangles": 49270,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "0ae4da8f7e357eef4916d4f04d25800e4388ca4e2ccce067e16e64fc7eebec76",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 330,
+      "windows": 329,
+      "fixtures": 1,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

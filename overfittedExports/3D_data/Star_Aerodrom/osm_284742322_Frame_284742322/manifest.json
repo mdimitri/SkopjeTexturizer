@@ -1,0 +1,71 @@
+[
+  {
+    "name": "osm_284742322_Frame_284742322.glb",
+    "triangles": 2304,
+    "bytes": 232300,
+    "osm": "osm_284742322",
+    "address": "Frame 284742322",
+    "status": "approved pass 05",
+    "family": 143,
+    "site": {
+      "stem": "osm_284742322_Frame_284742322",
+      "x": 1539.3623692275971,
+      "north": -1339.0287589052602,
+      "angle": -0.5440191278466325,
+      "ring": [
+        [
+          1535.8506291519705,
+          -1329.9562204055762
+        ],
+        [
+          1529.6957772873502,
+          -1340.130821863546
+        ],
+        [
+          1542.8741093041058,
+          -1348.1012974049443
+        ],
+        [
+          1549.0289611687256,
+          -1337.9266959461836
+        ],
+        [
+          1535.8506291519705,
+          -1329.9562204055762
+        ]
+      ],
+      "id": "284742322",
+      "name": "Frame 284742322",
+      "mapped": [
+        1539.3623692275971,
+        -1339.0287589052602,
+        -0.5440191278466325
+      ],
+      "triangles": 2304,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "f4b41d858c7e4799a0231d707defbba2976096faf6d345593618909e3aa4a7fe",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "count": 0,
+      "windows": 0,
+      "fixtures": 0,
+      "defaultOn": false
+    },
+    "district": "Star Aerodrom"
+  }
+]

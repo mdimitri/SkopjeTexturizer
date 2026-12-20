@@ -1,0 +1,82 @@
+[
+  {
+    "name": "osm_1503395126_Anastas_Mitrev_restaurant.glb",
+    "triangles": 1095,
+    "bytes": 121900,
+    "osm": "osm_1503395126",
+    "address": "Anastas Mitrev restaurant",
+    "status": "approved pass 05",
+    "family": 128,
+    "site": {
+      "stem": "osm_1503395126_Anastas_Mitrev_restaurant",
+      "x": 1338.5481518725485,
+      "north": -1363.4703609543208,
+      "angle": -0.5354670145118603,
+      "ring": [
+        [
+          1352.4790613657046,
+          -1360.313045544508
+        ],
+        [
+          1336.7279350885078,
+          -1351.0401319614275
+        ],
+        [
+          1332.3186124487827,
+          -1352.8435077127876
+        ],
+        [
+          1324.6167749674814,
+          -1366.2463744043123
+        ],
+        [
+          1342.5436082883982,
+          -1377.111156705356
+        ],
+        [
+          1352.4790613657046,
+          -1360.313045544508
+        ]
+      ],
+      "id": "1503395126",
+      "name": "Anastas Mitrev restaurant",
+      "mapped": [
+        1338.5481518725485,
+        -1363.4703609543208,
+        -0.5354670145118603
+      ],
+      "triangles": 1095,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "3d85144be75e3545ac7aa38b21a4e2561f2d674be667edf7b7f9b1fb143935b2",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 19,
+      "windows": 19,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

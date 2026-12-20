@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_488874782_Saint_Nicholas_Church.glb",
+    "triangles": 7380,
+    "bytes": 1097248,
+    "osm": "osm_488874782",
+    "address": "Saint Nicholas Church",
+    "status": "approved pass 05",
+    "family": 31,
+    "site": {
+      "stem": "osm_488874782_Saint_Nicholas_Church",
+      "x": 3429.381705411614,
+      "north": -1803.8377267378332,
+      "angle": -1.5887732180904381,
+      "ring": [
+        [
+          3435.342149992952,
+          -1799.7689993496454
+        ],
+        [
+          3423.578441187108,
+          -1799.5574923170393
+        ],
+        [
+          3423.4212608302746,
+          -1807.9064541260211
+        ],
+        [
+          3435.1849696361182,
+          -1808.1179611586272
+        ],
+        [
+          3435.342149992952,
+          -1799.7689993496454
+        ]
+      ],
+      "id": "488874782",
+      "name": "Saint Nicholas Church",
+      "mapped": [
+        3429.381705411614,
+        -1803.8377267378332,
+        -1.5887732180904381
+      ],
+      "triangles": 7380,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "5a8cde3e47dcc5a664270010f91aa152096f08845b4615dd13d8167209950e6a",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 6,
+      "windows": 6,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_127517701_Kosta_Novakovic_50_partial.glb",
+    "triangles": 21180,
+    "bytes": 2310720,
+    "osm": "osm_127517701",
+    "address": "Kosta Novakovic 50 (partial)",
+    "status": "approved pass 05",
+    "family": 123,
+    "site": {
+      "stem": "osm_127517701_Kosta_Novakovic_50_partial",
+      "x": 2373.9358408416338,
+      "north": -1275.2856961216269,
+      "angle": -0.5585053606381855,
+      "ring": [
+        [
+          2346.967451235591,
+          -1249.7059994921958
+        ],
+        [
+          2338.9429803904645,
+          -1262.7303799153462
+        ],
+        [
+          2400.9051315551737,
+          -1300.8684374614893
+        ],
+        [
+          2408.9213297498477,
+          -1287.8329250891295
+        ],
+        [
+          2346.967451235591,
+          -1249.7059994921958
+        ]
+      ],
+      "id": "127517701",
+      "name": "Kosta Novakovic 50 (partial)",
+      "mapped": [
+        2373.9358408416338,
+        -1275.2856961216269,
+        -0.5585053606381855
+      ],
+      "triangles": 21180,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "af7f33e746244c338e0075833d7cba0db659fed567ef79c231f0c61eb7fb3d21",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 220,
+      "windows": 220,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

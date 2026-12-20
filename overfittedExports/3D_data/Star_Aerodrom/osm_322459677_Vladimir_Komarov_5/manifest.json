@@ -1,0 +1,142 @@
+[
+  {
+    "name": "osm_322459677_Vladimir_Komarov_5.glb",
+    "triangles": 8988,
+    "bytes": 1039644,
+    "osm": "osm_322459677",
+    "address": "Vladimir Komarov 5",
+    "status": "approved pass 05",
+    "family": 110,
+    "site": {
+      "stem": "osm_322459677_Vladimir_Komarov_5",
+      "x": 1759.3587130334038,
+      "north": -955.0870063382929,
+      "angle": -0.6981317007977318,
+      "ring": [
+        [
+          1762.4881582990615,
+          -915.2799852511039
+        ],
+        [
+          1756.3994876371792,
+          -922.5380160510092
+        ],
+        [
+          1759.9980905419688,
+          -925.5547742519583
+        ],
+        [
+          1752.825702683453,
+          -934.115243093546
+        ],
+        [
+          1750.1122733667894,
+          -933.0465759820975
+        ],
+        [
+          1736.6940344895581,
+          -949.0431868093594
+        ],
+        [
+          1738.9359227360162,
+          -950.9244862036035
+        ],
+        [
+          1732.8472520741338,
+          -958.1825170027181
+        ],
+        [
+          1752.4368881165963,
+          -974.6244057936108
+        ],
+        [
+          1740.4084544995064,
+          -988.9623562076528
+        ],
+        [
+          1749.0616467713778,
+          -996.2203870075583
+        ],
+        [
+          1765.7062192874469,
+          -976.3721217989239
+        ],
+        [
+          1772.3160669216618,
+          -981.9269643895627
+        ],
+        [
+          1787.3391999675657,
+          -964.0156583204287
+        ],
+        [
+          1779.4057282765345,
+          -957.3587527715039
+        ],
+        [
+          1770.0245427730767,
+          -968.546361595666
+        ],
+        [
+          1753.2558805019844,
+          -954.4867099086953
+        ],
+        [
+          1762.4881582990615,
+          -943.477212269511
+        ],
+        [
+          1769.9004530177597,
+          -949.6999718048054
+        ],
+        [
+          1783.7819603147445,
+          -933.1467635234003
+        ],
+        [
+          1762.4881582990615,
+          -915.2799852511039
+        ]
+      ],
+      "id": "322459677",
+      "name": "Vladimir Komarov 5",
+      "mapped": [
+        1759.3587130334038,
+        -955.0870063382929,
+        -0.6981317007977318
+      ],
+      "triangles": 8988,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "508443f224cb4ce8f2b6841ac8542aaecec06fdf45dad8187ef0585be6328272",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 115,
+      "windows": 115,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

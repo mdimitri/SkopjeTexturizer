@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_647499873_Fuel_station_kiosk.glb",
+    "triangles": 3336,
+    "bytes": 362768,
+    "osm": "osm_647499873",
+    "address": "Fuel station kiosk",
+    "status": "approved pass 05",
+    "family": 151,
+    "site": {
+      "stem": "osm_647499873_Fuel_station_kiosk",
+      "x": 1760.7804153958236,
+      "north": -1758.3551088575537,
+      "angle": 0.12671090369478832,
+      "ring": [
+        [
+          1756.1099448745763,
+          -1752.758778387215
+        ],
+        [
+          1763.8945088595203,
+          -1751.7569029702322
+        ],
+        [
+          1765.4497671263598,
+          -1763.9575191613774
+        ],
+        [
+          1757.665203141416,
+          -1764.9482626291508
+        ],
+        [
+          1756.1099448745763,
+          -1752.758778387215
+        ]
+      ],
+      "id": "647499873",
+      "name": "Fuel station kiosk",
+      "mapped": [
+        1760.7804153958236,
+        -1758.3551088575537,
+        0.12671090369478832
+      ],
+      "triangles": 3336,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "ce4335e78af9203554399378034a844faad9233b1ff34b8320f3cccbfa290d10",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 9,
+      "windows": 9,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

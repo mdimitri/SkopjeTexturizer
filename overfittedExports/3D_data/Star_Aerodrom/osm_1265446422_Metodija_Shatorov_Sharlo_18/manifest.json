@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_1265446422_Metodija_Shatorov_Sharlo_18.glb",
+    "triangles": 38266,
+    "bytes": 4152932,
+    "osm": "osm_1265446422",
+    "address": "Metodija Shatorov Sharlo 18",
+    "status": "approved pass 05",
+    "family": 125,
+    "site": {
+      "stem": "osm_1265446422_Metodija_Shatorov_Sharlo_18",
+      "x": 2030.245780266105,
+      "north": -1667.416827597923,
+      "angle": 0.24993114888558798,
+      "ring": [
+        [
+          2012.5124700016188,
+          -1653.9849942060923
+        ],
+        [
+          2024.4995403673279,
+          -1661.9777336451184
+        ],
+        [
+          2051.120929212084,
+          -1655.3208280961935
+        ],
+        [
+          2055.116619333889,
+          -1672.6310089143471
+        ],
+        [
+          2024.4995403673279,
+          -1680.6237483533732
+        ],
+        [
+          2003.1974657011924,
+          -1667.2988053055237
+        ],
+        [
+          2012.5124700016188,
+          -1653.9849942060923
+        ]
+      ],
+      "id": "1265446422",
+      "name": "Metodija Shatorov Sharlo 18",
+      "mapped": [
+        2030.245780266105,
+        -1667.416827597923,
+        0.24993114888558798
+      ],
+      "triangles": 38266,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "16f16b63c9ac623a060e3c9364022122675a4aa128f2284ea43b312eeb8bc3b2",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 385,
+      "windows": 385,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

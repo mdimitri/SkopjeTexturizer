@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_475231121_Tree_lined_shop_475231121.glb",
+    "triangles": 1494,
+    "bytes": 166256,
+    "osm": "osm_475231121",
+    "address": "Tree-lined shop 475231121",
+    "status": "approved pass 06",
+    "family": 151,
+    "site": {
+      "stem": "osm_475231121_Tree_lined_shop_475231121",
+      "x": 1614.964180037107,
+      "north": -1385.5306713552825,
+      "angle": -0.5384340742402507,
+      "ring": [
+        [
+          1610.751205473253,
+          -1375.6973991723708
+        ],
+        [
+          1625.6171581626174,
+          -1384.569562588658
+        ],
+        [
+          1619.181036185847,
+          -1395.3675531952365
+        ],
+        [
+          1604.3068108460297,
+          -1386.4842578305306
+        ],
+        [
+          1610.751205473253,
+          -1375.6973991723708
+        ]
+      ],
+      "id": "475231121",
+      "name": "Tree-lined shop 475231121",
+      "mapped": [
+        1614.964180037107,
+        -1385.5306713552825,
+        -0.5384340742402507
+      ],
+      "triangles": 1494,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "5b6bed37d6c3ff7b28b46590579eabef0ade9f435894b755960a9ddfb84dccd7",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 19,
+      "windows": 19,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

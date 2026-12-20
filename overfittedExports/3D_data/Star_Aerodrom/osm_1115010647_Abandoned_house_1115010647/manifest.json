@@ -1,0 +1,71 @@
+[
+  {
+    "name": "osm_1115010647_Abandoned_house_1115010647.glb",
+    "triangles": 1194,
+    "bytes": 121028,
+    "osm": "osm_1115010647",
+    "address": "Abandoned house 1115010647",
+    "status": "approved pass 05",
+    "family": 131,
+    "site": {
+      "stem": "osm_1115010647_Abandoned_house_1115010647",
+      "x": 1369.210007358242,
+      "north": -1150.7894656931815,
+      "angle": -0.5384340742402507,
+      "ring": [
+        [
+          1361.4879776032105,
+          -1152.5352159790368
+        ],
+        [
+          1367.0720165933712,
+          -1143.1621148546533
+        ],
+        [
+          1376.933015817487,
+          -1149.05091591762
+        ],
+        [
+          1371.3489768273269,
+          -1158.4128850927939
+        ],
+        [
+          1361.4879776032105,
+          -1152.5352159790368
+        ]
+      ],
+      "id": "1115010647",
+      "name": "Abandoned house 1115010647",
+      "mapped": [
+        1369.210007358242,
+        -1150.7894656931815,
+        -0.5384340742402507
+      ],
+      "triangles": 1194,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "2bbd7a465d658970d95cf5fb71f3ee2919612955df71ebfc2f724c79c8bad74d",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "count": 0,
+      "windows": 0,
+      "fixtures": 0,
+      "defaultOn": false
+    },
+    "district": "Star Aerodrom"
+  }
+]

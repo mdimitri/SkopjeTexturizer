@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_475231130_Yard_block_475231130.glb",
+    "triangles": 2142,
+    "bytes": 235576,
+    "osm": "osm_475231130",
+    "address": "Yard block 475231130",
+    "status": "approved pass 05",
+    "family": 131,
+    "site": {
+      "stem": "osm_475231130_Yard_block_475231130",
+      "x": 1391.956148864273,
+      "north": -1449.964197454109,
+      "angle": 0.9971066016643605,
+      "ring": [
+        [
+          1391.7079693527564,
+          -1462.5154700417913
+        ],
+        [
+          1380.6143452259198,
+          -1455.3464948347703
+        ],
+        [
+          1392.2043283743196,
+          -1437.4129248680083
+        ],
+        [
+          1403.2979525014503,
+          -1444.5819000750294
+        ],
+        [
+          1391.7079693527564,
+          -1462.5154700417913
+        ]
+      ],
+      "id": "475231130",
+      "name": "Yard block 475231130",
+      "mapped": [
+        1391.956148864273,
+        -1449.964197454109,
+        0.9971066016643605
+      ],
+      "triangles": 2142,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "8b8a38195ef800485b17419a60668e5c9642aec9dcadd2f16aef6bb5d3386839",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 32,
+      "windows": 32,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

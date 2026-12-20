@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_489593263_Jane_Sandanski_48.glb",
+    "triangles": 10590,
+    "bytes": 1161916,
+    "osm": "osm_489593263",
+    "address": "Jane Sandanski 48",
+    "status": "approved pass 05",
+    "family": 153,
+    "site": {
+      "stem": "osm_489593263_Jane_Sandanski_48",
+      "x": 2702.6276556744565,
+      "north": -1571.0275931923816,
+      "angle": -0.6440264939859076,
+      "ring": [
+        [
+          2675.4992148146725,
+          -1561.177934732402
+        ],
+        [
+          2685.6166661995812,
+          -1547.7082763464118
+        ],
+        [
+          2729.751255847922,
+          -1580.8703526536867
+        ],
+        [
+          2719.6338044627187,
+          -1594.3511429888863
+        ],
+        [
+          2706.3975638933844,
+          -1584.399180511941
+        ],
+        [
+          2703.187775555451,
+          -1581.9835475611817
+        ],
+        [
+          2675.4992148146725,
+          -1561.177934732402
+        ]
+      ],
+      "id": "489593263",
+      "name": "Jane Sandanski 48",
+      "mapped": [
+        2702.6276556744565,
+        -1571.0275931923816,
+        -0.6440264939859076
+      ],
+      "triangles": 10590,
+      "description": "approved pass 05",
+      "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "1ad5b3d65087ccc64bc0a9e9b75e0f5f397b896a7df82d625e6788d5c3ead7c2",
+    "units": "metres, Y up",
+    "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 127,
+      "windows": 127,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

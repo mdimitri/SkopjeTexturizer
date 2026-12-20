@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_284663596_3_ta_Makedonska_Brigada_31.glb",
+    "triangles": 16020,
+    "bytes": 1741124,
+    "osm": "osm_284663596",
+    "address": "3-ta Makedonska Brigada 31",
+    "status": "approved pass 05",
+    "family": 116,
+    "site": {
+      "stem": "osm_284663596_3_ta_Makedonska_Brigada_31",
+      "x": 1671.3626751177144,
+      "north": -1733.0273620339283,
+      "angle": -0.5656612105713621,
+      "ring": [
+        [
+          1659.2041186069293,
+          -1716.479756337688
+        ],
+        [
+          1651.477463174859,
+          -1729.2035741353482
+        ],
+        [
+          1683.558801254458,
+          -1749.7197562886379
+        ],
+        [
+          1691.0538224767988,
+          -1736.5395285789284
+        ],
+        [
+          1659.2041186069293,
+          -1716.479756337688
+        ]
+      ],
+      "id": "284663596",
+      "name": "3-ta Makedonska Brigada 31",
+      "mapped": [
+        1671.3626751177144,
+        -1733.0273620339283,
+        -0.5656612105713621
+      ],
+      "triangles": 16020,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "9c84a738e617aa01f581656541cffc60f3fb85783c1e0dbb23cb7422f5579480",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 188,
+      "windows": 188,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

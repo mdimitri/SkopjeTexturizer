@@ -1,0 +1,110 @@
+[
+  {
+    "name": "osm_179484771_Sports_hall.glb",
+    "triangles": 3388,
+    "bytes": 403708,
+    "osm": "osm_179484771",
+    "address": "Sports hall",
+    "status": "approved pass 05",
+    "family": 29,
+    "site": {
+      "stem": "osm_179484771_Sports_hall",
+      "x": 2894.9869384917124,
+      "north": -1155.6810693161706,
+      "angle": -0.6457718232379019,
+      "ring": [
+        [
+          2894.674813340644,
+          -1137.707459805317
+        ],
+        [
+          2876.359165452871,
+          -1161.3851154969054
+        ],
+        [
+          2889.545770120079,
+          -1171.3370779738507
+        ],
+        [
+          2894.5589962357794,
+          -1165.7488395363744
+        ],
+        [
+          2899.0096821271795,
+          -1168.387111468158
+        ],
+        [
+          2902.1036533602473,
+          -1164.524325137576
+        ],
+        [
+          2904.444813410959,
+          -1161.8192615113267
+        ],
+        [
+          2906.6701563565125,
+          -1163.4556580261276
+        ],
+        [
+          2907.993780413328,
+          -1164.4352695446917
+        ],
+        [
+          2913.7680903618375,
+          -1156.2755508698972
+        ],
+        [
+          2905.669165663521,
+          -1150.1641108251151
+        ],
+        [
+          2907.762146203598,
+          -1147.3143318607254
+        ],
+        [
+          2894.674813340644,
+          -1137.707459805317
+        ]
+      ],
+      "id": "179484771",
+      "name": "Sports hall",
+      "mapped": [
+        2894.9869384917124,
+        -1155.6810693161706,
+        -0.6457718232379019
+      ],
+      "triangles": 3388,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "deb11cc53d237e6c3ec4548172ac92585f44d339396d48df073862fbaaa90329",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 39,
+      "windows": 39,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

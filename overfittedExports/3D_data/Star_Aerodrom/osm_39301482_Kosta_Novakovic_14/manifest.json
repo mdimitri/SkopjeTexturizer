@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_39301482_Kosta_Novakovic_14.glb",
+    "triangles": 60470,
+    "bytes": 6550036,
+    "osm": "osm_39301482",
+    "address": "Kosta Novakovic 14",
+    "status": "approved pass 06",
+    "family": 121,
+    "site": {
+      "stem": "osm_39301482_Kosta_Novakovic_14",
+      "x": 2080.353570516044,
+      "north": -1894.4018591188496,
+      "angle": -0.5516985765554075,
+      "ring": [
+        [
+          2076.228423041969,
+          -1877.5367956178009
+        ],
+        [
+          2061.006746387264,
+          -1902.2831184208374
+        ],
+        [
+          2073.407449270599,
+          -1909.9196354891174
+        ],
+        [
+          2080.397838821218,
+          -1898.5650474283962
+        ],
+        [
+          2092.6992699003,
+          -1906.1347728022101
+        ],
+        [
+          2100.938829654545,
+          -1892.7541700091044
+        ],
+        [
+          2076.228423041969,
+          -1877.5367956178009
+        ]
+      ],
+      "id": "39301482",
+      "name": "Kosta Novakovic 14",
+      "mapped": [
+        2080.353570516044,
+        -1894.4018591188496,
+        -0.5516985765554075
+      ],
+      "triangles": 60470,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "04958ec23538b76e2c4c480a96c5b684a18763a148bd6d050b3ab7c058aa1477",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 374,
+      "windows": 372,
+      "fixtures": 2,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

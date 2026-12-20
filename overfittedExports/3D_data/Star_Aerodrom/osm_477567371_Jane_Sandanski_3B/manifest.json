@@ -1,0 +1,102 @@
+[
+  {
+    "name": "osm_477567371_Jane_Sandanski_3B.glb",
+    "triangles": 2931,
+    "bytes": 350736,
+    "osm": "osm_477567371",
+    "address": "Jane Sandanski 3B",
+    "status": "approved pass 05",
+    "family": 157,
+    "site": {
+      "stem": "osm_477567371_Jane_Sandanski_3B",
+      "x": 2109.485908918813,
+      "north": -1148.8910983775404,
+      "angle": 1.4896385165771602,
+      "ring": [
+        [
+          2118.3279407025175,
+          -1141.9153365574361
+        ],
+        [
+          2115.1346976651957,
+          -1141.6593017287835
+        ],
+        [
+          2112.61981195704,
+          -1174.1868569382405
+        ],
+        [
+          2102.1383639563373,
+          -1173.3742246554448
+        ],
+        [
+          2104.7690667693582,
+          -1139.343856320118
+        ],
+        [
+          2102.287271662718,
+          -1139.1546131859309
+        ],
+        [
+          2103.1807179010025,
+          -1127.6219139394407
+        ],
+        [
+          2104.7028855666204,
+          -1127.7443653791624
+        ],
+        [
+          2116.9629533937336,
+          -1128.690581050889
+        ],
+        [
+          2119.3372040459612,
+          -1128.8798241858674
+        ],
+        [
+          2118.3279407025175,
+          -1141.9153365574361
+        ]
+      ],
+      "id": "477567371",
+      "name": "Jane Sandanski 3B",
+      "mapped": [
+        2109.485908918813,
+        -1148.8910983775404,
+        1.4896385165771602
+      ],
+      "triangles": 2931,
+      "description": "approved pass 05",
+      "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "f757d824fee4a972eab3de47c253e44b93328bd0ebb274339141be9aaf5eea80",
+    "units": "metres, Y up",
+    "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 32,
+      "windows": 32,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

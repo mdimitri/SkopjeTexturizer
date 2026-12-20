@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_236539239_Restaurant_236539239.glb",
+    "triangles": 3066,
+    "bytes": 335212,
+    "osm": "osm_236539239",
+    "address": "Restaurant 236539239",
+    "status": "approved pass 05",
+    "family": 137,
+    "site": {
+      "stem": "osm_236539239_Restaurant_236539239",
+      "x": 1377.4329847406414,
+      "north": -1197.259783102792,
+      "angle": -0.5396558047166468,
+      "ring": [
+        [
+          1373.3675035142132,
+          -1183.749201197602
+        ],
+        [
+          1391.2612462336142,
+          -1194.4692681612962
+        ],
+        [
+          1381.4995188137518,
+          -1210.7664416132575
+        ],
+        [
+          1363.605776094351,
+          -1200.0575065987725
+        ],
+        [
+          1373.3675035142132,
+          -1183.749201197602
+        ]
+      ],
+      "id": "236539239",
+      "name": "Restaurant 236539239",
+      "mapped": [
+        1377.4329847406414,
+        -1197.259783102792,
+        -0.5396558047166468
+      ],
+      "triangles": 3066,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "e94a16ca0dc4141eebfc40039b0f6ac86e2bd2877a646fab1c34c3d5628272a5",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 28,
+      "windows": 28,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

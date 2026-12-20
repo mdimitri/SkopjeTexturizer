@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_284742311_House_284742311.glb",
+    "triangles": 3396,
+    "bytes": 371696,
+    "osm": "osm_284742311",
+    "address": "House 284742311",
+    "status": "approved pass 05",
+    "family": 143,
+    "site": {
+      "stem": "osm_284742311_House_284742311",
+      "x": 1478.766658240526,
+      "north": -1301.2304383637088,
+      "angle": -0.5368632779134558,
+      "ring": [
+        [
+          1475.4768268556165,
+          -1291.784767012596
+        ],
+        [
+          1468.8917971721714,
+          -1302.8387924478268
+        ],
+        [
+          1482.061856538768,
+          -1310.675684600294
+        ],
+        [
+          1488.638613571467,
+          -1299.6216591642722
+        ],
+        [
+          1475.4768268556165,
+          -1291.784767012596
+        ]
+      ],
+      "id": "284742311",
+      "name": "House 284742311",
+      "mapped": [
+        1478.766658240526,
+        -1301.2304383637088,
+        -0.5368632779134558
+      ],
+      "triangles": 3396,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "63bb58d90fe3c815946f26202d977310088daaf73da5ab70f6cf2399c200e0e2",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 42,
+      "windows": 42,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

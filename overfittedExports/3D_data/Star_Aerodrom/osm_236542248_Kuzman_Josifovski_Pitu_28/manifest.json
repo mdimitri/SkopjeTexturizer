@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_236542248_Kuzman_Josifovski_Pitu_28.glb",
+    "triangles": 48312,
+    "bytes": 5954252,
+    "osm": "osm_236542248",
+    "address": "Kuzman Josifovski Pitu 28",
+    "status": "approved pass 05",
+    "family": 102,
+    "site": {
+      "stem": "osm_236542248_Kuzman_Josifovski_Pitu_28",
+      "x": 1643.390612316907,
+      "north": -1284.8470368147846,
+      "angle": -0.6544984694978736,
+      "ring": [
+        [
+          1604.3978100001252,
+          -1244.5741709667689
+        ],
+        [
+          1594.2224500623424,
+          -1256.9640302921014
+        ],
+        [
+          1684.4687927936475,
+          -1325.7928714495038
+        ],
+        [
+          1693.3453466253836,
+          -1314.2490402545955
+        ],
+        [
+          1604.3978100001252,
+          -1244.5741709667689
+        ]
+      ],
+      "id": "236542248",
+      "name": "Kuzman Josifovski Pitu 28",
+      "mapped": [
+        1643.390612316907,
+        -1284.8470368147846,
+        -0.6544984694978736
+      ],
+      "triangles": 48312,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "85f9940082eec93ca4f3aeddff80a9619e0942da3b5fe7b545c53d26b655f534",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 872,
+      "windows": 872,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_1338095385_Saint_Stephen.glb",
+    "triangles": 3542,
+    "bytes": 480216,
+    "osm": "osm_1338095385",
+    "address": "Saint Stephen",
+    "status": "approved pass 05",
+    "family": 145,
+    "site": {
+      "stem": "osm_1338095385_Saint_Stephen",
+      "x": 2665.728428765653,
+      "north": -1293.2402461030943,
+      "angle": -0.012217304763960306,
+      "ring": [
+        [
+          2661.179257048704,
+          -1287.7327375478267
+        ],
+        [
+          2661.046894642934,
+          -1298.6309156964987
+        ],
+        [
+          2670.2791724400113,
+          -1298.742235187011
+        ],
+        [
+          2670.411534845781,
+          -1287.8551889875484
+        ],
+        [
+          2661.179257048704,
+          -1287.7327375478267
+        ]
+      ],
+      "id": "1338095385",
+      "name": "Saint Stephen",
+      "mapped": [
+        2665.728428765653,
+        -1293.2402461030943,
+        -0.012217304763960306
+      ],
+      "triangles": 3542,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "7f51edc2730a017a880a501d5fcd847dba8d1c30edfb4187e375005b1e689cd2",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 19,
+      "windows": 19,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

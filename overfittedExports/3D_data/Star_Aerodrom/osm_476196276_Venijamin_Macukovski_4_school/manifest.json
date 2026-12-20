@@ -1,0 +1,150 @@
+[
+  {
+    "name": "osm_476196276_Venijamin_Macukovski_4_school.glb",
+    "triangles": 24792,
+    "bytes": 2764080,
+    "osm": "osm_476196276",
+    "address": "Venijamin Macukovski 4 school",
+    "status": "approved pass 05",
+    "family": 122,
+    "site": {
+      "stem": "osm_476196276_Venijamin_Macukovski_4_school",
+      "x": 1651.6875037923985,
+      "north": -1474.5049474463046,
+      "angle": -0.5593780252641826,
+      "ring": [
+        [
+          1610.1721199483407,
+          -1532.0456239914774
+        ],
+        [
+          1595.4964382170313,
+          -1522.8506340520719
+        ],
+        [
+          1605.3657100916,
+          -1507.087794155835
+        ],
+        [
+          1623.1601810070408,
+          -1478.6679281564031
+        ],
+        [
+          1625.5592496100383,
+          -1480.170741281482
+        ],
+        [
+          1633.8401726162513,
+          -1466.9459857757258
+        ],
+        [
+          1626.8084198136637,
+          -1462.5488658894196
+        ],
+        [
+          1633.4513580493942,
+          -1451.9401184170285
+        ],
+        [
+          1639.870934725554,
+          -1455.9587520341695
+        ],
+        [
+          1664.2338900232412,
+          -1417.063721951278
+        ],
+        [
+          1674.508521765278,
+          -1423.497988519178
+        ],
+        [
+          1650.4185639292887,
+          -1461.970004536858
+        ],
+        [
+          1663.191536078576,
+          -1469.9738759250934
+        ],
+        [
+          1678.338758880091,
+          -1445.7952825246184
+        ],
+        [
+          1704.6126964099587,
+          -1462.2594352131389
+        ],
+        [
+          1690.8056429661642,
+          -1484.300694389926
+        ],
+        [
+          1687.314584516081,
+          -1482.1188323709828
+        ],
+        [
+          1679.8361085943513,
+          -1494.0634137326845
+        ],
+        [
+          1643.4943555814073,
+          -1471.287445916776
+        ],
+        [
+          1634.2372598332668,
+          -1486.0706742936582
+        ],
+        [
+          1637.629046479096,
+          -1488.1968765681365
+        ],
+        [
+          1619.6856678575684,
+          -1516.8505134985928
+        ],
+        [
+          1610.1721199483407,
+          -1532.0456239914774
+        ]
+      ],
+      "id": "476196276",
+      "name": "Venijamin Macukovski 4 school",
+      "mapped": [
+        1651.6875037923985,
+        -1474.5049474463046,
+        -0.5593780252641826
+      ],
+      "triangles": 24792,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "1ed9b6674df68fc6167062eabd4dbd0948c6b4e917fb122df6c057a4d35be382",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 346,
+      "windows": 346,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

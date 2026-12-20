@@ -1,0 +1,94 @@
+[
+  {
+    "name": "osm_354570873_Treta_Makedonska_Brigada_41.glb",
+    "triangles": 38814,
+    "bytes": 4221224,
+    "osm": "osm_354570873",
+    "address": "Treta Makedonska Brigada 41",
+    "status": "approved pass 05",
+    "family": 155,
+    "site": {
+      "stem": "osm_354570873_Treta_Makedonska_Brigada_41",
+      "x": 2258.8597329596632,
+      "north": -2093.5227156328206,
+      "angle": -0.5434955290710343,
+      "ring": [
+        [
+          2296.4132849113844,
+          -2085.5038683174594
+        ],
+        [
+          2272.372962977522,
+          -2125.3117182252404
+        ],
+        [
+          2224.449499466337,
+          -2096.3575186700846
+        ],
+        [
+          2248.489821400199,
+          -2056.5496687623036
+        ],
+        [
+          2262.1645124385172,
+          -2064.8207069284013
+        ],
+        [
+          2245.5282125729013,
+          -2092.3611489505715
+        ],
+        [
+          2266.1188393083544,
+          -2104.8066680211605
+        ],
+        [
+          2282.7634118244237,
+          -2077.255094049781
+        ],
+        [
+          2296.4132849113844,
+          -2085.5038683174594
+        ]
+      ],
+      "id": "354570873",
+      "name": "Treta Makedonska Brigada 41",
+      "mapped": [
+        2258.8597329596632,
+        -2093.5227156328206,
+        -0.5434955290710343
+      ],
+      "triangles": 38814,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "a89d51c4e34375f21bbc809f912bd95f16ce8ba178cf4d4a01e31cefd3580c84",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 628,
+      "windows": 628,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_1458613879_ASNOM_74Б.glb",
+    "triangles": 2196,
+    "bytes": 242280,
+    "osm": "osm_1458613879",
+    "address": "ASNOM 74Б",
+    "status": "approved pass 05",
+    "family": 30,
+    "site": {
+      "stem": "osm_1458613879_ASNOM_74Б",
+      "x": 3313.7499288630524,
+      "north": -1049.9279156732991,
+      "angle": -3.8173841399619977,
+      "ring": [
+        [
+          3301.5568484394175,
+          -1048.2288531056938
+        ],
+        [
+          3306.94234382107,
+          -1041.516287810722
+        ],
+        [
+          3309.6888637389557,
+          -1043.7204137288754
+        ],
+        [
+          3312.551200762294,
+          -1040.1581900229926
+        ],
+        [
+          3325.4565353170574,
+          -1050.5220346159406
+        ],
+        [
+          3317.2087029123604,
+          -1060.796823616004
+        ],
+        [
+          3301.5568484394175,
+          -1048.2288531056938
+        ]
+      ],
+      "id": "1458613879",
+      "name": "ASNOM 74Б",
+      "mapped": [
+        3313.7499288630524,
+        -1049.9279156732991,
+        -3.8173841399619977
+      ],
+      "triangles": 2196,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "47622acc86dceb199240a9536498c6fcfcd8245005ca808c3d8d076037284e66",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 60,
+      "windows": 60,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

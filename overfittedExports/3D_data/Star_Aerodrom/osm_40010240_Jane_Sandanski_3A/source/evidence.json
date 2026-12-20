@@ -1,0 +1,75 @@
+{
+  "polygon": [
+    [
+      41.9901607,
+      21.4554758
+    ],
+    [
+      41.9901511,
+      21.4556239
+    ],
+    [
+      41.9898608,
+      21.4555899
+    ],
+    [
+      41.9898693,
+      21.4554417
+    ],
+    [
+      41.9901607,
+      21.4554758
+    ]
+  ],
+  "tags": {
+    "addr:city": "Cкoпje",
+    "addr:city:en": "Skopje",
+    "addr:country": "MK",
+    "addr:housenumber": "3А",
+    "addr:postcode": "1000",
+    "addr:street": "Булевар Јане Сандански",
+    "amenity": "social_facility",
+    "building": "yes",
+    "name": "ПУСЗ за стари лица „Миркоски“",
+    "note": "Dom za rehabilitacija i prestoj na stari lica",
+    "social_facility": "group_home",
+    "social_facility:for": "senior"
+  },
+  "source": "osm_buildings_a0acbb6a290cbea1.json",
+  "scope": "inside",
+  "center": [
+    41.990010482522386,
+    21.455532778929182
+  ],
+  "views": [
+    [
+      "captures/skopje_region_20261218_171541_407309/1474_osm_40010240.jpg",
+      41.989479,
+      21.4542507,
+      240.8,
+      "62.55",
+      "10.0",
+      "76.1"
+    ],
+    [
+      "captures/skopje_region_20261218_171541_407309/4441_osm_1174585302.jpg",
+      41.989479,
+      21.4542507,
+      236.9,
+      "60.35",
+      "10.0",
+      "78.8"
+    ],
+    [
+      "captures/skopje_region_20261218_171541_407309/0588_osm_35541790.jpg",
+      41.989479,
+      21.4542507,
+      231.8,
+      "63.67",
+      "10.0",
+      "78.3"
+    ]
+  ],
+  "sectors": 1,
+  "conflict": false
+}

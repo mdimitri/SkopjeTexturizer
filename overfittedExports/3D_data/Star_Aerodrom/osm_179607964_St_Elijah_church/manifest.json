@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_179607964_St_Elijah_church.glb",
+    "triangles": 4844,
+    "bytes": 633652,
+    "osm": "osm_179607964",
+    "address": "St Elijah church",
+    "status": "approved pass 05",
+    "family": 120,
+    "site": {
+      "stem": "osm_179607964_St_Elijah_church",
+      "x": 2326.2417725127507,
+      "north": -1569.3627855619343,
+      "angle": -0.03490658503988659,
+      "ring": [
+        [
+          2315.547925184252,
+          -1561.8792475238945
+        ],
+        [
+          2314.9605670088877,
+          -1575.9277672624467
+        ],
+        [
+          2336.9327263540304,
+          -1576.8517190357547
+        ],
+        [
+          2337.520084529101,
+          -1562.792067348784
+        ],
+        [
+          2315.547925184252,
+          -1561.8792475238945
+        ]
+      ],
+      "id": "179607964",
+      "name": "St Elijah church",
+      "mapped": [
+        2326.2417725127507,
+        -1569.3627855619343,
+        -0.03490658503988659
+      ],
+      "triangles": 4844,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "c014f4ce7a23c194f39bd1b491be3b6eb6e4bd366e1a41093599abc9a8faf1f7",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 20,
+      "windows": 20,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

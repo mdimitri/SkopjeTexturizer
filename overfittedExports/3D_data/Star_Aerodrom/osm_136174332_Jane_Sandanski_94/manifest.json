@@ -1,0 +1,94 @@
+[
+  {
+    "name": "osm_136174332_Jane_Sandanski_94.glb",
+    "triangles": 18396,
+    "bytes": 2018352,
+    "osm": "osm_136174332",
+    "address": "Jane Sandanski 94",
+    "status": "approved pass 05",
+    "family": 156,
+    "site": {
+      "stem": "osm_136174332_Jane_Sandanski_94",
+      "x": 3123.4215535274166,
+      "north": -1875.9571734179665,
+      "angle": -0.6518804756198822,
+      "ring": [
+        [
+          3114.3798614894017,
+          -1851.2097360452194
+        ],
+        [
+          3106.4215718473074,
+          -1861.6515042810513
+        ],
+        [
+          3091.67970891326,
+          -1850.3971037624235
+        ],
+        [
+          3080.337905275495,
+          -1865.2693877321901
+        ],
+        [
+          3098.339192449602,
+          -1879.0062128960426
+        ],
+        [
+          3103.2448741105964,
+          -1872.5719463281423
+        ],
+        [
+          3148.0909116893254,
+          -1906.8026897468653
+        ],
+        [
+          3162.4853233081894,
+          -1887.9340360575861
+        ],
+        [
+          3114.3798614894017,
+          -1851.2097360452194
+        ]
+      ],
+      "id": "136174332",
+      "name": "Jane Sandanski 94",
+      "mapped": [
+        3123.4215535274166,
+        -1875.9571734179665,
+        -0.6518804756198822
+      ],
+      "triangles": 18396,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "d477e9a0f90cf3af9c8ca83a18dac792bda7b1b9b64b67bea975c250dd362546",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 150,
+      "windows": 150,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

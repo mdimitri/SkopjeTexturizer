@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_476196277_Petar_Acev_18.glb",
+    "triangles": 2196,
+    "bytes": 242732,
+    "osm": "osm_476196277",
+    "address": "Petar Acev 18",
+    "status": "approved pass 05",
+    "family": 150,
+    "site": {
+      "stem": "osm_476196277_Petar_Acev_18",
+      "x": 1468.6973898891838,
+      "north": -1323.9282699786781,
+      "angle": -0.5340707511102649,
+      "ring": [
+        [
+          1471.0426862648276,
+          -1333.9303262266703
+        ],
+        [
+          1458.7991637383254,
+          -1326.6722954267652
+        ],
+        [
+          1466.3520935129518,
+          -1313.9262137314772
+        ],
+        [
+          1478.595616039748,
+          -1321.1842445305915
+        ],
+        [
+          1471.0426862648276,
+          -1333.9303262266703
+        ]
+      ],
+      "id": "476196277",
+      "name": "Petar Acev 18",
+      "mapped": [
+        1468.6973898891838,
+        -1323.9282699786781,
+        -0.5340707511102649
+      ],
+      "triangles": 2196,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "dbbc83e385a420c5dacf50b70c330d9a5a19f437ffada0617dc2c8763053ba45",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 28,
+      "windows": 28,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

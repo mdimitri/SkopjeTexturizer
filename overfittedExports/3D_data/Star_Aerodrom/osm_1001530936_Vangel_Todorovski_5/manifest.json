@@ -1,0 +1,82 @@
+[
+  {
+    "name": "osm_1001530936_Vangel_Todorovski_5.glb",
+    "triangles": 61198,
+    "bytes": 6634552,
+    "osm": "osm_1001530936",
+    "address": "Vangel Todorovski 5",
+    "status": "approved pass 06",
+    "family": 106,
+    "site": {
+      "stem": "osm_1001530936_Vangel_Todorovski_5",
+      "x": 2108.1406759156966,
+      "north": -1693.0940200178634,
+      "angle": 0.24434609527920614,
+      "ring": [
+        [
+          2077.2625043364756,
+          -1691.087780487624
+        ],
+        [
+          2081.969642388669,
+          -1708.9434268107113
+        ],
+        [
+          2137.892758793917,
+          -1696.2084770646325
+        ],
+        [
+          2133.9136139727225,
+          -1676.5605869393949
+        ],
+        [
+          2104.5870684614615,
+          -1684.1525762116275
+        ],
+        [
+          2077.2625043364756,
+          -1691.087780487624
+        ]
+      ],
+      "id": "1001530936",
+      "name": "Vangel Todorovski 5",
+      "mapped": [
+        2108.1406759156966,
+        -1693.0940200178634,
+        0.24434609527920614
+      ],
+      "triangles": 61198,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "9d50812330d77986234b310bbbda3f91f4f2d3c5e623d8e4927cac04115ca3fe",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 534,
+      "windows": 534,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

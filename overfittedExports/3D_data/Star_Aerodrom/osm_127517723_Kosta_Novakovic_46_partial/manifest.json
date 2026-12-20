@@ -1,0 +1,102 @@
+[
+  {
+    "name": "osm_127517723_Kosta_Novakovic_46_partial.glb",
+    "triangles": 28434,
+    "bytes": 3091368,
+    "osm": "osm_127517723",
+    "address": "Kosta Novakovic 46 (partial)",
+    "status": "approved pass 06",
+    "family": 135,
+    "site": {
+      "stem": "osm_127517723_Kosta_Novakovic_46_partial",
+      "x": 2489.9470305578475,
+      "north": -1368.8371014432607,
+      "angle": -5.253441048502932,
+      "ring": [
+        [
+          2514.1163516741603,
+          -1368.539555914559
+        ],
+        [
+          2520.6186548536684,
+          -1357.6525097150964
+        ],
+        [
+          2509.5829392791175,
+          -1351.0735278090558
+        ],
+        [
+          2513.13190628178,
+          -1345.1179350516236
+        ],
+        [
+          2501.972100951618,
+          -1338.461029501908
+        ],
+        [
+          2479.644217641428,
+          -1375.9089062049768
+        ],
+        [
+          2466.904336093656,
+          -1368.3169169327437
+        ],
+        [
+          2458.3338703251343,
+          -1382.688263194414
+        ],
+        [
+          2481.753743482116,
+          -1396.6588592885003
+        ],
+        [
+          2502.6173676795615,
+          -1361.682275281447
+        ],
+        [
+          2514.1163516741603,
+          -1368.539555914559
+        ]
+      ],
+      "id": "127517723",
+      "name": "Kosta Novakovic 46 (partial)",
+      "mapped": [
+        2489.9470305578475,
+        -1368.8371014432607,
+        -5.253441048502932
+      ],
+      "triangles": 28434,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "3673c89de695dff53360ea59a26032bf488700585a13011e20277479dfe374a9",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 303,
+      "windows": 303,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

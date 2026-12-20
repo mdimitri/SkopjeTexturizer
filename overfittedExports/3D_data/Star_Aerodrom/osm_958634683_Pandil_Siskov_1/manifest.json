@@ -1,0 +1,82 @@
+[
+  {
+    "name": "osm_958634683_Pandil_Siskov_1.glb",
+    "triangles": 48450,
+    "bytes": 5252660,
+    "osm": "osm_958634683",
+    "address": "Pandil Siskov 1",
+    "status": "approved pass 05",
+    "family": 112,
+    "site": {
+      "stem": "osm_958634683_Pandil_Siskov_1",
+      "x": 1835.2490350838898,
+      "north": -1627.4408802177145,
+      "angle": 1.0297442586766545,
+      "ring": [
+        [
+          1839.6802587686348,
+          -1603.7131121640605
+        ],
+        [
+          1854.0663977373413,
+          -1612.3292407516951
+        ],
+        [
+          1844.3129429679313,
+          -1628.6152822544468
+        ],
+        [
+          1830.8119775873513,
+          -1651.1686110893306
+        ],
+        [
+          1816.4341112690972,
+          -1642.5636144509053
+        ],
+        [
+          1839.6802587686348,
+          -1603.7131121640605
+        ]
+      ],
+      "id": "958634683",
+      "name": "Pandil Siskov 1",
+      "mapped": [
+        1835.2490350838898,
+        -1627.4408802177145,
+        1.0297442586766545
+      ],
+      "triangles": 48450,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "3fff317163dee2eb28a9d9ca35856cdf2042af5c4cc27713cf3eda1de59187e1",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 419,
+      "windows": 417,
+      "fixtures": 2,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

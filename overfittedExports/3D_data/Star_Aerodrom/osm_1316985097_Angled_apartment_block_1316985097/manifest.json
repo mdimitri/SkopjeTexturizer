@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_1316985097_Angled_apartment_block_1316985097.glb",
+    "triangles": 66514,
+    "bytes": 7214364,
+    "osm": "osm_1316985097",
+    "address": "Angled apartment block / 1316985097",
+    "status": "approved pass 05",
+    "family": 103,
+    "site": {
+      "stem": "osm_1316985097_Angled_apartment_block_1316985097",
+      "x": 2003.14707072165,
+      "north": -1795.444361834374,
+      "angle": -1.413716694115407,
+      "ring": [
+        [
+          2015.2010813672186,
+          -1761.1522679930342
+        ],
+        [
+          2006.01016682211,
+          -1775.2898433236799
+        ],
+        [
+          2016.2186173611144,
+          -1833.877291328647
+        ],
+        [
+          1999.7974064049106,
+          -1836.9831051216893
+        ],
+        [
+          1990.4741294540322,
+          -1773.286092489714
+        ],
+        [
+          2003.1064665470974,
+          -1750.88861094218
+        ],
+        [
+          2015.2010813672186,
+          -1761.1522679930342
+        ]
+      ],
+      "id": "1316985097",
+      "name": "Angled apartment block / 1316985097",
+      "mapped": [
+        2003.14707072165,
+        -1795.444361834374,
+        -1.413716694115407
+      ],
+      "triangles": 66514,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "0377957d13519551ac7f187e6d101614a95fda2db5105b79ecc7b9cd72db4ea7",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 640,
+      "windows": 640,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

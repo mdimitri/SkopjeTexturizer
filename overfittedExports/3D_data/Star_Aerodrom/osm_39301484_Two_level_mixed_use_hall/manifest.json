@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_39301484_Two_level_mixed_use_hall.glb",
+    "triangles": 3630,
+    "bytes": 395228,
+    "osm": "osm_39301484",
+    "address": "Two-level mixed use hall",
+    "status": "approved pass 05",
+    "family": 115,
+    "site": {
+      "stem": "osm_39301484_Two_level_mixed_use_hall",
+      "x": 2123.2584403145756,
+      "north": -1911.021698448194,
+      "angle": -0.5557128338349945,
+      "ring": [
+        [
+          2113.099625677698,
+          -1896.6169563396863
+        ],
+        [
+          2105.8445113155394,
+          -1908.3166348219445
+        ],
+        [
+          2133.4172549514533,
+          -1925.4264405567017
+        ],
+        [
+          2140.6723693133185,
+          -1913.7267620744433
+        ],
+        [
+          2113.099625677698,
+          -1896.6169563396863
+        ]
+      ],
+      "id": "39301484",
+      "name": "Two-level mixed use hall",
+      "mapped": [
+        2123.2584403145756,
+        -1911.021698448194,
+        -0.5557128338349945
+      ],
+      "triangles": 3630,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "fc5fa332a559bc0ba3c34ada4d05d28493bc6939d53d33a11f8fe2c0337c5656",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 19,
+      "windows": 17,
+      "fixtures": 2,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

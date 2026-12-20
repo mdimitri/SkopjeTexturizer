@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_284663622_Pandil_Siskov_10.glb",
+    "triangles": 49242,
+    "bytes": 5372872,
+    "osm": "osm_284663622",
+    "address": "Pandil Siskov 10",
+    "status": "approved pass 06",
+    "family": 130,
+    "site": {
+      "stem": "osm_284663622_Pandil_Siskov_10",
+      "x": 1941.3667863861886,
+      "north": -1785.1092036265957,
+      "angle": -0.5235987755982988,
+      "ring": [
+        [
+          1935.5685490426797,
+          -1767.675590153819
+        ],
+        [
+          1948.6806998564032,
+          -1775.245315527633
+        ],
+        [
+          1953.8428336784848,
+          -1797.698456820423
+        ],
+        [
+          1937.6615295824631,
+          -1801.4276597620742
+        ],
+        [
+          1934.2201070345068,
+          -1786.4997160470518
+        ],
+        [
+          1927.089082427959,
+          -1782.380894887026
+        ],
+        [
+          1935.5685490426797,
+          -1767.675590153819
+        ]
+      ],
+      "id": "284663622",
+      "name": "Pandil Siskov 10",
+      "mapped": [
+        1941.3667863861886,
+        -1785.1092036265957,
+        -0.5235987755982988
+      ],
+      "triangles": 49242,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "407ca7ecdb9292dc98c052599ecb09e1d5a902506f0268eab02ebedfeedd64c8",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 330,
+      "windows": 329,
+      "fixtures": 1,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

@@ -1,0 +1,94 @@
+[
+  {
+    "name": "osm_38004411_ASNOM_104.glb",
+    "triangles": 66802,
+    "bytes": 7285840,
+    "osm": "osm_38004411",
+    "address": "ASNOM 104",
+    "status": "approved pass 06",
+    "family": 22,
+    "site": {
+      "stem": "osm_38004411_ASNOM_104",
+      "x": 3523.6111603350446,
+      "north": -1311.9225716831306,
+      "angle": -5.366712916957364,
+      "ring": [
+        [
+          3483.3152494062642,
+          -1351.8861600918515
+        ],
+        [
+          3502.532616182775,
+          -1366.6248606726867
+        ],
+        [
+          3547.3455631599873,
+          -1308.2155238534883
+        ],
+        [
+          3535.565309053238,
+          -1299.1763812014324
+        ],
+        [
+          3561.384250813511,
+          -1265.52449913448
+        ],
+        [
+          3544.6321338433236,
+          -1252.6670979478888
+        ],
+        [
+          3518.63119377486,
+          -1286.5638828942845
+        ],
+        [
+          3527.9379254251276,
+          -1293.7105942028868
+        ],
+        [
+          3483.3152494062642,
+          -1351.8861600918515
+        ]
+      ],
+      "id": "38004411",
+      "name": "ASNOM 104",
+      "mapped": [
+        3523.6111603350446,
+        -1311.9225716831306,
+        -5.366712916957364
+      ],
+      "triangles": 66802,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "35bb1f87db73fbbd5404e2f2f8afb6d914bddd665d5d901481e1ac1aa1aebf34",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 607,
+      "windows": 602,
+      "fixtures": 5,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

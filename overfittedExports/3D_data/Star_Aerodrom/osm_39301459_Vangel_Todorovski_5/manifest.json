@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_39301459_Vangel_Todorovski_5.glb",
+    "triangles": 5094,
+    "bytes": 555180,
+    "osm": "osm_39301459",
+    "address": "Vangel Todorovski 5",
+    "status": "approved pass 05",
+    "family": 145,
+    "site": {
+      "stem": "osm_39301459_Vangel_Todorovski_5",
+      "x": 2040.4037106761316,
+      "north": -1699.3476867045124,
+      "angle": -1.3388420692048502,
+      "ring": [
+        [
+          2031.5147478690103,
+          -1683.3510758780415
+        ],
+        [
+          2041.19374878523,
+          -1681.0578943670037
+        ],
+        [
+          2049.2926734835464,
+          -1715.3442975317741
+        ],
+        [
+          2039.6136725673268,
+          -1717.637479042021
+        ],
+        [
+          2031.5147478690103,
+          -1683.3510758780415
+        ]
+      ],
+      "id": "39301459",
+      "name": "Vangel Todorovski 5",
+      "mapped": [
+        2040.4037106761316,
+        -1699.3476867045124,
+        -1.3388420692048502
+      ],
+      "triangles": 5094,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "caf8a4b0a640bbdeff410cbb60353d063f5e2a05a9ed60eee2ff939d19b4ac90",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 49,
+      "windows": 49,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

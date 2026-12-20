@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_475231123_Anastas_Mitrev_area_475231123.glb",
+    "triangles": 3780,
+    "bytes": 413564,
+    "osm": "osm_475231123",
+    "address": "Anastas Mitrev area 475231123",
+    "status": "approved pass 05",
+    "family": 150,
+    "site": {
+      "stem": "osm_475231123_Anastas_Mitrev_area_475231123",
+      "x": 1405.7921565831812,
+      "north": -1371.8624427152079,
+      "angle": -0.5707226654021458,
+      "ring": [
+        [
+          1402.1315088011736,
+          -1361.2147334201882
+        ],
+        [
+          1416.9974614905382,
+          -1370.754813781131
+        ],
+        [
+          1409.4528043660705,
+          -1382.5101520086455
+        ],
+        [
+          1394.586851676706,
+          -1372.9700716477025
+        ],
+        [
+          1402.1315088011736,
+          -1361.2147334201882
+        ]
+      ],
+      "id": "475231123",
+      "name": "Anastas Mitrev area 475231123",
+      "mapped": [
+        1405.7921565831812,
+        -1371.8624427152079,
+        -0.5707226654021458
+      ],
+      "triangles": 3780,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "6e161158f1e985974c21166a70cce98db42fa86d823c360b8805a1854509c739",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 22,
+      "windows": 22,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

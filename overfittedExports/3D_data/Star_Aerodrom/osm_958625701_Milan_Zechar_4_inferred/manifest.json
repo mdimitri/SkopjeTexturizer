@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_958625701_Milan_Zechar_4_inferred.glb",
+    "triangles": 20022,
+    "bytes": 2176120,
+    "osm": "osm_958625701",
+    "address": "Milan Zechar 4 (inferred)",
+    "status": "approved pass 05",
+    "family": 108,
+    "site": {
+      "stem": "osm_958625701_Milan_Zechar_4_inferred",
+      "x": 2116.027518089589,
+      "north": -1390.3294514246797,
+      "angle": -0.5934119456780721,
+      "ring": [
+        [
+          2111.908364026358,
+          -1373.960815116267
+        ],
+        [
+          2099.722750052435,
+          -1392.9296563468495
+        ],
+        [
+          2119.2958407939927,
+          -1407.1117594743325
+        ],
+        [
+          2132.6727164192557,
+          -1387.1410428259765
+        ],
+        [
+          2111.908364026358,
+          -1373.960815116267
+        ]
+      ],
+      "id": "958625701",
+      "name": "Milan Zechar 4 (inferred)",
+      "mapped": [
+        2116.027518089589,
+        -1390.3294514246797,
+        -0.5934119456780721
+      ],
+      "triangles": 20022,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "b8ac53c7de9c03972ba151875e4cceb5a6d8b61c8d86a1da1260565932b72400",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 262,
+      "windows": 262,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

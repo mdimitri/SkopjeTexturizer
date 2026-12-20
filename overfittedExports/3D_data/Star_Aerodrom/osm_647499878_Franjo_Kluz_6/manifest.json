@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_647499878_Franjo_Kluz_6.glb",
+    "triangles": 53688,
+    "bytes": 5824580,
+    "osm": "osm_647499878",
+    "address": "Franjo Kluz 6",
+    "status": "approved pass 05",
+    "family": 118,
+    "site": {
+      "stem": "osm_647499878_Franjo_Kluz_6",
+      "x": 1733.4842461516253,
+      "north": -1678.3528307407546,
+      "angle": 1.013861762483506,
+      "ring": [
+        [
+          1752.6271590749452,
+          -1666.653152258496
+        ],
+        [
+          1735.5358634397342,
+          -1656.0110089392679
+        ],
+        [
+          1714.3413332283048,
+          -1690.0525092238038
+        ],
+        [
+          1731.4326288632226,
+          -1700.6946525430324
+        ],
+        [
+          1752.6271590749452,
+          -1666.653152258496
+        ]
+      ],
+      "id": "647499878",
+      "name": "Franjo Kluz 6",
+      "mapped": [
+        1733.4842461516253,
+        -1678.3528307407546,
+        1.013861762483506
+      ],
+      "triangles": 53688,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "c0458e948db80ef8cadf7f70ae81f49aeba17c9985691006e3dea58e289a617b",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 521,
+      "windows": 518,
+      "fixtures": 3,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_40010240_Jane_Sandanski_3A.glb",
+    "triangles": 5352,
+    "bytes": 635600,
+    "osm": "osm_40010240",
+    "address": "Jane Sandanski 3A",
+    "status": "approved pass 05",
+    "family": 157,
+    "site": {
+      "stem": "osm_40010240_Jane_Sandanski_3A",
+      "x": 2112.2375269255367,
+      "north": -1112.027998878461,
+      "angle": 1.4896385165771602,
+      "ring": [
+        [
+          2107.523859337696,
+          -1095.30586576259
+        ],
+        [
+          2119.7756545146513,
+          -1096.3745328740383
+        ],
+        [
+          2116.9629533937336,
+          -1128.690581050889
+        ],
+        [
+          2104.7028855666204,
+          -1127.7443653791624
+        ],
+        [
+          2107.523859337696,
+          -1095.30586576259
+        ]
+      ],
+      "id": "40010240",
+      "name": "Jane Sandanski 3A",
+      "mapped": [
+        2112.2375269255367,
+        -1112.027998878461,
+        1.4896385165771602
+      ],
+      "triangles": 5352,
+      "description": "approved pass 05",
+      "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "c67cec941e5c9d98f07e9d551d3278c41f36ff60e06f8c7812618d3ac620ad36",
+    "units": "metres, Y up",
+    "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 87,
+      "windows": 87,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

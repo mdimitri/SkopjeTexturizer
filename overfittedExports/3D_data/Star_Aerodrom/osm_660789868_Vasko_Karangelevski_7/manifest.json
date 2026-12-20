@@ -1,0 +1,82 @@
+[
+  {
+    "name": "osm_660789868_Vasko_Karangelevski_7.glb",
+    "triangles": 42480,
+    "bytes": 4602520,
+    "osm": "osm_660789868",
+    "address": "Vasko Karangelevski 7",
+    "status": "approved pass 06",
+    "family": 135,
+    "site": {
+      "stem": "osm_660789868_Vasko_Karangelevski_7",
+      "x": 2191.123545228207,
+      "north": -1894.4964723127077,
+      "angle": -5.270894341022875,
+      "ring": [
+        [
+          2210.154359651726,
+          -1879.6407339938605
+        ],
+        [
+          2195.759948032567,
+          -1870.8019664244102
+        ],
+        [
+          2181.22490135748,
+          -1894.4796221159986
+        ],
+        [
+          2172.0918953646565,
+          -1909.351906086556
+        ],
+        [
+          2186.4863069838157,
+          -1918.190673655215
+        ],
+        [
+          2210.154359651726,
+          -1879.6407339938605
+        ]
+      ],
+      "id": "660789868",
+      "name": "Vasko Karangelevski 7",
+      "mapped": [
+        2191.123545228207,
+        -1894.4964723127077,
+        -5.270894341022875
+      ],
+      "triangles": 42480,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "4700f32815e2a0259b37777c45fe240283c569351fcfd5c525697ffad9ebfc9a",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 256,
+      "windows": 256,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

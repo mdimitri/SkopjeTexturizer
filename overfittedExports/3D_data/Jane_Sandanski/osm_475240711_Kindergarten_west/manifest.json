@@ -1,0 +1,142 @@
+[
+  {
+    "name": "osm_475240711_Kindergarten_west.glb",
+    "triangles": 14448,
+    "bytes": 1579372,
+    "osm": "osm_475240711",
+    "address": "Kindergarten west",
+    "status": "approved pass 05",
+    "family": 29,
+    "site": {
+      "stem": "osm_475240711_Kindergarten_west",
+      "x": 2902.786685989427,
+      "north": -1302.3178081367098,
+      "angle": -2.2078415037728267,
+      "ring": [
+        [
+          2925.3580735102373,
+          -1267.505986070027
+        ],
+        [
+          2938.79285768808,
+          -1276.734371857061
+        ],
+        [
+          2931.0496569551037,
+          -1286.6640704355873
+        ],
+        [
+          2933.5149067611333,
+          -1288.5453698306223
+        ],
+        [
+          2928.940131114416,
+          -1295.6030255463402
+        ],
+        [
+          2924.9527136427696,
+          -1292.6419270914382
+        ],
+        [
+          2918.764771176634,
+          -1301.758993387169
+        ],
+        [
+          2914.851807558471,
+          -1299.5437355205972
+        ],
+        [
+          2896.081163901103,
+          -1325.0136350143364
+        ],
+        [
+          2901.292933625312,
+          -1329.1435881227806
+        ],
+        [
+          2890.215854798792,
+          -1342.858149388214
+        ],
+        [
+          2869.2446861469343,
+          -1325.9821145836909
+        ],
+        [
+          2877.600063006338,
+          -1314.638658472179
+        ],
+        [
+          2880.8760325473027,
+          -1317.2212706587068
+        ],
+        [
+          2895.4524424740644,
+          -1296.9277274872322
+        ],
+        [
+          2886.6172518940025,
+          -1289.725356432583
+        ],
+        [
+          2896.33761606219,
+          -1277.1017261770166
+        ],
+        [
+          2905.462349404561,
+          -1283.959006809338
+        ],
+        [
+          2914.4547203411626,
+          -1273.3725232353656
+        ],
+        [
+          2918.5827728687364,
+          -1276.3336216902676
+        ],
+        [
+          2925.3580735102373,
+          -1267.505986070027
+        ]
+      ],
+      "id": "475240711",
+      "name": "Kindergarten west",
+      "mapped": [
+        2902.786685989427,
+        -1302.3178081367098,
+        -2.2078415037728267
+      ],
+      "triangles": 14448,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "b68bf89881ae047eb9e512228391e55ca45a4caa5afca1429f25639772c80c87",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 138,
+      "windows": 138,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

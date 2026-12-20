@@ -1,0 +1,82 @@
+[
+  {
+    "name": "osm_1115010650_Street_hall_1115010650.glb",
+    "triangles": 3276,
+    "bytes": 498252,
+    "osm": "osm_1115010650",
+    "address": "Street hall 1115010650",
+    "status": "approved pass 06",
+    "family": 119,
+    "site": {
+      "stem": "osm_1115010650_Street_hall_1115010650",
+      "x": 1297.9848591354078,
+      "north": -1313.575825309323,
+      "angle": -0.5672320068981571,
+      "ring": [
+        [
+          1312.1912541330826,
+          -1315.8520409217679
+        ],
+        [
+          1290.0205511797262,
+          -1301.5029585585164
+        ],
+        [
+          1283.7664275105583,
+          -1311.3769973917867
+        ],
+        [
+          1304.2329644909883,
+          -1324.4570375601934
+        ],
+        [
+          1306.0529475690735,
+          -1325.637024162945
+        ],
+        [
+          1312.1912541330826,
+          -1315.8520409217679
+        ]
+      ],
+      "id": "1115010650",
+      "name": "Street hall 1115010650",
+      "mapped": [
+        1297.9848591354078,
+        -1313.575825309323,
+        -0.5672320068981571
+      ],
+      "triangles": 3276,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "e950608ee33afbcca3e673c873fa5ee283ab782263720c6d03fe617fd2a69e3d",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 1,
+      "windows": 1,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

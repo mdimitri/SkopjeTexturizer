@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_1512281053_Terminal_booth_1512281053.glb",
+    "triangles": 468,
+    "bytes": 53396,
+    "osm": "osm_1512281053",
+    "address": "Terminal booth 1512281053",
+    "status": "approved pass 05",
+    "family": 152,
+    "site": {
+      "stem": "osm_1512281053_Terminal_booth_1512281053",
+      "x": 1329.8078630655589,
+      "north": -1114.4416862289404,
+      "angle": 0.1759291886010284,
+      "ring": [
+        [
+          1328.107833417565,
+          -1113.3173593722358
+        ],
+        [
+          1328.587647138223,
+          -1116.0780827445321
+        ],
+        [
+          1331.5078927138468,
+          -1115.5660130864358
+        ],
+        [
+          1331.0280789931887,
+          -1112.8052897149305
+        ],
+        [
+          1328.107833417565,
+          -1113.3173593722358
+        ]
+      ],
+      "id": "1512281053",
+      "name": "Terminal booth 1512281053",
+      "mapped": [
+        1329.8078630655589,
+        -1114.4416862289404,
+        0.1759291886010284
+      ],
+      "triangles": 468,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "3f3056bf5ae65004873eace0eaf2df09f86c6283eec3b963a223a251d1fe9d39",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 4,
+      "windows": 4,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

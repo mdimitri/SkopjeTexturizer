@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_79989347_Jane_Sandanski_69.glb",
+    "triangles": 17064,
+    "bytes": 1864804,
+    "osm": "osm_79989347",
+    "address": "Jane Sandanski 69",
+    "status": "approved pass 05",
+    "family": 26,
+    "site": {
+      "stem": "osm_79989347_Jane_Sandanski_69",
+      "x": 3078.292689298486,
+      "north": -1540.3445330595316,
+      "angle": 0.9337511498169663,
+      "ring": [
+        [
+          3075.324679159794,
+          -1525.477774034646
+        ],
+        [
+          3063.6023336056246,
+          -1542.0087184176323
+        ],
+        [
+          3081.23135151378,
+          -1555.3670573123193
+        ],
+        [
+          3092.9536970679496,
+          -1538.3797030172839
+        ],
+        [
+          3075.324679159794,
+          -1525.477774034646
+        ]
+      ],
+      "id": "79989347",
+      "name": "Jane Sandanski 69",
+      "mapped": [
+        3078.292689298486,
+        -1540.3445330595316,
+        0.9337511498169663
+      ],
+      "triangles": 17064,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "0c7ca235d7b55bcff2dece57d27bfd6a8af094f59ff1c7f638f4d38b5cd1fd93",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 142,
+      "windows": 138,
+      "fixtures": 4,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

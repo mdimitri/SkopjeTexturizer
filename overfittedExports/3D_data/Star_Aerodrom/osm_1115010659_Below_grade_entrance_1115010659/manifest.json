@@ -1,0 +1,79 @@
+[
+  {
+    "name": "osm_1115010659_Below_grade_entrance_1115010659.glb",
+    "triangles": 966,
+    "bytes": 99304,
+    "osm": "osm_1115010659",
+    "address": "Below-grade entrance 1115010659",
+    "status": "approved pass 05",
+    "family": 140,
+    "site": {
+      "stem": "osm_1115010659_Below_grade_entrance_1115010659",
+      "x": 1395.3537242279758,
+      "north": -1158.5849761453137,
+      "angle": 0.8721410272215665,
+      "ring": [
+        [
+          1394.7523046836977,
+          -1172.884418895767
+        ],
+        [
+          1382.7735069687349,
+          -1162.8211369283097
+        ],
+        [
+          1391.1123385272333,
+          -1152.8914383497831
+        ],
+        [
+          1388.0183672941653,
+          -1150.286562264837
+        ],
+        [
+          1393.486589179461,
+          -1143.785504002471
+        ],
+        [
+          1408.5593581274918,
+          -1156.4425301056656
+        ],
+        [
+          1394.7523046836977,
+          -1172.884418895767
+        ]
+      ],
+      "id": "1115010659",
+      "name": "Below-grade entrance 1115010659",
+      "mapped": [
+        1395.3537242279758,
+        -1158.5849761453137,
+        0.8721410272215665
+      ],
+      "triangles": 966,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "2c588ea96071420c151a6306475ed1f4b93c46f98a479bcb28bce1fc1e13a63c",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "count": 0,
+      "windows": 0,
+      "fixtures": 0,
+      "defaultOn": false
+    },
+    "district": "Star Aerodrom"
+  }
+]

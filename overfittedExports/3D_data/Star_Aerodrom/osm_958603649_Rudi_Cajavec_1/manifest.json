@@ -1,0 +1,106 @@
+[
+  {
+    "name": "osm_958603649_Rudi_Cajavec_1.glb",
+    "triangles": 70964,
+    "bytes": 7705372,
+    "osm": "osm_958603649",
+    "address": "Rudi Cajavec 1",
+    "status": "approved pass 05",
+    "family": 101,
+    "site": {
+      "stem": "osm_958603649_Rudi_Cajavec_1",
+      "x": 1834.338929975948,
+      "north": -1411.3474300433868,
+      "angle": 0.4363323129985824,
+      "ring": [
+        [
+          1795.7524853795485,
+          -1427.6836013728785
+        ],
+        [
+          1809.6505379771443,
+          -1406.5551620201895
+        ],
+        [
+          1826.9900131229901,
+          -1391.6606141520042
+        ],
+        [
+          1861.3959659526902,
+          -1380.5509289707263
+        ],
+        [
+          1881.407507163232,
+          -1391.783065591726
+        ],
+        [
+          1869.0647128324754,
+          -1408.180426585781
+        ],
+        [
+          1857.8718169010913,
+          -1401.9576670504866
+        ],
+        [
+          1836.065110563234,
+          -1409.4049409845793
+        ],
+        [
+          1825.3603010029603,
+          -1425.6687185897033
+        ],
+        [
+          1842.203417127243,
+          -1436.7672718217718
+        ],
+        [
+          1832.3341452526745,
+          -1451.7620072312598
+        ],
+        [
+          1795.7524853795485,
+          -1427.6836013728785
+        ]
+      ],
+      "id": "958603649",
+      "name": "Rudi Cajavec 1",
+      "mapped": [
+        1834.338929975948,
+        -1411.3474300433868,
+        0.4363323129985824
+      ],
+      "triangles": 70964,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "5698babfa3a33823b25015bf3c37028825fac1f91d7d49998d165c2d7121dd58",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 810,
+      "windows": 810,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_647499874_Fuel_station_canopy.glb",
+    "triangles": 1632,
+    "bytes": 192112,
+    "osm": "osm_647499874",
+    "address": "Fuel station canopy",
+    "status": "approved pass 05",
+    "family": 151,
+    "site": {
+      "stem": "osm_647499874_Fuel_station_canopy",
+      "x": 1769.3132996626248,
+      "north": -1757.2743912388855,
+      "angle": 0.12671090369478832,
+      "ring": [
+        [
+          1763.7290558522345,
+          -1750.432201030131
+        ],
+        [
+          1767.6006562187224,
+          -1749.9423952704533
+        ],
+        [
+          1773.0026969012802,
+          -1749.2522144273794
+        ],
+        [
+          1774.8971338325557,
+          -1764.1133664479362
+        ],
+        [
+          1769.6770914581887,
+          -1764.7812833933826
+        ],
+        [
+          1765.623492783804,
+          -1765.2933530506878
+        ],
+        [
+          1763.7290558522345,
+          -1750.432201030131
+        ]
+      ],
+      "id": "647499874",
+      "name": "Fuel station canopy",
+      "mapped": [
+        1769.3132996626248,
+        -1757.2743912388855,
+        0.12671090369478832
+      ],
+      "triangles": 1632,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "f9486ff073f644925b95c7d281c3c3a9f98aa844a6bad2b5c3eb14168a6eaf1a",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_FIXTURE_ID",
+      "count": 6,
+      "windows": 0,
+      "fixtures": 6,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.93,
+        0.81
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

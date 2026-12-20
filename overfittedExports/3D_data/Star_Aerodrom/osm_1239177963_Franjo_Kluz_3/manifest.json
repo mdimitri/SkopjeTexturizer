@@ -1,0 +1,82 @@
+[
+  {
+    "name": "osm_1239177963_Franjo_Kluz_3.glb",
+    "triangles": 31676,
+    "bytes": 3438064,
+    "osm": "osm_1239177963",
+    "address": "Franjo Kluz 3",
+    "status": "approved pass 05",
+    "family": 101,
+    "site": {
+      "stem": "osm_1239177963_Franjo_Kluz_3",
+      "x": 1797.1880888725925,
+      "north": -1467.7524356612078,
+      "angle": -0.5689773361501514,
+      "ring": [
+        [
+          1788.1002838003744,
+          -1450.203534360134
+        ],
+        [
+          1777.4533827926798,
+          -1466.8569301828418
+        ],
+        [
+          1794.8176758892957,
+          -1477.9666153641197
+        ],
+        [
+          1806.2752966322196,
+          -1485.3025698077001
+        ],
+        [
+          1816.922197639914,
+          -1468.6491739849923
+        ],
+        [
+          1788.1002838003744,
+          -1450.203534360134
+        ]
+      ],
+      "id": "1239177963",
+      "name": "Franjo Kluz 3",
+      "mapped": [
+        1797.1880888725925,
+        -1467.7524356612078,
+        -0.5689773361501514
+      ],
+      "triangles": 31676,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "3c351c82ed6bbb7bf544aacf1a284bd116e47ae9eeef370bd28c4d385e4251de",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 341,
+      "windows": 341,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

@@ -1,0 +1,94 @@
+[
+  {
+    "name": "osm_38003575_ASNOM_16.glb",
+    "triangles": 74046,
+    "bytes": 8024076,
+    "osm": "osm_38003575",
+    "address": "ASNOM 16",
+    "status": "approved pass 05",
+    "family": 136,
+    "site": {
+      "stem": "osm_38003575_ASNOM_16",
+      "x": 2707.7193330353543,
+      "north": -926.24342167767,
+      "angle": 0.14206980111233844,
+      "ring": [
+        [
+          2747.644998567323,
+          -927.3804139009463
+        ],
+        [
+          2699.630535902336,
+          -934.2599584316865
+        ],
+        [
+          2700.3750744345334,
+          -939.4808425499979
+        ],
+        [
+          2670.4446254472973,
+          -943.766642945001
+        ],
+        [
+          2668.0372841935537,
+          -926.9017400904781
+        ],
+        [
+          2693.632864394549,
+          -923.2393288432927
+        ],
+        [
+          2692.8304173100655,
+          -917.6176945581882
+        ],
+        [
+          2745.179748761294,
+          -910.1258928272579
+        ],
+        [
+          2747.644998567323,
+          -927.3804139009463
+        ]
+      ],
+      "id": "38003575",
+      "name": "ASNOM 16",
+      "mapped": [
+        2707.7193330353543,
+        -926.24342167767,
+        0.14206980111233844
+      ],
+      "triangles": 74046,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "91d81d1c63fdfbd902d23315f319a45df4cd2adc6a2d5ff1c175804284335aed",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 496,
+      "windows": 493,
+      "fixtures": 3,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

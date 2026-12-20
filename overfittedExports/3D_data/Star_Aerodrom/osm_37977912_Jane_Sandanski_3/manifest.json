@@ -1,0 +1,110 @@
+[
+  {
+    "name": "osm_37977912_Jane_Sandanski_3.glb",
+    "triangles": 28488,
+    "bytes": 3092372,
+    "osm": "osm_37977912",
+    "address": "Jane Sandanski 3",
+    "status": "approved pass 05",
+    "family": 148,
+    "site": {
+      "stem": "osm_37977912_Jane_Sandanski_3",
+      "x": 2163.1811840520013,
+      "north": -1178.6127191670694,
+      "angle": -0.6298893270447536,
+      "ring": [
+        [
+          2135.4109636872768,
+          -1198.2541308482034
+        ],
+        [
+          2119.3372040459612,
+          -1186.5433204167357
+        ],
+        [
+          2130.6955529843376,
+          -1170.9474597562669
+        ],
+        [
+          2146.595586968209,
+          -1182.535818748013
+        ],
+        [
+          2165.9535888006476,
+          -1155.9638562951975
+        ],
+        [
+          2185.3281359339912,
+          -1170.079167728215
+        ],
+        [
+          2191.325807441778,
+          -1161.8415254097456
+        ],
+        [
+          2206.7543003554442,
+          -1173.0847939791638
+        ],
+        [
+          2195.3628608155514,
+          -1188.7251824356792
+        ],
+        [
+          2177.146484732032,
+          -1175.4558991330855
+        ],
+        [
+          2159.9641899430194,
+          -1199.033367283371
+        ],
+        [
+          2143.55952428772,
+          -1187.0776539724598
+        ],
+        [
+          2135.4109636872768,
+          -1198.2541308482034
+        ]
+      ],
+      "id": "37977912",
+      "name": "Jane Sandanski 3",
+      "mapped": [
+        2163.1811840520013,
+        -1178.6127191670694,
+        -0.6298893270447536
+      ],
+      "triangles": 28488,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "8be545abe355de52a7830aeff6b661b3804e1ecd740717f8adf8763866218a27",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 270,
+      "windows": 270,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

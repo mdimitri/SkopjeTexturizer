@@ -1,0 +1,82 @@
+[
+  {
+    "name": "osm_958633144_Venijamin_Macukovski_34_958633144.glb",
+    "triangles": 26196,
+    "bytes": 2845152,
+    "osm": "osm_958633144",
+    "address": "Venijamin Macukovski 34 (958633144)",
+    "status": "approved pass 05",
+    "family": 149,
+    "site": {
+      "stem": "osm_958633144_Venijamin_Macukovski_34_958633144",
+      "x": 1576.9789732070908,
+      "north": -1621.2197654948202,
+      "angle": 1.0262536001726656,
+      "ring": [
+        [
+          1581.0441180455873,
+          -1597.5794082216505
+        ],
+        [
+          1569.5864973029572,
+          -1617.138242754004
+        ],
+        [
+          1558.7162347353976,
+          -1635.6952018693746
+        ],
+        [
+          1571.81184024851,
+          -1645.224150281108
+        ],
+        [
+          1595.6288006228012,
+          -1607.4089192588742
+        ],
+        [
+          1581.0441180455873,
+          -1597.5794082216505
+        ]
+      ],
+      "id": "958633144",
+      "name": "Venijamin Macukovski 34 (958633144)",
+      "mapped": [
+        1576.9789732070908,
+        -1621.2197654948202,
+        1.0262536001726656
+      ],
+      "triangles": 26196,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "b80c254a7d3dd755fb121d11d459e0190deeb3fcc187ec380ceb002e2c263660",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 320,
+      "windows": 320,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

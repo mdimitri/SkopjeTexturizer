@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_660789861_3_Makedonska_Brigada_39_pavilion.glb",
+    "triangles": 2736,
+    "bytes": 301536,
+    "osm": "osm_660789861",
+    "address": "3 Makedonska Brigada 39 / pavilion",
+    "status": "approved pass 05",
+    "family": 129,
+    "site": {
+      "stem": "osm_660789861_3_Makedonska_Brigada_39_pavilion",
+      "x": 2164.213747152587,
+      "north": -2039.4910967450764,
+      "angle": -0.5585053606381855,
+      "ring": [
+        [
+          2165.4903203808944,
+          -2065.57767946515
+        ],
+        [
+          2153.064799546495,
+          -2057.885502651614
+        ],
+        [
+          2164.6796006459585,
+          -2039.1281684528467
+        ],
+        [
+          2143.5843422387834,
+          -2026.0592602336496
+        ],
+        [
+          2150.1941898729983,
+          -2015.3948530160023
+        ],
+        [
+          2183.7066964641203,
+          -2036.1559380487356
+        ],
+        [
+          2165.4903203808944,
+          -2065.57767946515
+        ]
+      ],
+      "id": "660789861",
+      "name": "3 Makedonska Brigada 39 / pavilion",
+      "mapped": [
+        2164.213747152587,
+        -2039.4910967450764,
+        -0.5585053606381855
+      ],
+      "triangles": 2736,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "7dfe0ba253bca7801de44ca3ebdb58cb4ece0b99d16531b974cad81ccf6cd820",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 37,
+      "windows": 37,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

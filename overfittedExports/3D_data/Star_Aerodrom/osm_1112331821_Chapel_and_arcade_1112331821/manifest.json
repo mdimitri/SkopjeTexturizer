@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_1112331821_Chapel_and_arcade_1112331821.glb",
+    "triangles": 6888,
+    "bytes": 979216,
+    "osm": "osm_1112331821",
+    "address": "Chapel and arcade 1112331821",
+    "status": "approved pass 05",
+    "family": 143,
+    "site": {
+      "stem": "osm_1112331821_Chapel_and_arcade_1112331821",
+      "x": 1392.0677950987786,
+      "north": -1119.8482455236788,
+      "angle": -0.6834709350809793,
+      "ring": [
+        [
+          1386.63683468477,
+          -1113.2616996269799
+        ],
+        [
+          1403.0580456409743,
+          -1116.9575067217936
+        ],
+        [
+          1393.56931568281,
+          -1128.6126574072143
+        ],
+        [
+          1381.8883333806089,
+          -1119.0948409446903
+        ],
+        [
+          1386.63683468477,
+          -1113.2616996269799
+        ]
+      ],
+      "id": "1112331821",
+      "name": "Chapel and arcade 1112331821",
+      "mapped": [
+        1392.0677950987786,
+        -1119.8482455236788,
+        -0.6834709350809793
+      ],
+      "triangles": 6888,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "67ce14fbad370f39bee37f819363c2bfe28245e3c4585f14e46b1a5e6906de8d",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 37,
+      "windows": 37,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

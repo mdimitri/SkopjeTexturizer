@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_489591142_Jane_Sandanski_116_return.glb",
+    "triangles": 5808,
+    "bytes": 636096,
+    "osm": "osm_489591142",
+    "address": "Jane Sandanski 116 (return)",
+    "status": "approved pass 05",
+    "family": 138,
+    "site": {
+      "stem": "osm_489591142_Jane_Sandanski_116_return",
+      "x": 3135.3156276689015,
+      "north": -1807.83340290018,
+      "angle": -0.640535835481919,
+      "ring": [
+        [
+          3120.385805647641,
+          -1809.5873784376597
+        ],
+        [
+          3135.8060259108543,
+          -1821.1200776833589
+        ],
+        [
+          3142.6226898040295,
+          -1811.9696155399997
+        ],
+        [
+          3146.9575585905645,
+          -1815.1978807735547
+        ],
+        [
+          3151.797059048527,
+          -1808.719086408817
+        ],
+        [
+          3132.0667879501366,
+          -1793.9692538787722
+        ],
+        [
+          3120.385805647641,
+          -1809.5873784376597
+        ]
+      ],
+      "id": "489591142",
+      "name": "Jane Sandanski 116 (return)",
+      "mapped": [
+        3135.3156276689015,
+        -1807.83340290018,
+        -0.640535835481919
+      ],
+      "triangles": 5808,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "a977729af5eb655c69b6d024a289351f68540e40f7b8b33b5f7f000b133311ce",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 76,
+      "windows": 76,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

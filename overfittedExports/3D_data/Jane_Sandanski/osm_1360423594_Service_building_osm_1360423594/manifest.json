@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_1360423594_Service_building_osm_1360423594.glb",
+    "triangles": 910,
+    "bytes": 103288,
+    "osm": "osm_1360423594",
+    "address": "Service building / osm_1360423594",
+    "status": "approved pass 05",
+    "family": 30,
+    "site": {
+      "stem": "osm_1360423594_Service_building_osm_1360423594",
+      "x": 3426.319868345215,
+      "north": -1785.0297097790067,
+      "angle": -2.257757920379865,
+      "ring": [
+        [
+          3419.4503886595335,
+          -1787.111973246451
+        ],
+        [
+          3425.5307866709627,
+          -1792.277197618715
+        ],
+        [
+          3433.8199823276286,
+          -1783.7167287771274
+        ],
+        [
+          3425.820329433566,
+          -1777.6275526307643
+        ],
+        [
+          3419.4503886595335,
+          -1787.111973246451
+        ]
+      ],
+      "id": "1360423594",
+      "name": "Service building / osm_1360423594",
+      "mapped": [
+        3426.319868345215,
+        -1785.0297097790067,
+        -2.257757920379865
+      ],
+      "triangles": 910,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "fc172cb11916e8fa33f8ab21deeb7808bda81ad636067e4a9c35d5d2f22a5f65",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 2,
+      "windows": 2,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Jane Sandanski"
+  }
+]

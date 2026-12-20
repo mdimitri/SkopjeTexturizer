@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_474533812_Jane_Sandanski_2A.glb",
+    "triangles": 1050,
+    "bytes": 116944,
+    "osm": "osm_474533812",
+    "address": "Jane Sandanski 2A",
+    "status": "approved pass 05",
+    "family": 151,
+    "site": {
+      "stem": "osm_474533812_Jane_Sandanski_2A",
+      "x": 1909.716516680891,
+      "north": -1373.2428043997738,
+      "angle": -0.5375614096142535,
+      "ring": [
+        [
+          1901.1377782619165,
+          -1375.1964614634837
+        ],
+        [
+          1907.3505386791155,
+          -1364.7658251760704
+        ],
+        [
+          1918.2952550995717,
+          -1371.2891473368552
+        ],
+        [
+          1912.0824946823723,
+          -1381.7197836242685
+        ],
+        [
+          1901.1377782619165,
+          -1375.1964614634837
+        ]
+      ],
+      "id": "474533812",
+      "name": "Jane Sandanski 2A",
+      "mapped": [
+        1909.716516680891,
+        -1373.2428043997738,
+        -0.5375614096142535
+      ],
+      "triangles": 1050,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "528bbde1b022e816fff544b96ba4bfb812f464c102a7f7260b8541e3f75557e1",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 14,
+      "windows": 7,
+      "fixtures": 7,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

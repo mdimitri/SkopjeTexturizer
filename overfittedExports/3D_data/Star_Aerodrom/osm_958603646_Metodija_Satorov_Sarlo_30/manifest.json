@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_958603646_Metodija_Satorov_Sarlo_30.glb",
+    "triangles": 57000,
+    "bytes": 6178372,
+    "osm": "osm_958603646",
+    "address": "Metodija Satorov Sarlo 30",
+    "status": "approved pass 05",
+    "family": 106,
+    "site": {
+      "stem": "osm_958603646_Metodija_Satorov_Sarlo_30",
+      "x": 2175.801220821721,
+      "north": -1554.318181113313,
+      "angle": -0.05759586531581287,
+      "ring": [
+        [
+          2151.170362614926,
+          -1544.1349206913196
+        ],
+        [
+          2150.508550586371,
+          -1561.6677404912884
+        ],
+        [
+          2200.450540784149,
+          -1564.6399708953998
+        ],
+        [
+          2200.7814467984263,
+          -1546.7731926231033
+        ],
+        [
+          2151.170362614926,
+          -1544.1349206913196
+        ]
+      ],
+      "id": "958603646",
+      "name": "Metodija Satorov Sarlo 30",
+      "mapped": [
+        2175.801220821721,
+        -1554.318181113313,
+        -0.05759586531581287
+      ],
+      "triangles": 57000,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "6716ac971b44423d50eb429d5cc1f021a71f7797eb3b09cd8f7490b4c3fbf7d8",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 461,
+      "windows": 461,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

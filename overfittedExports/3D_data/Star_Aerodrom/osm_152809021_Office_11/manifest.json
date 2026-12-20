@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_152809021_Office_11.glb",
+    "triangles": 20004,
+    "bytes": 2191500,
+    "osm": "osm_152809021",
+    "address": "Office 11",
+    "status": "approved pass 06",
+    "family": 136,
+    "site": {
+      "stem": "osm_152809021_Office_11",
+      "x": 1830.552325051392,
+      "north": -928.8759978848975,
+      "angle": -0.6723008278682158,
+      "ring": [
+        [
+          1818.030732787611,
+          -901.4875003419953
+        ],
+        [
+          1801.0552542575585,
+          -922.8163147780807
+        ],
+        [
+          1843.0720454144644,
+          -956.2678217616367
+        ],
+        [
+          1860.047523944517,
+          -934.9278753763417
+        ],
+        [
+          1818.030732787611,
+          -901.4875003419953
+        ]
+      ],
+      "id": "152809021",
+      "name": "Office 11",
+      "mapped": [
+        1830.552325051392,
+        -928.8759978848975,
+        -0.6723008278682158
+      ],
+      "triangles": 20004,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "8ba4d4198176060662a18095930b5a317e71e967c18b48188518402933cfae71",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 456,
+      "windows": 454,
+      "fixtures": 2,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

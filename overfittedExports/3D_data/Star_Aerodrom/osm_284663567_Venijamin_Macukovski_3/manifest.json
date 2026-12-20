@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_284663567_Venijamin_Macukovski_3.glb",
+    "triangles": 28764,
+    "bytes": 3121696,
+    "osm": "osm_284663567",
+    "address": "Venijamin Macukovski 3",
+    "status": "approved pass 06",
+    "family": 119,
+    "site": {
+      "stem": "osm_284663567_Venijamin_Macukovski_3",
+      "x": 1249.76580386538,
+      "north": -1361.764972649355,
+      "angle": 1.0253809355466685,
+      "ring": [
+        [
+          1224.9892467327184,
+          -1385.827472834294
+        ],
+        [
+          1239.855199422083,
+          -1394.8554835379311
+        ],
+        [
+          1274.5424223639336,
+          -1337.7151889135775
+        ],
+        [
+          1259.6681970244106,
+          -1328.6760462615218
+        ],
+        [
+          1224.9892467327184,
+          -1385.827472834294
+        ]
+      ],
+      "id": "284663567",
+      "name": "Venijamin Macukovski 3",
+      "mapped": [
+        1249.76580386538,
+        -1361.764972649355,
+        1.0253809355466685
+      ],
+      "triangles": 28764,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "f5e15b61e6f40078cc57deef81bb29895250634456e3902fe86aecf609f6e98e",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 298,
+      "windows": 298,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

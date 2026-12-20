@@ -1,0 +1,86 @@
+[
+  {
+    "name": "osm_284663594_Treta_Makedonska_Brigada_29.glb",
+    "triangles": 10560,
+    "bytes": 1149088,
+    "osm": "osm_284663594",
+    "address": "Treta Makedonska Brigada 29",
+    "status": "approved pass 05",
+    "family": 140,
+    "site": {
+      "stem": "osm_284663594_Treta_Makedonska_Brigada_29",
+      "x": 1516.0330880615643,
+      "north": -1648.5135261966616,
+      "angle": -0.54785885220102,
+      "ring": [
+        [
+          1510.3129575038479,
+          -1636.5857577958452
+        ],
+        [
+          1502.8179362815072,
+          -1648.8865615282932
+        ],
+        [
+          1521.754032945867,
+          -1660.4415246724113
+        ],
+        [
+          1523.185201457389,
+          -1658.0926834169084
+        ],
+        [
+          1528.9346934545417,
+          -1648.6527905972684
+        ],
+        [
+          1529.2490541682077,
+          -1648.140720939963
+        ],
+        [
+          1510.3129575038479,
+          -1636.5857577958452
+        ]
+      ],
+      "id": "284663594",
+      "name": "Treta Makedonska Brigada 29",
+      "mapped": [
+        1516.0330880615643,
+        -1648.5135261966616,
+        -0.54785885220102
+      ],
+      "triangles": 10560,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "7c5a5c85eb4f7585340413d24839b4b485d0e695d74920f99c42e1b9ec0f648d",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 133,
+      "windows": 133,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

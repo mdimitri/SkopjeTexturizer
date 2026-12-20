@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_236534582_Venijamin_Macukovski_20.glb",
+    "triangles": 52140,
+    "bytes": 5649772,
+    "osm": "osm_236534582",
+    "address": "Venijamin Macukovski 20",
+    "status": "approved pass 05",
+    "family": 104,
+    "site": {
+      "stem": "osm_236534582_Venijamin_Macukovski_20",
+      "x": 1371.9427562716075,
+      "north": -1525.307773089928,
+      "angle": 1.027126264798663,
+      "ring": [
+        [
+          1377.8016441047082,
+          -1493.7962469548222
+        ],
+        [
+          1397.1182826854729,
+          -1505.473661539453
+        ],
+        [
+          1366.0958438514438,
+          -1556.8142106929329
+        ],
+        [
+          1346.7626599700684,
+          -1545.1367961090934
+        ],
+        [
+          1377.8016441047082,
+          -1493.7962469548222
+        ]
+      ],
+      "id": "236534582",
+      "name": "Venijamin Macukovski 20",
+      "mapped": [
+        1371.9427562716075,
+        -1525.307773089928,
+        1.027126264798663
+      ],
+      "triangles": 52140,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "ea6b30d9d0a7c1725eb8780fc8e8ff9da8c5dfebbd44679c92e270b4fbf0b7e6",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 270,
+      "windows": 270,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

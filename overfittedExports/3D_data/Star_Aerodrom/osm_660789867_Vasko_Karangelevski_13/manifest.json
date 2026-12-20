@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_660789867_Vasko_Karangelevski_13.glb",
+    "triangles": 44448,
+    "bytes": 4816868,
+    "osm": "osm_660789867",
+    "address": "Vasko Karangelevski 13",
+    "status": "approved pass 06",
+    "family": 129,
+    "site": {
+      "stem": "osm_660789867_Vasko_Karangelevski_13",
+      "x": 2220.8635448887753,
+      "north": -1846.0517734812495,
+      "angle": -5.270894341022875,
+      "ring": [
+        [
+          2237.636104133545,
+          -1834.87916674563
+        ],
+        [
+          2223.2416925143857,
+          -1826.0292672277612
+        ],
+        [
+          2204.090506940907,
+          -1857.2321204971172
+        ],
+        [
+          2218.484918559772,
+          -1866.0708880657762
+        ],
+        [
+          2237.636104133545,
+          -1834.87916674563
+        ]
+      ],
+      "id": "660789867",
+      "name": "Vasko Karangelevski 13",
+      "mapped": [
+        2220.8635448887753,
+        -1846.0517734812495,
+        -5.270894341022875
+      ],
+      "triangles": 44448,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "5e1f5245ffd1e4dfee44d5143b7f6c0b6c335fed26dd8ee78ce928feff662da3",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 282,
+      "windows": 282,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_179607962_Bell_tower.glb",
+    "triangles": 5546,
+    "bytes": 769084,
+    "osm": "osm_179607962",
+    "address": "Bell tower",
+    "status": "approved pass 05",
+    "family": 145,
+    "site": {
+      "stem": "osm_179607962_Bell_tower",
+      "x": 2320.5371019149825,
+      "north": -1557.623320366798,
+      "angle": -0.5625196179177724,
+      "ring": [
+        [
+          2319.3202537464863,
+          -1554.2872582516616
+        ],
+        [
+          2317.0039116468383,
+          -1557.9608014480564
+        ],
+        [
+          2321.7606856014518,
+          -1560.9552957505866
+        ],
+        [
+          2324.0687550506477,
+          -1557.2928845034012
+        ],
+        [
+          2319.3202537464863,
+          -1554.2872582516616
+        ]
+      ],
+      "id": "179607962",
+      "name": "Bell tower",
+      "mapped": [
+        2320.5371019149825,
+        -1557.623320366798,
+        -0.5625196179177724
+      ],
+      "triangles": 5546,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "0981f14f307cd3b5ed51e682d2dda2660c522b6d662cc763f64c335afb1d383d",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 16,
+      "windows": 16,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

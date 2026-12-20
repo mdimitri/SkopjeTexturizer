@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_1316984207_Pandil_Siskov_6.glb",
+    "triangles": 34638,
+    "bytes": 3763668,
+    "osm": "osm_1316984207",
+    "address": "Pandil Siskov 6",
+    "status": "approved pass 06",
+    "family": 127,
+    "site": {
+      "stem": "osm_1316984207_Pandil_Siskov_6",
+      "x": 1880.9678903449412,
+      "north": -1734.6902660346814,
+      "angle": 0.9379399400217527,
+      "ring": [
+        [
+          1887.1818171117413,
+          -1711.5483028956576
+        ],
+        [
+          1901.7003184859232,
+          -1721.1329110526472
+        ],
+        [
+          1874.3840270110964,
+          -1757.8015513205487
+        ],
+        [
+          1860.2791581545407,
+          -1748.773540616911
+        ],
+        [
+          1887.1818171117413,
+          -1711.5483028956576
+        ]
+      ],
+      "id": "1316984207",
+      "name": "Pandil Siskov 6",
+      "mapped": [
+        1880.9678903449412,
+        -1734.6902660346814,
+        0.9379399400217527
+      ],
+      "triangles": 34638,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "f1a918d49c66f3a31f3dfafa971ca58f71e2cde9f066fb0ec53793ad042f5d02",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 477,
+      "windows": 476,
+      "fixtures": 1,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

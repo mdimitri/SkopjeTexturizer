@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_475562235_Central_warehouse.glb",
+    "triangles": 1122,
+    "bytes": 135808,
+    "osm": "osm_475562235",
+    "address": "Central warehouse",
+    "status": "approved pass 05",
+    "family": 157,
+    "site": {
+      "stem": "osm_475562235_Central_warehouse",
+      "x": 2068.290815025418,
+      "north": -1082.826950844373,
+      "angle": -0.5152211951887261,
+      "ring": [
+        [
+          2066.226788761631,
+          -1073.9213915812481
+        ],
+        [
+          2076.989506874778,
+          -1080.02169967603
+        ],
+        [
+          2070.3548412892055,
+          -1091.7325101074978
+        ],
+        [
+          2059.5921231763523,
+          -1085.632202012716
+        ],
+        [
+          2066.226788761631,
+          -1073.9213915812481
+        ]
+      ],
+      "id": "475562235",
+      "name": "Central warehouse",
+      "mapped": [
+        2068.290815025418,
+        -1082.826950844373,
+        -0.5152211951887261
+      ],
+      "triangles": 1122,
+      "description": "approved pass 05",
+      "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "15a0bab99f57b684be13cd334273df5f6aa082f7d0729a1d558fccea963b1948",
+    "units": "metres, Y up",
+    "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 3,
+      "windows": 3,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

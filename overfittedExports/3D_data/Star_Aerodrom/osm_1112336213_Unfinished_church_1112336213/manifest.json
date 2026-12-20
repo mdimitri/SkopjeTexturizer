@@ -1,0 +1,107 @@
+[
+  {
+    "name": "osm_1112336213_Unfinished_church_1112336213.glb",
+    "triangles": 10664,
+    "bytes": 1188520,
+    "osm": "osm_1112336213",
+    "address": "Unfinished church 1112336213",
+    "status": "approved pass 05",
+    "family": 155,
+    "site": {
+      "stem": "osm_1112336213_Unfinished_church_1112336213",
+      "x": 2842.573396154421,
+      "north": -886.3037520955164,
+      "angle": -0.02652900463031381,
+      "ring": [
+        [
+          2829.7758712994064,
+          -873.8023429816845
+        ],
+        [
+          2850.1017732236146,
+          -874.3366765374087
+        ],
+        [
+          2850.0438646713287,
+          -876.6075941500276
+        ],
+        [
+          2853.005473498627,
+          -879.2681299794391
+        ],
+        [
+          2856.868801214662,
+          -879.5241648088828
+        ],
+        [
+          2857.472704690638,
+          -883.0529926663463
+        ],
+        [
+          2859.2761424681116,
+          -883.654117917327
+        ],
+        [
+          2859.259597167501,
+          -888.4074601735888
+        ],
+        [
+          2857.3651602359314,
+          -889.3759397437343
+        ],
+        [
+          2857.27416108213,
+          -892.9158995511983
+        ],
+        [
+          2850.2920441819633,
+          -895.9215258021469
+        ],
+        [
+          2850.217590328773,
+          -898.5152699378839
+        ],
+        [
+          2829.1306045717565,
+          -897.958672483741
+        ],
+        [
+          2829.7758712994064,
+          -873.8023429816845
+        ]
+      ],
+      "id": "1112336213",
+      "name": "Unfinished church 1112336213",
+      "mapped": [
+        2842.573396154421,
+        -886.3037520955164,
+        -0.02652900463031381
+      ],
+      "triangles": 10664,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "43c4e35ff05564c0de3936502b258f0eccd6f26773a7c8b000f24af3018999c2",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "count": 0,
+      "windows": 0,
+      "fixtures": 0,
+      "defaultOn": false
+    },
+    "district": "Star Aerodrom"
+  }
+]

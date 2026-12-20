@@ -1,0 +1,94 @@
+[
+  {
+    "name": "osm_284742326_Courtyard_284742326.glb",
+    "triangles": 3450,
+    "bytes": 377104,
+    "osm": "osm_284742326",
+    "address": "Courtyard 284742326",
+    "status": "approved pass 05",
+    "family": 134,
+    "site": {
+      "stem": "osm_284742326_Courtyard_284742326",
+      "x": 1601.6312690364418,
+      "north": -1356.303464806797,
+      "angle": 0.9829694347232064,
+      "ring": [
+        [
+          1605.3408921405364,
+          -1333.629763601971
+        ],
+        [
+          1581.1516625002937,
+          -1369.9310495491256
+        ],
+        [
+          1598.6483180026787,
+          -1381.597332184547
+        ],
+        [
+          1603.917996279467,
+          -1373.6825163891956
+        ],
+        [
+          1597.2667853932835,
+          -1369.2408687060517
+        ],
+        [
+          1608.6168616815012,
+          -1352.220118564179
+        ],
+        [
+          1616.6992410789128,
+          -1357.6079819182587
+        ],
+        [
+          1624.2687161544438,
+          -1346.2533938575373
+        ],
+        [
+          1605.3408921405364,
+          -1333.629763601971
+        ]
+      ],
+      "id": "284742326",
+      "name": "Courtyard 284742326",
+      "mapped": [
+        1601.6312690364418,
+        -1356.303464806797,
+        0.9829694347232064
+      ],
+      "triangles": 3450,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "56745d9978eb5b7ec2ae28bcea7302a5325d070d22a3a753749d88e921ac4a64",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 38,
+      "windows": 38,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

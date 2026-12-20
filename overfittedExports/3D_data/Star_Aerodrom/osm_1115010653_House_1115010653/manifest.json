@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_1115010653_House_1115010653.glb",
+    "triangles": 1740,
+    "bytes": 192004,
+    "osm": "osm_1115010653",
+    "address": "House 1115010653",
+    "status": "approved pass 05",
+    "family": 146,
+    "site": {
+      "stem": "osm_1115010653_House_1115010653",
+      "x": 1384.7037229536716,
+      "north": -1338.1600789826853,
+      "angle": 1.017526953912694,
+      "ring": [
+        [
+          1377.338375684955,
+          -1340.342328896152
+        ],
+        [
+          1383.3525924936469,
+          -1330.5907415026031
+        ],
+        [
+          1392.0719659685499,
+          -1335.9786048574738
+        ],
+        [
+          1386.0494765094056,
+          -1345.7301922510228
+        ],
+        [
+          1377.338375684955,
+          -1340.342328896152
+        ]
+      ],
+      "id": "1115010653",
+      "name": "House 1115010653",
+      "mapped": [
+        1384.7037229536716,
+        -1338.1600789826853,
+        1.017526953912694
+      ],
+      "triangles": 1740,
+      "description": "approved pass 05",
+      "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "61162825a78f58417e3a2d2d49bf73483ee95733fab971a146f923c202b72567",
+    "units": "metres, Y up",
+    "uncertainty": "Contextual facade. Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 22,
+      "windows": 22,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

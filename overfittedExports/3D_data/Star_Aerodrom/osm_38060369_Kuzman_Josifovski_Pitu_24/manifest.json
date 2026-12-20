@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_38060369_Kuzman_Josifovski_Pitu_24.glb",
+    "triangles": 25086,
+    "bytes": 2824276,
+    "osm": "osm_38060369",
+    "address": "Kuzman Josifovski Pitu 24",
+    "status": "approved pass 06",
+    "family": 134,
+    "site": {
+      "stem": "osm_38060369_Kuzman_Josifovski_Pitu_24",
+      "x": 1468.84967706558,
+      "north": -1147.1589479211434,
+      "angle": -0.6829473363053812,
+      "ring": [
+        [
+          1491.5174958954165,
+          -1156.141967480966
+        ],
+        [
+          1482.252127496823,
+          -1167.5299513893156
+        ],
+        [
+          1446.1833719455774,
+          -1138.1861336157851
+        ],
+        [
+          1455.4570129946228,
+          -1126.787017758226
+        ],
+        [
+          1491.5174958954165,
+          -1156.141967480966
+        ]
+      ],
+      "id": "38060369",
+      "name": "Kuzman Josifovski Pitu 24",
+      "mapped": [
+        1468.84967706558,
+        -1147.1589479211434,
+        -0.6829473363053812
+      ],
+      "triangles": 25086,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "ad879fceeba6a0da057fc79e5f37b3652869a5dfc8030cf635a8b9f692db5a86",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 270,
+      "windows": 270,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

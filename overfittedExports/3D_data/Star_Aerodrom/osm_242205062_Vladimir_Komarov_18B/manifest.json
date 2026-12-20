@@ -1,0 +1,94 @@
+[
+  {
+    "name": "osm_242205062_Vladimir_Komarov_18B.glb",
+    "triangles": 22974,
+    "bytes": 2498764,
+    "osm": "osm_242205062",
+    "address": "Vladimir Komarov 18B",
+    "status": "approved pass 06",
+    "family": 148,
+    "site": {
+      "stem": "osm_242205062_Vladimir_Komarov_18B",
+      "x": 1922.5598719277375,
+      "north": -1241.7160659990436,
+      "angle": -0.719599250597262,
+      "ring": [
+        [
+          1913.0090315224668,
+          -1225.3715588051618
+        ],
+        [
+          1902.6682185776924,
+          -1237.1825567779324
+        ],
+        [
+          1925.492460909151,
+          -1257.1866692739168
+        ],
+        [
+          1931.341224710851,
+          -1250.5186317749915
+        ],
+        [
+          1934.5427403983317,
+          -1253.3238829433346
+        ],
+        [
+          1943.6426557899329,
+          -1242.937774451968
+        ],
+        [
+          1934.4765591955938,
+          -1234.900507216895
+        ],
+        [
+          1929.876965597813,
+          -1240.1547871828348
+        ],
+        [
+          1913.0090315224668,
+          -1225.3715588051618
+        ]
+      ],
+      "id": "242205062",
+      "name": "Vladimir Komarov 18B",
+      "mapped": [
+        1922.5598719277375,
+        -1241.7160659990436,
+        -0.719599250597262
+      ],
+      "triangles": 22974,
+      "description": "approved pass 06",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "b9e65824879b1c86273547aa09fa53f52af50ac06c21e45a78600597cd57a35a",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 270,
+      "windows": 270,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

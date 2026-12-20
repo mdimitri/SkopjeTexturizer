@@ -1,0 +1,138 @@
+[
+  {
+    "name": "osm_34159646_Polyclinic_Kosta_Novakovic.glb",
+    "triangles": 21496,
+    "bytes": 2463872,
+    "osm": "osm_34159646",
+    "address": "Polyclinic / Kosta Novakovic",
+    "status": "approved pass 05",
+    "family": 103,
+    "site": {
+      "stem": "osm_34159646_Polyclinic_Kosta_Novakovic",
+      "x": 2256.0587281934654,
+      "north": -1664.6585710791933,
+      "angle": 1.0210176124166828,
+      "ring": [
+        [
+          2251.840244794354,
+          -1614.4109152293358
+        ],
+        [
+          2231.8452488844237,
+          -1647.2501650134925
+        ],
+        [
+          2213.7033266543885,
+          -1677.0281288006533
+        ],
+        [
+          2224.763860180003,
+          -1683.762957994044
+        ],
+        [
+          2229.6778144911564,
+          -1675.7034268605523
+        ],
+        [
+          2242.6493302492454,
+          -1683.6071107066944
+        ],
+        [
+          2259.434537820949,
+          -1693.8262399615016
+        ],
+        [
+          2254.024224488233,
+          -1702.7095353269985
+        ],
+        [
+          2264.497399838777,
+          -1709.0881421488516
+        ],
+        [
+          2282.8213203767086,
+          -1678.9873518385725
+        ],
+        [
+          2302.510228223425,
+          -1646.660171712512
+        ],
+        [
+          2290.9864262780575,
+          -1639.6359118428406
+        ],
+        [
+          2266.6731068822032,
+          -1679.5773451395528
+        ],
+        [
+          2258.549364232823,
+          -1674.6236277998946
+        ],
+        [
+          2266.606925679465,
+          -1661.387740344138
+        ],
+        [
+          2253.7843176280508,
+          -1653.5731120908806
+        ],
+        [
+          2245.983208342496,
+          -1666.3859854806342
+        ],
+        [
+          2239.158271798868,
+          -1662.2226365253525
+        ],
+        [
+          2263.8273151600633,
+          -1621.713473825288
+        ],
+        [
+          2251.840244794354,
+          -1614.4109152293358
+        ]
+      ],
+      "id": "34159646",
+      "name": "Polyclinic / Kosta Novakovic",
+      "mapped": [
+        2256.0587281934654,
+        -1664.6585710791933,
+        1.0210176124166828
+      ],
+      "triangles": 21496,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "40b6a52cd404d55832a51c4b109c8732a375d403ea1d9ce1f1ec5002efb4358f",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 464,
+      "windows": 464,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

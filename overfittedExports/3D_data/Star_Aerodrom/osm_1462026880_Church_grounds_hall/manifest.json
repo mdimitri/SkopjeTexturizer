@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_1462026880_Church_grounds_hall.glb",
+    "triangles": 2820,
+    "bytes": 310016,
+    "osm": "osm_1462026880",
+    "address": "Church grounds hall",
+    "status": "approved pass 05",
+    "family": 142,
+    "site": {
+      "stem": "osm_1462026880_Church_grounds_hall",
+      "x": 2324.0191191488143,
+      "north": -1601.8206808213977,
+      "angle": -0.4954989746411902,
+      "ring": [
+        [
+          2311.63496156609,
+          -1610.024927292239
+        ],
+        [
+          2323.9363926448777,
+          -1616.6818328419547
+        ],
+        [
+          2336.4032767312447,
+          -1593.6164343489745
+        ],
+        [
+          2324.1018456521633,
+          -1586.95952880005
+        ],
+        [
+          2311.63496156609,
+          -1610.024927292239
+        ]
+      ],
+      "id": "1462026880",
+      "name": "Church grounds hall",
+      "mapped": [
+        2324.0191191488143,
+        -1601.8206808213977,
+        -0.4954989746411902
+      ],
+      "triangles": 2820,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "c4a2dc7bde1e8fb217f00c81090d85e0ac8ab9fbc537f2afa9ca1ebc4b432197",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 51,
+      "windows": 50,
+      "fixtures": 1,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]

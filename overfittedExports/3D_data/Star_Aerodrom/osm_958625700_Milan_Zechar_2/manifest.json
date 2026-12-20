@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_958625700_Milan_Zechar_2.glb",
+    "triangles": 19854,
+    "bytes": 2157968,
+    "osm": "osm_958625700",
+    "address": "Milan Zechar 2",
+    "status": "approved pass 05",
+    "family": 108,
+    "site": {
+      "stem": "osm_958625700_Milan_Zechar_2",
+      "x": 2141.092248419443,
+      "north": -1351.7792733135745,
+      "angle": -3.735004599267865,
+      "ring": [
+        [
+          2136.9662219541165,
+          -1335.4108754541214
+        ],
+        [
+          2124.7888806303517,
+          -1354.3797166854947
+        ],
+        [
+          2144.3619713722032,
+          -1368.561819812187
+        ],
+        [
+          2157.738846997466,
+          -1348.591103163831
+        ],
+        [
+          2136.9662219541165,
+          -1335.4108754541214
+        ]
+      ],
+      "id": "958625700",
+      "name": "Milan Zechar 2",
+      "mapped": [
+        2141.092248419443,
+        -1351.7792733135745,
+        -3.735004599267865
+      ],
+      "triangles": 19854,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "6a81d4b2b950562e85db7ee23fef6898ecc6a05abbaa40c1a49417ae7a51b496",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 262,
+      "windows": 262,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Star Aerodrom"
+  }
+]
