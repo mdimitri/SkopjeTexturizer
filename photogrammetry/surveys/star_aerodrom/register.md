@@ -176,35 +176,35 @@
 |osm_35821830|inside|True|12|5|Review 130 stage 6|
 |osm_35822062|inside|True|12|5|Review 130 stage 6|
 |osm_38001274|inside|True|12|5|Review 130 stage 6|
-|osm_477572508|inside|True|12|5|Pending|
+|osm_477572508|inside|True|12|5|Review 131|
 |osm_651196656|inside|True|12|5|Review 130 stage 6|
 |osm_1451078841|inside|True|11|5|Review 130|
 |osm_1503395126|inside|True|11|5|Review 128|
 |osm_284663571|inside|True|11|5|Review 128|
 |osm_284742306|inside|True|11|5|Review 128|
 |osm_35821909|inside|True|11|5|Review 124|
-|osm_38002609|inside|True|11|5|Pending|
-|osm_39301490|inside|True|11|5|Pending|
-|osm_488877137|inside|True|11|5|Pending|
-|osm_958603639|inside|True|11|5|Pending|
-|osm_284663573|inside|True|10|5|Pending|
-|osm_284742287|inside|True|10|5|Pending|
-|osm_284742324|inside|True|10|5|Pending|
-|osm_35541940|inside|True|10|5|Pending|
-|osm_35541958|inside|True|10|5|Pending|
-|osm_35541964|inside|True|10|5|Pending|
-|osm_39301497|inside|True|9|5|Pending|
-|osm_475231120|inside|True|9|5|Pending|
-|osm_475231130|inside|True|9|5|Pending|
-|osm_475231132|inside|True|9|5|Pending|
+|osm_38002609|inside|True|11|5|Review 132 stage 6|
+|osm_39301490|inside|True|11|5|Review 132 stage 6|
+|osm_488877137|inside|True|11|5|Review 132|
+|osm_958603639|inside|True|11|5|Review 132|
+|osm_284663573|inside|True|10|5|Review 131|
+|osm_284742287|inside|True|10|5|Review 133|
+|osm_284742324|inside|True|10|5|Review 133 stage 6|
+|osm_35541940|inside|True|10|5|Review 133 stage 6|
+|osm_35541958|inside|True|10|5|Review 133 stage 6|
+|osm_35541964|inside|True|10|5|Review 133 stage 6|
+|osm_39301497|inside|True|9|5|Review 132|
+|osm_475231120|inside|True|9|5|Review 133|
+|osm_475231130|inside|True|9|5|Review 131|
+|osm_475231132|inside|True|9|5|Review 131|
 |osm_489591144|inside|True|9|5|Review 126|
-|osm_1115010647|inside|True|8|5|Pending|
-|osm_1115010656|inside|True|8|5|Pending|
-|osm_284742289|inside|True|8|5|Pending|
-|osm_475231127|inside|True|8|5|Pending|
-|osm_958633145|inside|True|8|5|Pending|
-|osm_958633147|inside|True|8|5|Pending|
-|osm_136172526|inside|True|19|4|Pending|
+|osm_1115010647|inside|True|8|5|Review 131|
+|osm_1115010656|inside|True|8|5|Review 131|
+|osm_284742289|inside|True|8|5|Review 133|
+|osm_475231127|inside|True|8|5|Review 131|
+|osm_958633145|inside|True|8|5|Review 133|
+|osm_958633147|inside|True|8|5|Review 133 stage 6|
+|osm_136172526|inside|True|19|4|Review 132 stage 6|
 |osm_38003575|inside|True|19|4|Pending|
 |osm_127517723|inside|True|18|4|Pending|
 |osm_38003578|inside|True|18|4|Pending|
