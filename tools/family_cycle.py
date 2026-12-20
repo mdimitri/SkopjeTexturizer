@@ -10,7 +10,7 @@ from tools.review_paired_towers import rc,data,base,configure_renderer,render_sl
 
 
 # Per-site exceptions to the normal four refinements after baseline.
-EXTRA_PASS = {106: {1001530936, 958603648}, 112: {958633150}}
+EXTRA_PASS = {106: {1001530936, 958603648}, 112: {958633150}, 115: {35821916, 647499880}}
 
 
 def review_stage(fid, num):
