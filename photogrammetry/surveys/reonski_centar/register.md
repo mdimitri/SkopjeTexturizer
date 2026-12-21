@@ -18,10 +18,10 @@ The ledger `ledger.json` is the machine-readable source. This table is regenerat
 |osm_284497953|Булевар АСНОМ 13|203||24.15 x 20.36|12|8|5|5|Approved and exported (pass 5)|Seen only from the west street, through cypresses; the east-side cameras look at it through block 9.|
 |osm_284497952|Булевар АСНОМ 15|203||23.46 x 21.28|12|6|4|5|Approved and exported (pass 5)|Seen only from the west street; the east-side cameras look at it through blocks 7 and 9.|
 |osm_284497950|Булевар АСНОМ 9|203||20.44 x 20.19|11|5|4|5|Approved and exported (pass 5)||
-|osm_284497957|Февруарски Поход 36|204|yes|29.41 x 27.31|15|11|7|0|Pending||
-|osm_284497956|Февруарски Поход 23|204||25.77 x 21.98|13|6|3|0|Pending||
-|osm_284497951|Февруарски Поход 48|204||23.99 x 22.33|12|7|5|0|Pending||
-|osm_284497948|Февруарски Поход 60|204||22.97 x 21.12|12|6|5|0|Pending||
+|osm_284497957|Февруарски Поход 36|204|yes|29.41 x 27.31|15|11|7|5|Approved and exported (pass 5)||
+|osm_284497956|Февруарски Поход 23|204||25.77 x 21.98|13|6|3|5|Approved and exported (pass 5)||
+|osm_284497951|Февруарски Поход 48|204||23.99 x 22.33|12|7|5|5|Approved and exported (pass 5)|Seen from the west street only; the east-side views look at block 60 in front of it.|
+|osm_284497948|Февруарски Поход 60|204||22.97 x 21.12|12|6|5|5|Approved and exported (pass 5)||
 |osm_284497958|Булевар АСНОМ 33|205|yes|30.55 x 25.56|15|6|3|0|Pending||
 |osm_284497959|Булевар Февруарски Поход 31|205||32.26 x 25.36|15|6|4|0|Pending||
 |osm_284497961|Февруарски Поход 34|205||30.97 x 24.54|14|8|7|0|Pending||

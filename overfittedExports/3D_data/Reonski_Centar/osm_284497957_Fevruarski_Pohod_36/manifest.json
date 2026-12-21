@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_284497957_Fevruarski_Pohod_36.glb",
+    "triangles": 25794,
+    "bytes": 2797840,
+    "osm": "osm_284497957",
+    "address": "Fevruarski Pohod 36",
+    "status": "approved pass 05",
+    "family": 204,
+    "site": {
+      "stem": "osm_284497957_Fevruarski_Pohod_36",
+      "x": 4502.682223382793,
+      "north": -1877.0133260210837,
+      "angle": 0.9442231253289323,
+      "ring": [
+        [
+          4483.007136349613,
+          -1880.9320400863332
+        ],
+        [
+          4500.222521740141,
+          -1857.098537108186
+        ],
+        [
+          4522.360134091981,
+          -1873.095147934657
+        ],
+        [
+          4505.136476051294,
+          -1896.9286509135952
+        ],
+        [
+          4483.007136349613,
+          -1880.9320400863332
+        ]
+      ],
+      "id": "284497957",
+      "name": "Fevruarski Pohod 36",
+      "mapped": [
+        4502.682223382793,
+        -1877.0133260210837,
+        0.9442231253289323
+      ],
+      "triangles": 25794,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "e7062633976c9600e24fe9802d7b836ca36f93bbb0c690df749ad72117161e91",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 240,
+      "windows": 240,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Reonski Centar"
+  }
+]

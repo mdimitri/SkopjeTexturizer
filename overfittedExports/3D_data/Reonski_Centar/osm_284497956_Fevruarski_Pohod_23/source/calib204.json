@@ -1,0 +1,450 @@
+{
+ "_note": "Family 204 registration. Observations in original 1280x720 frame pixels. Corner letters per family204.py.",
+ "284497957": {
+  "h0": 24,
+  "pitch_prior": [
+   -3.0,
+   1.5
+  ],
+  "plan_prior": [
+   25.0,
+   21.0,
+   2.0
+  ],
+  "offset_sigma": 4,
+  "note": "Block 36. The mapped outline (29.4 x 27.3 m) is larger than the roof seen on the satellite (about 25 x 21 m), so the plan prior is the satellite roof. cam 13 frontal on the west face (A left, D right), cam 11 frontal on the south face (D left, C right), cam 7 on the east face (C left, B right).",
+  "obs": {
+   "13": [
+    [
+     "A",
+     "t",
+     488,
+     110
+    ],
+    [
+     "A",
+     "v",
+     300,
+     466
+    ],
+    [
+     "D",
+     "t",
+     798,
+     128
+    ],
+    [
+     "D",
+     "v",
+     250,
+     818
+    ],
+    [
+     "D",
+     "v",
+     450,
+     858
+    ]
+   ],
+   "11": [
+    [
+     "D",
+     "t",
+     458,
+     200
+    ],
+    [
+     "D",
+     "v",
+     300,
+     445
+    ],
+    [
+     "D",
+     "v",
+     450,
+     420
+    ],
+    [
+     "C",
+     "t",
+     752,
+     203
+    ],
+    [
+     "C",
+     "v",
+     300,
+     765
+    ],
+    [
+     "C",
+     "v",
+     450,
+     785
+    ]
+   ],
+   "7": [
+    [
+     "C",
+     "t",
+     518,
+     175
+    ],
+    [
+     "C",
+     "v",
+     300,
+     505
+    ],
+    [
+     "C",
+     "v",
+     450,
+     497
+    ],
+    [
+     "B",
+     "v",
+     300,
+     752
+    ],
+    [
+     "B",
+     "v",
+     450,
+     760
+    ]
+   ]
+  },
+  "solution": {
+   "offset": [
+    -3.294,
+    -0.405
+   ],
+   "height": 23.969,
+   "rms": 2.81,
+   "plan": [
+    24.97,
+    19.356
+   ],
+   "pitch_bias": -3.667,
+   "fov_scale": 1.0106,
+   "cams": {
+    "41.982897,21.484189": [
+     0.296,
+     -1.644,
+     3.045,
+     0.252
+    ],
+    "41.982945,21.484773": [
+     -0.144,
+     0.148,
+     0.531,
+     0.245
+    ],
+    "41.983354,21.484708": [
+     1.415,
+     1.763,
+     0.784,
+     -1.144
+    ]
+   }
+  }
+ },
+ "284497951": {
+  "h0": 24,
+  "pitch_prior": [
+   -3.0,
+   1.5
+  ],
+  "plan_prior": [
+   23.99,
+   22.33,
+   1.0
+  ],
+  "note": "Block 48. Seen from the west street: cam 0 frontal on the west face (A left, D right), cam 7 from the south-west. The east-side views (cams 4, 6, 9) look at block 60 in front of it and are not used. Only the brown A-end mass reaches the full height; the grey part is two storeys lower with a set-back top, so the cornice tip is observed at A only.",
+  "obs": {
+   "0": [
+    [
+     "A",
+     "t",
+     440,
+     42
+    ],
+    [
+     "A",
+     "v",
+     200,
+     437
+    ],
+    [
+     "A",
+     "v",
+     380,
+     433
+    ],
+    [
+     "D",
+     "v",
+     250,
+     850
+    ],
+    [
+     "D",
+     "v",
+     380,
+     850
+    ]
+   ],
+   "7": [
+    [
+     "A",
+     "t",
+     432,
+     22
+    ],
+    [
+     "A",
+     "v",
+     200,
+     410
+    ],
+    [
+     "A",
+     "v",
+     380,
+     386
+    ],
+    [
+     "D",
+     "v",
+     250,
+     770
+    ]
+   ]
+  },
+  "solution": {
+   "offset": [
+    -1.236,
+    -0.006
+   ],
+   "height": 24.058,
+   "rms": 3.05,
+   "plan": [
+    24.123,
+    22.554
+   ],
+   "pitch_bias": -3.066,
+   "fov_scale": 0.9916,
+   "cams": {
+    "41.983729,21.483865": [
+     1.352,
+     0.337,
+     0.412,
+     -1.912
+    ],
+    "41.983774,21.483760": [
+     1.225,
+     -0.325,
+     -0.606,
+     1.663
+    ]
+   }
+  }
+ },
+ "284497948": {
+  "h0": 24,
+  "pitch_prior": [
+   -3.3,
+   0.5
+  ],
+  "plan_prior": [
+   22.97,
+   21.12,
+   1.0
+  ],
+  "note": "Block 60. cam 6 frontal on the east face (C left, B right), cam 2 from the south-east road with apex B and the north face at grazing. Corner balcony stacks stick out of the silhouette, so the wall lines are read between them.",
+  "obs": {
+   "6": [
+    [
+     "C",
+     "t",
+     452,
+     63
+    ],
+    [
+     "C",
+     "v",
+     300,
+     450
+    ],
+    [
+     "B",
+     "t",
+     785,
+     105
+    ],
+    [
+     "B",
+     "v",
+     250,
+     778
+    ]
+   ],
+   "2": [
+    [
+     "C",
+     "t",
+     352,
+     130
+    ],
+    [
+     "C",
+     "v",
+     300,
+     350
+    ],
+    [
+     "B",
+     "t",
+     625,
+     62
+    ],
+    [
+     "A",
+     "v",
+     250,
+     690
+    ]
+   ]
+  },
+  "solution": {
+   "offset": [
+    -2.68,
+    -0.299
+   ],
+   "height": 22.253,
+   "rms": 4.27,
+   "plan": [
+    22.801,
+    20.725
+   ],
+   "pitch_bias": -3.642,
+   "fov_scale": 0.9975,
+   "cams": {
+    "41.984572,21.484565": [
+     2.569,
+     -0.106,
+     0.203,
+     -1.266
+    ],
+    "41.984664,21.484347": [
+     1.984,
+     0.799,
+     -0.371,
+     -0.366
+    ]
+   }
+  }
+ },
+ "284497956": {
+  "h0": 24,
+  "pitch_prior": [
+   -3.3,
+   1.0
+  ],
+  "plan_prior": [
+   25.77,
+   21.98,
+   1.0
+  ],
+  "note": "Block 23. cam 8 frontal on the east face (C left, B right); cam 2 from the north-west with apex D, the west face to the left and the south face to the right.",
+  "obs": {
+   "8": [
+    [
+     "C",
+     "t",
+     565,
+     105
+    ],
+    [
+     "C",
+     "v",
+     300,
+     553
+    ],
+    [
+     "B",
+     "t",
+     815,
+     108
+    ],
+    [
+     "B",
+     "v",
+     300,
+     835
+    ]
+   ],
+   "2": [
+    [
+     "A",
+     "t",
+     318,
+     128
+    ],
+    [
+     "A",
+     "v",
+     250,
+     312
+    ],
+    [
+     "D",
+     "t",
+     500,
+     48
+    ],
+    [
+     "C",
+     "v",
+     250,
+     652
+    ]
+   ]
+  },
+  "solution": {
+   "offset": [
+    -1.63,
+    -0.804
+   ],
+   "height": 24.918,
+   "rms": 1.86,
+   "plan": [
+    25.937,
+    19.177
+   ],
+   "pitch_bias": -3.47,
+   "fov_scale": 1.0155,
+   "cams": {
+    "41.982932,21.484075": [
+     1.525,
+     1.273,
+     -1.064,
+     -0.455
+    ],
+    "41.983544,21.484293": [
+     1.707,
+     0.514,
+     0.645,
+     0.255
+    ]
+   }
+  },
+  "height_prior": [
+   24.5,
+   1.0
+  ]
+ }
+}

@@ -375,9 +375,12 @@
   "occlusions": "",
   "roof": "satellite L0 0.3 m, relief displacement NW",
   "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "best_stage": 5,
+  "issues": [
+   "mapped outline larger than the building; plan from the satellite roof",
+   "north face inferred by point symmetry"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_284497951": {
   "address": "Февруарски Поход 48",
@@ -391,12 +394,16 @@
   "distinct_positions": 7,
   "sectors": 5,
   "useful_views": {},
-  "occlusions": "",
+  "occlusions": "Seen from the west street only; the east-side views look at block 60 in front of it.",
   "roof": "satellite L0 0.3 m, relief displacement NW",
-  "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "donors": [
+   "osm_284497957"
+  ],
+  "best_stage": 5,
+  "issues": [
+   "east and north faces inferred by point symmetry"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_284497948": {
   "address": "Февруарски Поход 60",
@@ -413,9 +420,13 @@
   "occlusions": "",
   "roof": "satellite L0 0.3 m, relief displacement NW",
   "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "best_stage": 5,
+  "issues": [
+   "west face never seen (inferred)",
+   "south face reflected from the north face",
+   "pitch held near the family's"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_284497956": {
   "address": "Февруарски Поход 23",
@@ -432,9 +443,12 @@
   "occlusions": "",
   "roof": "satellite L0 0.3 m, relief displacement NW",
   "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "best_stage": 5,
+  "issues": [
+   "north face inferred",
+   "height prior from siblings"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_284497958": {
   "address": "Булевар АСНОМ 33",
