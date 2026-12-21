@@ -20,13 +20,13 @@ FAMILIES = {
     207: ("Commercial: shopping hall and filling-station canopy", ["osm_284497908", "osm_519407228"]),
     208: ("White G+10 tower with brick upper storeys and side balcony stacks", ["osm_284497971"]),
 }
-ANCHORS = {201: "osm_1563928778", 202: "osm_1563928776", 203: "osm_284497953", 204: "osm_284497957",
+ANCHORS = {201: "osm_1563928778", 202: "osm_284497966", 203: "osm_284497953", 204: "osm_284497957",
            205: "osm_284497958", 206: "osm_284497960", 207: "osm_284497908", 208: "osm_284497971"}
 NOTES = {
     "osm_1563928775": "G+10 variant: central recessed loggia stack, no glazed stair strip seen. Shares rules with the G+9 towers.",
     "osm_1563928776": "Cameras 1, 8 and 11 are dominated by tower 20 in the foreground; ownership checked before use.",
-    "osm_284497962": "OSM pair 26A/26B covers only the south-east end of the long slab visible in the satellite image. Scope to confirm.",
-    "osm_565112381": "See 26A. Footprint and photographed slab disagree.",
+    "osm_284497962": "26A/26B are the two halves of one 53 m slab standing 11-13 m north of the mapped outlines (which lie on the garage deck); registered with the offset free.",
+    "osm_565112381": "See 26A. West half of the slab; party wall at its east end.",
     "osm_519407228": "Filling station. Brand marks excluded. Camera 0 is black.",
     "osm_284497908": "Shopping hall. Signage and brand names excluded.",
 }

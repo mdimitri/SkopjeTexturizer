@@ -10,10 +10,10 @@ The ledger `ledger.json` is the machine-readable source. This table is regenerat
 |osm_1563928774|Февруарски Поход 10|201||25.29 x 23.79|13|6|2|5|Approved and exported (pass 5)||
 |osm_284497964|Февруарски Поход 8|201||25.29 x 23.79|13|6|4|5|Approved and exported (pass 5)||
 |osm_1563928775|Февруарски Поход 20|201||24.77 x 23.58|13|5|4|5|Approved and exported (pass 5)|G+10 variant: central recessed loggia stack, no glazed stair strip seen. Shares rules with the G+9 towers.|
-|osm_1563928776|Февруарски Поход 14|202|yes|24.72 x 20.51|12|8|4|0|Pending|Cameras 1, 8 and 11 are dominated by tower 20 in the foreground; ownership checked before use.|
-|osm_284497966|Февруарски Поход 12|202||24.73 x 20.5|12|6|4|0|Pending||
-|osm_284497962|Февруарски Поход 26A|202||27.05 x 18.25|12|7|5|0|Pending|OSM pair 26A/26B covers only the south-east end of the long slab visible in the satellite image. Scope to confirm.|
-|osm_565112381|Февруарски Поход 26B|202||25.89 x 19.18|12|7|4|0|Pending|See 26A. Footprint and photographed slab disagree.|
+|osm_284497966|Февруарски Поход 12|202|yes|24.73 x 20.5|12|6|4|5|Approved and exported (pass 5)||
+|osm_1563928776|Февруарски Поход 14|202||24.72 x 20.51|12|8|4|5|Approved and exported (pass 5)|Cameras 1, 8 and 11 are dominated by tower 20 in the foreground; ownership checked before use.|
+|osm_284497962|Февруарски Поход 26A|202||27.05 x 18.25|12|7|5|5|Approved and exported (pass 5)|OSM pair 26A/26B covers only the south-east end of the long slab visible in the satellite image. Scope to confirm.|
+|osm_565112381|Февруарски Поход 26B|202||25.89 x 19.18|12|7|4|5|Approved and exported (pass 5)|See 26A. Footprint and photographed slab disagree.|
 |osm_284497953|Булевар АСНОМ 13|203|yes|24.15 x 20.36|12|8|5|0|Pending||
 |osm_284497952|Булевар АСНОМ 15|203||23.46 x 21.28|12|6|4|0|Pending||
 |osm_284497949|Булевар Асном 7|203||21.65 x 20.16|11|5|4|0|Pending||
@@ -35,7 +35,7 @@ The ledger `ledger.json` is the machine-readable source. This table is regenerat
 ## Families
 
 * **201** South towers, terracotta and cream, G+9/G+10, flat roof. Anchor osm_1563928778. Members osm_1563928778, osm_1563928777, osm_1563928774, osm_284497964, osm_1563928775.
-* **202** Mid-rise G+5 blocks with commercial base and garage ramps. Anchor osm_1563928776. Members osm_1563928776, osm_284497966, osm_284497962, osm_565112381.
+* **202** Mid-rise G+5 blocks with commercial base and garage ramps. Anchor osm_284497966. Members osm_1563928776, osm_284497966, osm_284497962, osm_565112381.
 * **203** ASNOM ochre banded point blocks, hipped roofs, open undercroft. Anchor osm_284497953. Members osm_284497953, osm_284497952, osm_284497949, osm_284497950.
 * **204** Contemporary two-tone point blocks (brown/grey and white). Anchor osm_284497957. Members osm_284497957, osm_284497951, osm_284497948, osm_284497956.
 * **205** Red-brick point blocks with glazed stair strips. Anchor osm_284497958. Members osm_284497958, osm_284497959, osm_284497961, osm_284497954.

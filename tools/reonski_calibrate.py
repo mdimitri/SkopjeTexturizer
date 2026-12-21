@@ -55,12 +55,17 @@ def solve(fid, num, spec, h0):
                     r = list(uv[0]-[a, b])
                 res += r
                 rows.append((i, corner, kind, [round(float(x), 1) for x in r]))
-        prior = [sx/2, sz/2]
+        os_ = spec.get("offset_sigma", 2)   # loosen where the mapped outline is known to be misplaced
+        prior = [sx/os_, sz/os_]
+        ps_m, ps_d = spec.get("pano_sigma", [3, 3])   # tighten where a far-off outline lets panos absorb the offset
         for c in cams.values():
-            prior += [c[0]/3, c[1]/3, c[2]/3, c[3]/1]
+            prior += [c[0]/ps_m, c[1]/ps_m, c[2]/ps_d, c[3]/1]
         pw, pd, ps = spec.get("plan_prior", [w, d, 1.5])
         gb, gs = spec.get("pitch_prior", [0, 6])
         prior += [(g[0]-gb)/gs, (g[1]-1)/.05, (W-pw)/ps, (D-pd)/ps]
+        if "height_prior" in spec:   # a sibling's registered cornice height, for blocks seen only from afar
+            hp, hs = spec["height_prior"]
+            prior.append((h-hp)/hs)
         res = np.array(res)/4.0  # 4 px measurement sigma
         out = np.concatenate([res, prior])
         return (out, rows) if report else out

@@ -173,7 +173,7 @@
  "osm_1563928776": {
   "address": "Февруарски Поход 14",
   "family": 202,
-  "anchor": true,
+  "anchor": false,
   "area": 506.8,
   "length": 24.72,
   "depth": 20.51,
@@ -184,15 +184,20 @@
   "useful_views": {},
   "occlusions": "Cameras 1, 8 and 11 are dominated by tower 20 in the foreground; ownership checked before use.",
   "roof": "satellite L0 0.3 m, relief displacement NW",
-  "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "donors": [
+   "osm_284497966"
+  ],
+  "best_stage": 5,
+  "issues": [
+   "south-west face is 12's reflected (tree-hidden)",
+   "north-east and south-east faces turned half round"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_284497966": {
   "address": "Февруарски Поход 12",
   "family": 202,
-  "anchor": false,
+  "anchor": true,
   "area": 506.8,
   "length": 24.73,
   "depth": 20.5,
@@ -204,9 +209,11 @@
   "occlusions": "",
   "roof": "satellite L0 0.3 m, relief displacement NW",
   "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "best_stage": 5,
+  "issues": [
+   "north-east and south-east faces inferred by point symmetry (never photographed)"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_284497962": {
   "address": "Февруарски Поход 26A",
@@ -222,10 +229,16 @@
   "useful_views": {},
   "occlusions": "OSM pair 26A/26B covers only the south-east end of the long slab visible in the satellite image. Scope to confirm.",
   "roof": "satellite L0 0.3 m, relief displacement NW",
-  "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "donors": [
+   "osm_565112381"
+  ],
+  "best_stage": 5,
+  "issues": [
+   "mapped outline 11 m south of the real block; offset solved from photographs",
+   "length held to meet 26B's east end",
+   "north-west face seen only at grazing; south-east face only through trees"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_565112381": {
   "address": "Февруарски Поход 26B",
@@ -241,10 +254,15 @@
   "useful_views": {},
   "occlusions": "See 26A. Footprint and photographed slab disagree.",
   "roof": "satellite L0 0.3 m, relief displacement NW",
-  "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "donors": [
+   "osm_284497962"
+  ],
+  "best_stage": 5,
+  "issues": [
+   "mapped outline 13 m south of the real block; offset solved from photographs",
+   "north-west face unseen, carries 26A's"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_284497953": {
   "address": "Булевар АСНОМ 13",

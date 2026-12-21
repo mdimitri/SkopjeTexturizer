@@ -1,0 +1,552 @@
+{
+ "_note": "Hand-measured corners on 1280x720 survey frames. t = cornice tip [corner,'t',x,y]; v = wall silhouette [corner,'v',row,column].",
+ "284497966": {
+  "h0": 21,
+  "pitch_prior": [
+   -3.1,
+   0.5
+  ],
+  "note": "cams sit at v[3] bearings from the block and look along v[4]. cam 10 frontal on the north-west face (B left, A right); cam 0 the same face from the west (B only); cam 2 from the north (B corner, A far); cam 4 from the west-south-west (A apex between the north-west and south-west faces, B and D far).",
+  "obs": {
+   "10": [
+    [
+     "B",
+     "t",
+     320,
+     8
+    ],
+    [
+     "B",
+     "v",
+     300,
+     300
+    ],
+    [
+     "A",
+     "t",
+     834,
+     86
+    ],
+    [
+     "A",
+     "v",
+     140,
+     820
+    ],
+    [
+     "A",
+     "v",
+     390,
+     839
+    ]
+   ],
+   "0": [
+    [
+     "B",
+     "t",
+     419,
+     150
+    ],
+    [
+     "B",
+     "v",
+     270,
+     422
+    ],
+    [
+     "B",
+     "v",
+     370,
+     417
+    ]
+   ],
+   "2": [
+    [
+     "B",
+     "t",
+     687,
+     60
+    ],
+    [
+     "B",
+     "v",
+     150,
+     680
+    ],
+    [
+     "B",
+     "v",
+     340,
+     682
+    ],
+    [
+     "A",
+     "t",
+     1000,
+     175
+    ],
+    [
+     "A",
+     "v",
+     190,
+     999
+    ],
+    [
+     "A",
+     "v",
+     390,
+     1019
+    ]
+   ],
+   "4": [
+    [
+     "A",
+     "t",
+     500,
+     126
+    ],
+    [
+     "B",
+     "t",
+     321,
+     231
+    ],
+    [
+     "D",
+     "t",
+     660,
+     251
+    ],
+    [
+     "B",
+     "v",
+     300,
+     322
+    ],
+    [
+     "D",
+     "v",
+     330,
+     657
+    ],
+    [
+     "D",
+     "v",
+     400,
+     656
+    ]
+   ]
+  },
+  "solution": {
+   "offset": [
+    1.526,
+    -1.017
+   ],
+   "height": 19.115,
+   "rms": 3.93,
+   "plan": [
+    25.128,
+    20.292
+   ],
+   "pitch_bias": -3.359,
+   "fov_scale": 1.0299,
+   "cams": {
+    "41.981567,21.481403": [
+     -1.386,
+     1.268,
+     -0.351,
+     0.324
+    ],
+    "41.981729,21.481527": [
+     -0.327,
+     0.287,
+     0.196,
+     -0.552
+    ],
+    "41.981809,21.481585": [
+     -0.394,
+     -0.369,
+     0.167,
+     -2.751
+    ],
+    "41.981957,21.481714": [
+     -0.78,
+     1.002,
+     -0.261,
+     0.2
+    ]
+   }
+  }
+ },
+ "1563928776": {
+  "h0": 20,
+  "pitch_prior": [
+   -3.3,
+   0.5
+  ],
+  "note": "cam 6 frontal on the north-west face (B left, A right); cam 0 from the west: north-west face oblique, apex A, the south-west face at grazing (D far). OSM gives 12 and 14 the same footprint; the plan is held near block 12's registered plan (sigma 0.5 m) because only two panoramas constrain it.",
+  "obs": {
+   "6": [
+    [
+     "B",
+     "t",
+     362,
+     80
+    ],
+    [
+     "B",
+     "v",
+     160,
+     362
+    ],
+    [
+     "B",
+     "v",
+     380,
+     340
+    ],
+    [
+     "A",
+     "t",
+     832,
+     75
+    ],
+    [
+     "A",
+     "v",
+     160,
+     825
+    ],
+    [
+     "A",
+     "v",
+     380,
+     835
+    ]
+   ],
+   "0": [
+    [
+     "A",
+     "t",
+     815,
+     10
+    ],
+    [
+     "A",
+     "v",
+     100,
+     807
+    ],
+    [
+     "A",
+     "v",
+     380,
+     810
+    ],
+    [
+     "B",
+     "t",
+     475,
+     192
+    ],
+    [
+     "B",
+     "v",
+     333,
+     479
+    ],
+    [
+     "D",
+     "t",
+     845,
+     220
+    ]
+   ]
+  },
+  "solution": {
+   "offset": [
+    1.468,
+    -0.449
+   ],
+   "height": 19.282,
+   "rms": 5.74,
+   "plan": [
+    24.733,
+    20.734
+   ],
+   "pitch_bias": -3.65,
+   "fov_scale": 1.0357,
+   "cams": {
+    "41.982039,21.481775": [
+     -2.186,
+     1.188,
+     -2.607,
+     -0.342
+    ],
+    "41.982119,21.481836": [
+     -0.939,
+     -0.119,
+     -0.639,
+     -1.456
+    ]
+   }
+  },
+  "plan_prior": [
+   25.0,
+   20.4,
+   0.5
+  ]
+ },
+ "565112381": {
+  "h0": 19,
+  "pitch_prior": [
+   -3.3,
+   0.5
+  ],
+  "note": "26B is the west half of one slab with 26A. Both mapped outlines lie on the garage deck, 11 to 13 m south of the real block (projected outlines land in front of the building in every view). Registered from cam 3/4 (apex D from the south-west, the west end at the left) and cam 6 (frontal on the south-east face, D at left; C is the step where 26A's facade begins). The satellite agrees: 26B's hipped roof spans about 28 m from its west hip and the roofs sit north of the outlines. Cornice held to block 12's 19.1 m.",
+  "obs": {
+   "3": [
+    [
+     "D",
+     "t",
+     500,
+     164
+    ],
+    [
+     "D",
+     "v",
+     275,
+     501
+    ],
+    [
+     "D",
+     "v",
+     417,
+     503
+    ],
+    [
+     "A",
+     "t",
+     427,
+     240
+    ],
+    [
+     "A",
+     "v",
+     375,
+     424
+    ]
+   ],
+   "4": [
+    [
+     "D",
+     "t",
+     507,
+     154
+    ],
+    [
+     "D",
+     "v",
+     250,
+     500
+    ],
+    [
+     "D",
+     "v",
+     392,
+     501
+    ]
+   ],
+   "6": [
+    [
+     "D",
+     "t",
+     375,
+     188
+    ],
+    [
+     "D",
+     "v",
+     275,
+     377
+    ],
+    [
+     "C",
+     "t",
+     718,
+     210
+    ],
+    [
+     "C",
+     "v",
+     275,
+     719
+    ]
+   ]
+  },
+  "solution": {
+   "offset": [
+    -7.474,
+    -13.034
+   ],
+   "height": 19.094,
+   "rms": 3.72,
+   "plan": [
+    27.416,
+    16.112
+   ],
+   "pitch_bias": -3.459,
+   "fov_scale": 1.0383,
+   "cams": {
+    "41.981785,21.483078": [
+     0.265,
+     0.394,
+     -0.565,
+     -0.017
+    ],
+    "41.981848,21.483159": [
+     -0.274,
+     -0.309,
+     -0.13,
+     -0.432
+    ],
+    "41.981969,21.483340": [
+     0.038,
+     -0.028,
+     0.09,
+     -0.196
+    ]
+   }
+  },
+  "height_prior": [
+   19.1,
+   0.3
+  ],
+  "offset_sigma": 15,
+  "plan_prior": [
+   25.8,
+   13.4,
+   6
+  ],
+  "pano_sigma": [
+   1,
+   1
+  ]
+ },
+ "284497962": {
+  "h0": 19,
+  "pitch_prior": [
+   -3.3,
+   0.5
+  ],
+  "height_prior": [
+   19.1,
+   0.6
+  ],
+  "offset_sigma": 15,
+  "pano_sigma": [
+   1,
+   1
+  ],
+  "plan_prior": [
+   26.0,
+   16.1,
+   0.4
+  ],
+  "note": "26A is the east half of the slab it shares with 26B; its mapped outline, like 26B's, lies on the garage deck south of the real block. cam 9 frontal on the east end (face 1: C left, B right); cam 0 from the north-east: apex B, the east end to the left (C), the north-west face receding right. Depth held near 26B's registered 13.4 m. B's cornice tips are left out: the eave there oversails the wall by about a metre in both views. 26A's west end is not seen; its length is held so that it meets 26B's registered east end (C), and its depth to 26B's registered 16.1 m, which its own free solve (16.2 m) already matched.",
+  "obs": {
+   "9": [
+    [
+     "C",
+     "t",
+     683,
+     183
+    ],
+    [
+     "C",
+     "v",
+     300,
+     690
+    ],
+    [
+     "C",
+     "v",
+     400,
+     682
+    ],
+    [
+     "B",
+     "v",
+     300,
+     907
+    ],
+    [
+     "B",
+     "v",
+     400,
+     928
+    ]
+   ],
+   "0": [
+    [
+     "B",
+     "v",
+     250,
+     720
+    ],
+    [
+     "B",
+     "v",
+     400,
+     722
+    ],
+    [
+     "C",
+     "t",
+     554,
+     236
+    ],
+    [
+     "C",
+     "v",
+     270,
+     560
+    ],
+    [
+     "C",
+     "v",
+     400,
+     562
+    ]
+   ]
+  },
+  "solution": {
+   "offset": [
+    -7.449,
+    -11.258
+   ],
+   "height": 18.753,
+   "rms": 4.0,
+   "plan": [
+    25.998,
+    16.141
+   ],
+   "pitch_bias": -3.14,
+   "fov_scale": 1.0143,
+   "cams": {
+    "41.982548,21.483477": [
+     -0.616,
+     0.281,
+     -0.521,
+     0.543
+    ],
+    "41.982700,21.483164": [
+     0.665,
+     -0.237,
+     -0.279,
+     0.134
+    ]
+   }
+  }
+ }
+}
