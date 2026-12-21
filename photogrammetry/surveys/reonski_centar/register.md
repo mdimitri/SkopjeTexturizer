@@ -14,10 +14,10 @@ The ledger `ledger.json` is the machine-readable source. This table is regenerat
 |osm_1563928776|Февруарски Поход 14|202||24.72 x 20.51|12|8|4|5|Approved and exported (pass 5)|Cameras 1, 8 and 11 are dominated by tower 20 in the foreground; ownership checked before use.|
 |osm_284497962|Февруарски Поход 26A|202||27.05 x 18.25|12|7|5|5|Approved and exported (pass 5)|OSM pair 26A/26B covers only the south-east end of the long slab visible in the satellite image. Scope to confirm.|
 |osm_565112381|Февруарски Поход 26B|202||25.89 x 19.18|12|7|4|5|Approved and exported (pass 5)|See 26A. Footprint and photographed slab disagree.|
-|osm_284497953|Булевар АСНОМ 13|203|yes|24.15 x 20.36|12|8|5|0|Pending||
-|osm_284497952|Булевар АСНОМ 15|203||23.46 x 21.28|12|6|4|0|Pending||
-|osm_284497949|Булевар Асном 7|203||21.65 x 20.16|11|5|4|0|Pending||
-|osm_284497950|Булевар АСНОМ 9|203||20.44 x 20.19|11|5|4|0|Pending||
+|osm_284497949|Булевар Асном 7|203|yes|21.65 x 20.16|11|5|4|6|Approved and exported (pass 6)||
+|osm_284497953|Булевар АСНОМ 13|203||24.15 x 20.36|12|8|5|5|Approved and exported (pass 5)|Seen only from the west street, through cypresses; the east-side cameras look at it through block 9.|
+|osm_284497952|Булевар АСНОМ 15|203||23.46 x 21.28|12|6|4|5|Approved and exported (pass 5)|Seen only from the west street; the east-side cameras look at it through blocks 7 and 9.|
+|osm_284497950|Булевар АСНОМ 9|203||20.44 x 20.19|11|5|4|5|Approved and exported (pass 5)||
 |osm_284497957|Февруарски Поход 36|204|yes|29.41 x 27.31|15|11|7|0|Pending||
 |osm_284497956|Февруарски Поход 23|204||25.77 x 21.98|13|6|3|0|Pending||
 |osm_284497951|Февруарски Поход 48|204||23.99 x 22.33|12|7|5|0|Pending||
@@ -36,7 +36,7 @@ The ledger `ledger.json` is the machine-readable source. This table is regenerat
 
 * **201** South towers, terracotta and cream, G+9/G+10, flat roof. Anchor osm_1563928778. Members osm_1563928778, osm_1563928777, osm_1563928774, osm_284497964, osm_1563928775.
 * **202** Mid-rise G+5 blocks with commercial base and garage ramps. Anchor osm_284497966. Members osm_1563928776, osm_284497966, osm_284497962, osm_565112381.
-* **203** ASNOM ochre banded point blocks, hipped roofs, open undercroft. Anchor osm_284497953. Members osm_284497953, osm_284497952, osm_284497949, osm_284497950.
+* **203** ASNOM ochre banded point blocks, hipped roofs, open undercroft. Anchor osm_284497949. Members osm_284497953, osm_284497952, osm_284497949, osm_284497950.
 * **204** Contemporary two-tone point blocks (brown/grey and white). Anchor osm_284497957. Members osm_284497957, osm_284497951, osm_284497948, osm_284497956.
 * **205** Red-brick point blocks with glazed stair strips. Anchor osm_284497958. Members osm_284497958, osm_284497959, osm_284497961, osm_284497954.
 * **206** Light-render point blocks with dark corner bands. Anchor osm_284497960. Members osm_284497960, osm_284497955.

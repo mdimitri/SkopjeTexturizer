@@ -1,0 +1,403 @@
+{
+ "_note": "Family 203 registration. Observations in original 1280x720 frame pixels. Corner letters per family203.py.",
+ "284497949": {
+  "h0": 27,
+  "pitch_prior": [
+   -3.3,
+   1.0
+  ],
+  "note": "Block 7. cam 5 frontal on the north-east face (C left, B right); cam 2 from the north-east corner: apex B, the north-west face to the right (A). Every camera stands on the one street east of the block, so distance and size trade off along the view line: a free plan gave 22.2 x 18.5 m with a 21.7 m cornice and a 2.3 m storey pitch, which is not credible. The plan is therefore held to the mapped footprint (sigma 0.3 m), which fixes the scale.",
+  "obs": {
+   "5": [
+    [
+     "C",
+     "t",
+     512,
+     67
+    ],
+    [
+     "C",
+     "v",
+     250,
+     507
+    ],
+    [
+     "C",
+     "v",
+     350,
+     505
+    ],
+    [
+     "B",
+     "v",
+     150,
+     867
+    ],
+    [
+     "B",
+     "v",
+     350,
+     881
+    ]
+   ],
+   "2": [
+    [
+     "B",
+     "t",
+     602,
+     62
+    ],
+    [
+     "B",
+     "v",
+     250,
+     600
+    ],
+    [
+     "B",
+     "v",
+     400,
+     597
+    ],
+    [
+     "A",
+     "t",
+     715,
+     242
+    ],
+    [
+     "A",
+     "v",
+     333,
+     715
+    ]
+   ]
+  },
+  "solution": {
+   "offset": [
+    -0.555,
+    -0.946
+   ],
+   "height": 24.519,
+   "rms": 5.38,
+   "plan": [
+    20.3,
+    21.51
+   ],
+   "pitch_bias": -3.163,
+   "fov_scale": 1.0146,
+   "cams": {
+    "41.984428,21.484883": [
+     3.231,
+     0.813,
+     1.49,
+     -1.546
+    ],
+    "41.984524,21.484671": [
+     -1.056,
+     1.231,
+     -2.061,
+     4.432
+    ]
+   }
+  },
+  "plan_prior": [
+   20.16,
+   21.65,
+   0.3
+  ]
+ },
+ "284497950": {
+  "h0": 24,
+  "pitch_prior": [
+   -3.2,
+   1.0
+  ],
+  "plan_prior": [
+   20.44,
+   20.19,
+   0.3
+  ],
+  "note": "Block 9. cam 0 frontal on the north-east face (C left, B right); cam 2 from the east: C at left, apex B, A at right. Plan held to the mapped footprint because every camera stands on the one street to the east.",
+  "obs": {
+   "0": [
+    [
+     "C",
+     "t",
+     515,
+     70
+    ],
+    [
+     "C",
+     "v",
+     250,
+     508
+    ],
+    [
+     "B",
+     "t",
+     830,
+     78
+    ],
+    [
+     "B",
+     "v",
+     200,
+     837
+    ]
+   ],
+   "2": [
+    [
+     "C",
+     "t",
+     403,
+     130
+    ],
+    [
+     "C",
+     "v",
+     250,
+     400
+    ],
+    [
+     "B",
+     "t",
+     650,
+     38
+    ],
+    [
+     "A",
+     "v",
+     320,
+     722
+    ]
+   ]
+  },
+  "solution": {
+   "offset": [
+    -1.4,
+    -1.966
+   ],
+   "height": 23.743,
+   "rms": 1.58,
+   "plan": [
+    20.43,
+    20.173
+   ],
+   "pitch_bias": -3.527,
+   "fov_scale": 0.9975,
+   "cams": {
+    "41.984244,21.485304": [
+     1.432,
+     1.801,
+     1.383,
+     -0.595
+    ],
+    "41.984336,21.485091": [
+     1.426,
+     1.909,
+     0.422,
+     0.205
+    ]
+   }
+  }
+ },
+ "284497952": {
+  "h0": 24,
+  "pitch_prior": [
+   -3.2,
+   1.0
+  ],
+  "plan_prior": [
+   23.46,
+   21.28,
+   0.3
+  ],
+  "height_prior": [
+   23.8,
+   1.5
+  ],
+  "note": "Block 15. Seen only from the west street: cam 4 frontal on the west face (A left, D right, cornice above the frame), cam 1 from close by the north-west (the A cornice in frame). Plan held to the mapped footprint, height prior from blocks 7 and 9 (23.7 to 24.5 m).",
+  "obs": {
+   "4": [
+    [
+     "A",
+     "v",
+     100,
+     408
+    ],
+    [
+     "D",
+     "v",
+     250,
+     835
+    ],
+    [
+     "D",
+     "v",
+     380,
+     838
+    ]
+   ],
+   "1": [
+    [
+     "A",
+     "t",
+     472,
+     97
+    ],
+    [
+     "A",
+     "v",
+     300,
+     468
+    ],
+    [
+     "D",
+     "v",
+     300,
+     803
+    ],
+    [
+     "D",
+     "v",
+     400,
+     806
+    ]
+   ]
+  },
+  "solution": {
+   "offset": [
+    -1.091,
+    -0.624
+   ],
+   "height": 24.447,
+   "rms": 1.85,
+   "plan": [
+    23.471,
+    21.27
+   ],
+   "pitch_bias": -4.02,
+   "fov_scale": 0.9677,
+   "cams": {
+    "41.983544,21.484293": [
+     0.945,
+     1.271,
+     0.799,
+     -0.563
+    ],
+    "41.983598,21.484192": [
+     1.38,
+     0.169,
+     0.002,
+     -0.145
+    ]
+   }
+  }
+ },
+ "284497953": {
+  "h0": 24,
+  "pitch_prior": [
+   -3.2,
+   1.0
+  ],
+  "plan_prior": [
+   24.15,
+   20.36,
+   0.3
+  ],
+  "height_prior": [
+   23.8,
+   1.5
+  ],
+  "obs": {
+   "6": [
+    [
+     "A",
+     "v",
+     100,
+     408
+    ],
+    [
+     "A",
+     "v",
+     200,
+     406
+    ],
+    [
+     "D",
+     "v",
+     150,
+     812
+    ],
+    [
+     "D",
+     "v",
+     250,
+     815
+    ]
+   ],
+   "8": [
+    [
+     "A",
+     "v",
+     200,
+     417
+    ],
+    [
+     "A",
+     "v",
+     300,
+     410
+    ],
+    [
+     "D",
+     "t",
+     783,
+     82
+    ],
+    [
+     "D",
+     "v",
+     200,
+     788
+    ],
+    [
+     "D",
+     "v",
+     300,
+     793
+    ]
+   ]
+  },
+  "note": "Block 13. Seen only from the west street: cam 6 frontal on the west face (A left, D right, cornice above the frame), cam 8 from the south-west (the D cornice in frame). The east-side views (cams 1 to 3) look at it through block 9 and are not used. Plan held to the mapped footprint, height prior from blocks 7, 9 and 15.",
+  "solution": {
+   "offset": [
+    -1.804,
+    -0.633
+   ],
+   "height": 24.029,
+   "rms": 1.16,
+   "plan": [
+    24.165,
+    20.379
+   ],
+   "pitch_bias": -3.653,
+   "fov_scale": 0.952,
+   "cams": {
+    "41.983402,21.484602": [
+     1.447,
+     0.847,
+     0.492,
+     -0.214
+    ],
+    "41.983454,21.484502": [
+     2.082,
+     0.551,
+     -0.289,
+     -0.208
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_284497952_Bulevar_ASNOM_15.glb",
+    "triangles": 45082,
+    "bytes": 4884216,
+    "osm": "osm_284497952",
+    "address": "Bulevar ASNOM 15",
+    "status": "approved pass 05",
+    "family": 203,
+    "site": {
+      "stem": "osm_284497952_Bulevar_ASNOM_15",
+      "x": 4502.716725822166,
+      "north": -1799.2680616407583,
+      "angle": 1.0088003076527223,
+      "ring": [
+        [
+          4499.966069579054,
+          -1783.6722009802897
+        ],
+        [
+          4487.466094891464,
+          -1803.5093342397147
+        ],
+        [
+          4505.467382065572,
+          -1814.8639223012271
+        ],
+        [
+          4517.967356753161,
+          -1795.026789041802
+        ],
+        [
+          4499.966069579054,
+          -1783.6722009802897
+        ]
+      ],
+      "id": "284497952",
+      "name": "Bulevar ASNOM 15",
+      "mapped": [
+        4502.716725822166,
+        -1799.2680616407583,
+        1.0088003076527223
+      ],
+      "triangles": 45082,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "1498b20e57fd084fea72cdef7bf34979e8e5062461ca3654b954dfb1872d5157",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 296,
+      "windows": 296,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Reonski Centar"
+  }
+]
