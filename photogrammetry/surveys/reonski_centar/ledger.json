@@ -641,8 +641,11 @@
   "occlusions": "",
   "roof": "satellite L0 0.3 m, relief displacement NW",
   "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "best_stage": 5,
+  "issues": [
+   "side faces seen only at an angle; their windows partly inferred",
+   "shop sign excluded"
+  ],
+  "status": "Approved and exported (pass 5)"
  }
 }
