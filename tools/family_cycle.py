@@ -43,24 +43,37 @@ def review_stage(fid, num):
     return 6 if num in EXTRA_PASS.get(fid, ()) else 5
 
 
+# Family number ranges select the survey. New surveys take a new range.
+SURVEYS = [(201, "reonski_centar"), (101, "star_aerodrom")]
+
+
+def survey_name(fid):
+    return next((name for lo, name in SURVEYS if fid >= lo), "jane_sandanski")
+
+
 def review_base(fid):
-    return base.parent/"star_aerodrom" if fid>=101 else base
+    return base if fid < 101 else base.parent/survey_name(fid)
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=None)
+def survey_data(name):
+    return json.loads(Path(f"photogrammetry/surveys/{name}/inventory.json").read_bytes())["buildings"]
+
+
 def star_data():
-    return json.loads(Path("photogrammetry/surveys/star_aerodrom/inventory.json").read_bytes())["buildings"]
+    return survey_data("star_aerodrom")
 
 
 def family(fid):
-    if fid>=101:return import_module(f"photogrammetry.surveys.star_aerodrom.family{int(fid)}")
+    if fid>=101:return import_module(f"photogrammetry.surveys.{survey_name(fid)}.family{int(fid)}")
     return import_module(f"photogrammetry.surveys.jane_sandanski.family{int(fid)}")
 
 
 def site_record(model,num):
     key=model.PLANS[num][0]
     extra=getattr(model,"EXTRA_VIEWS",{}).get(num,[])
-    records=star_data() if ".star_aerodrom." in model.__name__ else data
+    name=model.__name__.split(".")[2]
+    records=data if name=="jane_sandanski" else survey_data(name)
     views=list(records[key]["views"])
     views.extend(records[source]["views"][i] for source,i in extra)
     return dict(records[key],views=views)
@@ -155,18 +168,19 @@ def closeups(fid,num,w,d,n):
     return close
 
 
-def run(fid,stage):
+def run(fid,stage,only=None):
     model=family(fid)
     configure_renderer()
     with rc.renderer() as page:
-        render_models(fid,stage,model,page)
+        render_models(fid,stage,model,page,only)
     if fid==14:
         from tools.jane_assembly import assembly
         assembly(model,stage,rc,data,base,camera,render_slot,paste)
 
 
-def render_models(fid,stage,model,page):
+def render_models(fid,stage,model,page,only=None):
     for num,(key,w,d,n,deg) in model.PLANS.items():
+        if only is not None and num!=only:continue
         rc.root=location(fid,num)
         rc.root.mkdir(parents=True,exist_ok=True)
         rc.r=site_record(model,num)
@@ -203,7 +217,7 @@ def render_models(fid,stage,model,page):
         print(f"Family {fid} / {num} / {stage}",flush=True)
         with render_slot():
             rc.review([stage],generator=partial(model.build,num),project=project,extra=extra,
-                      finish=lambda _:None,capture_canvas=True,selected=selected if stage<3 else None,session=page)
+                      finish=lambda _:None,capture_canvas=True,selected=selected if stage<3 and not getattr(model,'ALL_VIEWS',False) else None,session=page)
         sheet(fid,num,stage,model)
 
 
