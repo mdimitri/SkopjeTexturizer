@@ -5,11 +5,11 @@ The ledger `ledger.json` is the machine-readable source. This table is regenerat
 
 |OSM|Address|Family|Anchor|Plan m|Frames|Positions|Sectors|Best stage|Status|Notes|
 |---|---|---|---|---|---|---|---|---|---|---|
-|osm_1563928778|Февруарски Поход 18|201|yes|25.29 x 23.79|13|6|4|6|Review: awaiting supervisor||
-|osm_1563928777|Февруарски Поход 16|201||25.29 x 23.79|13|7|4|6|Review: awaiting supervisor||
-|osm_1563928774|Февруарски Поход 10|201||25.29 x 23.79|13|6|2|5|Review: awaiting supervisor||
-|osm_284497964|Февруарски Поход 8|201||25.29 x 23.79|13|6|4|5|Review: awaiting supervisor||
-|osm_1563928775|Февруарски Поход 20|201||24.77 x 23.58|13|5|4|5|Review: awaiting supervisor|G+10 variant: central recessed loggia stack, no glazed stair strip seen. Shares rules with the G+9 towers.|
+|osm_1563928778|Февруарски Поход 18|201|yes|25.29 x 23.79|13|6|4|6|Approved and exported (pass 6)||
+|osm_1563928777|Февруарски Поход 16|201||25.29 x 23.79|13|7|4|6|Approved and exported (pass 6)||
+|osm_1563928774|Февруарски Поход 10|201||25.29 x 23.79|13|6|2|5|Approved and exported (pass 5)||
+|osm_284497964|Февруарски Поход 8|201||25.29 x 23.79|13|6|4|5|Approved and exported (pass 5)||
+|osm_1563928775|Февруарски Поход 20|201||24.77 x 23.58|13|5|4|5|Approved and exported (pass 5)|G+10 variant: central recessed loggia stack, no glazed stair strip seen. Shares rules with the G+9 towers.|
 |osm_1563928776|Февруарски Поход 14|202|yes|24.72 x 20.51|12|8|4|0|Pending|Cameras 1, 8 and 11 are dominated by tower 20 in the foreground; ownership checked before use.|
 |osm_284497966|Февруарски Поход 12|202||24.73 x 20.5|12|6|4|0|Pending||
 |osm_284497962|Февруарски Поход 26A|202||27.05 x 18.25|12|7|5|0|Pending|OSM pair 26A/26B covers only the south-east end of the long slab visible in the satellite image. Scope to confirm.|
