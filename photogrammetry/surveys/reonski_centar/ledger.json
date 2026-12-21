@@ -597,9 +597,12 @@
   "occlusions": "Shopping hall. Signage and brand names excluded.",
   "roof": "satellite L0 0.3 m, relief displacement NW",
   "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "best_stage": 5,
+  "issues": [
+   "rear face inferred",
+   "signage and brand names excluded"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_519407228": {
   "address": "Булевар Февруарски Поход",
@@ -616,9 +619,12 @@
   "occlusions": "Filling station. Brand marks excluded. Camera 0 is black.",
   "roof": "satellite L0 0.3 m, relief displacement NW",
   "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "best_stage": 5,
+  "issues": [
+   "registered on the canopy; panorama headings off by 5-7 degrees",
+   "brand marks, pylon and flags excluded"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_284497971": {
   "address": "Февруарски Поход 6",

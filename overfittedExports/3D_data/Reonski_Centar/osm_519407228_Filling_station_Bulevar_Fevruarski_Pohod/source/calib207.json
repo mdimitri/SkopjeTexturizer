@@ -1,0 +1,211 @@
+{
+ "284497908": {
+  "h0": 9,
+  "plan_prior": [
+   66.3,
+   21.5,
+   1.5
+  ],
+  "pitch_prior": [
+   -3.3,
+   1.0
+  ],
+  "note": "Shopping hall: h is the cornice of the gallery storey. cam 19 frontal on the south-west long face (A at its right end); cams 5 and 10 at the east end (B); cam 16 frontal on the west end.",
+  "obs": {
+   "19": [
+    [
+     "A",
+     "t",
+     910,
+     290
+    ],
+    [
+     "A",
+     "v",
+     350,
+     912
+    ]
+   ],
+   "10": [
+    [
+     "B",
+     "t",
+     492,
+     305
+    ],
+    [
+     "B",
+     "v",
+     440,
+     500
+    ]
+   ],
+   "5": [
+    [
+     "B",
+     "t",
+     420,
+     250
+    ],
+    [
+     "B",
+     "v",
+     420,
+     425
+    ]
+   ],
+   "16": [
+    [
+     "A",
+     "v",
+     420,
+     565
+    ],
+    [
+     "D",
+     "v",
+     420,
+     812
+    ],
+    [
+     "A",
+     "t",
+     560,
+     303
+    ]
+   ]
+  },
+  "solution": {
+   "offset": [
+    -0.489,
+    1.474
+   ],
+   "height": 8.208,
+   "rms": 4.37,
+   "plan": [
+    66.105,
+    17.667
+   ],
+   "pitch_bias": -5.882,
+   "fov_scale": 1.0122,
+   "cams": {
+    "41.983916,21.483448": [
+     -1.491,
+     -0.406,
+     0.325,
+     -0.523
+    ],
+    "41.984286,21.483484": [
+     1.175,
+     -0.609,
+     -0.137,
+     0.004
+    ],
+    "41.984602,21.483727": [
+     0.463,
+     -1.02,
+     -0.357,
+     -0.14
+    ],
+    "41.984679,21.483786": [
+     0.889,
+     -0.725,
+     -0.288,
+     -0.354
+    ]
+   }
+  }
+ },
+ "519407228": {
+  "h0": 6,
+  "plan_prior": [
+   20.0,
+   10.0,
+   5.0
+  ],
+  "pitch_prior": [
+   -3.3,
+   1.5
+  ],
+  "offset_sigma": 8,
+  "note": "Filling station, registered on its canopy: h is the canopy's top edge. cams 9 and 3 look at its south-west edge (B at the shop end, A the far tip); cam 4 at its north-east edge. The panoramas' recorded headings disagree with the canopy by 5 to 7 degrees; registration takes them up.",
+  "obs": {
+   "9": [
+    [
+     "B",
+     "t",
+     565,
+     340
+    ],
+    [
+     "A",
+     "t",
+     1050,
+     335
+    ]
+   ],
+   "3": [
+    [
+     "B",
+     "t",
+     245,
+     348
+    ],
+    [
+     "A",
+     "t",
+     728,
+     333
+    ]
+   ],
+   "4": [
+    [
+     "D",
+     "t",
+     138,
+     358
+    ],
+    [
+     "C",
+     "t",
+     640,
+     345
+    ]
+   ]
+  },
+  "solution": {
+   "offset": [
+    0.51,
+    -1.101
+   ],
+   "height": 5.491,
+   "rms": 3.3,
+   "plan": [
+    24.793,
+    11.578
+   ],
+   "pitch_bias": -3.864,
+   "fov_scale": 0.9849,
+   "cams": {
+    "41.984213,21.483417": [
+     -0.418,
+     -0.471,
+     4.579,
+     0.081
+    ],
+    "41.984219,21.482798": [
+     0.564,
+     0.936,
+     -6.957,
+     -0.298
+    ],
+    "41.984372,21.482933": [
+     -0.212,
+     -0.276,
+     -6.117,
+     -0.031
+    ]
+   }
+  }
+ }
+}

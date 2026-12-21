@@ -1,0 +1,106 @@
+[
+  {
+    "name": "osm_519407228_Filling_station_Bulevar_Fevruarski_Pohod.glb",
+    "triangles": 1144,
+    "bytes": 127688,
+    "osm": "osm_519407228",
+    "address": "Filling station, Bulevar Fevruarski Pohod",
+    "status": "approved pass 05",
+    "family": 207,
+    "site": {
+      "stem": "osm_519407228_Filling_station_Bulevar_Fevruarski_Pohod",
+      "x": 4394.80609216929,
+      "north": -1761.4297585518073,
+      "angle": 1.054178868204575,
+      "ring": [
+        [
+          4399.660184015125,
+          -1742.2168226092892
+        ],
+        [
+          4410.9275337997,
+          -1748.6288252787708
+        ],
+        [
+          4404.681682781278,
+          -1759.616059020327
+        ],
+        [
+          4402.199887674344,
+          -1758.2023014873416
+        ],
+        [
+          4396.756483740406,
+          -1767.7757776951219
+        ],
+        [
+          4399.734637868316,
+          -1769.4678339551788
+        ],
+        [
+          4393.9603279201,
+          -1779.63130346473
+        ],
+        [
+          4386.804485362195,
+          -1775.557010101542
+        ],
+        [
+          4378.250564894578,
+          -1770.692348353977
+        ],
+        [
+          4384.148964598111,
+          -1760.3173718118196
+        ],
+        [
+          4388.095018817789,
+          -1762.5548935768102
+        ],
+        [
+          4399.660184015125,
+          -1742.2168226092892
+        ]
+      ],
+      "id": "519407228",
+      "name": "Filling station, Bulevar Fevruarski Pohod",
+      "mapped": [
+        4394.80609216929,
+        -1761.4297585518073,
+        1.054178868204575
+      ],
+      "triangles": 1144,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "845b58e3a40cfd741d94910bf65e4adee60eda39caa9c3d26656cf6c562c5ed8",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 1,
+      "windows": 1,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Reonski Centar"
+  }
+]

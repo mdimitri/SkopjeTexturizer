@@ -28,8 +28,8 @@ The ledger `ledger.json` is the machine-readable source. This table is regenerat
 |osm_284497954|Февруарски Поход 42|205||28.72 x 24.46|14|7|5|5|Approved and exported (pass 5)||
 |osm_284497960|Февруарски Поход 32|206|yes|34.91 x 26.4|16|8|4|5|Approved and exported (pass 5)||
 |osm_284497955|Булевар Февруарски Поход 21|206||27.81 x 23.69|13|6|5|5|Approved and exported (pass 5)||
-|osm_284497908|Булевар Февруарски Поход 46|207|yes|66.3 x 23.95|21|11|6|0|Pending|Shopping hall. Signage and brand names excluded.|
-|osm_519407228|Булевар Февруарски Поход|207||35.34 x 18.07|12|9|6|0|Pending|Filling station. Brand marks excluded. Camera 0 is black.|
+|osm_284497908|Булевар Февруарски Поход 46|207|yes|66.3 x 23.95|21|11|6|5|Approved and exported (pass 5)|Shopping hall. Signage and brand names excluded.|
+|osm_519407228|Булевар Февруарски Поход|207||35.34 x 18.07|12|9|6|5|Approved and exported (pass 5)|Filling station. Brand marks excluded. Camera 0 is black.|
 |osm_284497971|Февруарски Поход 6|208|yes|24.09 x 22.41|12|8|5|0|Pending||
 
 ## Families

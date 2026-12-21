@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_284497908_Bulevar_Fevruarski_Pohod_46.glb",
+    "triangles": 3660,
+    "bytes": 397664,
+    "osm": "osm_284497908",
+    "address": "Bulevar Fevruarski Pohod 46",
+    "status": "approved pass 05",
+    "family": 207,
+    "site": {
+      "stem": "osm_284497908_Bulevar_Fevruarski_Pohod_46",
+      "x": 4453.9080887231485,
+      "north": -1742.6175727768734,
+      "angle": 1.0035643198967394,
+      "ring": [
+        [
+          4426.016848048635,
+          -1764.157894244774
+        ],
+        [
+          4446.218660217526,
+          -1777.015295431365
+        ],
+        [
+          4481.7993293976615,
+          -1721.0772513073912
+        ],
+        [
+          4461.597517229065,
+          -1708.2198501207997
+        ],
+        [
+          4426.016848048635,
+          -1764.157894244774
+        ]
+      ],
+      "id": "284497908",
+      "name": "Bulevar Fevruarski Pohod 46",
+      "mapped": [
+        4453.9080887231485,
+        -1742.6175727768734,
+        1.0035643198967394
+      ],
+      "triangles": 3660,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "affc19ca6679134bb20855ef7629a0c67da88a8af383b1caab8f9d938da44693",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 6,
+      "windows": 6,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Reonski Centar"
+  }
+]
