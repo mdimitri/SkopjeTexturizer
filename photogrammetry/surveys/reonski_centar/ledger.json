@@ -552,9 +552,11 @@
   "occlusions": "",
   "roof": "satellite L0 0.3 m, relief displacement NW",
   "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "best_stage": 5,
+  "issues": [
+   "east and south faces inferred"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_284497955": {
   "address": "Булевар Февруарски Поход 21",
@@ -570,10 +572,15 @@
   "useful_views": {},
   "occlusions": "",
   "roof": "satellite L0 0.3 m, relief displacement NW",
-  "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "donors": [
+   "osm_284497959"
+  ],
+  "best_stage": 5,
+  "issues": [
+   "twin of Fevruarski Pohod 31 (family 205)",
+   "north and south faces inferred"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_284497908": {
   "address": "Булевар Февруарски Поход 46",
