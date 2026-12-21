@@ -11,6 +11,7 @@ from tools.review_paired_towers import rc,data,base,configure_renderer,render_sl
 
 # Per-site exceptions to the normal four refinements after baseline.
 EXTRA_PASS = {
+    201: {1563928778, 1563928777},
     106: {1001530936, 958603648},
     112: {958633150},
     115: {647499880, 35821916},
@@ -44,7 +45,7 @@ def review_stage(fid, num):
 
 
 # Family number ranges select the survey. New surveys take a new range.
-SURVEYS = [(201, "reonski_centar"), (101, "star_aerodrom")]
+SURVEYS = [(301, "reonski_centar_juzen"), (201, "reonski_centar"), (101, "star_aerodrom")]
 
 
 def survey_name(fid):

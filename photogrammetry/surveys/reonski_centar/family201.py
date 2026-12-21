@@ -29,6 +29,7 @@ ALL_VIEWS = True  # render every street camera in every pass
 CREAM, TERRA, GLASS, DARK, STONE, PALE = "#e3d3b8", "#b65a43", "#5c707a", "#3a3739", "#a59a8b", "#f1ebe0"
 ROOF, RAIL, SHUTTER = "#9b9c98", "#4a4b4d", "#ece9e2"
 CAL = Path(__file__).with_name("calib201.json")
+PACKAGE_FILES = ("calib201.json",)   # data the recipe reads, shipped beside it in every package
 
 
 @lru_cache(maxsize=1)
@@ -78,6 +79,7 @@ def build(number, width=None, depth=None, levels=None, changes=2, stage=5):
     if not (all(lo <= v <= hi for v, (lo, hi) in zip((w, d, n), lim)) and n == int(n) and stage in range(1, 8)):
         raise ValueError("outside family 201 limits")
     n = int(n)
+    resized = (w, d, n) != (W0, D0, N0)
     rows = []
     mesh = dict(xyz=[], colors=[])
 
@@ -85,7 +87,11 @@ def build(number, width=None, depth=None, levels=None, changes=2, stage=5):
         c, s = math.cos(theta), math.sin(theta)
 
         def f(u, y, t, a, b, q, color, tag="wall", finish=None):
-            assert min(a, b, q) > 0, (a, b, q, tag)
+            if min(a, b, q) <= 0:
+                # on the surveyed envelope every part must have a size; a resized tower can squeeze a
+                # measured opening or band to nothing, and that part is then dropped
+                assert resized, (a, b, q, tag)
+                return
             rows.append([round(v, 5) for v in (x+c*u+s*t, y+b/2, z-s*u+c*t, a, b, q)]
                         + [color, tag, 0, 0, theta]+([{"finish": finish}] if finish else []))
 
@@ -413,13 +419,16 @@ def annex(f, w, d, ax, lv):
     g(pm, 0, dep+.02, ps*.45, 2.3, .04, "#39454b", "pane", "clear")
 
 
-def scaled(spec, L):
-    """A face borrowed from a sibling is stretched to this tower's wall length."""
+def scaled(spec, L, own):
+    """A face borrowed from a sibling, or any face of a resized tower, is stretched to the wall length.
+    own = (tower, face) of the face being built."""
     ref = spec.get("inferred")
-    if not isinstance(ref, tuple):
+    src = ref if isinstance(ref, tuple) else own
+    _, w0, d0, _, _ = PLANS[src[0]]
+    L0 = d0 if src[1] % 2 else w0
+    if L == L0:
         return spec
-    _, w0, d0, _, _ = PLANS[ref[0]]
-    k = L/(d0 if ref[1] % 2 else w0)
+    k = L/L0
     out = dict(spec)
     out["segments"] = [(a*k, b*k, kind, *rest[:1], *[r*k for r in rest[1:]]) for a, b, kind, *rest in spec["segments"]]
     out["windows"] = [(u*k, kind) for u, kind in spec["windows"]]
@@ -469,7 +478,7 @@ def tower(number, w, d, n, stage, changes, rows, mesh, basis, tri, quad, levels)
     eave = ground+upper*pitch
     top = eave+cornice
     f = basis(sx, sz)
-    spec = {j: scaled(face_spec(number, j, stage), (d if j % 2 else w)) for j in range(4)}
+    spec = {j: scaled(face_spec(number, j, stage), (d if j % 2 else w), (number, j)) for j in range(4)}
     terra = TERRA if lv < 4 else "#c96b52" if lv == 4 else "#c27560"
     interior = TERRA if lv < 4 else "#5a4741"
 
@@ -668,6 +677,8 @@ def tower(number, w, d, n, stage, changes, rows, mesh, basis, tri, quad, levels)
         # ground storey
         for u0, u1, kind in fs["ground"]:
             a, b = max(u0, -lim+.05), min(u1, lim-.05)
+            if b-a <= .02:   # a resized face can push a segment past the corner
+                continue
             if kind in ("vinyl", "cafe"):
                 # tower 8: shopfronts papered over with light vinyl (the printed adverts are left out) and a
                 # cafe under grey striped awnings; stone-clad piers between bays

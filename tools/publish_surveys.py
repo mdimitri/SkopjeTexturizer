@@ -3,7 +3,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import math, json, shutil, hashlib, subprocess, sys, re, time
 from tempfile import TemporaryDirectory
-from tools.family_cycle import family, review_base, review_stage, location, site_record, address
+from tools.family_cycle import family, survey_name, review_base, review_stage, location, site_record, address
 from tools.package_capitol import write, drawing, district_fields, tower_asset, verify
 from tools.novo_lighting import unpack
 from tools.star_book import CONTEXT
@@ -25,7 +25,7 @@ def publish(job):
     key,w,d,n,a=m.PLANS[num]
     s=approved_stage(f,num)
     label=address(f,num)
-    district="Star_Aerodrom" if f>=101 else "Jane_Sandanski"
+    district={"star_aerodrom":"Star_Aerodrom","reonski_centar":"Reonski_Centar"}.get(survey_name(f),"Jane_Sandanski")
     root=Path("overfittedExports/3D_data")/district
     root.mkdir(exist_ok=True)
     stem=key+"_"+re.sub(r"[^\w]+","_",label).strip("_")
@@ -50,6 +50,7 @@ def publish(job):
         src=out/"source"
         src.mkdir(parents=True)
         for mod in (m,tower_asset):shutil.copy(mod.__file__,src)
+        for name in getattr(m,"PACKAGE_FILES",()):shutil.copy(Path(m.__file__).with_name(name),src)
         if s>=8:
             shutil.copy(complex_detail.__file__,src)
             shutil.copy(Path(m.__file__).with_name("COMPLEX_DETAIL.md"),src/"complex_review.md")

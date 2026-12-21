@@ -79,11 +79,12 @@ window.show=async ({street,above,count})=>{
 """
 
 
-def run():
-    ROOT.mkdir(exist_ok=True, parents=True)
+def run(groups=GROUPS, data=DATA, root=ROOT):
+    """Render each group of exported packages; groups are (label, OSM numbers, street deg or None, aerial deg)."""
+    root.mkdir(exist_ok=True, parents=True)
     files, sites = {}, {}
-    for n in IDS:
-        folder, = DATA.glob(f"osm_{n}_*")
+    for n in {n for _, ids, _, _ in groups for n in ids}:
+        folder, = data.glob(f"osm_{n}_*")
         sites[n] = json.loads((folder/"manifest.json").read_bytes())[0]["site"]
         files[str(n)] = folder/(folder.name+".glb")
 
@@ -108,13 +109,13 @@ def run():
         page.on("console", lambda m: print(m.text) if m.type == "error" else None)
         page.goto("http://review.local/")
         page.wait_for_function("window.show!==undefined")
-        for label, ids, street, above in GROUPS:
+        for label, ids, street, above in groups:
             group = [sites[n] for n in ids]
             x, y = zip(*(pt for s in group for pt in s["ring"]))
             payload = dict(sites=group, bounds=[min(x), min(y), max(x), max(y)])
             shots = page.evaluate("opts=>window.show(opts)", dict(count=len(group), street=street, above=above))
             for view, data in shots.items():
-                target = ROOT/f"{label}_{view}.jpg"
+                target = root/f"{label}_{view}.jpg"
                 target.write_bytes(base64.b64decode(data))
                 print(target, flush=True)
         browser.close()
