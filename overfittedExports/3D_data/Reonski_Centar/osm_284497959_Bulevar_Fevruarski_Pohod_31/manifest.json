@@ -1,0 +1,78 @@
+[
+  {
+    "name": "osm_284497959_Bulevar_Fevruarski_Pohod_31.glb",
+    "triangles": 37794,
+    "bytes": 4101096,
+    "osm": "osm_284497959",
+    "address": "Bulevar Fevruarski Pohod 31",
+    "status": "approved pass 05",
+    "family": 205,
+    "site": {
+      "stem": "osm_284497959_Bulevar_Fevruarski_Pohod_31",
+      "x": 4416.288211229996,
+      "north": -1879.0674386155079,
+      "angle": 1.0122909661567112,
+      "ring": [
+        [
+          4396.491758928867,
+          -1884.4608679445876
+        ],
+        [
+          4415.725671005988,
+          -1858.5568224372184
+        ],
+        [
+          4436.084663531712,
+          -1873.6740092872187
+        ],
+        [
+          4416.850751454591,
+          -1899.5780547945883
+        ],
+        [
+          4396.491758928867,
+          -1884.4608679445876
+        ]
+      ],
+      "id": "284497959",
+      "name": "Bulevar Fevruarski Pohod 31",
+      "mapped": [
+        4416.288211229996,
+        -1879.0674386155079,
+        1.0122909661567112
+      ],
+      "triangles": 37794,
+      "description": "approved pass 05",
+      "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md."
+    },
+    "projection": {
+      "originLat": 42,
+      "originLon": 21.43,
+      "radius": 6378137,
+      "axes": [
+        "east",
+        "north",
+        "yawRadians"
+      ]
+    },
+    "sha256": "4576b2c4ac469e470a1e3ee665e413e3a28bcd19f5f0d79304eae0928bdf54c8",
+    "units": "metres, Y up",
+    "uncertainty": "Approximate camera alignment, unseen elevations and roof details. See source/review.md.",
+    "material": "Linear vertex colors. Read all material primitives and index accessor offsets.",
+    "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+    "nightLighting": {
+      "version": 1,
+      "attribute": "_WINDOW_ID",
+      "count": 398,
+      "windows": 398,
+      "fixtures": 0,
+      "defaultOn": false,
+      "emissionLinear": [
+        1.0,
+        0.66,
+        0.34
+      ]
+    },
+    "district": "Reonski Centar"
+  }
+]

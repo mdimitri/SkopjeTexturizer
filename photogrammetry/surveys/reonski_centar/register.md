@@ -22,10 +22,10 @@ The ledger `ledger.json` is the machine-readable source. This table is regenerat
 |osm_284497956|Февруарски Поход 23|204||25.77 x 21.98|13|6|3|5|Approved and exported (pass 5)||
 |osm_284497951|Февруарски Поход 48|204||23.99 x 22.33|12|7|5|5|Approved and exported (pass 5)|Seen from the west street only; the east-side views look at block 60 in front of it.|
 |osm_284497948|Февруарски Поход 60|204||22.97 x 21.12|12|6|5|5|Approved and exported (pass 5)||
-|osm_284497958|Булевар АСНОМ 33|205|yes|30.55 x 25.56|15|6|3|0|Pending||
-|osm_284497959|Булевар Февруарски Поход 31|205||32.26 x 25.36|15|6|4|0|Pending||
-|osm_284497961|Февруарски Поход 34|205||30.97 x 24.54|14|8|7|0|Pending||
-|osm_284497954|Февруарски Поход 42|205||28.72 x 24.46|14|7|5|0|Pending||
+|osm_284497958|Булевар АСНОМ 33|205|yes|30.55 x 25.56|15|6|3|5|Approved and exported (pass 5)||
+|osm_284497959|Булевар Февруарски Поход 31|205||32.26 x 25.36|15|6|4|5|Approved and exported (pass 5)|Seen from the west street only.|
+|osm_284497961|Февруарски Поход 34|205||30.97 x 24.54|14|8|7|5|Approved and exported (pass 5)||
+|osm_284497954|Февруарски Поход 42|205||28.72 x 24.46|14|7|5|5|Approved and exported (pass 5)||
 |osm_284497960|Февруарски Поход 32|206|yes|34.91 x 26.4|16|8|4|0|Pending||
 |osm_284497955|Булевар Февруарски Поход 21|206||27.81 x 23.69|13|6|5|0|Pending||
 |osm_284497908|Булевар Февруарски Поход 46|207|yes|66.3 x 23.95|21|11|6|0|Pending|Shopping hall. Signage and brand names excluded.|

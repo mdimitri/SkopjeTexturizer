@@ -465,9 +465,11 @@
   "occlusions": "",
   "roof": "satellite L0 0.3 m, relief displacement NW",
   "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "best_stage": 5,
+  "issues": [
+   "north face inferred"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_284497959": {
   "address": "Булевар Февруарски Поход 31",
@@ -481,12 +483,15 @@
   "distinct_positions": 6,
   "sectors": 4,
   "useful_views": {},
-  "occlusions": "",
+  "occlusions": "Seen from the west street only.",
   "roof": "satellite L0 0.3 m, relief displacement NW",
   "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "best_stage": 5,
+  "issues": [
+   "north, south and east faces inferred",
+   "mapped outline turned 4.6 degrees off the roof"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_284497961": {
   "address": "Февруарски Поход 34",
@@ -503,9 +508,11 @@
   "occlusions": "",
   "roof": "satellite L0 0.3 m, relief displacement NW",
   "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "best_stage": 5,
+  "issues": [
+   "south face inferred"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_284497954": {
   "address": "Февруарски Поход 42",
@@ -521,10 +528,14 @@
   "useful_views": {},
   "occlusions": "",
   "roof": "satellite L0 0.3 m, relief displacement NW",
-  "donors": [],
-  "best_stage": 0,
-  "issues": [],
-  "status": "Pending"
+  "donors": [
+   "osm_284497958"
+  ],
+  "best_stage": 5,
+  "issues": [
+   "twin of ASNOM 33; north face inferred"
+  ],
+  "status": "Approved and exported (pass 5)"
  },
  "osm_284497960": {
   "address": "Февруарски Поход 32",
